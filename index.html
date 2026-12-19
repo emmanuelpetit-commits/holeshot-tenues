@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holeshot, tenues motocross 100 % sur mesure</title>
+<meta name="description" content="Tenues motocross enfant 100 % personnalisées : design par IA, prénom, numéro, sponsors, BAT à valider, fabriquées à l'unité.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&family=Bebas+Neue&family=Black+Ops+One&family=Permanent+Marker&family=Russo+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#accueil" aria-label="Holeshot, accueil"><b>HOLESHOT</b><span>CUSTOM MX</span></a>
+    <nav>
+      <a href="#accueil" data-r="accueil" class="hm">Accueil</a>
+      <a href="#comment" class="hm">Comment ça marche</a>
+      <a href="#prix" class="hm">Tarifs</a>
+      <a href="#suivi" data-r="suivi">Mes commandes</a>
+      <a class="btn sm" href="#studio" data-r="studio" id="navCta">Créer sa tenue</a>
+    </nav>
+  </div>
+</header>
+
+<main class="view" id="v-accueil">
+  <section class="hero">
+    <img class="bg" src="img/hero.jpg" alt="Jeune pilote de motocross en saut, tenue personnalisée numéro 24">
+    <div class="wrap">
+      <span class="tag">Tenues MX 100 % sur mesure</span>
+      <h1>Sa tenue. <em>Son nom. Son numéro.</em></h1>
+      <p class="lead">Vous donnez l'idée, l'IA dessine, vous ajustez. Prénom, numéro, police, sponsors : tout est à lui. Rien n'est fabriqué sans votre validation du BAT.</p>
+      <div class="ctas"><a class="btn" href="#studio">Créer sa tenue</a><a class="btn g" href="#comment">Comment ça marche</a></div>
+      <p class="facts"><span>Tenue complète dès <b class="pxPack"></b></span><span>BAT sous 72 h</span><span>Reçue en 2 à 3 semaines</span><span>2 corrections incluses</span></p>
+    </div>
+  </section>
+  <div class="stats">
+    <div><b>Pièce unique</b><span>Fabriquée pour lui, à l'unité</span></div>
+    <div><b>Design par IA</b><span>3 propositions, retouches illimitées</span></div>
+    <div><b>BAT à valider</b><span>Vous voyez tout avant fabrication</span></div>
+    <div><b>4 à 16 ans</b><span>Tailles adultes bientôt</span></div>
+  </div>
+
+  <section class="band" id="chaine">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">De l'idée à la piste</span><h2>Une capture de jeu vidéo.<br>Une tenue de pro.</h2></div>
+        <div class="arrows"><button type="button" id="cPrev" aria-label="Précédent">‹</button><button type="button" id="cNext" aria-label="Suivant">›</button></div></div>
+      <div class="chain" id="chain"></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="comment">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">Comment ça marche</span><h2>De l'idée au colis, sans surprise</h2></div><p>Vous gardez la main à chaque étape. On s'occupe de l'atelier, du BAT et du suivi.</p></div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </section>
+
+  <section class="band" id="projection">
+    <div class="wrap proj">
+      <img src="img/kid.jpg" alt="Jeune pilote souriant portant sa tenue numéro 24">
+      <div>
+        <span class="lbl">Option offerte</span>
+        <h2>Voyez-le déjà avec sa tenue</h2>
+        <p style="color:#cfcfd6;font-size:18px;margin-top:14px">Ajoutez 2 ou 3 photos de votre enfant : l'IA le montre portant sa nouvelle tenue, au paddock, avant même la fabrication.</p>
+        <p class="note">Facultatif. Les photos servent uniquement à cette image et ne sont pas conservées.</p>
+        <a class="btn" href="#studio" style="margin-top:10px">Essayer</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="prix">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">Tarifs</span><h2>Un prix clair, tout compris</h2></div><p>Design, prénom, numéro, police, sponsors et BAT inclus. Prix de démonstration.</p></div>
+      <div class="plans">
+        <div class="plan hot"><span class="tag">Le plus choisi</span><b>Pack complet</b><div class="big pxPack"></div><ul><li>Maillot + pantalon + gants assortis</li><li>Design IA, prénom, numéro, police au choix</li><li>Logos sponsors posés par l'atelier</li><li>BAT à valider, 2 corrections incluses</li><li>Livraison offerte en France</li></ul><a class="btn" href="#studio">Créer sa tenue</a></div>
+        <div class="plan"><b>À la pièce</b><ul class="rows2" id="pxRows"></ul><a class="btn g" href="#studio">Composer</a></div>
+        <div class="plan"><b>Options</b><ul class="rows2"><li><span>2e tenue assortie (frère, sœur, copain)</span><b>−10 %</b></li><li><span>« Voir mon pilote avec sa tenue »</span><b>offert</b></li><li><span>Livraison France</span><b>offerte</b></li><li><span>Belgique, Luxembourg</span><b>9,90 €</b></li><li><span>Suisse</span><b>14,90 €</b></li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="confiance">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">Sans mauvaise surprise</span><h2>Ce qu'on vous promet</h2></div></div>
+      <div class="trust">
+        <div><b>Rien n'est fabriqué sans votre BAT</b><p>Sous 72 h, l'atelier vous envoie le BAT. Vous validez en un clic ou demandez une correction : 2 allers-retours inclus.</p></div>
+        <div><b>Un délai annoncé avant de payer</b><p>Fabrication 6 à 9 jours après validation, livraison 6 à 9 jours. Comptez 2 à 3 semaines. La date de réception s'affiche avant le paiement.</p></div>
+        <div><b>La bonne taille</b><p>Donnez sa taille en cm, on vous conseille. Entre deux tailles, prenez la plus grande : elle tiendra une saison de plus.</p></div>
+        <div><b>Remboursé si le BAT ne vous va pas</b><p>Si après les corrections le BAT ne vous convient pas, on vous rembourse. Rien n'a été fabriqué.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="faq">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">Questions</span><h2>Ce que demandent les parents</h2></div></div>
+      <div class="faq">
+        <details><summary>Je n'ai pas d'idée de design, c'est grave&nbsp;?</summary><p>Non. Choisissez juste deux ou trois thèmes (couleurs, jeu vidéo, drapeau…) : l'IA fait 3 propositions et vous retouchez celle qui vous plaît.</p></details>
+        <details><summary>Qu'est-ce qu'un BAT&nbsp;?</summary><p>Le « bon à tirer » : les panneaux de la tenue à plat, tels qu'ils seront imprimés. Vous vérifiez l'orthographe, le numéro, les logos et les couleurs avant la fabrication.</p></details>
+        <details><summary>Combien de corrections puis-je demander&nbsp;?</summary><p>Deux allers-retours sont inclus sur le BAT. Les retouches dans le studio, avant la commande, sont illimitées.</p></details>
+        <details><summary>Quels logos de sponsors puis-je mettre&nbsp;?</summary><p>Ceux du club, du garage, de la famille… à condition d'avoir l'accord du sponsor. Envoyez de préférence un PNG à fond transparent ou un SVG.</p></details>
+        <details><summary>Et si la tenue est trop petite&nbsp;?</summary><p>Avec sa taille en cm, on vous conseille la bonne taille. Entre deux tailles, prenez la plus grande. Le BAT rappelle la taille choisie avant fabrication.</p></details>
+        <details><summary>Que deviennent les photos de mon enfant&nbsp;?</summary><p>Elles servent uniquement à l'image « voir mon pilote avec sa tenue », sont facultatives et ne sont pas conservées.</p></details>
+        <details><summary>Où est fabriquée la tenue&nbsp;?</summary><p>Chez notre atelier partenaire, spécialiste des tenues motocross sublimées. Chaque commande est fabriquée et expédiée à part.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band red">
+    <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+      <h2>Sur la grille,<br>on ne verra que lui.</h2>
+      <a class="btn o" href="#studio">Créer sa tenue</a>
+    </div>
+  </section>
+</main>
+
+<main class="view" id="v-studio">
+  <div class="wrap studio">
+    <div class="stage">
+      <div class="img" id="stageImg"></div>
+      <div class="gen" id="gen"><div class="scan"></div><div><b id="genT">L'IA dessine…</b><span id="genS"></span><div class="gbar"><i id="genB"></i></div></div></div>
+      <div class="cap"><b id="stageCap"></b><span class="badge g" id="stageBadge"></span></div>
+    </div>
+    <div class="panel">
+      <div class="prog" id="prog"></div>
+      <div id="stepBox"></div>
+    </div>
+  </div>
+</main>
+
+<main class="view" id="v-merci">
+  <div class="wrap narrow" style="padding-top:34px;padding-bottom:70px" id="merci"></div>
+</main>
+
+<main class="view" id="v-suivi">
+  <div class="wrap trk">
+    <div><h2 style="font-size:40px;margin-bottom:16px">Mes commandes</h2><div class="olist" id="olist"></div><p style="margin-top:18px"><a class="btn g sm" href="#atelier">Boîte mail atelier (démo)</a></p></div>
+    <div id="odetail"></div>
+  </div>
+</main>
+
+<main class="view" id="v-atelier">
+  <section class="band alt" style="padding:40px 0"><div class="wrap"><span class="lbl">Côté fabricant · démo</span><h2>Boîte mail de l'atelier</h2><p style="color:#cfcfd6;max-width:680px;margin-top:10px">Chaque commande part automatiquement par mail à l'atelier, avec son numéro unique dans l'objet, les visuels HD, les logos en fichiers séparés et la fiche récap. L'atelier répond au mail avec le BAT en PDF. Ici, vous pouvez simuler sa réponse.</p></div></section>
+  <div class="wrap" style="padding-top:28px;padding-bottom:70px;display:grid;gap:22px" id="atList"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><a class="logo" href="#accueil"><b>HOLESHOT</b><span>CUSTOM MX</span></a><small>Site de démonstration. Nom de marque provisoire ; prix, délais et commandes fictifs ; aucun paiement réel ; visuels générés par IA.</small></div>
+    <div><a href="#studio">Créer sa tenue</a><a href="#comment">Comment ça marche</a><a href="#prix">Tarifs</a><a href="#faq">Questions</a></div>
+    <div><a href="#suivi">Mes commandes</a><a href="#atelier">Boîte mail atelier (démo)</a><a href="#confiance">Délais et garanties</a></div>
+  </div>
+</footer>
+
+<div class="aiov" id="payov" role="status" aria-live="polite"><div class="scan"></div><div><b>Paiement sécurisé…</b><span id="payS">Connexion à la banque (simulé)</span><div class="gbar"><i id="payB"></i></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

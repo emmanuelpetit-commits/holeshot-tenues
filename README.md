@@ -1,0 +1,39 @@
+# Holeshot : tenues motocross 100 % sur mesure (V1 démo)
+
+Site de démonstration d'une marque de tenues motocross personnalisées pour enfants (4-16 ans).
+V1 volontairement centrée sur **une seule chose : la tenue**, de l'idée jusqu'au colis.
+Nom de marque provisoire ; prix et délais de démonstration, à valider avec l'atelier.
+
+## Voir le site
+- **En ligne** (GitHub Pages) : `https://emmanuelpetit-commits.github.io/holeshot-tenues/`
+- **En local** : télécharger le repo, ouvrir `index.html`. Rien à installer.
+
+## Parcours
+1. **Inspiration** : photos, captures de jeu, description, thèmes.
+2. **3 propositions IA**, puis retouches illimitées (texte libre ou raccourcis).
+3. **Prénom, numéro, police** : aperçu vectoriel en direct du dos du maillot, 5 polices, 7 couleurs, contour, emplacements.
+4. **Sponsors** : logos déposés, emplacement par logo, accord des sponsors.
+5. **« Voir mon pilote avec »** (facultatif, offert) : 2-3 photos de l'enfant, accord parental, photos jamais enregistrées.
+6. **Pièces et tailles** : pack −15 %, taille conseillée d'après la taille en cm, taille des gants, 2e tenue assortie −10 %.
+7. **Livraison et paiement** (simulé) : adresse, e-mail pour le BAT, date de réception avant de payer, alerte date de course, facture entreprise.
+8. **Envoi automatique à l'atelier** : un mail avec un numéro unique dans l'objet (`[HK-0002] …`), visuels HD face/dos/manches, chaque logo en fichier séparé, fiche récap (pièces, tailles, police, couleurs, textes exacts, adresse). Le mail est affiché, copiable et ouvrable dans sa messagerie.
+9. **BAT** : l'atelier répond avec le BAT en PDF ; le parent valide en un clic ou demande une correction (**2 allers-retours maximum**), chaque correction part aussi par mail.
+10. **Fabrication** (6-9 j) → **expédition** (6-9 j) → **suivi** jusqu'à la livraison.
+
+Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et permet de simuler ses réponses.
+
+## Configuration
+Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUPPLIER_EMAIL`), préfixe des numéros de commande, nombre de corrections, délais, prix des pièces, remises, frais de port.
+
+## Ce qui est simulé
+- Visuels **pré-générés** par IA (Higgsfield) : ils ne dépendent pas des saisies. Seul l'aperçu prénom/numéro/police est calculé en direct.
+- Paiement, envoi du mail, réponses de l'atelier, suivi : simulés. Brouillon et commandes stockés dans le navigateur (localStorage).
+
+## Pour une vraie version
+- Backend : génération d'images, paiement (Stripe…), envoi réel des mails avec pièces jointes HD, réception du BAT par mail.
+- Commandes envoyées à l'unité (le minimum de 3 kits par envoi n'est pas garanti au démarrage).
+- RGPD : consentement parental, suppression des photos d'enfants, hébergement UE.
+- Vérifier le nom de marque et les droits sur les logos sponsors.
+
+## Fichiers
+`index.html` (pages), `style.css`, `config.js` (réglages), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).

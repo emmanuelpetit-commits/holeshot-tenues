@@ -1,0 +1,30 @@
+/* =========================================================
+   CONFIGURATION — à modifier ici, nulle part ailleurs.
+   Tous les prix et délais sont des valeurs de démonstration,
+   à valider avec l'atelier.
+   ========================================================= */
+window.HK_CONFIG = {
+  BRAND: 'Holeshot',                 // nom provisoire, non vérifié
+  SHOP_EMAIL: 'commandes@holeshot.demo',      // expéditeur des mails de commande
+  SUPPLIER_NAME: 'BittenX Sports',
+  SUPPLIER_EMAIL: 'atelier@exemple.com',      // ← adresse dédiée de l'atelier (à remplacer)
+  ORDER_PREFIX: 'HK-',               // numéros de commande : HK-0001, HK-0002…
+  ORDER_DIGITS: 4,
+  MAX_BAT_REVISIONS: 2,              // allers-retours de modification inclus
+
+  /* délais en jours */
+  DELAYS: { bat: 3, fabMin: 6, fabMax: 9, shipMin: 6, shipMax: 9 },
+
+  /* pièces : [clé, libellé, prix €, dans le pack] */
+  PIECES: [
+    ['maillot',   'Maillot',            69, true],
+    ['pantalon',  'Pantalon',           99, true],
+    ['gants',     'Gants assortis',     35, true],
+    ['veste',     'Veste sans manches', 79, false],
+    ['coupevent', 'Coupe-vent',         65, false]
+  ],
+  PACK_DISCOUNT: 0.15,               // maillot + pantalon + gants
+  SECOND_KIT_DISCOUNT: 0.10,         // 2e tenue assortie
+
+  SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] }
+};
