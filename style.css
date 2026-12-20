@@ -404,6 +404,14 @@ footer .wrap>div{min-width:200px}
 nav a.btn{color:#fff;margin-left:8px;padding:6px 16px;box-shadow:none}nav a.btn:hover{box-shadow:none}
 @media(max-width:760px){nav a.btn{font-size:16px;padding:4px 12px;min-height:40px}nav a.btn:after{content:none}}
 .empty-st{color:var(--mut);padding:30px;text-align:center}
+.stadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;cursor:pointer;text-align:center;border:2px dashed #3a3a44;background:#1b1b21;color:#fff;padding:16px}
+.stadd input{position:absolute;width:1px;height:1px;opacity:0}
+.stadd .plus{display:grid;place-items:center;width:48px;height:48px;background:var(--r);font:900 34px/1 Barlow,Arial;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
+.stadd.big .plus{width:72px;height:72px;font-size:48px}
+.stadd b{font:italic 900 22px "Barlow Condensed";text-transform:uppercase}.stadd small{color:var(--mut);font-size:14px;max-width:300px}
+.stadd:hover,.stadd.hot{border-color:var(--r);background:#24161a}
+.stage .img .col .stadd{border-width:2px}
+@media(max-width:900px){.stage .img.short{aspect-ratio:auto;height:210px}}
 .typo{gap:16px}
 .jwrap{background:radial-gradient(circle at 50% 40%,#2a2a32,#101014);border:1px solid var(--line);display:flex;justify-content:center;padding:10px}
 .jback{width:100%;max-width:300px;height:auto}

@@ -116,8 +116,9 @@ function fontPicker(){const fs=fontsOf(S),sel=S.fonts[fTab];
 const curImg=st=>(st>=3&&S.gen.sp&&S.img.sp)||(st>=2&&S.img.txt)||S.img.base;
 function stageFor(st){
   if(st===0){const ph=(S.demoInspo?['img/inspo.jpg']:[]).concat(S.photos).slice(0,4);
-    return ph.length?{html:ph.length===1?`<img src="${ph[0]}" alt="Inspiration">`:`<div class="col">${ph.map(p=>`<img src="${p}" alt="">`).join('')}</div>`,cap:'Vos inspirations',badge:ph.length+' image'+(ph.length>1?'s':'')}
-      :{html:'<p class="empty-st">Ajoutez vos inspirations : elles apparaîtront ici.</p>',cap:'Vos inspirations',badge:'0 image'}}
+    const add=(big)=>`<label class="drop stadd${big?' big':''}" data-kind="in"><span class="plus">+</span><b>${big?'Ajouter une inspiration':'Ajouter'}</b>${big?'<small>Capture de jeu vidéo, pilote préféré, dessin… Touchez ou déposez.</small>':''}<input type="file" id="inFile2" accept="image/*" multiple></label>`;
+    return ph.length?{html:`<div class="col">${ph.map(p=>`<img src="${p}" alt="Inspiration">`).join('')}${ph.length<4?add(false):''}</div>`,cap:'Vos inspirations',badge:ph.length+' image'+(ph.length>1?'s':'')}
+      :{html:add(true),cap:'Vos inspirations',badge:'0 image',short:true}}
   if(st===4&&S.gen.kid&&S.img.kid)return{html:`<img src="${S.img.kid}" alt="Projection : l’enfant portant sa tenue" style="object-fit:cover">`,cap:'Votre pilote, en projection',badge:badgeTxt()};
   const img=S.gen.prop&&curImg(st);
   if(!img)return{html:'<p class="empty-st">Lancez la génération pour voir vos propositions.</p>',cap:'Proposition',badge:'—'};
@@ -126,7 +127,7 @@ function stageFor(st){
 }
 const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Votre design':'Exemple';
 const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:['A','B','C'][i];
-function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge}
+function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge}
 let busy=false;
 async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}busy=true;const g=$('#gen'),b=$('#genB');g.classList.add('on');let t=0;const real=HKGen.isReal();const T=real?16000:2800;
   $('#genT').textContent=real?'Le studio dessine… (10 à 30 s)':'Le studio dessine…';
@@ -330,7 +331,7 @@ document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target;
   if(t.id==='a_country'){S.addr.country=t.value;save();renderStudio()}
   if(t.name==='pay'){S.pay=t.value;save();renderStudio()}
   if(t.id==='cgv'){S.cgv=t.checked;save()}
-  if(t.id==='inFile'){addPhotos([...t.files]);t.value=''}
+  if(t.id==='inFile'||t.id==='inFile2'){addPhotos([...t.files]);t.value=''}
   if(t.id==='spFile'){addLogos([...t.files]);t.value=''}
   if(t.id==='kidFile'){addKids([...t.files]);t.value=''}});
 for(const ev of ['dragover','dragleave','drop'])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.toggle('hot',ev==='dragover');
