@@ -528,4 +528,4 @@ input[type=date]{color-scheme:dark}
 @media(max-width:520px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.aibar{flex-wrap:wrap}}
 
 .fmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}.fmode button{background:#17171c;border:2px solid #2c2c34;color:#d6d6dc;padding:9px 8px;font:italic 800 15px/1.1 "Barlow Condensed";text-transform:uppercase;cursor:pointer;text-align:left}.fmode button small{display:block;font:400 11px/1.3 inherit;font-style:normal;text-transform:none;color:var(--mut);margin-top:2px}.fmode button.on{border-color:var(--r);background:#24161a;color:#fff}
-.stage .img img.kidkit{position:absolute;right:10px;bottom:10px;width:26%;aspect-ratio:1;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 14px #0009;background:#111}
+.stage .img img.kidkit{position:absolute;height:auto;z-index:2;right:10px;bottom:10px;width:26%;aspect-ratio:1;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 14px #0009;background:#111}
