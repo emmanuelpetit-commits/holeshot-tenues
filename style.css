@@ -500,3 +500,8 @@ input[type=date]{color-scheme:dark}
 .mic.on{background:var(--r);animation:micp 1.2s ease-in-out infinite}.mic.on svg{color:#fff}
 @keyframes micp{50%{box-shadow:0 0 0 8px rgba(227,0,27,.25)}}
 .comp .mic{margin-top:-4px}
+
+/* historique des versions */
+.ver{flex:0 0 96px;padding:0;border:2px solid var(--line);background:var(--k3);display:flex;flex-direction:column}
+.ver img{width:100%;aspect-ratio:1;object-fit:cover}.ver span{font:italic 800 14px "Barlow Condensed";text-transform:uppercase;padding:4px}
+.ver.on{border-color:var(--r2);box-shadow:0 0 0 2px var(--r2)}
