@@ -103,8 +103,22 @@ const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
 let kids=[];/* photos de l'enfant : jamais enregistrées */
 let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;if(!S.vers||typeof S.vers!=='object')S.vers={};if(!S.vcur||typeof S.vcur!=='object')S.vcur={};if(!Array.isArray(S.rPhotos))S.rPhotos=[];if(!Array.isArray(S.rCols))S.rCols=[];let fTab='first';['sib','inv','addr','gen','img','fonts'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
 const lite=()=>Object.assign({},S,{photos:[],rPhotos:[],vers:{},vcur:{},img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
-if(S.demoImgs||S.demoInspo||(S.gen.prop&&!S.img.base)){S.demoImgs=false;S.demoInspo=false;S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0}
-const save=()=>{if(!store.set('hk1_draft',S))store.set('hk1_draft',lite())};
+if(S.demoImgs||S.demoInspo){S.demoImgs=false;S.demoInspo=false;S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0}
+/* les images (propositions, versions, photos) vont dans IndexedDB : localStorage est trop petit sur iPhone */
+const DDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=indexedDB.open('hk1_draftimg',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+  return{put:v=>open().then(d=>new Promise(ok=>{const t=d.transaction('d','readwrite');t.objectStore('d').put(v,'cur');t.oncomplete=ok;t.onerror=ok})).catch(()=>{}),
+    get:()=>open().then(d=>new Promise(ok=>{const r=d.transaction('d','readonly').objectStore('d').get('cur');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})).catch(()=>null)}})();
+let heavyT;const heavy=()=>({photos:S.photos,rPhotos:S.rPhotos,img:S.img,vers:S.vers,vcur:S.vcur,sponsors:S.sponsors});
+const save=()=>{store.set('hk1_draft',lite())||store.set('hk1_draft',Object.assign(lite(),{sponsors:[]}));clearTimeout(heavyT);heavyT=setTimeout(()=>DDB.put(heavy()),150)};
+DDB.get().then(h=>{if(!h)return;let ch=false;
+  const emptyImg=!S.img.base&&!(S.img.props||[]).some(Boolean);
+  if(emptyImg&&h.img&&(h.img.base||(h.img.props||[]).some(Boolean))){S.img=Object.assign(clone(DEF.img),h.img);ch=true}
+  if(h.vers&&!Object.keys(S.vers).length){S.vers=h.vers;S.vcur=h.vcur||{};ch=true}
+  if(h.photos&&!S.photos.length&&h.photos.length){S.photos=h.photos;ch=true}
+  if(h.rPhotos&&!S.rPhotos.length&&h.rPhotos.length){S.rPhotos=h.rPhotos;ch=true}
+  if(h.sponsors&&h.sponsors.length>S.sponsors.length){S.sponsors=h.sponsors;ch=true}
+  if(S.gen.prop&&!S.img.base){S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0;ch=true}
+  if(ch&&$('#v-studio').classList.contains('on'))renderStudio()}).then(()=>{if(S.gen.prop&&!S.img.base){S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0;save();if($('#v-studio').classList.contains('on'))renderStudio()}});
 const sponsorsAll=()=>(S.demoSp?DEMO_SP:[]).concat(S.sponsors);
 const fontOf=id=>FONTS.find(f=>f.id===id)||FONTS[0];
 const fontsOf=c=>{const o=c.fonts||{first:c.font,last:c.font,num:c.font};return{first:fontOf(o.first),last:fontOf(o.last),num:fontOf(o.num)}};
