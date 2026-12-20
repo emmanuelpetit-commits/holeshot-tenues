@@ -130,7 +130,8 @@ const DDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=inde
     get:()=>open().then(d=>new Promise(ok=>{const r=d.transaction('d','readonly').objectStore('d').get('cur');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})).catch(()=>null)}})();
 let heavyT;const heavy=()=>({photos:S.photos,rPhotos:S.rPhotos,img:S.img,vers:S.vers,vcur:S.vcur,sponsors:S.sponsors});
 const save=()=>{store.set('hk1_draft',lite())||store.set('hk1_draft',Object.assign(lite(),{sponsors:[]}));clearTimeout(heavyT);heavyT=setTimeout(()=>DDB.put(heavy()),150)};
-DDB.get().then(h=>{if(!h)return;let ch=false;
+let imgReady=false;/* images du brouillon relues depuis IndexedDB ? */
+DDB.get().then(h=>{imgReady=true;if(!h){if(studioOn())renderStudio();return}let ch=false;
   const emptyImg=!S.img.base&&!(S.img.props||[]).some(Boolean);
   if(emptyImg&&h.img&&(h.img.base||(h.img.props||[]).some(Boolean))){S.img=Object.assign(clone(DEF.img),h.img);ch=true}
   if(h.vers&&!Object.keys(S.vers).length){S.vers=h.vers;S.vcur=h.vcur||{};ch=true}
@@ -339,7 +340,7 @@ let resumeAsked=false;
 function renderQuiz(){const b=$('#quizBox');if(b)b.innerHTML=quizHTML();const cp=$('#stepBox .comp');if(cp)cp.classList.toggle('dim',!!qz);const q=$('#quizBox .quiz');if(q&&qz)q.scrollIntoView({behavior:'smooth',block:'nearest'})}
 const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
 function newKit(){qz=null;fbFix=[];const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
-function renderStudio(){if(S.gen.kid&&HKGen.isReal()&&!S.demoImgs&&(!S.img.kidKit||S.img.kidKit!==curImg(3)||!(S.img.kids&&S.img.kids.length>1)))S.gen.kid=false;if(!resumeAsked&&!hasDraft())resumeAsked=true;if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Tu as une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
+function renderStudio(){if(imgReady&&S.gen.kid&&HKGen.isReal()&&!S.demoImgs&&(!S.img.kidKit||S.img.kidKit!==curImg(3)||!(S.img.kids&&S.img.kids.length)))S.gen.kid=false;if(!resumeAsked&&!hasDraft())resumeAsked=true;if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Tu as une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
   credBadge();galBadge();const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);
   $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''}>${n}</button>`).join('');
   $('#stepBox').innerHTML=stepHTML()+'';
@@ -428,6 +429,7 @@ async function genKidShot(kit,shot){let img=await HKGen.generate({prompt:P.kid(k
   return{img,st}}
 /* 3 photos : de face au paddock, de dos casque sur la tête, en train de rouler (chacune contrôlée) */
 async function genKid(kit){const r=await Promise.allSettled(KIDSHOTS.map((_,i)=>new Promise(z=>setTimeout(z,i*500)).then(()=>genKidShot(kit,i))));
+  for(let i=0;i<r.length;i++)if(r[i].status!=='fulfilled'){await new Promise(z=>setTimeout(z,1500));try{r[i]={status:'fulfilled',value:await genKidShot(kit,i)}}catch(e){}}
   const ok=r.filter(x=>x.status==='fulfilled').map(x=>x.value);if(!ok.length)throw r[0].reason;
   S.img.kids=ok.map(x=>x.img);S.kidCheck=ok.map(x=>x.st);if(ok.length<3)toast(ok.length+' photo'+(ok.length>1?'s':'')+' sur 3');return S.img.kids[0]}
 /* échantillon typographique envoyé à l'IA comme référence */
@@ -658,3 +660,8 @@ $('#aiForm').addEventListener('submit',async e=>{e.preventDefault();const k=$('#
 $('#aiDel').addEventListener('click',()=>{HKGen.setKey('');$('#aiKey').value='';aiBadge();$('#aiState').textContent='Clé supprimée de cet appareil.';if(studioOn())renderStudio()});
 aiBadge();
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#aiModal').classList.remove('on')});
+
+/* ---------- nouvelle version du site publiée ? on recharge une fois (iPhone garde l'ancienne page en cache) ---------- */
+(()=>{const s=document.querySelector('script[src*="app.js"]'),cur=s&&(s.getAttribute('src').match(/v=(\w+)/)||[])[1];if(!cur)return;
+  fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/app\.js\?v=(\w+)/);
+    if(m&&m[1]!==cur&&sessionStorage.getItem('hk_rl')!==m[1]){sessionStorage.setItem('hk_rl',m[1]);const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash)}}).catch(()=>{})})();
