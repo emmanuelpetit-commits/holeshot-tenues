@@ -292,12 +292,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#galClos
   if(t.dataset.gal){pickGal(+t.dataset.gal)}});
 
 /* ---------- compteur de générations et paywall ---------- */
+const PAYOFF=!!C.PAYWALL_OFF&&!new URLSearchParams(location.search).get('free');
 const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);return q>0?q:(C.GEN_FREE||10)})();
 const cred=()=>Object.assign({used:0,paid:0},store.get('hk1_cred',{}));
 const credLeft=()=>{const c=cred();return FREE+c.paid-c.used};
 const useCredit=()=>{const c=cred();c.used++;store.set('hk1_cred',c);credBadge()};
-function credBadge(){const b=$('#credTxt');if(!b)return;const l=credLeft(),c=cred();b.textContent=c.paid?`${Math.max(0,l)} générations restantes`:`${Math.max(0,l)} / ${FREE} générations offertes`;b.classList.toggle('low',l<=3)}
-function credit(){if(!HKGen.isReal())return true;if(credLeft()>0)return true;
+function credBadge(){const b=$('#credTxt');if(!b)return;if(PAYOFF){b.textContent='Générations illimitées';b.classList.remove('low');return}const l=credLeft(),c=cred();b.textContent=c.paid?`${Math.max(0,l)} générations restantes`:`${Math.max(0,l)} / ${FREE} générations offertes`;b.classList.toggle('low',l<=3)}
+function credit(){if(!HKGen.isReal()||PAYOFF)return true;if(credLeft()>0)return true;
   let m=$('#payModal');if(!m){m=document.createElement('div');m.id='payModal';m.className='gmodal';document.body.appendChild(m)}
   m.innerHTML=`<div class="gbox pw" role="dialog" aria-modal="true" aria-label="Continuer à créer"><b class="pwt">Déjà ${cred().used} créations, tu es lancé !</b><p>Tes ${FREE} générations offertes sont utilisées. Continue avec <b>${C.GEN_PACK||10} générations de plus</b> pour <b>${eur(C.GEN_PACK_PRICE||5)}</b>, ou choisis une de tes créations dans ta galerie.</p><p class="ok" style="margin:0">Les ${eur(C.GEN_PACK_PRICE||5)} sont déduits de ta commande si tu commandes ta tenue.</p>
     <button type="button" class="btn full" id="payGen">Continuer · ${eur(C.GEN_PACK_PRICE||5)}</button><button type="button" class="btn g full" id="payGal">Choisir dans ma galerie</button><button type="button" class="lnk" id="payClose">Plus tard</button><p class="note" style="margin:0">Démo : paiement simulé.</p></div>`;

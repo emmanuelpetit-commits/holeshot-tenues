@@ -36,6 +36,10 @@ window.HK_CONFIG = {
   // Générations de design (3 propositions = 1, une retouche = 1) offertes avant le paywall.
   // À tester en A/B : on peut aussi forcer la valeur avec ?free=6 dans l'adresse.
   GEN_FREE: 10,
+  // Interrupteur du paywall. true = phase de test : générations illimitées, comme si
+  // le pack était payé (aucun paiement, rien déduit de la commande). Remettre à false
+  // pour réactiver le paywall. Une adresse avec ?free=N le réactive aussi pour un test A/B.
+  PAYWALL_OFF: true,
   GEN_PACK: 10,          // générations débloquées par achat
   GEN_PACK_PRICE: 5,     // prix du pack en euros (paiement simulé pour l'instant)
   SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] }
