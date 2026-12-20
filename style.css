@@ -488,3 +488,10 @@ input[type=date]{color-scheme:dark}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px}
 @keyframes spin{to{rotate:360deg}}
 @media(max-width:900px){.studio.busy .stage{display:block}.gen.on{position:fixed;inset:0;z-index:80;background:rgba(9,9,11,.92)}}
+
+/* dictée vocale */
+.mic{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:8px;min-height:44px;padding:8px 16px;border:2px solid var(--r);background:transparent;color:#fff;font:italic 800 17px "Barlow Condensed";text-transform:uppercase;letter-spacing:.03em}
+.mic svg{color:var(--r)}
+.mic.on{background:var(--r);animation:micp 1.2s ease-in-out infinite}.mic.on svg{color:#fff}
+@keyframes micp{50%{box-shadow:0 0 0 8px rgba(227,0,27,.25)}}
+.comp .mic{margin-top:-4px}
