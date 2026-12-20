@@ -1,0 +1,8 @@
+{
+  "name": "holeshot-studio",
+  "main": "gemini-proxy.js",
+  "compatibility_date": "2025-09-01",
+  "vars": {
+    "ALLOWED_ORIGINS": "https://emmanuelpetit-commits.github.io"
+  }
+}

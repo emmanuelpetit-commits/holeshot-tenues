@@ -59,8 +59,8 @@ window.HKGen=(()=>{
     throw last||new Error('Aucun modèle disponible');
   }
   const explain=e=>{const m=String(e&&e.message||e);
-    if(e&&(e.status===400&&/api key/i.test(m)||e.status===401||e.status===403))return 'Clé refusée par Google : vérifiez-la dans Réglages IA.';
+    if(e&&(e.status===400&&/api key/i.test(m)||e.status===401||e.status===403))return 'Clé refusée par Google : vérifiez-la dans Réglages.';
     if(e&&e.status===429)return 'Quota Google atteint : réessayez dans une minute, ou activez la facturation sur la clé.';
-    return 'La génération a échoué : '+m};
+    return 'Le dessin a échoué : '+m};
   return{mode,isReal,getKey,setKey,generate,explain,shrink};
 })();

@@ -3,6 +3,10 @@
 En démo, la clé Gemini peut être collée dans « Réglages IA » sur votre appareil.
 Pour de vrais clients, la clé ne doit jamais être dans le navigateur : ce petit relais Cloudflare (gratuit jusqu'à 100 000 requêtes par jour) la garde secrète.
 
+**Le plus simple (téléphone)** : bouton [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/emmanuelpetit-commits/holeshot-tenues/tree/main/worker) → connectez-vous à Cloudflare (et GitHub) → collez la clé Gemini quand elle est demandée → Deploy → copiez l'URL `…workers.dev` dans `AI_PROXY_URL` de `config.js`.
+
+**À la main** :
+
 1. Créez un compte sur [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Worker**.
 2. Remplacez le code par le contenu de `gemini-proxy.js`, puis **Deploy**.
 3. Dans **Settings → Variables and Secrets** du Worker :
