@@ -470,3 +470,16 @@ input[type=date]{color-scheme:dark}
 .chips.one .chip{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:14px}
 .btn.full{width:100%;justify-content:center}
 @media(max-width:900px){.studio.s0 .stage{display:none}.studio.s0{padding-top:12px}.studio.s0 .prog{margin-bottom:10px}}
+
+/* propositions : swipe */
+.stage .img.swp{display:block}
+.swipe{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;outline:none}
+.swipe::-webkit-scrollbar{display:none}
+.swipe .sl{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center}
+.swipe .sl img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;pointer-events:none}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.4);transition:all .2s}.dots i.on{background:#fff;width:24px;border-radius:5px}
+.sw-ar{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;background:rgba(9,9,11,.55);color:#fff;font:400 38px/1 Arial;display:grid;place-items:center}
+.sw-ar.l{left:0}.sw-ar.r{right:0}.sw-ar:hover{background:var(--r)}
+@media(hover:none){.sw-ar{display:none}}
+@media(max-width:900px){.props{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.prop span{padding:4px 6px;font-size:13px}}

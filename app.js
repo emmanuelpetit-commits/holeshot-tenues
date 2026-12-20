@@ -119,6 +119,9 @@ function stageFor(st){
     const add=(big)=>`<label class="drop stadd${big?' big':''}" data-kind="in"><span class="plus">+</span><b>${big?'Ajouter une inspiration':'Ajouter'}</b>${big?'<small>Capture de jeu vidéo, pilote préféré, dessin… Touchez ou déposez.</small>':''}<input type="file" id="inFile2" accept="image/*" multiple></label>`;
     return ph.length?{html:`<div class="col">${ph.map(p=>`<img src="${p}" alt="Inspiration">`).join('')}${ph.length<4?add(false):''}</div>`,cap:'Vos inspirations',badge:ph.length+' image'+(ph.length>1?'s':'')}
       :{html:add(true),cap:'Vos inspirations',badge:'0 image',short:true}}
+  if(st===1&&S.gen.prop){const L=propList();if(L.length>1)return{html:`<div class="swipe" id="swipe" tabindex="0" aria-label="Propositions : glissez pour changer">${L.map(i=>`<div class="sl" data-i="${i}"><img src="${S.img.props[i]||PROPS[i].img}" alt="Proposition ${propName(i)}" draggable="false"></div>`).join('')}</div>
+      <button type="button" class="sw-ar l" data-sw="-1" aria-label="Proposition précédente">‹</button><button type="button" class="sw-ar r" data-sw="1" aria-label="Proposition suivante">›</button>
+      <div class="dots">${L.map(i=>`<i class="${i===S.choice?'on':''}"></i>`).join('')}</div>`,cap:'Proposition '+propName(S.choice),badge:(L.indexOf(S.choice)+1)+' / '+L.length,swipe:true}}
   if(st===4&&S.gen.kid&&S.img.kid)return{html:`<img src="${S.img.kid}" alt="Projection : l’enfant portant sa tenue" style="object-fit:cover">`,cap:'Votre pilote, en projection',badge:badgeTxt()};
   const img=S.gen.prop&&curImg(st);
   if(!img)return{html:'<p class="empty-st">Lancez la génération pour voir vos propositions.</p>',cap:'Proposition',badge:'—'};
@@ -127,7 +130,14 @@ function stageFor(st){
 }
 const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Votre design':'Exemple';
 const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:['A','B','C'][i];
-function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge}
+const propList=()=>[0,1,2].filter(i=>S.demoImgs||!HKGen.isReal()||!S.img.props.length||S.img.props[i]);
+function selectProp(i){if(i===S.choice)return;S.choice=i;S.img.base=S.img.props[i]||PROPS[i].img;S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save()}
+function syncSwipe(){const L=propList(),k=L.indexOf(S.choice);$$('#stageImg .dots i').forEach((d,j)=>d.classList.toggle('on',j===k));$('#stageCap').textContent='Proposition '+propName(S.choice);$('#stageBadge').textContent=(k+1)+' / '+L.length;
+  $$('#stepBox .prop').forEach(b=>{const on=+b.dataset.p===S.choice;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function swipeTo(i,smooth){const w=$('#swipe');if(!w)return;const k=propList().indexOf(i);if(k<0)return;w.scrollTo({left:k*w.clientWidth,behavior:smooth?'smooth':'auto'})}
+let swT;document.addEventListener('scroll',e=>{const w=e.target;if(!w||w.id!=='swipe')return;clearTimeout(swT);swT=setTimeout(()=>{const L=propList(),k=Math.max(0,Math.min(L.length-1,Math.round(w.scrollLeft/w.clientWidth)));if(L[k]!==S.choice){selectProp(L[k]);syncSwipe()}},90)},true);
+document.addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.id==='swipe'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();const L=propList(),k=L.indexOf(S.choice)+(e.key==='ArrowRight'?1:-1);if(L[k]!==undefined)swipeTo(L[k],true)}});
+function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('swp',!!s.swipe);if(s.swipe)requestAnimationFrame(()=>swipeTo(S.choice,false));$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge}
 let busy=false;
 async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}busy=true;const g=$('#gen'),b=$('#genB');g.classList.add('on');let t=0;const real=HKGen.isReal();const T=real?16000:2800;
   $('#genT').textContent=real?'Le studio dessine… (10 à 30 s)':'Le studio dessine…';
@@ -155,7 +165,7 @@ function stepHTML(){
     <div class="box"><div><b>Son pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : vous pourrez aussi le mettre à l’étape Lettrage.</p></div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom (facultatif) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
     <div class="two"><label class="f">Drapeau au col <select id="flag">${FLAGS.map(([k,l])=>`<option value="${k}"${k===S.flag?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Nom de team en grand (facultatif) <input type="text" id="brand" maxlength="16" value="${esc(S.brand)}" autocomplete="off" placeholder="ex. MX Team 77"></label></div></div>`}
-  if(s===1)return `<span class="lbl">Étape 2</span><h2>Choisissez sa tenue</h2><p class="sub">Trois propositions à partir de vos inspirations. Touchez celle qui vous plaît, puis retouchez-la autant que vous voulez.</p>
+  if(s===1)return `<span class="lbl">Étape 2</span><h2>Choisissez sa tenue</h2><p class="sub">Glissez l’image vers la gauche ou la droite pour passer d’une proposition à l’autre. Celle affichée est celle que vous gardez.</p>
     <div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${S.img.props[i]||p.img}" alt="Proposition ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>
     <div class="box"><label class="f">Une retouche&nbsp;? <textarea id="retouch" placeholder="ex. Plus de bleu sur les manches, des palmiers aussi sur le pantalon.">${esc(S.retouch)}</textarea></label>
     <div class="chips">${['Plus de couleur','Plus sobre','Plus de noir','Ajouter des flammes','Col différent'].map(q=>`<button type="button" class="chip" data-quick="${esc(q)}">+ ${esc(q)}</button>`).join('')}</div>
@@ -287,7 +297,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.go!==undefined){if(!t.disabled)go(+t.dataset.go);return}
   const ch=t.closest('.chips');if(ch&&ch.dataset.key&&t.dataset.v){const k=ch.dataset.key,v=t.dataset.v;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):S[k].concat(v);if(k!=='themes')S.gen.txt=false;save();renderStudio();return}
   if(t.dataset.quick){S.retouch=(S.retouch.trim()?S.retouch.trim()+'. ':'')+t.dataset.quick;save();renderStudio();return}
-  if(t.dataset.p){S.choice=+t.dataset.p;S.img.base=S.img.props[S.choice]||PROPS[S.choice].img;S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save();renderStudio();return}
+  if(t.dataset.sw){const L=propList(),k=L.indexOf(S.choice)+(+t.dataset.sw);if(L[k]!==undefined)swipeTo(L[k],true);return}
+  if(t.dataset.p){const i=+t.dataset.p;if($('#swipe')){swipeTo(i,true)}else{selectProp(i);renderStudio()}return}
   if(t.dataset.ftab){fTab=t.dataset.ftab;renderStudio();return}
   if(t.dataset.font){S.fonts[fTab]=t.dataset.font;S.gen.txt=false;save();renderStudio();return}
   if(t.id==='fSame'){const v=S.fonts[fTab];S.fonts={first:v,last:v,num:v};S.gen.txt=false;save();renderStudio();toast('Même police partout');return}
