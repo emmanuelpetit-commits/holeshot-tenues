@@ -364,7 +364,12 @@ const LETTERS=()=>{const L=[];
 const VAR=[
  'DIRECTION 1 "ICONIC": the most faithful and recognisable take on the theme, in its signature colours, bold all-over graphics with the theme’s most famous symbols, shapes and scenery clearly visible on every panel (not just abstract stripes). This must look clearly different from a clean or a white kit.',
  'DIRECTION 2 "CLEAN": the opposite of direction 1. Mostly WHITE or very light base kit, minimal premium racing layout, large flat colour blocks and sharp diagonal stripes, the theme shown only through 2 accent colours and one or two subtle motifs. Must not reuse the dark all-over look.',
- 'DIRECTION 3 "EXTREME": the wildest version. Unexpected neon or fluo colour palette that clashes with the theme’s usual colours, one giant theme illustration wrapping the jersey front and back, heavy graffiti or comic-book energy. Polarising on purpose.'];
+ 'DIRECTION 3 "EXTREME": the wildest version. Unexpected neon or fluo colour palette that clashes with the theme’s usual colours, one giant theme illustration wrapping the jersey front and back, heavy graffiti or comic-book energy (graffiti = shapes and spray strokes only, never extra letters, tags or fake words). Polarising on purpose.'];
+/* parent exigeant guidé : ses réponses priment, les 3 directions restent dans son brief */
+const VARB=[
+ 'DIRECTION 1 "FAITHFUL": the most faithful answer to the PARENT BRIEF, the theme obvious at first glance on every panel.',
+ 'DIRECTION 2 "CLEANER": same colours, base and mood as the PARENT BRIEF, but a cleaner, more minimal premium layout with larger solid colour areas and fewer graphics.',
+ 'DIRECTION 3 "BOLDER": same colours, base and mood as the PARENT BRIEF, but a bolder, more spectacular composition, e.g. one large theme illustration wrapping the jersey. Never switch to neon/fluo colours, graffiti or comic style unless the brief asks for it, and add no extra letters or words.'];
 /* aucun chiffre inventé : seul le numéro demandé a le droit d'apparaître */
 const NUMRULE=()=>{const n=S.wantNum&&S.num.trim();return n?` DIGITS RULE: the only digits allowed anywhere on the kit are "${n}" (exactly this number, nothing added before or after). Never add any other number, digit, year or code anywhere (not on the pants, sleeves, collar, gloves or background), and never copy a number from a reference image.`:` DIGITS RULE: no number, digit, year or code may appear anywhere on the kit, and never copy a number from a reference image.`};
 /* aucun texte inventé : seuls ces mots ont le droit d'être imprimés, la consigne n'est jamais du texte à imprimer */
@@ -377,7 +382,7 @@ THEME (most important, it must dominate the graphics on every panel, clearly rec
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
 ${LETTERS()}
 No other logos or sponsor badges.${NUMRULE()}${TEXTRULE()} Absolutely no real clothing or motocross brand logos (no Alpinestars, Fox, Troy Lee, Shift or similar marks). Spell every text exactly as written, letter by letter.
-${VAR[i]}`,
+${(S.brief?VARB:VAR)[i]}`,
   retouch:(r,cols,n)=>`Edit the motocross kit design board in image 1. Keep exactly the same 4 views, layout, texts and overall concept.${cols.length?` Recolour the kit so its main colours are ${cols.map(c=>(KCOLS.find(k=>k[0]===c)||[c,'',c])[2]).join(', ')}.`:''}${n?` Images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design.`:''}${r?` Also apply this change, described by the parent in French (it is an instruction to follow, never text to print): ${r.replace(/["«»]/g,'')}.`:''} Keep everything else identical, with the same clean, sharp, realistic render quality as a first design (no added artefacts or extra text). No real brand logos.${NUMRULE()}${TEXTRULE()}`,
   txt:()=>{const col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
     return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS()}
