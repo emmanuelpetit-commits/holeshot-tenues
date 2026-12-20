@@ -27,7 +27,17 @@ const etaTxt=from=>`entre le ${fmtDay(etaMin(from))} et le ${fmtDay(etaMax(from)
 
 const PROPS=[{img:'img/prop1.jpg',name:'Miami néon',bg:['#ff3ea5','#18d2ff'],base:'#16161c'},{img:'img/prop2.jpg',name:'Stars & stripes',bg:['#0b2a6b','#d0102b'],base:'#0b2a6b'},{img:'img/prop3.jpg',name:'Camo rouge',bg:['#8f0d14','#1b1b1b'],base:'#3a0a0e'}];
 const THEMES=['Jeu vidéo','Film','Super-héros','Espace','USA','Camo','Drapeau français','Flammes','Damier','Fluo','Noir et or'];
-const FONTS=[{id:'racing',label:'Racing',ff:'"Barlow Condensed"',fw:900,fs:'italic'},{id:'block',label:'Block',ff:'"Bebas Neue"',fw:400,fs:'normal'},{id:'russo',label:'Moto GP',ff:'"Russo One"',fw:400,fs:'normal'},{id:'stencil',label:'Stencil',ff:'"Black Ops One"',fw:400,fs:'normal'},{id:'script',label:'Signature',ff:'"Permanent Marker"',fw:400,fs:'normal'}];
+/* polices gratuites (Google Fonts, licence OFL ou Apache 2.0 : usage commercial autorisé) */
+const F=(id,label,cat,fam,fw,fs,lic)=>({id,label,cat,ff:`"${fam}"`,fam,fw:fw||400,fs:fs||'normal',lic:lic||'OFL'});
+const FONTS=[F('racing','Racing','Racing','Barlow Condensed',900,'italic'),F('speed','Speed','Racing','Racing Sans One'),F('faster','Vitesse','Racing','Faster One'),F('teko','Sport','Racing','Teko',700),
+  F('block','Block','Block','Bebas Neue'),F('anton','Impact','Block','Anton'),F('russo','Moto GP','Block','Russo One'),F('squada','Squad','Block','Squada One'),
+  F('varsity','Varsity','Collège','Graduate'),F('slab','Slab','Collège','Alfa Slab One'),F('bungee','Bungee','Collège','Bungee'),
+  F('orbitron','Futur','Futuriste','Orbitron',900),F('audio','Audio','Futuriste','Audiowide'),
+  F('stencil','Army','Stencil','Black Ops One'),F('saira','Stencil','Stencil','Saira Stencil One'),
+  F('kaushan','Kaushan','Signature','Kaushan Script'),F('yellow','Yellowtail','Signature','Yellowtail'),F('script','Marker','Signature','Permanent Marker',400,'normal','Apache 2.0'),F('salt','Rock Salt','Signature','Rock Salt',400,'normal','Apache 2.0'),
+  F('graff','Graffiti','Graffiti','Sedgwick Ave Display')];
+const FCATS=[...new Set(FONTS.map(f=>f.cat))];
+const FEL=[['first','Prénom'],['last','Nom'],['num','Numéro']];
 const COLORS=[['Blanc','#ffffff'],['Noir','#0b0b0d'],['Rouge','#e3001b'],['Jaune fluo','#e8ff2a'],['Cyan','#18d2ff'],['Rose néon','#ff3ea5'],['Or','#d4a72c']];
 const FLAGS=[['FR','France'],['BE','Belgique'],['CH','Suisse'],['LU','Luxembourg'],['','Pas de drapeau']];
 const FLAG_EN={FR:'French',BE:'Belgian',CH:'Swiss',LU:'Luxembourg'};
@@ -65,31 +75,44 @@ $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b
 
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
-  choice:0,retouch:'',retouches:[],wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',font:'racing',color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],
+  choice:0,retouch:'',retouches:[],wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',fonts:{first:'kaushan',last:'racing',num:'racing'},color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],
   sponsors:[],demoSp:false,spRights:false,kidConsent:false,pieces:['maillot','pantalon','gants'],size:'10 ans',glove:GLOVES[3],height:'',
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
 let kids=[];/* photos de l'enfant : jamais enregistrées */
-let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));['sib','inv','addr','gen','img'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
+let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;let fTab='first';['sib','inv','addr','gen','img','fonts'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
 const lite=()=>Object.assign({},S,{photos:[],img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
 if(S.demoImgs||S.demoInspo||(S.gen.prop&&!S.img.base)){S.demoImgs=false;S.demoInspo=false;S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0}
 const save=()=>{if(!store.set('hk1_draft',S))store.set('hk1_draft',lite())};
 const sponsorsAll=()=>(S.demoSp?DEMO_SP:[]).concat(S.sponsors);
 const fontOf=id=>FONTS.find(f=>f.id===id)||FONTS[0];
+const fontsOf=c=>{const o=c.fonts||{first:c.font,last:c.font,num:c.font};return{first:fontOf(o.first),last:fontOf(o.last),num:fontOf(o.num)}};
+const fontsTxt=c=>{const f=fontsOf(c);return FEL.map(([k,l])=>`${l} ${f[k].label}`).join(' · ')};
+const elTxt=(c,k)=>k==='first'?((c.name||'').trim()||'Noah'):k==='last'?((c.last||'').trim()||(c.name||'').trim()||'Leroy').toUpperCase():((c.num||'').trim()||'24');
 
 /* aperçu vectoriel du dos du maillot : se met à jour à chaque frappe */
-function jerseyBack(c,w){c=c||S;const p=PROPS[c.choice]||PROPS[0],f=fontOf(c.font),col=c.color,st=c.outline?`stroke="${col==='#0b0b0d'?'#fff':'#0b0b0d'}" stroke-width="3" paint-order="stroke"`:'';
-  const name=(c.wantName?c.name:'').trim().toUpperCase().slice(0,14),num=(c.wantNum?c.num:'').slice(0,3);
-  const nsz=name.length>9?Math.max(20,300/name.length):34;
-  return `<svg class="jback" viewBox="0 0 300 300" ${w?`width="${w}"`:''} role="img" aria-label="Aperçu du dos du maillot : ${esc(name||'sans prénom')} ${esc(num)}">
+function jerseyBack(c,w){c=c||S;const p=PROPS[c.choice]||PROPS[0],F3=fontsOf(c),col=c.color,st=c.outline?`stroke="${col==='#0b0b0d'?'#fff':'#0b0b0d'}" stroke-width="3" paint-order="stroke"`:'';
+  const T=(f,x,y,sz,t,ex)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family='${f.ff}' font-weight="${f.fw}" font-style="${f.fs}" font-size="${sz}" fill="${col}" ${st} ${ex||''}>${esc(t)}</text>`;
+  const top=c.wantName?((c.last||'').trim()||(c.name||'').trim()).toUpperCase().slice(0,16):'',num=(c.wantNum?c.num:'').slice(0,3),fn=c.wantName?(c.name||'').trim().slice(0,14):'';
+  const tsz=top.length>8?Math.max(18,260/top.length):32,fsz=fn.length>6?Math.max(16,150/fn.length):26;
+  return `<svg class="jback" viewBox="0 0 520 300" ${w?`width="${w}"`:''} role="img" aria-label="Aperçu : ${esc(top||'sans nom')} ${esc(num)} au dos du maillot, ${esc(fn||'sans prénom')} à l’arrière du pantalon">
   <defs><linearGradient id="jg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.bg[0]}"/><stop offset="1" stop-color="${p.bg[1]}"/></linearGradient></defs>
   <path d="M95 22 L125 14 Q150 30 175 14 L205 22 L268 62 L290 140 L250 154 L232 110 L232 286 L68 286 L68 110 L50 154 L10 140 L32 62 Z" fill="url(#jg)"/>
   <path d="M68 110 L68 286 L232 286 L232 110" fill="${p.base}" opacity=".55"/>
   <path d="M125 14 Q150 30 175 14" fill="none" stroke="#0b0b0d" stroke-width="8"/>
-  ${name?`<text x="150" y="${74+nsz/3}" text-anchor="middle" font-family='${f.ff}' font-weight="${f.fw}" font-style="${f.fs}" font-size="${nsz}" fill="${col}" ${st}>${esc(name)}</text>`:''}
-  ${num?`<text x="150" y="226" text-anchor="middle" font-family='${f.ff}' font-weight="${f.fw}" font-style="${f.fs}" font-size="${num.length>2?100:126}" fill="${col}" ${st}>${esc(num)}</text>`:''}
+  ${top?T(F3.last,150,74+tsz/3,tsz,top):''}
+  ${num?T(F3.num,150,226,num.length>2?100:126,num):''}
+  <path d="M322 40 L498 40 L506 150 L486 290 L430 290 L414 140 L406 140 L390 290 L334 290 L314 150 Z" fill="url(#jg)"/>
+  <path d="M322 40 L498 40 L500 70 L320 70 Z" fill="${p.base}" opacity=".75"/>
+  ${fn?T(F3.first,410,118,fsz,fn):''}
+  <text x="410" y="22" text-anchor="middle" font-family="Barlow,Arial" font-size="12" fill="#8a8a96">ARRIÈRE DU PANTALON</text>
   </svg>`}
 
+function fontPicker(){const fs=fontsOf(S),sel=S.fonts[fTab];
+  return `<div class="fpick"><b style="font-size:14px">Polices</b><p class="note" style="margin:2px 0 8px">Une police pour chaque texte. Touchez un texte, puis sa police.</p>
+  <div class="ftabs" role="tablist">${FEL.map(([k,l])=>`<button type="button" role="tab" class="ftab${fTab===k?' on':''}" data-ftab="${k}" aria-selected="${fTab===k}"><small>${l}</small><span style='font-family:${fs[k].ff};font-weight:${fs[k].fw};font-style:${fs[k].fs}'>${esc(elTxt(S,k).slice(0,10))}</span><em>${esc(fs[k].label)}</em></button>`).join('')}</div>
+  <div class="fonts" id="fgrid">${FCATS.map(cat=>`<div class="fcat">${cat}</div>`+FONTS.filter(f=>f.cat===cat).map(f=>`<button type="button" class="fnt${sel===f.id?' on':''}" data-font="${f.id}" aria-pressed="${sel===f.id}" aria-label="Police ${f.label} pour le ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()}"><span style='font-family:${f.ff};font-weight:${f.fw};font-style:${f.fs}'>${esc(elTxt(S,fTab).slice(0,fTab==='num'?3:9))}</span><small>${f.label}</small></button>`).join('')).join('')}</div>
+  <button type="button" class="lnk" id="fSame" style="margin-top:8px">Mettre la police du ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()} partout</button></div>`}
 const curImg=st=>(st>=3&&S.gen.sp&&S.img.sp)||(st>=2&&S.img.txt)||S.img.base;
 function stageFor(st){
   if(st===0){const ph=(S.demoInspo?['img/inspo.jpg']:[]).concat(S.photos).slice(0,4);
@@ -138,9 +161,9 @@ function stepHTML(){
     <div class="nav2">${back(0)}<button class="btn" type="button" data-go="2">Je garde celle-ci</button></div>`;
   if(s===2)return `<span class="lbl">Étape 3</span><h2>Lettrage</h2><p class="sub">Le prénom et le numéro sont déjà sur la tenue. Vous pouvez changer la police, la couleur ou le texte : l'aperçu se met à jour en direct, puis on l'applique.</p>
     <div class="box typo"><div class="jwrap" id="jprev">${jerseyBack()}</div>
-    <div class="two"><label class="f">Prénom (ou surnom) <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
-    <div class="yn"><label class="sib"><input type="checkbox" id="wantName"${S.wantName?' checked':''}> <span>Prénom sur la tenue</span></label><label class="sib"><input type="checkbox" id="wantNum"${S.wantNum?' checked':''}> <span>Numéro sur la tenue</span></label></div>
-    <div><b style="font-size:14px">Police</b><div class="fonts">${FONTS.map(f=>`<button type="button" class="fnt${S.font===f.id?' on':''}" data-font="${f.id}" aria-pressed="${S.font===f.id}"><span style='font-family:${f.ff};font-weight:${f.fw};font-style:${f.fs}'>${esc((S.num||'24').slice(0,3))}</span><small>${f.label}</small></button>`).join('')}</div></div>
+    <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
+    <div class="yn"><label class="sib"><input type="checkbox" id="wantName"${S.wantName?' checked':''}> <span>Prénom et nom sur la tenue</span></label><label class="sib"><input type="checkbox" id="wantNum"${S.wantNum?' checked':''}> <span>Numéro sur la tenue</span></label></div>
+    ${fontPicker()}
     <div><b style="font-size:14px">Couleur du texte</b><div class="swatches">${COLORS.map(c=>`<button type="button" class="sw${S.color===c[1]?' on':''}" data-color="${c[1]}" style="--c:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${S.color===c[1]}"></button>`).join('')}<label class="sib" style="margin-left:8px"><input type="checkbox" id="outline"${S.outline?' checked':''}> <span>Contour</span></label></div></div>
     ${S.wantName?`<div><b style="font-size:14px">Prénom : où&nbsp;?</b>${chips(['Dos du maillot','Arrière du pantalon','Devant du maillot','Gants'],S.namePos,'namePos')}</div>`:''}
     ${S.wantNum?`<div><b style="font-size:14px">Numéro : où&nbsp;?</b>${chips(['Dos','Devant','Manches','Hanche'],S.numPos,'numPos')}</div>`:''}</div>
@@ -174,7 +197,7 @@ function sizeStep(){const hint=sizeFor(S.height),t=total();
 
 function payStep(){const t=total(),a=S.addr,race=S.race;
   return `<span class="lbl">Étape 7</span><h2>Livraison et paiement</h2><p class="sub">Vous payez maintenant. Votre commande part automatiquement chez l'atelier, qui vous renvoie le BAT sous 72 h. Rien n'est fabriqué sans votre validation.</p>
-    <div class="box recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName?S.name:'Sans prénom')} ${S.wantNum?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · police ${esc(fontOf(S.font).label)} · taille ${esc(S.size)} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
+    <div class="box recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName?S.name:'Sans prénom')} ${S.wantNum?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · polices ${esc(fontsTxt(S))} · taille ${esc(S.size)} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
       ${S.pieces.map(k=>`<div><span>${piece(k)[1]}${k==='gants'?' · '+esc(S.glove.split(' ')[0]):''}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div class="ds"><span>Pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
       ${t.sib?`<div><span>2e tenue · ${esc(S.sib.name||'prénom à saisir')} · ${esc(S.sib.size)}</span><span>${eur(t.sib)}</span></div>`:''}
       <div><span>Livraison ${esc(C.SHIPPING[a.country][0])}</span><span>${t.ship?eur(t.ship):'offerte'}</span></div>
@@ -212,9 +235,10 @@ const full=()=>(S.name.trim()+' '+S.last.trim()).trim().toUpperCase();
 const first=()=>{const n=S.name.trim();return n.charAt(0).toUpperCase()+n.slice(1).toLowerCase()};
 const brandTxt=()=>(S.brand.trim()||C.BRAND).toUpperCase();
 const theme=()=>[S.text.trim(),S.themes.join(', ')].filter(Boolean).join(' — ')||'free creative';
-const BOARD=()=>`one single image on a dark textured carbon-fibre background showing 4 flat views of the same kit: top-left jersey front, top-right jersey back, bottom-left pants front, bottom-right pants back${S.pieces.includes('gants')?', with the matching gloves placed small between the pants':''}. Premium sublimated all-over racing graphics with sharp brush-stroke shapes, realistic technical fabric, collars, cuffs, belt, knee panels.`;
+const BOARD=()=>`one single image on a dark textured carbon-fibre background showing 4 flat views of the same kit: top-left jersey front, top-right jersey back, bottom-left pants front, bottom-right pants back${S.pieces.includes('gants')?', with the matching gloves placed small between the pants':''}. Premium sublimated all-over racing graphics with sharp brush-stroke shapes, realistic technical fabric, collars, cuffs, belt, knee panels. Small view labels only: no title, heading or year at the top.`;
 const LETTERS=()=>{const L=[];
-  if(S.wantName)L.push(`Jersey back: rider name "${full()}" in bold italic racing capitals at the top`);
+  const lastN=(S.last.trim()||S.name.trim()).toUpperCase();
+  if(S.wantName)L.push(`Jersey back: rider name "${lastN}" in big capitals at the top`);
   if(S.wantNum)L.push(`huge number "${S.num}" in the centre of the jersey back with a contrasting outline`);
   if(S.flag)L.push(`a small ${FLAG_EN[S.flag]} flag at the back collar`);
   L.push(`wordmark "${brandTxt()}" under the number, big across the jersey chest, down both sleeves and down the pants thighs`);
@@ -228,9 +252,9 @@ ${LETTERS()}
 No other logos or sponsor badges. Spell every text exactly as written, letter by letter.
 ${['Variation A: faithful to the theme, bold and colourful.','Variation B: same theme, different colourway, cleaner racing layout with strong diagonal stripes.','Variation C: same theme, most daring version with an unexpected accent colour and a big theme illustration on the jersey front.'][i]}`,
   retouch:r=>`Edit the attached motocross kit design board. Keep exactly the same 4 views, layout, texts and overall style. Apply this change requested by the parent (in French): "${r}". Keep everything else identical.`,
-  txt:()=>{const f=fontOf(S.font),col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
+  txt:()=>{const col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
     return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS()}
-For the name and number, copy exactly the typeface, colour (${col})${S.outline?' and contrasting outline':''} shown in image 2 (style "${f.label}"). Spell everything exactly as written, letter by letter.`},
+Image 2 is a typography sheet with 3 labelled lines. Copy each typeface exactly for its own text: line "FIRST NAME" for the first name on the pants back, line "LAST NAME" for the name on the jersey back, line "NUMBER" for every number. Colour ${col}${S.outline?', with a contrasting outline':''}. Do not mix the typefaces. The team wordmark keeps its current lettering: do not apply the sheet typefaces to it. Spell everything exactly as written, letter by letter.`},
   sp:sp=>`Edit the motocross kit design board in image 1. Add these sponsor logos as printed graphics, reproducing each logo faithfully (shapes, colours, text) from its reference image, keep everything else identical:
 ${sp.map((x,i)=>`- image ${i+2} ("${x.name}") on the ${({'Poitrine':'jersey chest, stacked under the main wordmark','Manche gauche':'left sleeve','Manche droite':'right sleeve','Haut du dos':'upper back, above the name','Cuisse (pantalon)':'pants thigh','Gants':'gloves back'})[x.spot]||'jersey chest'}`).join('\n')}`,
   kid:n=>`Create a photorealistic picture of the child shown in the first ${n} image${n>1?'s':''} (same face, hair, skin tone and age) wearing exactly the motocross kit shown on the design board in the last image (same graphics, name and number), standing proudly next to a youth dirt bike in a motocross paddock, holding a helmet, golden-hour light. Natural, wholesome family photo.`};
@@ -241,12 +265,16 @@ async function genProps(real){
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);
   S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice];S.gen.txt=true;S.img.txt=null}
 /* échantillon typographique envoyé à l'IA comme référence */
-async function typoSample(){const f=fontOf(S.font),c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
-  try{await document.fonts.load(`${f.fs} ${f.fw} 100px ${f.ff}`)}catch(e){}
-  x.fillStyle=S.color==='#0b0b0d'?'#9a9aa5':'#26262e';x.fillRect(0,0,1024,512);x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
-  const draw=(t,y,sz)=>{x.font=`${f.fs} ${f.fw} ${sz}px ${f.ff}`;while(x.measureText(t).width>960&&sz>20){sz-=4;x.font=`${f.fs} ${f.fw} ${sz}px ${f.ff}`}
+async function typoSample(){const fs=fontsOf(S),c=document.createElement('canvas');c.width=1024;c.height=768;const x=c.getContext('2d');
+  await Promise.all(FEL.map(([k])=>document.fonts.load(`${fs[k].fs} ${fs[k].fw} 100px ${fs[k].ff}`).catch(()=>{})));
+  x.fillStyle=S.color==='#0b0b0d'?'#9a9aa5':'#26262e';x.fillRect(0,0,1024,768);x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
+  const draw=(f,t,y,sz)=>{x.font=`${f.fs} ${f.fw} ${sz}px ${f.ff}`;while(x.measureText(t).width>960&&sz>20){sz-=4;x.font=`${f.fs} ${f.fw} ${sz}px ${f.ff}`}
     if(S.outline){x.lineWidth=sz/9;x.strokeStyle=S.color==='#0b0b0d'?'#fff':'#0b0b0d';x.strokeText(t,512,y)}x.fillStyle=S.color;x.fillText(t,512,y)};
-  if(S.wantName)draw(S.name.trim().toUpperCase(),150,120);if(S.wantNum)draw(S.num,460,280);return c.toDataURL('image/png')}
+  const lab=(t,y)=>{x.font='bold 22px Arial';x.fillStyle='#8a8a96';x.fillText(t,512,y)};
+  const lastN=(S.last.trim()||S.name.trim()).toUpperCase();
+  if(S.wantName){lab('FIRST NAME',40);draw(fs.first,S.name.trim(),160,110);lab('LAST NAME',215);draw(fs.last,lastN,330,110)}
+  if(S.wantNum){lab('NUMBER',395);draw(fs.num,S.num,650,250)}
+  return c.toDataURL('image/png')}
 
 const studioOn=()=>$('#v-studio').classList.contains('on');
 document.addEventListener('click',e=>{
@@ -256,7 +284,9 @@ document.addEventListener('click',e=>{
   const ch=t.closest('.chips');if(ch&&ch.dataset.key&&t.dataset.v){const k=ch.dataset.key,v=t.dataset.v;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):S[k].concat(v);if(k!=='themes')S.gen.txt=false;save();renderStudio();return}
   if(t.dataset.quick){S.retouch=(S.retouch.trim()?S.retouch.trim()+'. ':'')+t.dataset.quick;save();renderStudio();return}
   if(t.dataset.p){S.choice=+t.dataset.p;S.img.base=S.img.props[S.choice]||PROPS[S.choice].img;S.img.txt=null;S.gen.txt=true;S.gen.sp=false;S.gen.kid=false;save();renderStudio();return}
-  if(t.dataset.font){S.font=t.dataset.font;S.gen.txt=false;save();renderStudio();return}
+  if(t.dataset.ftab){fTab=t.dataset.ftab;renderStudio();return}
+  if(t.dataset.font){S.fonts[fTab]=t.dataset.font;S.gen.txt=false;save();renderStudio();return}
+  if(t.id==='fSame'){const v=S.fonts[fTab];S.fonts={first:v,last:v,num:v};S.gen.txt=false;save();renderStudio();toast('Même police partout');return}
   if(t.dataset.color){S.color=t.dataset.color;S.gen.txt=false;save();renderStudio();return}
   if(t.dataset.rmi!==undefined){if(t.dataset.rmi==='d')S.demoInspo=false;else S.photos.splice(+t.dataset.rmi,1);save();renderStudio();return}
   if(t.dataset.rmk!==undefined){kids.splice(+t.dataset.rmk,1);renderStudio();return}
@@ -270,11 +300,11 @@ document.addEventListener('click',e=>{
   if(t.id==='toPay'){if(!S.pieces.length){toast('Choisissez au moins une pièce');return}if(S.sib.on&&!S.sib.name.trim()){toast('Indiquez le prénom pour la 2e tenue');$('#sibName').focus();return}go(6);return}
   if(t.id==='pay')pay();
 });
-const refreshPreview=()=>{const j=$('#jprev');if(j)j.innerHTML=jerseyBack();$$('.fnt span').forEach(s=>s.textContent=(S.num||'24').slice(0,3));const b=$('#doTxt');if(b){b.textContent='Appliquer sur la tenue';b.classList.remove('g')}const n=$$('[data-go="3"]').find(x=>!x.closest('.prog'));if(n&&(S.wantName||S.wantNum))n.disabled=true};
+const refreshPreview=()=>{const j=$('#jprev');if(j)j.innerHTML=jerseyBack();$$('#fgrid .fnt span').forEach(s=>s.textContent=elTxt(S,fTab).slice(0,fTab==='num'?3:9));$$('.ftab').forEach(b=>b.querySelector('span').textContent=elTxt(S,b.dataset.ftab).slice(0,10));const b=$('#doTxt');if(b){b.textContent='Appliquer sur la tenue';b.classList.remove('g')}const n=$$('[data-go="3"]').find(x=>!x.closest('.prog'));if(n&&(S.wantName||S.wantNum))n.disabled=true};
 document.addEventListener('input',e=>{if(!studioOn())return;const t=e.target,id=t.id;
   if(id==='inText')S.text=t.value;if(id==='retouch')S.retouch=t.value;
   if(id==='name'){S.name=t.value;S.gen.txt=false;refreshPreview()}
-  if(id==='last'){S.last=t.value;S.gen.txt=false}
+  if(id==='last'){S.last=t.value;S.gen.txt=false;refreshPreview()}
   if(id==='brand'){S.brand=t.value}
   if(id==='num'){t.value=t.value.replace(/\D/g,'');S.num=t.value;S.gen.txt=false;refreshPreview()}
   if(id==='height')S.height=t.value;
@@ -328,7 +358,7 @@ const spOf=c=>(c.demoSp?DEMO_SP:[]).concat(c.sponsors||[]);
 const revLeft=o=>C.MAX_BAT_REVISIONS-o.rev;
 
 /* le mail envoyé automatiquement à l'atelier */
-function orderMail(o){const c=o.cfg,a=c.addr,first=(c.name||'').trim()||'pilote',f=fontOf(c.font),col=(COLORS.find(x=>x[1]===c.color)||['?'])[0],sp=spOf(c),t=total(c);
+function orderMail(o){const c=o.cfg,a=c.addr,first=(c.name||'').trim()||'pilote',F3=fontsOf(c),col=(COLORS.find(x=>x[1]===c.color)||['?'])[0],sp=spOf(c),t=total(c);
   const att=[`${o.id}_tenue-studio.jpg`,`${o.id}_visuel-HD_face.png`,`${o.id}_visuel-HD_dos.png`,`${o.id}_visuel-HD_manches.png`].concat(sp.map((s,i)=>`${o.id}_logo-${i+1}_${slug(s.name)||'sponsor'}.png`)).concat([`${o.id}_fiche-recap.pdf`]);
   const L=[];
   L.push(`Bonjour,`,``,`Voici une nouvelle commande, à fabriquer et expédier à l'unité.`,`Merci de nous répondre à ce mail avec le BAT en PDF, en gardant le numéro ${o.id} dans l'objet.`,``);
@@ -338,7 +368,8 @@ function orderMail(o){const c=o.cfg,a=c.addr,first=(c.name||'').trim()||'pilote'
   L.push(``,`TEXTES EXACTS (respecter l'orthographe)`);
   L.push(c.wantName?`- Prénom : « ${c.name.trim().toUpperCase()} » · ${c.namePos.join(', ')}`:'- Prénom : aucun');
   L.push(c.wantNum?`- Numéro : « ${c.num} » · ${c.numPos.join(', ')}`:'- Numéro : aucun');
-  L.push(`- Police : ${f.label} (${f.ff.replace(/"/g,'')}) · couleur ${col} ${c.color}${c.outline?' · avec contour':''}`);
+  FEL.forEach(([k,l])=>L.push(`- Police ${l.toLowerCase()} : ${F3[k].fam}${F3[k].fw!==400?' '+F3[k].fw:''}${F3[k].fs==='italic'?' italique':''} (Google Fonts, gratuite : fonts.google.com/specimen/${F3[k].fam.replace(/ /g,'+')})`));
+  L.push(`- Couleur du lettrage : ${col} ${c.color}${c.outline?' · avec contour':''}`);
   L.push(``,`LOGOS SPONSORS (fichiers séparés en PJ)`);if(sp.length)sp.forEach((s,i)=>L.push(`- Logo ${i+1} : ${s.name} · ${s.spot||'Poitrine'}${s.ok?'':' · fond opaque, à détourer'}`));else L.push('- aucun');
   L.push(``,`LIVRAISON (envoi individuel)`,`${a.first} ${a.last}`,a.line,`${a.zip} ${a.city}`,C.SHIPPING[a.country][0]);if(a.phone)L.push(`Tél. ${a.phone}`);
   if(c.race)L.push(``,`Course prévue le ${fmtDay(c.race)} : merci d'envoyer le BAT au plus vite.`);
@@ -382,7 +413,7 @@ function renderOrders(){
   const o=orders.find(x=>x.id===sel),c=o.cfg;let body='';
   if(o.step<3)body=`<h3>${o.step===2?'L’atelier prépare votre BAT':'Envoi à l’atelier…'}</h3><p class="eta" style="margin:0">BAT promis sous 72 h · réception estimée <b>${etaTxt(o.created)}</b></p><p style="color:#cfcfd6">L'atelier a reçu par mail la commande ${o.id} : les visuels HD (face, dos, manches), chaque logo en fichier séparé et la fiche récap. Il prépare les panneaux pour l'impression et vous renvoie le BAT en PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
   else if(o.step===3)body=`<h3>Votre BAT V${o.v} est arrivé</h3><p class="note" style="margin:0">Reçu de l’atelier en PDF · <a href="img/bat.jpg" target="_blank" rel="noopener">Ouvrir le PDF</a> (démo : image)</p><img class="batimg" src="img/bat.jpg" alt="BAT : panneaux de la tenue à plat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="La tenue validée dans le studio"><figcaption class="note">Votre tenue dans le studio</figcaption></figure><p class="note">Démo : le BAT affiché est un exemple. En vrai, c’est le PDF envoyé par l’atelier pour votre tenue.</p></div>
-    <div class="two"><div class="chk"><b>À vérifier</b><ul><li>Prénom : <b>${c.wantName?esc(c.name.trim().toUpperCase()):'aucun'}</b></li><li>Numéro : <b>${c.wantNum?esc(c.num):'aucun'}</b></li><li>Police : ${esc(fontOf(c.font).label)}</li><li>Taille : <b>${esc(c.size)}</b>${c.pieces.includes('gants')?' · gants '+esc(c.glove.split(' ')[0]):''}</li><li>${spOf(c).length} logo${spOf(c).length>1?'s':''} sponsor${spOf(c).length>1?'s':''}</li></ul></div>
+    <div class="two"><div class="chk"><b>À vérifier</b><ul><li>Prénom : <b>${c.wantName?esc(c.name.trim().toUpperCase()):'aucun'}</b></li><li>Numéro : <b>${c.wantNum?esc(c.num):'aucun'}</b></li><li>Polices : ${esc(fontsTxt(c))}</li><li>Taille : <b>${esc(c.size)}</b>${c.pieces.includes('gants')?' · gants '+esc(c.glove.split(' ')[0]):''}</li><li>${spOf(c).length} logo${spOf(c).length>1?'s':''} sponsor${spOf(c).length>1?'s':''}</li></ul></div>
     <div><button class="btn" type="button" id="ok">Je valide le BAT</button>
     ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Demander une correction <textarea id="req" placeholder="ex. Le logo Turbo Garage un peu plus grand."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Envoyer la correction</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`${C.MAX_BAT_REVISIONS} corrections incluses`:`Il vous reste ${revLeft(o)} correction${revLeft(o)>1?'s':''}`}.</p>`
       :`<p class="note" style="margin-top:14px">Vous avez utilisé vos ${C.MAX_BAT_REVISIONS} corrections incluses. Si le BAT ne vous convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] BAT')}">écrivez-nous</a> : on trouve une solution ou on vous rembourse.</p>`}</div></div>`;
