@@ -1,4 +1,4 @@
-# Holeshot : tenues motocross 100 % sur mesure (V1 démo)
+# MAAXRACING.COM : tenues motocross 100 % sur mesure (V1 démo)
 
 Site de démonstration d'une marque de tenues motocross personnalisées pour enfants (4-16 ans).
 V1 volontairement centrée sur **une seule chose : la tenue**, de l'idée jusqu'au colis.

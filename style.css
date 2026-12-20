@@ -27,13 +27,14 @@ button{cursor:pointer}
 header{position:sticky;top:0;z-index:40;background:rgba(9,9,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none}
+.logo img{display:block;height:46px;width:auto;max-width:none}
 .logo b{font:italic 900 30px/1 "Barlow Condensed";letter-spacing:.02em}
 .logo span{background:var(--r);font:italic 800 12px/1 "Barlow Condensed";padding:4px 6px 3px;letter-spacing:.08em}
 nav{display:flex;gap:2px;margin-left:auto;align-items:center}
 nav a{text-decoration:none;padding:10px 12px;font:italic 800 17px "Barlow Condensed";text-transform:uppercase;letter-spacing:.04em;color:#d6d6dc;white-space:nowrap}
 nav a:hover,nav a.on{color:#fff;box-shadow:inset 0 -3px 0 var(--r)}
 #loginBtn{margin-left:6px}
-@media(max-width:760px){nav a.hm{display:none}nav a{padding:10px 7px;font-size:16px}.logo b{font-size:25px}.logo span{display:none}#loginBtn{padding:6px 12px;font-size:16px;min-height:40px}#loginBtn:after{content:none}}
+@media(max-width:760px){nav a.hm{display:none}nav a{padding:10px 7px;font-size:16px}.logo b{font-size:25px}.logo img{height:40px}.logo span{display:none}#loginBtn{padding:6px 12px;font-size:16px;min-height:40px}#loginBtn:after{content:none}}
 
 .view{display:none}.view.on{display:block}
 
