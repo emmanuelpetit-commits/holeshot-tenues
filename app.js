@@ -354,7 +354,7 @@ const first=()=>{const n=S.name.trim();return n.charAt(0).toUpperCase()+n.slice(
 const brandTxt=()=>(S.brand.trim()||C.BRAND).toUpperCase();
 const theme=()=>[S.text.trim(),S.themes.join(', ')].filter(Boolean).join(' — ')||'free creative';
 const BOARD=()=>`one single image on a dark textured carbon-fibre background showing 4 flat views of the same kit: top-left jersey front, top-right jersey back, bottom-left pants front, bottom-right pants back${S.pieces.includes('gants')?', with the matching gloves placed small between the pants':''}. Premium sublimated all-over racing graphics with sharp brush-stroke shapes, realistic technical fabric, collars, cuffs, belt, knee panels. Small view labels only: no title, heading or year at the top.`;
-const LETTERS=()=>{const L=[];
+const LETTERS=(tx)=>{const L=[];
   const lastN=(S.last.trim()||S.name.trim()).toUpperCase();
   const hasN=S.wantName&&S.name.trim(),hasNum=S.wantNum&&S.num.trim(),NP=S.namePos||[],UP=S.numPos||[];
   if(hasN&&NP.includes('Dos du maillot'))L.push(`Jersey back: rider name "${lastN}" in big capitals at the top`);
@@ -364,7 +364,7 @@ const LETTERS=()=>{const L=[];
   if(hasNum&&UP.includes('Hanche'))L.push(`the same number "${S.num}" small on the pants hip`);
   if(S.flag)L.push(`a small ${FLAG_EN[S.flag]} flag at the back collar`);
   L.push(`wordmark "${brandTxt()}" under the number, big across the jersey chest, down both sleeves and down the pants thighs`);
-  if(hasN&&NP.includes('Arrière du pantalon'))L.push(`the first name "${first()}" in large script lettering on the pants back yoke`);
+  if(hasN&&NP.includes('Arrière du pantalon'))L.push(`the first name "${first()}" ${tx?' in large lettering, in the FIRST NAME typeface of the sheet (not the old script)':' in large script lettering'} on the pants back yoke`);
   if(hasN&&NP.includes('Devant du maillot'))L.push(`the first name "${first()}" on the jersey front chest`);
   if(hasN&&NP.includes('Gants'))L.push(`the first name "${first()}" small on the glove cuffs`);
   return L.join('; ')+'.'};
@@ -395,7 +395,7 @@ No other logos or sponsor badges.${NUMRULE()}${TEXTRULE()} Absolutely no real cl
 ${(S.brief?VARB:VAR)[i]}`,
   retouch:(r,cols,n)=>`Edit the motocross kit design board in image 1. Keep exactly the same 4 views, layout, texts and overall concept.${cols.length?` Recolour the kit so its main colours are ${cols.map(c=>(KCOLS.find(k=>k[0]===c)||[c,'',c])[2]).join(', ')}.`:''}${n?` Images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design.`:''}${r?` Also apply this change, described by the parent in French (it is an instruction to follow, never text to print): ${r.replace(/["«»]/g,'')}.`:''} Keep everything else identical, with the same clean, sharp, realistic render quality as a first design (no added artefacts or extra text). No real brand logos.${NUMRULE()}${TEXTRULE()}`,
   txt:()=>{const col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
-    return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS()}
+    return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS(1)} Each of these texts appears only at the places listed, once per place.
 Image 2 is a typography sheet with 3 labelled lines. ${sameFont()?'All 3 lines use ONE single typeface: use exactly this typeface for every name and every number on the kit, identical on the front and on the back.':'Copy each typeface exactly for its own text: line "FIRST NAME" for every first name, line "LAST NAME" for the name on the jersey back, line "NUMBER" for every number. Do not mix the typefaces.'} Every occurrence of the same text must look identical wherever it appears (front, back, sleeves, hip, gloves): same typeface, same style, same colour. Redraw any old lettering of the name or number in this typeface and remove it from places not listed above. Colour ${col}${S.outline?', with a contrasting outline':''}. The team wordmark keeps its current lettering: do not apply the sheet typefaces to it. Spell everything exactly as written, letter by letter.${NUMRULE()}${TEXTRULE()}`},
   sp:sp=>`Edit the motocross kit design board in image 1. Add these sponsor logos as printed graphics, reproducing each logo faithfully (shapes, colours, text) from its reference image, keep everything else identical:
 ${sp.map((x,i)=>`- image ${i+2} ("${x.name}") on the ${({'Poitrine':'jersey chest, stacked under the main wordmark','Manche gauche':'left sleeve','Manche droite':'right sleeve','Haut du dos':'upper back, above the name','Cuisse (pantalon)':'pants thigh','Gants':'gloves back'})[x.spot]||'jersey chest'}`).join('\n')}${NUMRULE()}${TEXTRULE()}`,
