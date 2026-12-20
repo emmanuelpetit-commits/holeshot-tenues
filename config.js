@@ -30,7 +30,7 @@ window.HK_CONFIG = {
      AI_PROXY_URL : URL du Cloudflare Worker (voir worker/README.md) qui garde
      la clé Google côté serveur. Vide = clé saisie dans « Réglages IA » sur
      l'appareil, ou à défaut visuels de démonstration pré-générés. */
-  AI_PROXY_URL: '',
+  AI_PROXY_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev',
   AI_MODELS: ['gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
 
   SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] }
