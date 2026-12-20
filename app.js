@@ -73,22 +73,22 @@ const DEMO_SP=[
   {name:'Ridge Racing',ok:true,spot:'Cuisse (pantalon)',src:svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90"><path d="M60 6h80l10 10v34c0 20-30 34-50 38-20-4-50-18-50-38V16z" fill="#1b1b1b" stroke="#2bd36b" stroke-width="6"/><text x="100" y="48" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff" text-anchor="middle">RIDGE</text><text x="100" y="66" font-family="Arial" font-weight="700" font-size="12" fill="#2bd36b" text-anchor="middle">RACING</text></svg>')}];
 
 /* ---------- accueil ---------- */
-const CHAIN=[['img/inspo.jpg','Votre inspiration','Une capture de jeu, une photo, quelques mots : « Miami, néon, palmiers ».',''],
-  ['img/exemple-star-wars.jpg','La planche','Thème « Star Wars », son nom, son numéro : maillot et pantalon, face et dos.',''],
+const CHAIN=[['img/inspo.jpg','Ton inspiration','Une capture de jeu, une photo, quelques mots : « Miami, néon, palmiers ».',''],
+  ['img/exemple-star-wars.jpg','La planche','Thème « Star Wars », ton nom, ton numéro : maillot et pantalon, face et dos.',''],
   ['img/name.jpg','+ Prénom','« Noah Leroy » en grand dans le dos, dans la police choisie.',''],
   ['img/number.jpg','+ Numéro','Le 24, comme sur la plaque.',''],
   ['img/final.jpg','+ Sponsors','Les logos du club, posés au propre.',''],
-  ['img/kid.jpg','Projection','Votre pilote, déjà dans sa tenue (option).',''],
-  ['img/bat.jpg','Le BAT atelier','Les panneaux à plat, prêts à imprimer. Vous validez.','wide'],
+  ['img/kid.jpg','Projection','Ton pilote, déjà dans ta tenue (option).',''],
+  ['img/bat.jpg','Le BAT atelier','Les panneaux à plat, prêts à imprimer. Tu valides.','wide'],
   ['img/hero.jpg','Sur la piste','Et le pilote roule comme un pro.','']];
 $('#chain').innerHTML=CHAIN.map((c,i)=>`<figure class="${c[3]}"><span class="n">${String(i+1).padStart(2,'0')}</span><img src="${c[0]}" alt="${esc(c[1])}" loading="lazy"><figcaption><b>${c[1]}</b><span>${c[2]}</span></figcaption></figure>`).join('');
 const sc=d=>{const el=$('#chain');el.scrollBy({left:d*(el.firstElementChild.offsetWidth+18),behavior:'smooth'})};
 $('#cPrev').addEventListener('click',()=>sc(-1));$('#cNext').addEventListener('click',()=>sc(1));
-const STEPS=[['Inspirations','Photos, captures de jeu, thèmes : dites-nous ce qui lui plaît.','Vous'],
-  ['3 propositions','3 tenues complètes dessinées pour lui. Choisissez, retouchez autant que vous voulez.','Studio'],
-  ['Prénom, numéro, police','Aperçu en direct, 5 polices, 7 couleurs. Puis les logos de ses sponsors.','Vous + studio'],
-  ['Tailles et paiement','Taille conseillée d’après sa taille en cm. Date de réception affichée avant de payer.','Vous'],
-  ['BAT sous 72 h','L’atelier reçoit tout automatiquement et vous renvoie le BAT. Vous validez, ou 2 corrections incluses.','Atelier + vous'],
+const STEPS=[['Inspirations','Photos, captures de jeu, thèmes : dis-nous ce qui te plaît.','Toi'],
+  ['3 propositions','3 tenues complètes dessinées pour toi. Tu choisis, tu retouches autant que tu veux.','Studio'],
+  ['Prénom, numéro, police','Aperçu en direct, 20 polices, 7 couleurs. Puis les logos de tes sponsors.','Toi + studio'],
+  ['Tailles et paiement','Taille conseillée d’après la taille en cm. Date de réception affichée avant de payer.','Toi'],
+  ['BAT sous 72 h','L’atelier reçoit tout automatiquement et te renvoie le BAT. Tu valides, ou 2 corrections incluses.','Atelier + toi'],
   ['Fabrication et livraison',`Fabrication ${D.fabMin} à ${D.fabMax} jours, livraison ${D.shipMin} à ${D.shipMax} jours, suivi à chaque étape.`,'Atelier']];
 $('#steps').innerHTML=STEPS.map((s,i)=>`<div class="step"><i>${String(i+1).padStart(2,'0')}</i><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></div>`).join('');
 $$('.pxPack').forEach(e=>e.textContent=eur(Math.round(packFull*(1-C.PACK_DISCOUNT))));
@@ -130,26 +130,26 @@ function jerseyBack(c,w){c=c||S;const p=PROPS[c.choice]||PROPS[0],F3=fontsOf(c),
   </svg>`}
 
 function fontPicker(){const fs=fontsOf(S),sel=S.fonts[fTab];
-  return `<div class="fpick"><b style="font-size:14px">Polices</b><p class="note" style="margin:2px 0 8px">Une police pour chaque texte. Touchez un texte, puis sa police.</p>
+  return `<div class="fpick"><b style="font-size:14px">Polices</b><p class="note" style="margin:2px 0 8px">Une police pour chaque texte. Touche un texte, puis sa police.</p>
   <div class="ftabs" role="tablist">${FEL.map(([k,l])=>`<button type="button" role="tab" class="ftab${fTab===k?' on':''}" data-ftab="${k}" aria-selected="${fTab===k}"><small>${l}</small><span style='font-family:${fs[k].ff};font-weight:${fs[k].fw};font-style:${fs[k].fs}'>${esc(elTxt(S,k).slice(0,10))}</span><em>${esc(fs[k].label)}</em></button>`).join('')}</div>
   <div class="fonts" id="fgrid">${FCATS.map(cat=>`<div class="fcat">${cat}</div>`+FONTS.filter(f=>f.cat===cat).map(f=>`<button type="button" class="fnt${sel===f.id?' on':''}" data-font="${f.id}" aria-pressed="${sel===f.id}" aria-label="Police ${f.label} pour le ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()}"><span style='font-family:${f.ff};font-weight:${f.fw};font-style:${f.fs}'>${esc(elTxt(S,fTab).slice(0,fTab==='num'?3:9))}</span><small>${f.label}</small></button>`).join('')).join('')}</div>
   <button type="button" class="lnk" id="fSame" style="margin-top:8px">Mettre la police du ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()} partout</button></div>`}
 const curImg=st=>(st>=3&&S.gen.sp&&S.img.sp)||(st>=2&&S.img.txt)||S.img.base;
 function stageFor(st){
   if(st===0){const ph=(S.demoInspo?['img/inspo.jpg']:[]).concat(S.photos).slice(0,4);
-    const add=(big)=>`<label class="drop stadd${big?' big':''}" data-kind="in"><span class="plus">+</span><b>${big?'Ajouter une inspiration':'Ajouter'}</b>${big?'<small>Capture de jeu vidéo, pilote préféré, dessin… Touchez ou déposez.</small>':''}<input type="file" id="inFile2" accept="image/*" multiple></label>`;
-    return ph.length?{html:`<div class="col">${ph.map(p=>`<img src="${p}" alt="Inspiration">`).join('')}${ph.length<4?add(false):''}</div>`,cap:'Vos inspirations',badge:ph.length+' image'+(ph.length>1?'s':'')}
-      :{html:add(true),cap:'Vos inspirations',badge:'0 image',short:true}}
-  if(st===1&&S.gen.prop){const L=propList();if(L.length>1)return{html:`<div class="swipe" id="swipe" tabindex="0" aria-label="Propositions : glissez pour changer">${L.map(i=>`<div class="sl" data-i="${i}"><img src="${S.img.props[i]||PROPS[i].img}" alt="Proposition ${propName(i)}" draggable="false"></div>`).join('')}</div>
+    const add=(big)=>`<label class="drop stadd${big?' big':''}" data-kind="in"><span class="plus">+</span><b>${big?'Ajouter une inspiration':'Ajouter'}</b>${big?'<small>Capture de jeu vidéo, pilote préféré, dessin… Touche ou dépose.</small>':''}<input type="file" id="inFile2" accept="image/*" multiple></label>`;
+    return ph.length?{html:`<div class="col">${ph.map(p=>`<img src="${p}" alt="Inspiration">`).join('')}${ph.length<4?add(false):''}</div>`,cap:'Tes inspirations',badge:ph.length+' image'+(ph.length>1?'s':'')}
+      :{html:add(true),cap:'Tes inspirations',badge:'0 image',short:true}}
+  if(st===1&&S.gen.prop){const L=propList();if(L.length>1)return{html:`<div class="swipe" id="swipe" tabindex="0" aria-label="Propositions : glisse pour changer">${L.map(i=>`<div class="sl" data-i="${i}"><img src="${S.img.props[i]||PROPS[i].img}" alt="Proposition ${propName(i)}" draggable="false"></div>`).join('')}</div>
       <button type="button" class="sw-ar l" data-sw="-1" aria-label="Proposition précédente">‹</button><button type="button" class="sw-ar r" data-sw="1" aria-label="Proposition suivante">›</button>
       <div class="dots">${L.map(i=>`<i class="${i===S.choice?'on':''}"></i>`).join('')}</div>`,cap:'Proposition '+propName(S.choice),badge:(L.indexOf(S.choice)+1)+' / '+L.length,swipe:true}}
-  if(st===4&&S.gen.kid&&S.img.kid)return{html:`<img src="${S.img.kid}" alt="Projection : l’enfant portant sa tenue" style="object-fit:cover">`,cap:'Votre pilote, en projection',badge:badgeTxt()};
+  if(st===4&&S.gen.kid&&S.img.kid)return{html:`<img src="${S.img.kid}" alt="Projection : ton pilote portant ta tenue" style="object-fit:cover">`,cap:'Ton pilote, en projection',badge:badgeTxt()};
   const img=S.gen.prop&&curImg(st);
-  if(!img)return{html:'<p class="empty-st">Lancez la génération pour voir vos propositions.</p>',cap:'Proposition',badge:'—'};
+  if(!img)return{html:'<p class="empty-st">Lance la génération pour voir tes propositions.</p>',cap:'Proposition',badge:'—'};
   const cap=(st>=3&&S.gen.sp)?'Tenue finale':(st>=2&&S.gen.txt)?'Avec prénom et numéro':'Proposition « '+propName(S.choice)+' »';
   return{html:`<img src="${img}" alt="${esc(cap)}">`,cap,badge:badgeTxt()};
 }
-const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Votre design':'Exemple';
+const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Ton design':'Exemple';
 const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:['Iconique','Épurée','Extrême'][i];
 const propList=()=>[0,1,2].filter(i=>S.demoImgs||!HKGen.isReal()||!S.img.props.length||S.img.props[i]);
 function selectProp(i){if(i===S.choice)return;S.choice=i;S.img.base=S.img.props[i]||PROPS[i].img;S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save()}
@@ -177,28 +177,28 @@ const thumbOf=c=>(c.img&&(c.img.final||(c.gen.sp&&c.img.sp)||(c.gen.txt&&c.img.t
 function stepHTML(){
   const s=S.step;
   if(s===0){const ph=(S.demoInspo?[['img/inspo.jpg','d']]:[]).concat(S.photos.map((p,i)=>[p,i]));
-    return `<h2 class="h0">Son idée de tenue</h2>
+    return `<h2 class="h0">Ton idée de tenue</h2>
     <div class="box comp">
     <div class="inrow">${ph.map(([p,i])=>`<div class="ith"><img src="${p}" alt="Inspiration"><button type="button" data-rmi="${i}" aria-label="Retirer">✕</button></div>`).join('')}${ph.length<4?`<label class="drop iadd${ph.length?'':' wide'}" data-kind="in"><span class="plus">+</span><span>${ph.length?'Photo':'Ajouter une photo d’inspiration'}</span><input type="file" id="inFile" accept="image/*" multiple></label>`:''}</div>
-    <textarea id="inText" rows="3" aria-label="Son idée" placeholder="Son idée : Star Wars côté obscur, sabre laser rouge, noir et rouge…">${esc(S.text)}</textarea>
+    <textarea id="inText" rows="3" aria-label="Ton idée" placeholder="Ton idée : Star Wars côté obscur, sabre laser rouge, noir et rouge…">${esc(S.text)}</textarea>
     <div class="chips one" aria-label="Thèmes" data-key="themes">${THEMES.map(t=>`<button type="button" class="chip${S.themes.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${S.themes.includes(t)}">${esc(t)}</button>`).join('')}</div>
     <button class="btn full" type="button" id="doProp">Générer 3 propositions</button></div>
-    <div class="box"><div><b>Son pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : vous pourrez aussi le mettre à l’étape Lettrage.</p></div>
+    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Lettrage.</p></div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom (facultatif) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
     <div class="two"><label class="f">Drapeau au col <select id="flag">${FLAGS.map(([k,l])=>`<option value="${k}"${k===S.flag?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Nom de team en grand (facultatif) <input type="text" id="brand" maxlength="16" value="${esc(S.brand)}" autocomplete="off" placeholder="ex. MX Team 77"></label></div></div>`}
-  if(s===1)return `<span class="lbl">Étape 2</span><h2>Choisissez sa tenue</h2><p class="sub">Glissez l’image vers la gauche ou la droite pour passer d’une proposition à l’autre. Celle affichée est celle que vous gardez.</p>
+  if(s===1)return `<span class="lbl">Étape 2</span><h2>Choisis ta tenue</h2><p class="sub">Glisse l’image vers la gauche ou la droite pour passer d’une proposition à l’autre. Celle affichée est celle que tu gardes.</p>
     <div id="quizBox">${quizHTML()}</div>
     <div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${S.img.props[i]||p.img}" alt="Proposition ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>
-    ${(S.vers[S.choice]||[]).length>1?`<div class="box"><b>Ses versions</b><p class="note" style="margin:0">Une retouche ne te plaît pas ? Touche une version d’avant pour y revenir.</p><div class="inrow vers">${S.vers[S.choice].map((im,k)=>`<button type="button" class="ver${(S.vcur[S.choice]??S.vers[S.choice].length-1)===k?' on':''}" data-ver="${k}" aria-pressed="${(S.vcur[S.choice]??0)===k}"><img src="${im}" alt="Version ${k+1}"><span>${k?'V'+(k+1):'Originale'}</span></button>`).join('')}</div></div>`:''}
-    <div class="box"><b>Affinez-la</b>
+    ${(S.vers[S.choice]||[]).length>1?`<div class="box"><b>Tes versions</b><p class="note" style="margin:0">Une retouche ne te plaît pas ? Touche une version d’avant pour y revenir.</p><div class="inrow vers">${S.vers[S.choice].map((im,k)=>`<button type="button" class="ver${(S.vcur[S.choice]??S.vers[S.choice].length-1)===k?' on':''}" data-ver="${k}" aria-pressed="${(S.vcur[S.choice]??0)===k}"><img src="${im}" alt="Version ${k+1}"><span>${k?'V'+(k+1):'Originale'}</span></button>`).join('')}</div></div>`:''}
+    <div class="box"><b>Affine-la</b>
     <div><span class="note">Nouvelles photos d’inspiration</span><div class="inrow" style="margin-top:6px">${S.rPhotos.map((p,i)=>`<div class="ith"><img src="${p}" alt="Inspiration ajoutée"><button type="button" data-rmr="${i}" aria-label="Retirer">✕</button></div>`).join('')}${S.rPhotos.length<4?`<label class="drop iadd${S.rPhotos.length?'':' wide'}" data-kind="rin"><span class="plus">+</span><span>${S.rPhotos.length?'Photo':'Ajouter une photo'}</span><input type="file" id="rFile" accept="image/*" multiple></label>`:''}</div></div>
-    <div><span class="note">Ses couleurs (jusqu’à 3)</span><div class="swatches kc">${KCOLS.map(c=>`<button type="button" class="sw${S.rCols.includes(c[0])?' on':''}" data-kc="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${S.rCols.includes(c[0])}"></button>`).join('')}</div>${S.rCols.length?`<p class="note" style="margin:4px 0 0">${S.rCols.map(esc).join(' · ')}</p>`:''}</div>
+    <div><span class="note">Tes couleurs (jusqu’à 3)</span><div class="swatches kc">${KCOLS.map(c=>`<button type="button" class="sw${S.rCols.includes(c[0])?' on':''}" data-kc="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${S.rCols.includes(c[0])}"></button>`).join('')}</div>${S.rCols.length?`<p class="note" style="margin:4px 0 0">${S.rCols.map(esc).join(' · ')}</p>`:''}</div>
     <div class="chips one">${['Plus de couleur','Plus sobre','Plus de noir','Plus de motifs','Ajouter des flammes','Camo','Damier','Col différent','Pantalon assorti'].map(q=>`<button type="button" class="chip" data-quick="${esc(q)}">+ ${esc(q)}</button>`).join('')}</div>
     <label class="f">Autre chose&nbsp;? <textarea id="retouch" placeholder="ex. Plus de bleu sur les manches, des palmiers aussi sur le pantalon.">${esc(S.retouch)}</textarea></label>
     <div><button class="btn full" type="button" id="doRetouch">Appliquer mes changements</button></div>
     ${S.retouches.length?`<p class="note" style="margin:0">Retouches appliquées : ${S.retouches.map(esc).join(' · ')}</p>`:''}</div>
     <div class="nav2">${back(0)}<button class="btn" type="button" data-go="2">Je garde celle-ci</button></div>`;
-  if(s===2)return `<span class="lbl">Étape 3</span><h2>Lettrage</h2><p class="sub">${S.lettered?'Le prénom et le numéro sont déjà sur la tenue. Vous pouvez changer la police, la couleur ou le texte : l’aperçu se met à jour en direct, puis on l’applique.':'Tapez son prénom, son nom et son numéro, choisissez une police pour chacun : l’aperçu se met à jour en direct, puis on l’applique sur la tenue.'}</p>
+  if(s===2)return `<span class="lbl">Étape 3</span><h2>Lettrage</h2><p class="sub">${S.lettered?'Le prénom et le numéro sont déjà sur ta tenue. Tu peux changer la police, la couleur ou le texte : l’aperçu se met à jour en direct, puis on l’applique.':'Tape ton prénom, ton nom et ton numéro, choisis une police pour chacun : l’aperçu se met à jour en direct, puis on l’applique sur ta tenue.'}</p>
     <div class="box typo"><div class="jwrap" id="jprev">${jerseyBack()}</div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
     <div class="yn"><label class="sib"><input type="checkbox" id="wantName"${S.wantName?' checked':''}> <span>Prénom et nom sur la tenue</span></label><label class="sib"><input type="checkbox" id="wantNum"${S.wantNum?' checked':''}> <span>Numéro sur la tenue</span></label></div>
@@ -207,12 +207,12 @@ function stepHTML(){
     ${S.wantName?`<div><b style="font-size:14px">Prénom : où&nbsp;?</b>${chips(['Dos du maillot','Arrière du pantalon','Devant du maillot','Gants'],S.namePos,'namePos')}</div>`:''}
     ${S.wantNum?`<div><b style="font-size:14px">Numéro : où&nbsp;?</b>${chips(['Dos','Devant','Manches','Hanche'],S.numPos,'numPos')}</div>`:''}</div>
     <div class="nav2">${back(1)}${S.wantName||S.wantNum?`<button class="btn${S.gen.txt?' g':''}" type="button" id="doTxt">${S.gen.txt?'Réappliquer':'Appliquer sur la tenue'}</button>`:''}<button class="btn${S.wantName||S.wantNum?' g':''}" type="button" data-go="3" ${(S.wantName||S.wantNum)&&!S.gen.txt?'disabled':''}>Suivant</button></div>`;
-  if(s===3){const all=sponsorsAll();return `<span class="lbl">Étape 4</span><h2>Ses sponsors</h2><p class="sub">Les logos du club, du garage, de la famille. PNG à fond transparent ou SVG pour un rendu net : l'atelier les reçoit chacun en fichier séparé.</p>
+  if(s===3){const all=sponsorsAll();return `<span class="lbl">Étape 4</span><h2>Tes sponsors</h2><p class="sub">Les logos du club, du garage, de la famille. PNG à fond transparent ou SVG pour un rendu net : l'atelier les reçoit chacun en fichier séparé.</p>
     <div class="box"><label class="drop" data-kind="sp">Déposer des logos (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
     <div class="spl">${all.map((sp,i)=>`<div class="sp"><div class="th"><img src="${sp.src}" alt=""></div><div><b>${esc(sp.name)}</b><small class="${sp.ok?'ok':'ko'}">${sp.ok?'Fond transparent : parfait':'Fond opaque : l’atelier le détourera'}</small><select data-spot="${i}" aria-label="Emplacement du logo ${esc(sp.name)}">${SPOTS.map(z=>`<option${z===sp.spot?' selected':''}>${z}</option>`).join('')}</select></div><button class="x" type="button" data-rms="${i}" aria-label="Retirer ${esc(sp.name)}">✕</button></div>`).join('')||'<p class="note">Aucun logo : pas de souci, la tenue sera sans sponsor.</p>'}</div>
     ${all.length?`<label class="consent"><input type="checkbox" id="spRights"${S.spRights?' checked':''}> J'ai l'accord des sponsors pour utiliser leurs logos.</label>`:''}</div>
     <div class="nav2">${back(2)}${all.length?`<button class="btn${S.gen.sp?' g':''}" type="button" id="doSp">${S.gen.sp?'Replacer':'Placer les logos'}</button>`:''}<button class="btn${all.length?' g':''}" type="button" data-go="4" ${all.length&&!S.gen.sp?'disabled':''}>${all.length?'Suivant':'Continuer sans sponsor'}</button></div>`}
-  if(s===4)return `<span class="lbl">Étape 5 · facultative</span><h2>Voir mon pilote avec&nbsp;?</h2><p class="sub">Ajoutez 2 ou 3 photos de votre enfant (visage bien visible, de face). On vous le montre portant sa tenue, au paddock. Offert.</p>
+  if(s===4)return `<span class="lbl">Étape 5 · facultative</span><h2>Voir mon pilote avec&nbsp;?</h2><p class="sub">Ajoute 2 ou 3 photos de ton pilote, toi ou ton enfant (visage bien visible, de face). On te le montre portant ta tenue, au paddock. Offert.</p>
     <div class="box"><label class="consent"><input type="checkbox" id="kidConsent"${S.kidConsent?' checked':''}> Je suis le parent ou le représentant légal et j'accepte que ces photos servent uniquement à générer cette image${HKGen.isReal()?' (elles sont transmises à notre prestataire technique, Google, pour cette seule image)':''}. Elles ne sont pas conservées par le site.</label>
     <label class="drop" data-kind="kid">Déposer 2 ou 3 photos de l'enfant<input type="file" id="kidFile" accept="image/*" multiple></label>
     <div class="thumbs">${kids.map((p,i)=>`<div><img src="${p}" alt=""><button type="button" data-rmk="${i}" aria-label="Retirer">✕</button></div>`).join('')}</div>
@@ -223,28 +223,28 @@ function stepHTML(){
 }
 
 function sizeStep(){const hint=sizeFor(S.height),t=total();
-  return `<span class="lbl">Étape 6</span><h2>Pièces et tailles</h2><p class="sub">Choisissez les pièces, puis donnez sa taille en cm : on vous conseille.</p>
+  return `<span class="lbl">Étape 6</span><h2>Pièces et tailles</h2><p class="sub">Choisis les pièces, puis donne la taille en cm : on te conseille.</p>
     <div class="box"><b>Pièces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
     <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : −${eur(t.disc)}</span>`:'Maillot + pantalon + gants ensemble : −15 %.'}</p></div>
     <div class="box"><b>Taille</b>
-      <div class="two"><label class="f">Sa taille en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label><label class="f">Taille maillot et pantalon <select id="size">${SIZES.map(z=>`<option${z===S.size?' selected':''}>${z}</option>`).join('')}</select></label></div>
-      <p class="note" id="sizeHint" style="margin:0">${+S.height>176?'Au-delà de 176 cm, il faut une taille adulte : elles arrivent bientôt.':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${hint!==S.size?` <button type="button" class="lnk" id="useHint">Prendre le ${hint}</button>`:' ✓'} Entre deux tailles, prenez la plus grande.`:'Guide : 4 ans jusqu’à 109 cm, 6 ans 110-121, 8 ans 122-133, 10 ans 134-145, 12 ans 146-157, 14 ans 158-165, 16 ans 166-176 cm.'}</p>
+      <div class="two"><label class="f">Taille du pilote en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label><label class="f">Taille maillot et pantalon <select id="size">${SIZES.map(z=>`<option${z===S.size?' selected':''}>${z}</option>`).join('')}</select></label></div>
+      <p class="note" id="sizeHint" style="margin:0">${+S.height>176?'Au-delà de 176 cm, il faut une taille adulte : elles arrivent bientôt.':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${hint!==S.size?` <button type="button" class="lnk" id="useHint">Prendre le ${hint}</button>`:' ✓'} Entre deux tailles, prends la plus grande.`:'Guide : 4 ans jusqu’à 109 cm, 6 ans 110-121, 8 ans 122-133, 10 ans 134-145, 12 ans 146-157, 14 ans 158-165, 16 ans 166-176 cm.'}</p>
       ${S.pieces.includes('gants')?`<label class="f">Taille des gants <select id="glove">${GLOVES.map(z=>`<option${z===S.glove?' selected':''}>${z}</option>`).join('')}</select></label>`:''}</div>
     <div class="box"><label class="sib"><input type="checkbox" id="sibOn"${S.sib.on?' checked':''}> <span><b>Ajouter une 2e tenue assortie</b><br><small>Frère, sœur, copain du club : même design, son prénom et son numéro. −10 % sur la 2e.</small></span></label>
       ${S.sib.on?`<div class="three"><label class="f">Prénom <input type="text" id="sibName" maxlength="14" value="${esc(S.sib.name)}" placeholder="ex. Léo"></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" id="sibNum" value="${esc(S.sib.num)}" placeholder="ex. 7"></label><label class="f">Taille <select id="sibSize">${SIZES.map(z=>`<option${z===S.sib.size?' selected':''}>${z}</option>`).join('')}</select></label></div>`:''}</div>
     <div class="nav2">${back(4)}<button class="btn" type="button" id="toPay">Livraison et paiement</button></div>`}
 
 function payStep(){const t=total(),a=S.addr,race=S.race;
-  return `<span class="lbl">Étape 7</span><h2>Livraison et paiement</h2><p class="sub">Vous payez maintenant. Votre commande part automatiquement chez l'atelier, qui vous renvoie le BAT sous 72 h. Rien n'est fabriqué sans votre validation.</p>
+  return `<span class="lbl">Étape 7</span><h2>Livraison et paiement</h2><p class="sub">Tu paies maintenant. Ta commande part automatiquement chez l'atelier, qui te renvoie le BAT sous 72 h. Rien n'est fabriqué sans ta validation.</p>
     <div class="box recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName?S.name:'Sans prénom')} ${S.wantNum?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · polices ${esc(fontsTxt(S))} · taille ${esc(S.size)} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
       ${S.pieces.map(k=>`<div><span>${piece(k)[1]}${k==='gants'?' · '+esc(S.glove.split(' ')[0]):''}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div class="ds"><span>Pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
       ${t.sib?`<div><span>2e tenue · ${esc(S.sib.name||'prénom à saisir')} · ${esc(S.sib.size)}</span><span>${eur(t.sib)}</span></div>`:''}
       <div><span>Livraison ${esc(C.SHIPPING[a.country][0])}</span><span>${t.ship?eur(t.ship):'offerte'}</span></div>
       <div class="tt"><span>Total</span><span>${eur(t.tot)}</span></div></div>
-    <div class="box"><b>Quand la recevrez-vous&nbsp;?</b>
-      <div class="frise"><div><b>BAT</b><span>sous 72 h</span></div><div><b>Votre validation</b><span>en 1 clic</span></div><div><b>Fabrication</b><span>${D.fabMin} à ${D.fabMax} jours</span></div><div><b>Livraison</b><span>${D.shipMin} à ${D.shipMax} jours</span></div></div>
-      <label class="f">Date de sa prochaine course (facultatif) <input type="date" id="race" value="${esc(race)}"></label>
-      <p class="eta" style="margin:0">Réception estimée <b>${etaTxt()}</b>${race?(etaMin()>new Date(race)?` · <span class="ko">trop tard pour la course du ${fmtDay(race)} : visez la suivante</span>`:etaMax()>new Date(race)?` · <span class="ko">juste pour la course du ${fmtDay(race)} : validez le BAT dès réception</span>`:` · <span class="ok">à temps pour la course du ${fmtDay(race)}</span>`):''}</p></div>
+    <div class="box"><b>Quand vas-tu la recevoir&nbsp;?</b>
+      <div class="frise"><div><b>BAT</b><span>sous 72 h</span></div><div><b>Ta validation</b><span>en 1 clic</span></div><div><b>Fabrication</b><span>${D.fabMin} à ${D.fabMax} jours</span></div><div><b>Livraison</b><span>${D.shipMin} à ${D.shipMax} jours</span></div></div>
+      <label class="f">Date de ta prochaine course (facultatif) <input type="date" id="race" value="${esc(race)}"></label>
+      <p class="eta" style="margin:0">Réception estimée <b>${etaTxt()}</b>${race?(etaMin()>new Date(race)?` · <span class="ko">trop tard pour la course du ${fmtDay(race)} : vise la suivante</span>`:etaMax()>new Date(race)?` · <span class="ko">juste pour la course du ${fmtDay(race)} : valide le BAT dès réception</span>`:` · <span class="ok">à temps pour la course du ${fmtDay(race)}</span>`):''}</p></div>
     <div class="box"><b>Adresse de livraison</b>
       <div class="two"><label class="f">Prénom <input type="text" id="a_first" autocomplete="given-name" value="${esc(a.first)}"></label><label class="f">Nom <input type="text" id="a_last" autocomplete="family-name" value="${esc(a.last)}"></label></div>
       <label class="f">Adresse <input type="text" id="a_line" autocomplete="street-address" value="${esc(a.line)}"></label>
@@ -252,7 +252,7 @@ function payStep(){const t=total(),a=S.addr,race=S.race;
       <div class="two"><label class="f">E-mail (pour recevoir le BAT) <input type="email" id="mail" autocomplete="email" value="${esc(S.mail)}"></label><label class="f">Téléphone (livreur, facultatif) <input type="tel" id="a_phone" autocomplete="tel" value="${esc(a.phone)}"></label></div></div>
     <div class="box"><label class="sib"><input type="checkbox" id="invOn"${S.inv.on?' checked':''}> <span><b>Facture au nom d'une entreprise ou d'un club</b><br><small>Par exemple un sponsor qui offre la tenue.</small></span></label>${S.inv.on?`<div class="two"><label class="f">Raison sociale <input type="text" id="invRs" maxlength="60" value="${esc(S.inv.rs)}"></label><label class="f">N° de TVA (facultatif) <input type="text" id="invTva" maxlength="20" value="${esc(S.inv.tva)}"></label></div>`:''}</div>
     <div class="box"><b>Paiement</b><div class="paym">${[['card','Carte bancaire'],['apple','Apple Pay'],['paypal','PayPal']].map(([k,l])=>`<label class="${S.pay===k?'on':''}"><input type="radio" name="pay" value="${k}"${S.pay===k?' checked':''}> ${l}</label>`).join('')}</div>
-      <p class="note" style="margin:0">Paiement sécurisé à la commande, remboursé si le BAT ne vous convient pas après les corrections.</p>
+      <p class="note" style="margin:0">Paiement sécurisé à la commande, remboursé si le BAT ne te convient pas après les corrections.</p>
       <label class="consent"><input type="checkbox" id="cgv"${S.cgv?' checked':''}> J'ai vérifié l'orthographe du prénom, le numéro et la taille. J'accepte les conditions de vente (pièce personnalisée).</label></div>
     <div class="demo">Démo : aucun paiement réel, aucune donnée bancaire demandée. L'envoi à l'atelier est simulé.</div>
     <div class="nav2">${back(5)}<button class="btn" type="button" id="pay">Payer ${eur(t.tot)}</button></div>`}
@@ -261,17 +261,17 @@ let resumeAsked=false;
 function renderQuiz(){const b=$('#quizBox');if(b)b.innerHTML=quizHTML();const q=$('#quizBox .quiz');if(q&&qz)q.scrollIntoView({behavior:'smooth',block:'nearest'})}
 const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
 function newKit(){qz=null;const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
-function renderStudio(){if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Vous avez une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
+function renderStudio(){if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Tu as une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
   const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);
   $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''}>${n}</button>`).join('');
   $('#stepBox').innerHTML=stepHTML()+'';
   renderStage();
 }
-const MS={prop:['Analyse de vos inspirations…','Choix des couleurs et des motifs…','Dessin du maillot et du pantalon…','Rendu des 3 propositions…'],
-  ret:['Lecture de votre retouche…','Modification du design…','Nouveau rendu…'],
+const MS={prop:['Analyse de tes inspirations…','Choix des couleurs et des motifs…','Dessin du maillot et du pantalon…','Rendu des 3 propositions…'],
+  ret:['Lecture de ta retouche…','Modification du design…','Nouveau rendu…'],
   txt:['Chargement de la police…','Placement du prénom dans le dos…','Numéro façon plaque…','Rendu…'],
   sp:['Détourage des logos…','Placement aux emplacements choisis…','Rendu final…'],
-  kid:['Analyse des photos…','Habillage avec sa tenue…','Mise en scène au paddock…']};
+  kid:['Analyse des photos…','Habillage avec ta tenue…','Mise en scène au paddock…']};
 
 
 /* ---------- vrai générateur : prompts ---------- */
@@ -338,7 +338,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.go!==undefined){if(!t.disabled)go(+t.dataset.go);return}
   if(t.id==='backBtn'){if(S.step>0)go(S.step-1);return}
   if(t.id==='rsGo'){$('#resume').innerHTML='';return}
-  if(t.id==='rsNew'||t.id==='newBtn'){if(t.id==='newBtn'&&hasDraft()&&!confirm('Commencer une nouvelle tenue ? La tenue en cours sera effacée (vos commandes passées restent dans « Mes commandes »).'))return;$('#resume').innerHTML='';newKit();return}
+  if(t.id==='rsNew'||t.id==='newBtn'){if(t.id==='newBtn'&&hasDraft()&&!confirm('Commencer une nouvelle tenue ? La tenue en cours sera effacée (tes commandes passées restent dans « Mes commandes »).'))return;$('#resume').innerHTML='';newKit();return}
   const ch=t.closest('.chips');if(ch&&ch.dataset.key&&t.dataset.v){const k=ch.dataset.key,v=t.dataset.v;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):S[k].concat(v);if(k!=='themes')S.gen.txt=false;save();renderStudio();return}
   if(t.dataset.quick){S.retouch=(S.retouch.trim()?S.retouch.trim()+'. ':'')+t.dataset.quick;save();renderStudio();return}
   if(t.dataset.sw){const L=propList(),k=L.indexOf(S.choice)+(+t.dataset.sw);if(L[k]!==undefined)swipeTo(L[k],true);return}
@@ -363,12 +363,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.rmk!==undefined){kids.splice(+t.dataset.rmk,1);renderStudio();return}
   if(t.dataset.rms!==undefined){const i=+t.dataset.rms,nd=S.demoSp?DEMO_SP.length:0;if(i<nd){S.demoSp=false;S.sponsors=DEMO_SP.filter((_,j)=>j!==i).map(x=>Object.assign({},x)).concat(S.sponsors)}else S.sponsors.splice(i-nd,1);S.gen.sp=false;save();renderStudio();return}
   if(t.id==='useHint'){S.size=sizeFor(S.height);S.glove=gloveFor(S.size);save();renderStudio();return}
-  if(t.id==='doProp'){if(!S.photos.length&&!S.text.trim()&&!S.themes.length){toast('Ajoutez une photo, écrivez une idée ou touchez un thème');$('#inText').focus();return}runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
-  if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoutez une photo, une couleur ou dites ce qu’il faut changer');return}runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.nGen=(S.nGen||0)+1;const prev=S.img.base;S.img.base=await HKGen.generate({prompt:P.retouch(r,cols,rp.length),images:[S.img.base].concat(rp)});S.img.props[S.choice]=S.img.base;const V=S.vers[S.choice]=(S.vers[S.choice]&&S.vers[S.choice].length?S.vers[S.choice]:[prev]);V.push(S.img.base);if(V.length>8)V.splice(1,1);S.vcur[S.choice]=V.length-1}S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.rCols=[];S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.img.txt=null;S.gen.sp=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
-  if(t.id==='doTxt'){if(S.wantName&&!S.name.trim()){$('#name').focus();toast('Indiquez le prénom');return}if(S.wantNum&&!S.num.trim()){$('#num').focus();toast('Indiquez le numéro');return}runGen(MS.txt,async real=>{S.img.txt=real&&!S.demoImgs?await HKGen.generate({prompt:P.txt(),images:[S.img.base,await typoSample()]}):'img/number.jpg';S.gen.txt=true;S.gen.sp=false});return}
-  if(t.id==='doSp'){if(!S.spRights){toast('Cochez l’accord des sponsors');$('#spRights').focus();return}runGen(MS.sp,async real=>{const sp=sponsorsAll();S.img.sp=real&&!S.demoImgs?await HKGen.generate({prompt:P.sp(sp),images:[curImg(2)].concat(sp.map(x=>x.src))}):'img/final.jpg';S.gen.sp=true});return}
-  if(t.id==='doKid'){if(!S.kidConsent){toast('Cochez l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoutez 2 ou 3 photos de l’enfant');return}runGen(MS.kid,async real=>{S.img.kid=real&&!S.demoImgs?await HKGen.generate({prompt:P.kid(kids.length),images:kids.concat([curImg(3)]),aspect:'4:5'}):'img/kid.jpg';S.gen.kid=true});return}
-  if(t.id==='toPay'){if(!S.pieces.length){toast('Choisissez au moins une pièce');return}if(S.sib.on&&!S.sib.name.trim()){toast('Indiquez le prénom pour la 2e tenue');$('#sibName').focus();return}go(6);return}
+  if(t.id==='doProp'){if(!S.photos.length&&!S.text.trim()&&!S.themes.length){toast('Ajoute une photo, écris une idée ou touche un thème');$('#inText').focus();return}runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
+  if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoute une photo, une couleur ou dis ce qu’il faut changer');return}runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.nGen=(S.nGen||0)+1;const prev=S.img.base;S.img.base=await HKGen.generate({prompt:P.retouch(r,cols,rp.length),images:[S.img.base].concat(rp)});S.img.props[S.choice]=S.img.base;const V=S.vers[S.choice]=(S.vers[S.choice]&&S.vers[S.choice].length?S.vers[S.choice]:[prev]);V.push(S.img.base);if(V.length>8)V.splice(1,1);S.vcur[S.choice]=V.length-1}S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.rCols=[];S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.img.txt=null;S.gen.sp=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
+  if(t.id==='doTxt'){if(S.wantName&&!S.name.trim()){$('#name').focus();toast('Indique le prénom');return}if(S.wantNum&&!S.num.trim()){$('#num').focus();toast('Indique le numéro');return}runGen(MS.txt,async real=>{S.img.txt=real&&!S.demoImgs?await HKGen.generate({prompt:P.txt(),images:[S.img.base,await typoSample()]}):'img/number.jpg';S.gen.txt=true;S.gen.sp=false});return}
+  if(t.id==='doSp'){if(!S.spRights){toast('Coche l’accord des sponsors');$('#spRights').focus();return}runGen(MS.sp,async real=>{const sp=sponsorsAll();S.img.sp=real&&!S.demoImgs?await HKGen.generate({prompt:P.sp(sp),images:[curImg(2)].concat(sp.map(x=>x.src))}):'img/final.jpg';S.gen.sp=true});return}
+  if(t.id==='doKid'){if(!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}runGen(MS.kid,async real=>{S.img.kid=real&&!S.demoImgs?await HKGen.generate({prompt:P.kid(kids.length),images:kids.concat([curImg(3)]),aspect:'4:5'}):'img/kid.jpg';S.gen.kid=true});return}
+  if(t.id==='toPay'){if(!S.pieces.length){toast('Choisis au moins une pièce');return}if(S.sib.on&&!S.sib.name.trim()){toast('Indique le prénom pour la 2e tenue');$('#sibName').focus();return}go(6);return}
   if(t.id==='pay')pay();
 });
 const refreshPreview=()=>{const j=$('#jprev');if(j)j.innerHTML=jerseyBack();$$('#fgrid .fnt span').forEach(s=>s.textContent=elTxt(S,fTab).slice(0,fTab==='num'?3:9));$$('.ftab').forEach(b=>b.querySelector('span').textContent=elTxt(S,b.dataset.ftab).slice(0,10));const b=$('#doTxt');if(b){b.textContent='Appliquer sur la tenue';b.classList.remove('g')}const n=$$('[data-go="3"]').find(x=>!x.closest('.prog'));if(n&&(S.wantName||S.wantNum))n.disabled=true};
@@ -414,11 +414,11 @@ async function addLogos(fs){for(const f of fs){if(!f.type.startsWith('image/'))c
 async function addKids(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(kids.length>=3){toast('3 photos suffisent');break}try{kids.push((await readImg(f,500,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}renderStudio()}
 
 /* ---------- paiement (simulé) ---------- */
-function pay(){const a=S.addr,need=[['a_first',a.first,'votre prénom'],['a_last',a.last,'votre nom'],['a_line',a.line,'l’adresse'],['a_zip',a.zip,'le code postal'],['a_city',a.city,'la ville']];
-  for(const[id,v,l]of need)if(!String(v).trim()){toast('Indiquez '+l);$('#'+id).focus();return}
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.mail||'')){toast('Indiquez un e-mail valide : le BAT y sera envoyé');$('#mail').focus();return}
-  if(S.inv.on&&!S.inv.rs.trim()){toast('Indiquez la raison sociale');$('#invRs').focus();return}
-  if(!S.cgv){toast('Cochez la vérification avant de payer');$('#cgv').focus();return}
+function pay(){const a=S.addr,need=[['a_first',a.first,'ton prénom'],['a_last',a.last,'ton nom'],['a_line',a.line,'l’adresse'],['a_zip',a.zip,'le code postal'],['a_city',a.city,'la ville']];
+  for(const[id,v,l]of need)if(!String(v).trim()){toast('Indique '+l);$('#'+id).focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.mail||'')){toast('Indique un e-mail valide : le BAT y sera envoyé');$('#mail').focus();return}
+  if(S.inv.on&&!S.inv.rs.trim()){toast('Indique la raison sociale');$('#invRs').focus();return}
+  if(!S.cgv){toast('Coche la vérification avant de payer');$('#cgv').focus();return}
   const ov=$('#payov'),b=$('#payB');ov.classList.add('on');let k=0;const msgs=['Connexion à la banque (simulé)','Validation 3-D Secure (simulé)','Paiement accepté'];
   const iv=setInterval(()=>{k++;b.style.width=Math.min(100,k*5)+'%';$('#payS').textContent=msgs[Math.min(2,Math.floor(k/7))];if(k>=20){clearInterval(iv);ov.classList.remove('on');b.style.width='0';newOrder()}},90)}
 
@@ -473,8 +473,8 @@ function adv(o,why){if(o.step>=OST.length-1)return;o.step++;const t=Date.now();i
 function auto(o){if(timers[o.id]||o.step<1||o.step>2)return;timers[o.id]=setTimeout(()=>{timers[o.id]=null;adv(o);auto(o)},o.step===1?2500:4000)}
 
 function renderMerci(id){const o=orders.find(x=>x.id===id);if(!o){location.hash='suivi';return}const c=o.cfg;
-  $('#merci').innerHTML=`<span class="tag">Commande ${esc(o.id)}</span><h2 style="margin-top:14px">Merci&nbsp;! La tenue de ${esc((c.name||'votre pilote').trim())} est lancée.</h2>
-  <p class="sub">Paiement reçu. Votre commande vient de partir automatiquement chez l'atelier, qui vous enverra le BAT sous 72 h à <b>${esc(c.mail)}</b>.</p>
+  $('#merci').innerHTML=`<span class="tag">Commande ${esc(o.id)}</span><h2 style="margin-top:14px">Merci&nbsp;! La tenue de ${esc((c.name||'ton pilote').trim())} est lancée.</h2>
+  <p class="sub">Paiement reçu. Ta commande vient de partir automatiquement chez l'atelier, qui t’enverra le BAT sous 72 h à <b>${esc(c.mail)}</b>.</p>
   <div class="box"><div class="frise"><div class="ok"><b>Payée</b><span>✓</span></div><div class="ok"><b>Envoyée à l'atelier</b><span>✓</span></div><div><b>BAT</b><span>sous 72 h</span></div><div><b>Réception</b><span>${fmtDay(etaMin(o.created))} – ${fmtDay(etaMax(o.created))}</span></div></div></div>
   <div class="box"><span class="lbl">Le mail reçu par l'atelier</span>${mailHTML(o.log.find(l=>l.mail).mail,true)}<p class="note" style="margin:0">Démo : le mail n'est pas réellement envoyé. L'adresse de l'atelier se règle dans <code>config.js</code>.</p></div>
   <div class="nav2"><a class="btn g sm nx" href="#studio">Créer une autre tenue</a><a class="btn" href="#suivi">Suivre ma commande</a></div>`;
@@ -484,23 +484,23 @@ function renderOrders(){
   if(!sel||!orders.find(o=>o.id===sel))sel=orders[0].id;
   $('#olist').innerHTML=orders.map(o=>`<button type="button" class="oi${o.id===sel?' on':''}" data-o="${o.id}"><img src="${thumbOf(o.cfg)}" alt=""><div><b>${esc(o.cfg.wantName?o.cfg.name:'Sans prénom')} ${o.cfg.wantNum?'#'+esc(o.cfg.num):''}</b><small>${o.id}${o.demo?' (exemple)':''} · ${OST[o.step]}</small></div></button>`).join('');
   const o=orders.find(x=>x.id===sel),c=o.cfg;let body='';
-  if(o.step<3)body=`<h3>${o.step===2?'L’atelier prépare votre BAT':'Envoi à l’atelier…'}</h3><p class="eta" style="margin:0">BAT promis sous 72 h · réception estimée <b>${etaTxt(o.created)}</b></p><p style="color:#cfcfd6">L'atelier a reçu par mail la commande ${o.id} : les visuels HD (face, dos, manches), chaque logo en fichier séparé et la fiche récap. Il prépare les panneaux pour l'impression et vous renvoie le BAT en PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
-  else if(o.step===3)body=`<h3>Votre BAT V${o.v} est arrivé</h3><p class="note" style="margin:0">Reçu de l’atelier en PDF · <a href="img/bat.jpg" target="_blank" rel="noopener">Ouvrir le PDF</a> (démo : image)</p><img class="batimg" src="img/bat.jpg" alt="BAT : panneaux de la tenue à plat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="La tenue validée dans le studio"><figcaption class="note">Votre tenue dans le studio</figcaption></figure><p class="note">Démo : le BAT affiché est un exemple. En vrai, c’est le PDF envoyé par l’atelier pour votre tenue.</p></div>
+  if(o.step<3)body=`<h3>${o.step===2?'L’atelier prépare ton BAT':'Envoi à l’atelier…'}</h3><p class="eta" style="margin:0">BAT promis sous 72 h · réception estimée <b>${etaTxt(o.created)}</b></p><p style="color:#cfcfd6">L'atelier a reçu par mail la commande ${o.id} : les visuels HD (face, dos, manches), chaque logo en fichier séparé et la fiche récap. Il prépare les panneaux pour l'impression et te renvoie le BAT en PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
+  else if(o.step===3)body=`<h3>Ton BAT V${o.v} est arrivé</h3><p class="note" style="margin:0">Reçu de l’atelier en PDF · <a href="img/bat.jpg" target="_blank" rel="noopener">Ouvrir le PDF</a> (démo : image)</p><img class="batimg" src="img/bat.jpg" alt="BAT : panneaux de la tenue à plat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="La tenue validée dans le studio"><figcaption class="note">Ta tenue dans le studio</figcaption></figure><p class="note">Démo : le BAT affiché est un exemple. En vrai, c’est le PDF envoyé par l’atelier pour ta tenue.</p></div>
     <div class="two"><div class="chk"><b>À vérifier</b><ul><li>Prénom : <b>${c.wantName?esc(c.name.trim().toUpperCase()):'aucun'}</b></li><li>Numéro : <b>${c.wantNum?esc(c.num):'aucun'}</b></li><li>Polices : ${esc(fontsTxt(c))}</li><li>Taille : <b>${esc(c.size)}</b>${c.pieces.includes('gants')?' · gants '+esc(c.glove.split(' ')[0]):''}</li><li>${spOf(c).length} logo${spOf(c).length>1?'s':''} sponsor${spOf(c).length>1?'s':''}</li></ul></div>
     <div><button class="btn" type="button" id="ok">Je valide le BAT</button>
-    ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Demander une correction <textarea id="req" placeholder="ex. Le logo Turbo Garage un peu plus grand."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Envoyer la correction</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`${C.MAX_BAT_REVISIONS} corrections incluses`:`Il vous reste ${revLeft(o)} correction${revLeft(o)>1?'s':''}`}.</p>`
-      :`<p class="note" style="margin-top:14px">Vous avez utilisé vos ${C.MAX_BAT_REVISIONS} corrections incluses. Si le BAT ne vous convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] BAT')}">écrivez-nous</a> : on trouve une solution ou on vous rembourse.</p>`}</div></div>`;
-  else if(o.step===4)body=`<h3>En fabrication</h3><p style="color:#cfcfd6">Impression par sublimation, découpe, couture et contrôle qualité, d’après le BAT V${o.v} validé. Comptez ${D.fabMin} à ${D.fabMax} jours, puis ${D.shipMin} à ${D.shipMax} jours de livraison.</p><p class="eta" style="margin:0">Réception estimée <b>${etaTxt(o.created)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
+    ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Demander une correction <textarea id="req" placeholder="ex. Le logo Turbo Garage un peu plus grand."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Envoyer la correction</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`${C.MAX_BAT_REVISIONS} corrections incluses`:`Il te reste ${revLeft(o)} correction${revLeft(o)>1?'s':''}`}.</p>`
+      :`<p class="note" style="margin-top:14px">Tu as utilisé tes ${C.MAX_BAT_REVISIONS} corrections incluses. Si le BAT ne te convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] BAT')}">écris-nous</a> : on trouve une solution ou on te rembourse.</p>`}</div></div>`;
+  else if(o.step===4)body=`<h3>En fabrication</h3><p style="color:#cfcfd6">Impression par sublimation, découpe, couture et contrôle qualité, d’après le BAT V${o.v} validé. Compte ${D.fabMin} à ${D.fabMax} jours, puis ${D.shipMin} à ${D.shipMax} jours de livraison.</p><p class="eta" style="margin:0">Réception estimée <b>${etaTxt(o.created)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
   else if(o.step===5)body=`<h3>Expédiée</h3><div class="two"><div><span class="lbl">Suivi</span><p class="d" style="font-size:30px">${esc(o.tn)}</p></div><div><span class="lbl">Livraison estimée</span><p class="d" style="font-size:30px">${D.shipMin} à ${D.shipMax} jours</p></div></div><p class="note">Numéro et transporteur fictifs.</p>`;
   else body=`<h3>Livrée. Bonne course ${esc((c.name||'').trim())}&nbsp;!</h3><img src="img/hero.jpg" alt=""><div><a class="btn" href="#studio">Créer une autre tenue</a></div>`;
   $('#odetail').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><span class="note">Commande ${o.id}${o.demo?' (exemple)':''} · ${fmt(o.created)}</span><h2 style="font-size:42px">${esc(c.wantName?c.name:'Sans prénom')} ${c.wantNum?'#'+esc(c.num):''}</h2></div><span class="d" style="font-size:30px">${eur(total(c).tot)}</span></div>
     <div class="tl">${OST.map((s,i)=>`<div class="${i<o.step?'done':i===o.step?'cur':''}">${s}</div>`).join('')}</div>${body}
-    <div><span class="lbl">Historique et échanges avec l’atelier</span><div class="log" style="margin-top:8px">${o.log.map(l=>`<div class="msg ${l.w}"><small>${l.w==='at'?'Atelier':l.w==='me'?'Vous':'Suivi'} · ${fmt(l.t)}</small>${esc(l.m)}${l.mail?mailHTML(l.mail,false):''}</div>`).join('')}</div></div>
+    <div><span class="lbl">Historique et échanges avec l’atelier</span><div class="log" style="margin-top:8px">${o.log.map(l=>`<div class="msg ${l.w}"><small>${l.w==='at'?'Atelier':l.w==='me'?'Toi':'Suivi'} · ${fmt(l.t)}</small>${esc(l.m)}${l.mail?mailHTML(l.mail,false):''}</div>`).join('')}</div></div>
     <div class="demo" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Démo : <button class="btn sm" type="button" id="nextSt" ${o.step>=OST.length-1||o.step===3?'disabled':''}>Simuler l’étape suivante</button><a href="#atelier">Voir la boîte mail de l’atelier</a></div></div>`;
   const g=id=>document.getElementById(id);
   g('nextSt').addEventListener('click',()=>{clearTimeout(timers[o.id]);timers[o.id]=null;adv(o)});
   g('ok')&&g('ok').addEventListener('click',()=>{adv(o,`BAT V${o.v} validé.`);toast('BAT validé, fabrication lancée')});
-  g('fix')&&g('fix').addEventListener('click',()=>{const r=g('req').value.trim();if(!r){g('req').focus();toast('Décrivez la correction');return}o.rev++;o.v++;o.step=2;const t=Date.now();
+  g('fix')&&g('fix').addEventListener('click',()=>{const r=g('req').value.trim();if(!r){g('req').focus();toast('Décris la correction');return}o.rev++;o.v++;o.step=2;const t=Date.now();
     o.log.push({w:'me',t,m:`Correction ${o.rev}/${C.MAX_BAT_REVISIONS} demandée : ${r}`});o.log.push({w:'sys',t,m:'Correction transmise automatiquement à l’atelier.',mail:followMail(o,'fix',r)});saveO();renderOrders();auto(o)});
   auto(o);
 }
@@ -528,7 +528,7 @@ function aiBadge(){const m=HKGen.mode(),b=$('#aiBtn');if(!b)return;b.textContent
 function openAI(off){const m=$('#aiModal');$('#aiT').textContent=off?'Le studio n’est pas encore branché sur ce site':'Réglages du studio';$('#aiKey').value=HKGen.getKey();$('#aiState').textContent=HKGen.mode()==='proxy'?'Le site utilise le serveur configuré dans config.js : rien à saisir ici.':HKGen.getKey()?'Une clé est enregistrée sur cet appareil.':'Aucune clé : le studio montre des visuels d’exemple.';m.classList.add('on');setTimeout(()=>$('#aiKey').focus(),40)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-aiset],#aiBtn');if(t){e.preventDefault();openAI()}});
 $('#aiModal').addEventListener('click',e=>{if(e.target.id==='aiModal'||e.target.id==='aiClose')$('#aiModal').classList.remove('on')});
-$('#aiForm').addEventListener('submit',async e=>{e.preventDefault();const k=$('#aiKey').value.trim();if(!k){toast('Collez votre clé Gemini');return}HKGen.setKey(k);$('#aiState').textContent='Test de la clé…';
+$('#aiForm').addEventListener('submit',async e=>{e.preventDefault();const k=$('#aiKey').value.trim();if(!k){toast('Colle ta clé Gemini');return}HKGen.setKey(k);$('#aiState').textContent='Test de la clé…';
   try{await HKGen.generate({prompt:'A small red motocross number plate with the number 1, flat icon, plain background.'});$('#aiState').textContent='Clé OK : le studio dessine en direct.';toast('Studio en direct activé');S.demoImgs=false;save();
     setTimeout(()=>{$('#aiModal').classList.remove('on');aiBadge();if(studioOn())renderStudio()},700)}
   catch(err){$('#aiState').textContent=HKGen.explain(err);if(err.status===400||err.status===401||err.status===403)HKGen.setKey('')}aiBadge()});
