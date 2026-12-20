@@ -203,10 +203,11 @@ function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;
 let busy=false;
 async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}busy=true;const g=$('#gen'),b=$('#genB');g.classList.add('on');$('#v-studio .studio').classList.add('busy');$$('#stepBox .btn').forEach(x=>{x.disabled=true;if(x.id&&/^do/.test(x.id))x.innerHTML='<span class="spin"></span> Le studio dessine…'});let t=0;const real=HKGen.isReal();const T=real?16000:2800;
   $('#genT').innerHTML=real?'Le studio dessine…<small style="display:block;font:500 15px Barlow,Arial;text-transform:none;color:#9a9aa5;margin-top:4px">Environ 20 à 40 secondes</small>':'Le studio dessine…';
-  const iv=setInterval(()=>{t+=100;b.style.width=(real?Math.min(95,100*(1-Math.exp(-t/T))):Math.min(100,t/T*100))+'%';$('#genS').textContent=msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,t/T)*msgs.length))]},100);
+  const iv=setInterval(()=>{t+=100;if(kProg){const n=kProg.st.length,d=kProg.st.filter(x=>x==='done'||x==='fail').length;b.style.width=Math.max(4,Math.min(98,(d+kProg.st.filter(x=>x==='check'||x==='retry').length*.6)/n*100+(t/1000)))+'%';if(t%1000===0){const c=$('#kTime');if(c)c.textContent=Math.round(t/1000)+' s'}return}
+    b.style.width=(real?Math.min(95,100*(1-Math.exp(-t/T))):Math.min(100,t/T*100))+'%';$('#genS').textContent=msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,t/T)*msgs.length))]},100);
   if(innerWidth<900)$('#v-studio .stage').scrollIntoView({behavior:'smooth',block:'start'});
   try{if(!real)await new Promise(r=>setTimeout(r,T));await job(real)}catch(e){console.warn(e);toast(HKGen.explain(e))}
-  finally{clearInterval(iv);g.classList.remove('on');$('#v-studio .studio').classList.remove('busy');b.style.width='0';busy=false;save();renderStudio()}}
+  finally{clearInterval(iv);kProg=null;g.classList.remove('on');$('#v-studio .studio').classList.remove('busy');b.style.width='0';busy=false;save();renderStudio()}}
 const go=n=>{S.step=n;S.max=Math.max(S.max,n);save();renderStudio();scrollTo({top:0,behavior:'smooth'})};
 const chips=(list,sel,key)=>`<div class="chips" data-key="${key}">${list.map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
 const back=n=>`<button class="btn g sm nx" type="button" data-go="${n}">Retour</button>`;
@@ -423,13 +424,22 @@ const KIDSHOTS=[
 /* projection : toujours la tenue validée (image 1), contrôlée après rendu, relancée une fois si elle ne correspond pas */
 const KIDCHECK='Image 1 is a motocross kit design board. Image 2 is a photo of a person wearing a motocross kit. Is the kit worn in image 2 the same design as image 1 (same main colours and their placement, same graphic motifs, same wordmark, name and number)? Small differences of perspective are fine. Reply with exactly one line: MATCH, or MISMATCH: followed by the main differences in a few English words.';
 async function checkKid(kit,img){try{const r=await HKGen.ask({prompt:KIDCHECK,images:[kit,img]});return /^\W*MISMATCH/i.test(r)?(r.replace(/^\W*MISMATCH\W*/i,'').slice(0,200)||'different design'):null}catch(e){return null}}
-async function genKidShot(kit,shot){let img=await HKGen.generate({prompt:P.kid(kids.length,null,shot),images:[kit].concat(kids),aspect:'4:5'});
-  const why=await checkKid(kit,img);let st=why?'retry:'+why:'ok';
-  if(why){try{const img2=await HKGen.generate({prompt:P.kid(kids.length,why,shot),images:[kit].concat(kids),aspect:'4:5'});const why2=await checkKid(kit,img2);img=img2;st=why2?'mismatch:'+why2:'ok-retry:'+why}catch(e){st='retry-failed'}}
-  return{img,st}}
+/* progression affichée pendant la projection : une ligne par photo, avec coche */
+let kProg=null;
+const KSTEP={wait:['○','en attente'],gen:['','en cours…'],check:['','je vérifie que c’est bien ta tenue…'],retry:['','pas assez fidèle, je la refais…'],again:['','petit raté, je relance…'],done:['✓','prête'],fail:['✕','pas réussie cette fois']};
+function kShow(){if(!kProg)return;const g=$('#genS');if(!g)return;const n=kProg.st.length,d=kProg.st.filter(x=>x==='done').length;
+  $('#genT').innerHTML=`${d===n?'C’est prêt !':'Ton pilote prend la pose…'}<small style="display:block;font:500 15px Barlow,Arial;text-transform:none;color:#9a9aa5;margin-top:4px">${d?d+' photo'+(d>1?'s':'')+' sur '+n+' prête'+(d>1?'s':''):'Les '+n+' photos se dessinent en même temps'} · <span id="kTime">${kProg.t0?Math.round((Date.now()-kProg.t0)/1000):0} s</span> · environ 20 à 30 s</small>`;
+  g.innerHTML=`<ul class="kprog"><li class="k-done"><i>✓</i><span>Ta tenue validée est envoyée au studio</span></li>${kProg.st.map((x,i)=>{const k=KSTEP[x]||KSTEP.wait;return `<li class="k-${x}"><i>${k[0]||'<span class="spin"></span>'}</i><span><b>Photo ${i+1}</b> · ${['au paddock','de dos, casque sur la tête','en piste'][i]} : ${k[1]}</span></li>`}).join('')}</ul>
+  <div class="kready">${kProg.img.map((im,i)=>im?`<img src="${im}" alt="Photo ${i+1} prête">`:`<span>${i+1}</span>`).join('')}</div>`}
+const kSet=(i,x,img)=>{if(!kProg)return;kProg.st[i]=x;if(img)kProg.img[i]=img;kShow()};
+async function genKidShot(kit,shot){kSet(shot,'gen');let img=await HKGen.generate({prompt:P.kid(kids.length,null,shot),images:[kit].concat(kids),aspect:'4:5'});
+  kSet(shot,'check');const why=await checkKid(kit,img);let st=why?'retry:'+why:'ok';
+  if(why){kSet(shot,'retry');try{const img2=await HKGen.generate({prompt:P.kid(kids.length,why,shot),images:[kit].concat(kids),aspect:'4:5'});kSet(shot,'check');const why2=await checkKid(kit,img2);img=img2;st=why2?'mismatch:'+why2:'ok-retry:'+why}catch(e){st='retry-failed'}}
+  kSet(shot,'done',img);return{img,st}}
 /* 3 photos : de face au paddock, de dos casque sur la tête, en train de rouler (chacune contrôlée) */
-async function genKid(kit){const r=await Promise.allSettled(KIDSHOTS.map((_,i)=>new Promise(z=>setTimeout(z,i*500)).then(()=>genKidShot(kit,i))));
-  for(let i=0;i<r.length;i++)if(r[i].status!=='fulfilled'){await new Promise(z=>setTimeout(z,1500));try{r[i]={status:'fulfilled',value:await genKidShot(kit,i)}}catch(e){}}
+async function genKid(kit){kProg={st:KIDSHOTS.map(()=>'wait'),img:KIDSHOTS.map(()=>null),t0:Date.now()};kShow();const r=await Promise.allSettled(KIDSHOTS.map((_,i)=>new Promise(z=>setTimeout(z,i*500)).then(()=>genKidShot(kit,i))));
+  for(let i=0;i<r.length;i++)if(r[i].status!=='fulfilled'){kSet(i,'again');await new Promise(z=>setTimeout(z,1500));try{r[i]={status:'fulfilled',value:await genKidShot(kit,i)}}catch(e){kSet(i,'fail')}}
+  await new Promise(z=>setTimeout(z,700));/* on laisse voir les 3 coches */
   const ok=r.filter(x=>x.status==='fulfilled').map(x=>x.value);if(!ok.length)throw r[0].reason;
   S.img.kids=ok.map(x=>x.img);S.kidCheck=ok.map(x=>x.st);if(ok.length<3)toast(ok.length+' photo'+(ok.length>1?'s':'')+' sur 3');return S.img.kids[0]}
 /* échantillon typographique envoyé à l'IA comme référence */

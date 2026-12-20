@@ -573,3 +573,10 @@ input[type=date]{color-scheme:dark}
 @media(hover:none){.sw-ar.k{display:grid;width:36px;height:52px;font-size:30px}}
 .kthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kthumbs button{padding:0;border:2px solid #2c2c34;background:#111;cursor:pointer;color:#cfcfd6;font:600 12px Barlow}.kthumbs button.on{border-color:var(--r)}.kthumbs img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.kthumbs span{display:block;padding:4px 0}
 .stage .img #kdots{bottom:14px;right:auto;left:0;width:70%}
+
+.kprog{list-style:none;margin:14px auto 0;padding:0;text-align:left;display:grid;gap:8px;width:min(360px,86vw);font:500 14px/1.35 Barlow,Arial;color:#cfcfd6}
+.kprog li{display:grid;grid-template-columns:24px 1fr;align-items:start;gap:6px}.kprog li b{display:inline;font:700 14px Barlow,Arial;text-transform:none;margin:0;color:#fff}
+.kprog i{font-style:normal;font-weight:800;color:#6b6b75;text-align:center}.kprog li.k-done i{color:#2fd27a}.kprog li.k-fail i{color:var(--r)}.kprog li.k-wait{opacity:.6}
+.kprog li .spin{width:14px;height:14px;display:inline-block}
+.kready{display:flex;justify-content:center;gap:8px;margin-top:14px}.kready img,.kready span{width:58px;aspect-ratio:4/5;object-fit:cover;border:2px solid #2fd27a;animation:kpop .35s ease-out}.kready span{display:grid;place-items:center;border:2px dashed #3a3a44;color:#5a5a64;font:700 16px Barlow;animation:none}
+@keyframes kpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
