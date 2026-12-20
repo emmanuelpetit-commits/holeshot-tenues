@@ -449,7 +449,12 @@ nav a.btn{color:#fff;margin-left:8px;padding:6px 16px;box-shadow:none}nav a.btn:
 code{background:#1b1b21;padding:1px 5px}
 .sp small{display:block}
 input[type=date]{color-scheme:dark}
-.aibar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.aibar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px}
+.sbk{margin-right:auto;background:transparent;border:0;color:#fff;font:italic 800 18px "Barlow Condensed";text-transform:uppercase;padding:8px 4px;min-height:40px}
+.snew{background:transparent;border:2px solid var(--r);color:#fff;font:italic 800 16px "Barlow Condensed";text-transform:uppercase;padding:6px 12px;min-height:40px}
+.snew:hover{background:var(--r)}
+.resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#24161a;border:2px solid var(--r);padding:14px;margin-bottom:14px}
+.resume div{flex:1 1 180px}.resume b{display:block;font:italic 900 22px "Barlow Condensed";text-transform:uppercase}.resume small{color:#cfcfd6}
 .aib{background:transparent;border:1px solid var(--line);color:var(--mut);font:600 12px Barlow,system-ui;padding:5px 10px;border-radius:99px}
 .aib.on{color:#fff;border-color:#2bd36b}.aib.on:before{content:"● ";color:#2bd36b}
 .modal ol a{color:#fff}

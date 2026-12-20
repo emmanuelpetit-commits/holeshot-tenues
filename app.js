@@ -235,7 +235,11 @@ function payStep(){const t=total(),a=S.addr,race=S.race;
     <div class="demo">Démo : aucun paiement réel, aucune donnée bancaire demandée. L'envoi à l'atelier est simulé.</div>
     <div class="nav2">${back(5)}<button class="btn" type="button" id="pay">Payer ${eur(t.tot)}</button></div>`}
 
-function renderStudio(){$('#v-studio .studio').classList.toggle('s0',S.step===0);
+let resumeAsked=false;
+const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
+function newKit(){const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
+function renderStudio(){if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Vous avez une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
+  const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);
   $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''}>${n}</button>`).join('');
   $('#stepBox').innerHTML=stepHTML()+'';
   renderStage();
@@ -306,6 +310,9 @@ document.addEventListener('click',e=>{
   if(!studioOn())return;
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.go!==undefined){if(!t.disabled)go(+t.dataset.go);return}
+  if(t.id==='backBtn'){if(S.step>0)go(S.step-1);return}
+  if(t.id==='rsGo'){$('#resume').innerHTML='';return}
+  if(t.id==='rsNew'||t.id==='newBtn'){if(t.id==='newBtn'&&hasDraft()&&!confirm('Commencer une nouvelle tenue ? La tenue en cours sera effacée (vos commandes passées restent dans « Mes commandes »).'))return;$('#resume').innerHTML='';newKit();return}
   const ch=t.closest('.chips');if(ch&&ch.dataset.key&&t.dataset.v){const k=ch.dataset.key,v=t.dataset.v;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):S[k].concat(v);if(k!=='themes')S.gen.txt=false;save();renderStudio();return}
   if(t.dataset.quick){S.retouch=(S.retouch.trim()?S.retouch.trim()+'. ':'')+t.dataset.quick;save();renderStudio();return}
   if(t.dataset.sw){const L=propList(),k=L.indexOf(S.choice)+(+t.dataset.sw);if(L[k]!==undefined)swipeTo(L[k],true);return}
