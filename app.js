@@ -170,8 +170,10 @@ const go=n=>{S.step=n;S.max=Math.max(S.max,n);save();renderStudio();scrollTo({to
 const chips=(list,sel,key)=>`<div class="chips" data-key="${key}">${list.map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
 const back=n=>`<button class="btn g sm nx" type="button" data-go="${n}">Retour</button>`;
 
+/* les packs de générations payés sont déduits de la commande */
+function genCreditAvail(){const c=Object.assign({used:0,paid:0,packs:0,deducted:0},store.get('hk1_cred',{}));return Math.max(0,(c.packs||0)*(C.GEN_PACK_PRICE||5)-(c.deducted||0))}
 function total(c){c=c||S;const sub=c.pieces.reduce((a,k)=>a+piece(k)[2],0);const pack=PACK.every(k=>c.pieces.includes(k));const disc=pack?Math.round(packFull*C.PACK_DISCOUNT):0;const one=sub-disc;
-  const sib=c.sib&&c.sib.on?Math.round(one*(1-C.SECOND_KIT_DISCOUNT)):0;const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];return{sub,disc,one,sib,ship,tot:one+sib+ship}}
+  const sib=c.sib&&c.sib.on?Math.round(one*(1-C.SECOND_KIT_DISCOUNT)):0;const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const gen=Math.min(c.genDed!=null?c.genDed:(c===S?genCreditAvail():0),one+sib);return{sub,disc,one,sib,ship,gen,tot:one+sib+ship-gen}}
 const thumbOf=c=>(c.img&&(c.img.final||(c.gen.sp&&c.img.sp)||(c.gen.txt&&c.img.txt)||c.img.base))||(c.gen.sp?'img/final.jpg':c.gen.txt?'img/number.jpg':PROPS[c.choice].img);
 
 function stepHTML(){
@@ -237,7 +239,7 @@ function sizeStep(){const hint=sizeFor(S.height),t=total();
 function payStep(){const t=total(),a=S.addr,race=S.race;
   return `<span class="lbl">Étape 7</span><h2>Livraison et paiement</h2><p class="sub">Tu paies maintenant. Ta commande part automatiquement chez l'atelier, qui te renvoie le BAT sous 72 h. Rien n'est fabriqué sans ta validation.</p>
     <div class="box recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName?S.name:'Sans prénom')} ${S.wantNum?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · polices ${esc(fontsTxt(S))} · taille ${esc(S.size)} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
-      ${S.pieces.map(k=>`<div><span>${piece(k)[1]}${k==='gants'?' · '+esc(S.glove.split(' ')[0]):''}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div class="ds"><span>Pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
+      ${S.pieces.map(k=>`<div><span>${piece(k)[1]}${k==='gants'?' · '+esc(S.glove.split(' ')[0]):''}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.gen?`<div class="ds"><span>Générations déjà payées, déduites</span><span>−${eur(t.gen)}</span></div>`:''}${t.disc?`<div class="ds"><span>Pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
       ${t.sib?`<div><span>2e tenue · ${esc(S.sib.name||'prénom à saisir')} · ${esc(S.sib.size)}</span><span>${eur(t.sib)}</span></div>`:''}
       <div><span>Livraison ${esc(C.SHIPPING[a.country][0])}</span><span>${t.ship?eur(t.ship):'offerte'}</span></div>
       <div class="tt"><span>Total</span><span>${eur(t.tot)}</span></div></div>
@@ -283,7 +285,7 @@ const useCredit=()=>{const c=cred();c.used++;store.set('hk1_cred',c);credBadge()
 function credBadge(){const b=$('#credTxt');if(!b)return;const l=credLeft(),c=cred();b.textContent=c.paid?`${Math.max(0,l)} générations restantes`:`${Math.max(0,l)} / ${FREE} générations offertes`;b.classList.toggle('low',l<=3)}
 function credit(){if(!HKGen.isReal())return true;if(credLeft()>0)return true;
   let m=$('#payModal');if(!m){m=document.createElement('div');m.id='payModal';m.className='gmodal';document.body.appendChild(m)}
-  m.innerHTML=`<div class="gbox pw" role="dialog" aria-modal="true" aria-label="Continuer à créer"><b class="pwt">Déjà ${cred().used} créations, tu es lancé !</b><p>Tes ${FREE} générations offertes sont utilisées. Continue avec <b>${C.GEN_PACK||10} générations de plus</b> pour <b>${eur(C.GEN_PACK_PRICE||5)}</b>, ou choisis une de tes créations dans ta galerie.</p>
+  m.innerHTML=`<div class="gbox pw" role="dialog" aria-modal="true" aria-label="Continuer à créer"><b class="pwt">Déjà ${cred().used} créations, tu es lancé !</b><p>Tes ${FREE} générations offertes sont utilisées. Continue avec <b>${C.GEN_PACK||10} générations de plus</b> pour <b>${eur(C.GEN_PACK_PRICE||5)}</b>, ou choisis une de tes créations dans ta galerie.</p><p class="ok" style="margin:0">Les ${eur(C.GEN_PACK_PRICE||5)} sont déduits de ta commande si tu commandes ta tenue.</p>
     <button type="button" class="btn full" id="payGen">Continuer · ${eur(C.GEN_PACK_PRICE||5)}</button><button type="button" class="btn g full" id="payGal">Choisir dans ma galerie</button><button type="button" class="lnk" id="payClose">Plus tard</button><p class="note" style="margin:0">Démo : paiement simulé.</p></div>`;
   m.classList.add('on');return false}
 document.addEventListener('click',e=>{const t=e.target.closest('#payGen,#payGal,#payClose');if(!t)return;const m=$('#payModal');m.classList.remove('on');
@@ -493,7 +495,7 @@ function seed(){const t=Date.now()-36e5*30,cfg=Object.assign(clone(DEF),{name:'N
   const o={id:C.ORDER_PREFIX+'1'.padStart(C.ORDER_DIGITS,'0'),demo:true,created:t,step:3,v:1,rev:0,cfg,log:[]};
   o.log=[{w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)}.`},{w:'sys',t:t+6e4,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)},{w:'at',t:t+36e5*4,m:'Bien reçu, on prépare le BAT.'},{w:'at',t:t+36e5*26,m:'BAT V1 en PDF en pièce jointe. Merci de vérifier l’orthographe du prénom et les logos.'}];return o}
 if(!orders||!orders.length){orders=[seed()];saveO()}
-async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.photos=[];cfg.propLabel=propName(S.choice);const fin=curImg(3);let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
+async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).gen;if(cfg.genDed){const cr=Object.assign({used:0,paid:0},store.get('hk1_cred',{}));cr.deducted=(cr.deducted||0)+cfg.genDed;store.set('hk1_cred',cr)}cfg.photos=[];cfg.propLabel=propName(S.choice);const fin=curImg(3);let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
   o.log.push({w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)} (simulé).`});
   o.log.push({w:'sys',t,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)});
   orders.unshift(o);saveO();sel=o.id;
