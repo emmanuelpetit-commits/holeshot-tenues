@@ -129,7 +129,7 @@ function stageFor(st){
   return{html:`<img src="${img}" alt="${esc(cap)}">`,cap,badge:badgeTxt()};
 }
 const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Votre design':'Exemple';
-const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:['A','B','C'][i];
+const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:['Iconique','Épurée','Extrême'][i];
 const propList=()=>[0,1,2].filter(i=>S.demoImgs||!HKGen.isReal()||!S.img.props.length||S.img.props[i]);
 function selectProp(i){if(i===S.choice)return;S.choice=i;S.img.base=S.img.props[i]||PROPS[i].img;S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save()}
 function syncSwipe(){const L=propList(),k=L.indexOf(S.choice);$$('#stageImg .dots i').forEach((d,j)=>d.classList.toggle('on',j===k));$('#stageCap').textContent='Proposition '+propName(S.choice);$('#stageBadge').textContent=(k+1)+' / '+L.length;
@@ -139,12 +139,12 @@ let swT;document.addEventListener('scroll',e=>{const w=e.target;if(!w||w.id!=='s
 document.addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.id==='swipe'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();const L=propList(),k=L.indexOf(S.choice)+(e.key==='ArrowRight'?1:-1);if(L[k]!==undefined)swipeTo(L[k],true)}});
 function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('swp',!!s.swipe);if(s.swipe)requestAnimationFrame(()=>swipeTo(S.choice,false));$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge}
 let busy=false;
-async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}busy=true;const g=$('#gen'),b=$('#genB');g.classList.add('on');let t=0;const real=HKGen.isReal();const T=real?16000:2800;
+async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}busy=true;const g=$('#gen'),b=$('#genB');g.classList.add('on');$('#v-studio .studio').classList.add('busy');$$('#stepBox .btn').forEach(x=>{x.disabled=true;if(x.id&&/^do/.test(x.id))x.innerHTML='<span class="spin"></span> Le studio dessine…'});let t=0;const real=HKGen.isReal();const T=real?16000:2800;
   $('#genT').textContent=real?'Le studio dessine… (10 à 30 s)':'Le studio dessine…';
   const iv=setInterval(()=>{t+=100;b.style.width=(real?Math.min(95,100*(1-Math.exp(-t/T))):Math.min(100,t/T*100))+'%';$('#genS').textContent=msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,t/T)*msgs.length))]},100);
   if(innerWidth<900)$('#v-studio .stage').scrollIntoView({behavior:'smooth',block:'start'});
   try{if(!real)await new Promise(r=>setTimeout(r,T));await job(real)}catch(e){console.warn(e);toast(HKGen.explain(e))}
-  finally{clearInterval(iv);g.classList.remove('on');b.style.width='0';busy=false;save();renderStudio()}}
+  finally{clearInterval(iv);g.classList.remove('on');$('#v-studio .studio').classList.remove('busy');b.style.width='0';busy=false;save();renderStudio()}}
 const go=n=>{S.step=n;S.max=Math.max(S.max,n);save();renderStudio();scrollTo({top:0,behavior:'smooth'})};
 const chips=(list,sel,key)=>`<div class="chips" data-key="${key}">${list.map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
 const back=n=>`<button class="btn g sm nx" type="button" data-go="${n}">Retour</button>`;
@@ -258,13 +258,18 @@ const LETTERS=()=>{const L=[];
   L.push(`wordmark "${brandTxt()}" under the number, big across the jersey chest, down both sleeves and down the pants thighs`);
   if(hasN)L.push(`the first name "${first()}" in large script lettering on the pants back yoke`);
   return L.join('; ')+'.'};
+/* 3 directions volontairement opposées : le parent doit avoir un vrai choix */
+const VAR=[
+ 'DIRECTION 1 "ICONIC": the most faithful and recognisable take on the theme, in its signature colours, bold all-over graphics with the theme’s most famous symbols, shapes and scenery clearly visible on every panel (not just abstract stripes). This must look clearly different from a clean or a white kit.',
+ 'DIRECTION 2 "CLEAN": the opposite of direction 1. Mostly WHITE or very light base kit, minimal premium racing layout, large flat colour blocks and sharp diagonal stripes, the theme shown only through 2 accent colours and one or two subtle motifs. Must not reuse the dark all-over look.',
+ 'DIRECTION 3 "EXTREME": the wildest version. Unexpected neon or fluo colour palette that clashes with the theme’s usual colours, one giant theme illustration wrapping the jersey front and back, heavy graffiti or comic-book energy. Polarising on purpose.'];
 const P={
   props:(i)=>`The first attached image shows ONLY the presentation format and quality to follow; do not copy their colours, motifs, names, numbers or logos.${S.photos.length?` The other attached images are the parent's inspiration: use them for theme, colours and motifs.`:''}
 Create a NEW custom youth motocross kit design board: ${BOARD()}
 THEME (most important, it must dominate the graphics on every panel, clearly recognisable at first glance): "${theme()}".
 ${LETTERS()}
-No other logos or sponsor badges. Spell every text exactly as written, letter by letter.
-${['Variation A: faithful to the theme, bold and colourful.','Variation B: same theme, different colourway, cleaner racing layout with strong diagonal stripes.','Variation C: same theme, most daring version with an unexpected accent colour and a big theme illustration on the jersey front.'][i]}`,
+No other logos or sponsor badges, and absolutely no real clothing or motocross brand logos (no Alpinestars, Fox, Troy Lee, Shift or similar marks). Spell every text exactly as written, letter by letter.
+${VAR[i]}`,
   retouch:r=>`Edit the attached motocross kit design board. Keep exactly the same 4 views, layout, texts and overall style. Apply this change requested by the parent (in French): "${r}". Keep everything else identical.`,
   txt:()=>{const col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
     return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS()}
@@ -274,7 +279,9 @@ ${sp.map((x,i)=>`- image ${i+2} ("${x.name}") on the ${({'Poitrine':'jersey ches
   kid:n=>`Create a photorealistic picture of the child shown in the first ${n} image${n>1?'s':''} (same face, hair, skin tone and age) wearing exactly the motocross kit shown on the design board in the last image (same graphics, name and number), standing proudly next to a youth dirt bike in a motocross paddock, holding a helmet, golden-hour light. Natural, wholesome family photo.`};
 async function genProps(real){
   S.demoImgs=false;const refs=STYLE_REFS.concat(S.photos.slice(0,3));
-  const r=await Promise.allSettled([0,1,2].map(i=>HKGen.generate({prompt:P.props(i),images:refs})));
+  /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause) */
+  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));return await HKGen.generate({prompt:P.props(i),images:refs})}catch(e){last=e;if(e&&(e.status===401||e.status===403))break}}throw last};
+  const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));
   const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);
   S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice];S.lettered=!!((!S.wantName||S.name.trim())&&(!S.wantNum||S.num.trim()));S.gen.txt=S.lettered;S.img.txt=null}
