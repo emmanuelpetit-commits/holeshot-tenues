@@ -140,7 +140,7 @@ document.addEventListener('keydown',e=>{if(document.activeElement&&document.acti
 function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('swp',!!s.swipe);if(s.swipe)requestAnimationFrame(()=>swipeTo(S.choice,false));$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge}
 let busy=false;
 async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}busy=true;const g=$('#gen'),b=$('#genB');g.classList.add('on');$('#v-studio .studio').classList.add('busy');$$('#stepBox .btn').forEach(x=>{x.disabled=true;if(x.id&&/^do/.test(x.id))x.innerHTML='<span class="spin"></span> Le studio dessine…'});let t=0;const real=HKGen.isReal();const T=real?16000:2800;
-  $('#genT').textContent=real?'Le studio dessine… (10 à 30 s)':'Le studio dessine…';
+  $('#genT').innerHTML=real?'Le studio dessine…<small style="display:block;font:500 15px Barlow,Arial;text-transform:none;color:#9a9aa5;margin-top:4px">Environ 20 à 40 secondes</small>':'Le studio dessine…';
   const iv=setInterval(()=>{t+=100;b.style.width=(real?Math.min(95,100*(1-Math.exp(-t/T))):Math.min(100,t/T*100))+'%';$('#genS').textContent=msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,t/T)*msgs.length))]},100);
   if(innerWidth<900)$('#v-studio .stage').scrollIntoView({behavior:'smooth',block:'start'});
   try{if(!real)await new Promise(r=>setTimeout(r,T));await job(real)}catch(e){console.warn(e);toast(HKGen.explain(e))}
