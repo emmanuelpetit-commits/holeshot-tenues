@@ -568,3 +568,4 @@ input[type=date]{color-scheme:dark}
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
 .tiers div{background:var(--k3);padding:14px}.tiers b{display:block;font:italic 900 30px/1 "Barlow Condensed";color:var(--r2)}.tiers span{font-size:13px;color:#c7c7cf}
 @media(max-width:860px){.clubs{grid-template-columns:1fr}}
+.stage .img img.kidkit{position:absolute;height:auto;z-index:2;right:10px;bottom:10px;width:26%;aspect-ratio:1;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 14px #0009;background:#111}
