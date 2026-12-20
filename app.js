@@ -257,12 +257,45 @@ function payStep(){const t=total(),a=S.addr,race=S.race;
     <div class="demo">Démo : aucun paiement réel, aucune donnée bancaire demandée. L'envoi à l'atelier est simulé.</div>
     <div class="nav2">${back(5)}<button class="btn" type="button" id="pay">Payer ${eur(t.tot)}</button></div>`}
 
+/* ---------- galerie de toutes les générations (IndexedDB, reste sur l'appareil) ---------- */
+const GDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=indexedDB.open('hk1_gal',1);r.onupgradeneeded=()=>r.result.createObjectStore('g',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+  const tx=async(m,f)=>{const d=await open();return new Promise((ok,ko)=>{const t=d.transaction('g',m),st=t.objectStore('g'),r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
+  return{add:(img,label)=>tx('readwrite',st=>st.add({img,label,t:Date.now()})).catch(()=>{}),all:()=>tx('readonly',st=>st.getAll()).catch(()=>[]),clear:()=>tx('readwrite',st=>st.clear()).catch(()=>{})}})();
+let galN=0;GDB.all().then(a=>{galN=(a||[]).length;galBadge()});
+const addGal=(img,label)=>{if(!img||!/^data:/.test(img))return;galN++;galBadge();GDB.add(img,label)};
+function galBadge(){const b=$('#galBtn');if(b)b.textContent=`Galerie (${galN})`}
+async function openGal(){const a=((await GDB.all())||[]).reverse();let m=$('#galModal');if(!m){m=document.createElement('div');m.id='galModal';m.className='gmodal';document.body.appendChild(m)}
+  m.innerHTML=`<div class="gbox" role="dialog" aria-modal="true" aria-label="Ta galerie"><div class="ghead"><b>Ta galerie</b><span>${a.length} création${a.length>1?'s':''}</span><button type="button" class="lnk" id="galClose">Fermer</button></div>
+  ${a.length?`<p class="note" style="margin:0 0 10px">Touche une tenue pour la reprendre et continuer avec.</p><div class="ggrid">${a.map(g=>`<button type="button" class="gitem" data-gal="${g.id}"><img src="${g.img}" alt="${esc(g.label)}" loading="lazy"><span>${esc(g.label)} · ${new Date(g.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></button>`).join('')}</div>`:'<p class="note">Tes créations apparaîtront ici.</p>'}</div>`;
+  m.classList.add('on')}
+async function pickGal(id){const g=((await GDB.all())||[]).find(x=>x.id===id);if(!g)return;$('#galModal').classList.remove('on');
+  if(!S.img.props.length)S.img.props=[g.img,null,null];S.img.props[S.choice]=g.img;S.img.base=g.img;S.gen.prop=true;S.img.txt=null;S.gen.txt=false;S.lettered=false;S.gen.sp=S.gen.kid=false;
+  const V=S.vers[S.choice]=(S.vers[S.choice]||[]);V.push(g.img);S.vcur[S.choice]=V.length-1;S.step=1;S.max=Math.max(S.max,1);save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Tenue reprise')}
+document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#galClose,[data-gal],.gmodal');if(!t)return;
+  if(t.id==='galBtn'){openGal();return}if(t.id==='galClose'||t.classList.contains('gmodal')&&e.target===t){$('#galModal').classList.remove('on');return}
+  if(t.dataset.gal){pickGal(+t.dataset.gal)}});
+
+/* ---------- compteur de générations et paywall ---------- */
+const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);return q>0?q:(C.GEN_FREE||10)})();
+const cred=()=>Object.assign({used:0,paid:0},store.get('hk1_cred',{}));
+const credLeft=()=>{const c=cred();return FREE+c.paid-c.used};
+const useCredit=()=>{const c=cred();c.used++;store.set('hk1_cred',c);credBadge()};
+function credBadge(){const b=$('#credTxt');if(!b)return;const l=credLeft(),c=cred();b.textContent=c.paid?`${Math.max(0,l)} générations restantes`:`${Math.max(0,l)} / ${FREE} générations offertes`;b.classList.toggle('low',l<=3)}
+function credit(){if(!HKGen.isReal())return true;if(credLeft()>0)return true;
+  let m=$('#payModal');if(!m){m=document.createElement('div');m.id='payModal';m.className='gmodal';document.body.appendChild(m)}
+  m.innerHTML=`<div class="gbox pw" role="dialog" aria-modal="true" aria-label="Continuer à créer"><b class="pwt">Déjà ${cred().used} créations, tu es lancé !</b><p>Tes ${FREE} générations offertes sont utilisées. Continue avec <b>${C.GEN_PACK||10} générations de plus</b> pour <b>${eur(C.GEN_PACK_PRICE||5)}</b>, ou choisis une de tes créations dans ta galerie.</p>
+    <button type="button" class="btn full" id="payGen">Continuer · ${eur(C.GEN_PACK_PRICE||5)}</button><button type="button" class="btn g full" id="payGal">Choisir dans ma galerie</button><button type="button" class="lnk" id="payClose">Plus tard</button><p class="note" style="margin:0">Démo : paiement simulé.</p></div>`;
+  m.classList.add('on');return false}
+document.addEventListener('click',e=>{const t=e.target.closest('#payGen,#payGal,#payClose');if(!t)return;const m=$('#payModal');m.classList.remove('on');
+  if(t.id==='payGen'){const c=cred();c.paid+=C.GEN_PACK||10;c.packs=(c.packs||0)+1;store.set('hk1_cred',c);credBadge();toast(`${C.GEN_PACK||10} générations ajoutées`)}
+  if(t.id==='payGal')openGal()});
+
 let resumeAsked=false;
 function renderQuiz(){const b=$('#quizBox');if(b)b.innerHTML=quizHTML();const q=$('#quizBox .quiz');if(q&&qz)q.scrollIntoView({behavior:'smooth',block:'nearest'})}
 const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
 function newKit(){qz=null;const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
 function renderStudio(){if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Tu as une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
-  const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);
+  credBadge();galBadge();const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);
   $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''}>${n}</button>`).join('');
   $('#stepBox').innerHTML=stepHTML()+'';
   renderStage();
@@ -318,7 +351,7 @@ async function genProps(real){
   const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));
   const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);
-  S.nGen=(S.nGen||0)+1;S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice];S.lettered=!!((!S.wantName||S.name.trim())&&(!S.wantNum||S.num.trim()));S.gen.txt=S.lettered;S.img.txt=null}
+  S.nGen=(S.nGen||0)+1;useCredit();S.img.props.forEach((im,i)=>addGal(im,'Proposition '+propName(i)));S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice];S.lettered=!!((!S.wantName||S.name.trim())&&(!S.wantNum||S.num.trim()));S.gen.txt=S.lettered;S.img.txt=null}
 /* échantillon typographique envoyé à l'IA comme référence */
 async function typoSample(){const fs=fontsOf(S),c=document.createElement('canvas');c.width=1024;c.height=768;const x=c.getContext('2d');
   await Promise.all(FEL.map(([k])=>document.fonts.load(`${fs[k].fs} ${fs[k].fw} 100px ${fs[k].ff}`).catch(()=>{})));
@@ -354,7 +387,7 @@ document.addEventListener('click',e=>{
   if(t.id==='qzNext'){qz.i=Math.min(QUIZ.length-1,qz.i+1);renderQuiz();return}
   if(t.dataset.qo!==undefined&&qz){const Q=QUIZ[qz.i],v=t.dataset.qo;if(Q.multi){const A=qz.a[Q.k]||[];qz.a[Q.k]=v==='Aucun motif'?[v]:(A.includes(v)?A.filter(x=>x!==v):A.filter(x=>x!=='Aucun motif').concat(v));renderQuiz()}else{qz.a[Q.k]=v;qz.i++;renderQuiz()}return}
   if(t.dataset.qc!==undefined&&qz){const A=qz.a.cols||[],v=t.dataset.qc;qz.a.cols=A.includes(v)?A.filter(x=>x!==v):A.concat(v).slice(-3);renderQuiz();return}
-  if(t.id==='qzDone'){const i=$('#qzIdea');if(i)qz.a.idea=i.value.trim();S.brief=briefOf(qz.a);if(qz.a.idea&&!S.text.trim())S.text=qz.a.idea;if(qz.a.cols&&qz.a.cols.length)S.rCols=[];qz=null;S.quizSkip=true;S.retouches=[];save();
+  if(t.id==='qzDone'){if(!credit())return;const i=$('#qzIdea');if(i)qz.a.idea=i.value.trim();S.brief=briefOf(qz.a);if(qz.a.idea&&!S.text.trim())S.text=qz.a.idea;if(qz.a.cols&&qz.a.cols.length)S.rCols=[];qz=null;S.quizSkip=true;S.retouches=[];save();
     runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.sp=S.gen.kid=false;S.step=1});return}
   if(t.dataset.ver!==undefined){const k=+t.dataset.ver,V=S.vers[S.choice]||[];if(!V[k])return;S.vcur[S.choice]=k;S.img.base=V[k];S.img.props[S.choice]=V[k];S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save();renderStudio();toast(k?'Retour à la version '+(k+1):'Retour à la version originale');return}
   if(t.dataset.kc){const v=t.dataset.kc;S.rCols=S.rCols.includes(v)?S.rCols.filter(x=>x!==v):S.rCols.concat(v).slice(-3);save();renderStudio();return}
@@ -363,8 +396,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.rmk!==undefined){kids.splice(+t.dataset.rmk,1);renderStudio();return}
   if(t.dataset.rms!==undefined){const i=+t.dataset.rms,nd=S.demoSp?DEMO_SP.length:0;if(i<nd){S.demoSp=false;S.sponsors=DEMO_SP.filter((_,j)=>j!==i).map(x=>Object.assign({},x)).concat(S.sponsors)}else S.sponsors.splice(i-nd,1);S.gen.sp=false;save();renderStudio();return}
   if(t.id==='useHint'){S.size=sizeFor(S.height);S.glove=gloveFor(S.size);save();renderStudio();return}
-  if(t.id==='doProp'){if(!S.photos.length&&!S.text.trim()&&!S.themes.length){toast('Ajoute une photo, écris une idée ou touche un thème');$('#inText').focus();return}runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
-  if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoute une photo, une couleur ou dis ce qu’il faut changer');return}runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.nGen=(S.nGen||0)+1;const prev=S.img.base;S.img.base=await HKGen.generate({prompt:P.retouch(r,cols,rp.length),images:[S.img.base].concat(rp)});S.img.props[S.choice]=S.img.base;const V=S.vers[S.choice]=(S.vers[S.choice]&&S.vers[S.choice].length?S.vers[S.choice]:[prev]);V.push(S.img.base);if(V.length>8)V.splice(1,1);S.vcur[S.choice]=V.length-1}S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.rCols=[];S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.img.txt=null;S.gen.sp=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
+  if(t.id==='doProp'){if(!credit())return;if(!S.photos.length&&!S.text.trim()&&!S.themes.length){toast('Ajoute une photo, écris une idée ou touche un thème');$('#inText').focus();return}runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
+  if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoute une photo, une couleur ou dis ce qu’il faut changer');return}if(!credit())return;runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.nGen=(S.nGen||0)+1;const prev=S.img.base;S.img.base=await HKGen.generate({prompt:P.retouch(r,cols,rp.length),images:[S.img.base].concat(rp)});useCredit();addGal(S.img.base,'Retouche');S.img.props[S.choice]=S.img.base;const V=S.vers[S.choice]=(S.vers[S.choice]&&S.vers[S.choice].length?S.vers[S.choice]:[prev]);V.push(S.img.base);if(V.length>8)V.splice(1,1);S.vcur[S.choice]=V.length-1}S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.rCols=[];S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.img.txt=null;S.gen.sp=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
   if(t.id==='doTxt'){if(S.wantName&&!S.name.trim()){$('#name').focus();toast('Indique le prénom');return}if(S.wantNum&&!S.num.trim()){$('#num').focus();toast('Indique le numéro');return}runGen(MS.txt,async real=>{S.img.txt=real&&!S.demoImgs?await HKGen.generate({prompt:P.txt(),images:[S.img.base,await typoSample()]}):'img/number.jpg';S.gen.txt=true;S.gen.sp=false});return}
   if(t.id==='doSp'){if(!S.spRights){toast('Coche l’accord des sponsors');$('#spRights').focus();return}runGen(MS.sp,async real=>{const sp=sponsorsAll();S.img.sp=real&&!S.demoImgs?await HKGen.generate({prompt:P.sp(sp),images:[curImg(2)].concat(sp.map(x=>x.src))}):'img/final.jpg';S.gen.sp=true});return}
   if(t.id==='doKid'){if(!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}runGen(MS.kid,async real=>{S.img.kid=real&&!S.demoImgs?await HKGen.generate({prompt:P.kid(kids.length),images:kids.concat([curImg(3)]),aspect:'4:5'}):'img/kid.jpg';S.gen.kid=true});return}

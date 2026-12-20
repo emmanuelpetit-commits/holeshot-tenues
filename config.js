@@ -33,5 +33,10 @@ window.HK_CONFIG = {
   AI_PROXY_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev',
   AI_MODELS: ['gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
 
+  // Générations de design (3 propositions = 1, une retouche = 1) offertes avant le paywall.
+  // À tester en A/B : on peut aussi forcer la valeur avec ?free=6 dans l'adresse.
+  GEN_FREE: 10,
+  GEN_PACK: 10,          // générations débloquées par achat
+  GEN_PACK_PRICE: 5,     // prix du pack en euros (paiement simulé pour l'instant)
   SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] }
 };

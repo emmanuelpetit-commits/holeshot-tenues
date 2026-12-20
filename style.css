@@ -512,3 +512,16 @@ input[type=date]{color-scheme:dark}
 .qtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
 .qbar{height:5px;background:var(--k3)}.qbar i{display:block;height:100%;background:var(--r);transition:width .2s}
 .qbtns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* galerie + paywall */
+.sgal{background:transparent;border:1px solid var(--line);color:#fff;font:italic 800 16px "Barlow Condensed";text-transform:uppercase;padding:6px 10px;min-height:40px}
+.cred{display:flex;justify-content:flex-end;margin:-2px 0 8px}#credTxt{font-size:12px;color:var(--mut)}#credTxt.low{color:var(--r2);font-weight:700}
+.gmodal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;z-index:90;padding:12px;overflow-y:auto}
+.gmodal.on{display:grid;place-items:start center}
+.gbox{background:var(--k2);border:1px solid var(--line);border-top:4px solid var(--r);padding:18px;width:min(980px,100%);margin-top:20px}
+.ghead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.ghead b{font:italic 900 28px "Barlow Condensed";text-transform:uppercase}.ghead span{color:var(--mut);flex:1}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gitem{padding:0;border:2px solid var(--line);background:var(--k3);text-align:left}.gitem:hover{border-color:var(--r)}
+.gitem img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.gitem span{display:block;padding:6px 8px;font-size:12px;color:#cfcfd6}
+.pw{max-width:460px;display:grid;gap:12px;margin-top:12vh}.pwt{font:italic 900 30px/1.05 "Barlow Condensed";text-transform:uppercase}.pw p{margin:0;color:#cfcfd6}
+@media(max-width:520px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.aibar{flex-wrap:wrap}}
