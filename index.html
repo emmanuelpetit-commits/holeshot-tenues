@@ -18,6 +18,7 @@
       <a href="#accueil" data-r="accueil" class="hm">Accueil</a>
       <a href="#comment" class="hm">Comment ça marche</a>
       <a href="#prix" class="hm">Tarifs</a>
+      <a href="#clubs" data-r="clubs" class="hm">Clubs</a>
       <a href="#suivi" data-r="suivi">Mes commandes</a>
       <a class="btn sm" href="#studio" data-r="studio" id="navCta">Créer ta tenue</a>
     </nav>
@@ -32,11 +33,11 @@
       <h1>Ta tenue. <em>Ton nom. Ton numéro.</em></h1>
       <p class="lead">Tu donnes l'idée, notre studio dessine, tu ajustes. Prénom, numéro, police, sponsors : tout est à toi. Rien n'est fabriqué sans ta validation du BAT.</p>
       <div class="ctas"><a class="btn" href="#studio">Créer ta tenue</a><a class="btn g" href="#comment">Comment ça marche</a></div>
-      <p class="facts"><span>Tenue complète dès <b class="pxPack"></b></span><span>BAT sous 72 h</span><span>Reçue en 2 à 3 semaines</span><span>2 corrections incluses</span></p>
+      <p class="facts"><span>100 % unique</span><span>Tenue complète dès <b class="pxPack"></b></span><span>BAT sous 72 h</span><span id="heroEta">Reçue en 2 à 3 semaines</span><span>2 corrections incluses</span></p>
     </div>
   </section>
   <div class="stats">
-    <div><b>Pièce unique</b><span>Fabriquée pour lui, à l'unité</span></div>
+    <div><b>Pièce unique</b><span>Pas un modèle recoloré : son design à lui</span></div>
     <div><b>Design sur mesure</b><span>3 propositions, retouches illimitées</span></div>
     <div><b>BAT à valider</b><span>Tu vois tout avant fabrication</span></div>
     <div><b>4 à 16 ans</b><span>Tailles adultes bientôt</span></div>
@@ -47,6 +48,23 @@
       <div class="sh"><div><span class="lbl">De l'idée à la piste</span><h2>Une capture de jeu vidéo.<br>Une tenue de pro.</h2></div>
         <div class="arrows"><button type="button" id="cPrev" aria-label="Précédent">‹</button><button type="button" id="cNext" aria-label="Suivant">›</button></div></div>
       <div class="chain" id="chain"></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="coeur">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">Pas d'idée&nbsp;?</span><h2>Pars d'un coup de cœur</h2></div><p>Touche un thème : le studio t'en dessine 3 nouvelles versions, rien qu'à toi. Tu ajoutes ensuite le prénom, le numéro et tes couleurs.</p></div>
+      <div class="cdc" id="cdc"></div>
+    </div>
+  </section>
+
+  <section class="band" id="unique">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">Ce qui change tout</span><h2>Pas un modèle recoloré.<br>Son design à lui.</h2></div></div>
+      <div class="vs">
+        <div class="vs-a"><b>Un configurateur classique</b><ul><li>Tu choisis parmi une vingtaine de modèles</li><li>Tu changes les couleurs zone par zone</li><li>Un autre pilote du club peut avoir le même</li><li>Pas de requin, de dragon ou de samouraï</li><li>Gants génériques en 3 coloris</li></ul></div>
+        <div class="vs-b"><b>Chez nous</b><ul><li>Tu donnes une idée, une photo, un jeu, un film</li><li>Le studio dessine une tenue qui n'existe nulle part</li><li>Aucun autre pilote n'aura la même</li><li>Tous les thèmes, même les plus fous</li><li>Gants assortis au design, inclus dans le pack</li></ul></div>
+      </div>
     </div>
   </section>
 
@@ -81,6 +99,21 @@
     </div>
   </section>
 
+  <section class="band" id="tailles">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">Guide des tailles</span><h2>La bonne taille du premier coup</h2></div><p>Mesure ton pilote pieds nus, dos au mur. Entre deux tailles, prends la plus grande : elle tiendra une saison de plus.</p></div>
+      <div class="sizes" id="sizeTable"></div>
+      <p class="note" style="margin-top:12px">L'âge est indicatif : c'est la taille en cm qui compte. Au-delà de 176 cm, il faut une taille adulte : elles arrivent bientôt. La taille choisie est rappelée sur le BAT avant fabrication.</p>
+    </div>
+  </section>
+
+  <section class="band alt clubt">
+    <div class="wrap clubt-in">
+      <div><span class="lbl">Clubs, teams, écoles de pilotage</span><h2>Toute la team dans le même design</h2><p style="color:#cfcfd6;font-size:18px;margin-top:12px">Un design commun, décliné avec le prénom, le numéro et la taille de chaque pilote. Un seul interlocuteur, un seul BAT, un tarif dégressif <b class="clubFrom"></b>.</p></div>
+      <a class="btn" href="#clubs">Demander un devis club</a>
+    </div>
+  </section>
+
   <section class="band" id="confiance">
     <div class="wrap">
       <div class="sh"><div><span class="lbl">Sans mauvaise surprise</span><h2>Ce qu'on te promet</h2></div></div>
@@ -89,6 +122,10 @@
         <div><b>Un délai annoncé avant de payer</b><p>Fabrication 6 à 9 jours après validation, livraison 6 à 9 jours. Compte 2 à 3 semaines. La date de réception s'affiche avant le paiement.</p></div>
         <div><b>La bonne taille</b><p>Donne la taille en cm, on te conseille. Entre deux tailles, prends la plus grande : elle tiendra une saison de plus.</p></div>
         <div><b>Remboursé si le BAT ne te va pas</b><p>Si après les corrections le BAT ne te convient pas, on te rembourse. Rien n'a été fabriqué.</p></div>
+      </div>
+      <div class="race box">
+        <label class="f">Une course bientôt&nbsp;? Indique sa date <input type="date" id="raceDate"></label>
+        <p id="raceMsg" class="race-msg">Commandée aujourd'hui, ta tenue arrive au plus tard le <b class="etaMax"></b>.</p>
       </div>
     </div>
   </section>
@@ -101,7 +138,9 @@
         <details><summary>Qu'est-ce qu'un BAT&nbsp;?</summary><p>Le « bon à tirer » : les panneaux de la tenue à plat, tels qu'ils seront imprimés. Tu vérifies l'orthographe, le numéro, les logos et les couleurs avant la fabrication.</p></details>
         <details><summary>Combien de corrections puis-je demander&nbsp;?</summary><p>Deux allers-retours sont inclus sur le BAT. Les retouches dans le studio, avant la commande, sont illimitées.</p></details>
         <details><summary>Quels logos de sponsors puis-je mettre&nbsp;?</summary><p>Ceux du club, du garage, de la famille… à condition d'avoir l'accord du sponsor. Envoie de préférence un PNG à fond transparent ou un SVG.</p></details>
-        <details><summary>Et si la tenue est trop petite&nbsp;?</summary><p>Avec la taille en cm, on te conseille la bonne taille. Entre deux tailles, prends la plus grande. Le BAT rappelle la taille choisie avant fabrication.</p></details>
+        <details><summary>Et si la tenue est trop petite&nbsp;?</summary><p>Avec la taille en cm, on te conseille la bonne taille (voir le <a href="#tailles">guide des tailles</a>). Entre deux tailles, prends la plus grande. Le BAT rappelle la taille choisie avant fabrication.</p></details>
+        <details><summary>En quoi c'est différent d'un configurateur&nbsp;?</summary><p>Un configurateur te fait recolorer un modèle existant. Ici, le studio dessine un design neuf à partir de ton idée : aucun autre pilote n'aura le même.</p></details>
+        <details><summary>Vous faites des tenues pour un club&nbsp;?</summary><p>Oui : un design commun décliné pour chaque pilote, un seul BAT et un tarif dégressif. <a href="#clubs">Demande ton devis club</a>.</p></details>
         <details><summary>Que deviennent les photos de mon enfant&nbsp;?</summary><p>Elles servent uniquement à l'image « voir mon pilote avec sa tenue », sont facultatives et ne sont pas conservées.</p></details>
         <details><summary>Où est fabriquée la tenue&nbsp;?</summary><p>Chez notre atelier partenaire, spécialiste des tenues motocross sublimées. Chaque commande est fabriquée et expédiée à part.</p></details>
       </div>
@@ -133,6 +172,28 @@
   </div>
 </main>
 
+<main class="view" id="v-clubs">
+  <section class="band alt" style="padding:36px 0 30px"><div class="wrap"><span class="lbl">Clubs, teams, écoles de pilotage</span><h2>Toute la team dans le même design</h2><p class="sub" style="max-width:720px;margin-top:12px">Un design créé pour ton club, décliné pour chaque pilote avec son prénom, son numéro et sa taille. Tu remplis ce formulaire, on te répond avec un devis et une première proposition.</p></div></section>
+  <div class="wrap clubs">
+    <div class="clubs-why">
+      <div class="box"><b class="d" style="font-size:24px">Ce que tu obtiens</b><ul class="ticks"><li>Un design unique aux couleurs du club, avec ses logos et ses sponsors</li><li>Le prénom, le numéro et la taille de chaque pilote</li><li>Un seul interlocuteur et un seul BAT pour toute la team</li><li>Des enfants de 4 à 16 ans dans la même commande</li><li>Livraison groupée au club, ou chez chaque famille</li></ul></div>
+      <div class="box"><b class="d" style="font-size:24px">Tarif dégressif</b><div id="clubTiers" class="tiers"></div><p class="note" style="margin:0">Remise sur le prix des pièces. Prix de démonstration, à confirmer au devis.</p></div>
+    </div>
+    <form class="box" id="clubForm" novalidate>
+      <b class="d" style="font-size:26px">Ta demande de devis</b>
+      <label class="f">Nom du club ou de la team <input type="text" id="clName" maxlength="40" required placeholder="ex. MX Club des Sables"></label>
+      <div class="two"><label class="f">Nombre de pilotes <select id="clCount"><option>3 à 4</option><option selected>5 à 9</option><option>10 à 19</option><option>20 et plus</option></select></label><label class="f">Pour quand&nbsp;? <input type="date" id="clDate"></label></div>
+      <div><span class="note">Pièces voulues</span><div class="chips" id="clPieces"><button type="button" class="chip on" aria-pressed="true" data-v="Maillot">Maillot</button><button type="button" class="chip on" aria-pressed="true" data-v="Pantalon">Pantalon</button><button type="button" class="chip on" aria-pressed="true" data-v="Gants">Gants</button><button type="button" class="chip" data-v="Veste sans manches">Veste sans manches</button><button type="button" class="chip" data-v="Coupe-vent">Coupe-vent</button></div></div>
+      <label class="f">Couleurs, logos, idée (facultatif) <textarea id="clIdea" rows="3" placeholder="ex. Bleu et jaune du club, le logo du club sur la poitrine, 3 sponsors."></textarea></label>
+      <div class="two"><label class="f">Ton prénom <input type="text" id="clWho" maxlength="30" autocomplete="given-name" required></label><label class="f">Ton e-mail <input type="email" id="clMail" autocomplete="email" required></label></div>
+      <label class="f">Téléphone (facultatif) <input type="tel" id="clTel" autocomplete="tel"></label>
+      <button class="btn full" type="submit">Envoyer ma demande</button>
+      <p class="note" style="margin:0" id="clReply"></p>
+    </form>
+    <div id="clubDone"></div>
+  </div>
+</main>
+
 <main class="view" id="v-merci">
   <div class="wrap narrow" style="padding-top:34px;padding-bottom:70px" id="merci"></div>
 </main>
@@ -152,8 +213,8 @@
 <footer>
   <div class="wrap">
     <div><a class="logo" href="#accueil"><b>HOLESHOT</b><span>CUSTOM MX</span></a><small>Site de démonstration. Nom de marque provisoire ; prix, délais et commandes fictifs ; aucun paiement réel .</small></div>
-    <div><a href="#studio">Créer ta tenue</a><a href="#comment">Comment ça marche</a><a href="#prix">Tarifs</a><a href="#faq">Questions</a></div>
-    <div><a href="#suivi">Mes commandes</a><a href="#atelier">Boîte mail atelier (démo)</a><a href="#confiance">Délais et garanties</a></div>
+    <div><a href="#studio">Créer ta tenue</a><a href="#comment">Comment ça marche</a><a href="#prix">Tarifs</a><a href="#tailles">Guide des tailles</a><a href="#faq">Questions</a></div>
+    <div><a href="#suivi">Mes commandes</a><a href="#atelier">Boîte mail atelier (démo)</a><a href="#confiance">Délais et garanties</a><a href="#clubs">Clubs et teams</a></div>
   </div>
 </footer>
 
@@ -170,11 +231,13 @@
     <p class="note" style="margin:0">Chaque image est facturée quelques centimes sur ton compte Google. Pour les vrais clients, la clé passera par un petit serveur (voir worker/README.md).</p>
   </form>
 </div>
+<div class="modal" id="sizeModal" role="dialog" aria-modal="true" aria-labelledby="sizeT"><div class="mbox"><h3 id="sizeT">Guide des tailles</h3><p class="note" style="margin:0">Mesure ton pilote pieds nus, dos au mur. Entre deux tailles, prends la plus grande.</p><div class="sizes" id="sizeTable2"></div><button class="btn g sm nx" type="button" id="sizeClose">Fermer</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script src="gen.js"></script>
 <script src="app.js"></script>
 <script src="voice.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
