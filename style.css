@@ -529,3 +529,7 @@ input[type=date]{color-scheme:dark}
 
 .fmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}.fmode button{background:#17171c;border:2px solid #2c2c34;color:#d6d6dc;padding:9px 8px;font:italic 800 15px/1.1 "Barlow Condensed";text-transform:uppercase;cursor:pointer;text-align:left}.fmode button small{display:block;font:400 11px/1.3 inherit;font-style:normal;text-transform:none;color:var(--mut);margin-top:2px}.fmode button.on{border-color:var(--r);background:#24161a;color:#fff}
 .stage .img img.kidkit{position:absolute;height:auto;z-index:2;right:10px;bottom:10px;width:26%;aspect-ratio:1;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 14px #0009;background:#111}
+
+@media(hover:none){.sw-ar.k{display:grid;width:36px;height:52px;font-size:30px}}
+.kthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kthumbs button{padding:0;border:2px solid #2c2c34;background:#111;cursor:pointer;color:#cfcfd6;font:600 12px Barlow}.kthumbs button.on{border-color:var(--r)}.kthumbs img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.kthumbs span{display:block;padding:4px 0}
+.stage .img #kdots{bottom:14px;right:auto;left:0;width:70%}
