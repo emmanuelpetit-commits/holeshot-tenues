@@ -39,6 +39,7 @@ const FONTS=[F('racing','Racing','Racing','Barlow Condensed',900,'italic'),F('sp
 const FCATS=[...new Set(FONTS.map(f=>f.cat))];
 const FEL=[['first','Prénom'],['last','Nom'],['num','Numéro']];
 const COLORS=[['Blanc','#ffffff'],['Noir','#0b0b0d'],['Rouge','#e3001b'],['Jaune fluo','#e8ff2a'],['Cyan','#18d2ff'],['Rose néon','#ff3ea5'],['Or','#d4a72c']];
+const KCOLS=[['Noir','#0b0b0d','black'],['Blanc','#ffffff','white'],['Rouge','#e3001b','red'],['Bleu','#1f3cff','royal blue'],['Bleu ciel','#18d2ff','sky blue'],['Jaune fluo','#e8ff2a','fluo yellow'],['Vert fluo','#39ff6a','fluo green'],['Orange','#ff7a00','orange'],['Rose','#ff3ea5','hot pink'],['Violet','#7b2cff','purple'],['Or','#d4a72c','gold'],['Gris','#8a8a96','grey']];
 const FLAGS=[['FR','France'],['BE','Belgique'],['CH','Suisse'],['LU','Luxembourg'],['','Pas de drapeau']];
 const FLAG_EN={FR:'French',BE:'Belgian',CH:'Swiss',LU:'Luxembourg'};
 const STYLE_REFS=['img/ref-board-1.jpg'];
@@ -75,13 +76,13 @@ $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b
 
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
-  choice:0,retouch:'',retouches:[],wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',fonts:{first:'kaushan',last:'racing',num:'racing'},color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],
+  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',fonts:{first:'kaushan',last:'racing',num:'racing'},color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],
   sponsors:[],demoSp:false,spRights:false,kidConsent:false,pieces:['maillot','pantalon','gants'],size:'10 ans',glove:GLOVES[3],height:'',
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
 let kids=[];/* photos de l'enfant : jamais enregistrées */
-let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;let fTab='first';['sib','inv','addr','gen','img','fonts'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
-const lite=()=>Object.assign({},S,{photos:[],img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
+let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;if(!Array.isArray(S.rPhotos))S.rPhotos=[];if(!Array.isArray(S.rCols))S.rCols=[];let fTab='first';['sib','inv','addr','gen','img','fonts'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
+const lite=()=>Object.assign({},S,{photos:[],rPhotos:[],img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
 if(S.demoImgs||S.demoInspo||(S.gen.prop&&!S.img.base)){S.demoImgs=false;S.demoInspo=false;S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0}
 const save=()=>{if(!store.set('hk1_draft',S))store.set('hk1_draft',lite())};
 const sponsorsAll=()=>(S.demoSp?DEMO_SP:[]).concat(S.sponsors);
@@ -167,9 +168,12 @@ function stepHTML(){
     <div class="two"><label class="f">Drapeau au col <select id="flag">${FLAGS.map(([k,l])=>`<option value="${k}"${k===S.flag?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Nom de team en grand (facultatif) <input type="text" id="brand" maxlength="16" value="${esc(S.brand)}" autocomplete="off" placeholder="ex. MX Team 77"></label></div></div>`}
   if(s===1)return `<span class="lbl">Étape 2</span><h2>Choisissez sa tenue</h2><p class="sub">Glissez l’image vers la gauche ou la droite pour passer d’une proposition à l’autre. Celle affichée est celle que vous gardez.</p>
     <div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${S.img.props[i]||p.img}" alt="Proposition ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>
-    <div class="box"><label class="f">Une retouche&nbsp;? <textarea id="retouch" placeholder="ex. Plus de bleu sur les manches, des palmiers aussi sur le pantalon.">${esc(S.retouch)}</textarea></label>
-    <div class="chips">${['Plus de couleur','Plus sobre','Plus de noir','Ajouter des flammes','Col différent'].map(q=>`<button type="button" class="chip" data-quick="${esc(q)}">+ ${esc(q)}</button>`).join('')}</div>
-    <div><button class="btn g sm" type="button" id="doRetouch">Régénérer avec ma retouche</button></div>
+    <div class="box"><b>Affinez-la</b>
+    <div><span class="note">Nouvelles photos d’inspiration</span><div class="inrow" style="margin-top:6px">${S.rPhotos.map((p,i)=>`<div class="ith"><img src="${p}" alt="Inspiration ajoutée"><button type="button" data-rmr="${i}" aria-label="Retirer">✕</button></div>`).join('')}${S.rPhotos.length<4?`<label class="drop iadd${S.rPhotos.length?'':' wide'}" data-kind="rin"><span class="plus">+</span><span>${S.rPhotos.length?'Photo':'Ajouter une photo'}</span><input type="file" id="rFile" accept="image/*" multiple></label>`:''}</div></div>
+    <div><span class="note">Ses couleurs (jusqu’à 3)</span><div class="swatches kc">${KCOLS.map(c=>`<button type="button" class="sw${S.rCols.includes(c[0])?' on':''}" data-kc="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${S.rCols.includes(c[0])}"></button>`).join('')}</div>${S.rCols.length?`<p class="note" style="margin:4px 0 0">${S.rCols.map(esc).join(' · ')}</p>`:''}</div>
+    <div class="chips one">${['Plus de couleur','Plus sobre','Plus de noir','Plus de motifs','Ajouter des flammes','Camo','Damier','Col différent','Pantalon assorti'].map(q=>`<button type="button" class="chip" data-quick="${esc(q)}">+ ${esc(q)}</button>`).join('')}</div>
+    <label class="f">Autre chose&nbsp;? <textarea id="retouch" placeholder="ex. Plus de bleu sur les manches, des palmiers aussi sur le pantalon.">${esc(S.retouch)}</textarea></label>
+    <div><button class="btn full" type="button" id="doRetouch">Appliquer mes changements</button></div>
     ${S.retouches.length?`<p class="note" style="margin:0">Retouches appliquées : ${S.retouches.map(esc).join(' · ')}</p>`:''}</div>
     <div class="nav2">${back(0)}<button class="btn" type="button" data-go="2">Je garde celle-ci</button></div>`;
   if(s===2)return `<span class="lbl">Étape 3</span><h2>Lettrage</h2><p class="sub">${S.lettered?'Le prénom et le numéro sont déjà sur la tenue. Vous pouvez changer la police, la couleur ou le texte : l’aperçu se met à jour en direct, puis on l’applique.':'Tapez son prénom, son nom et son numéro, choisissez une police pour chacun : l’aperçu se met à jour en direct, puis on l’applique sur la tenue.'}</p>
@@ -270,7 +274,7 @@ THEME (most important, it must dominate the graphics on every panel, clearly rec
 ${LETTERS()}
 No other logos or sponsor badges, and absolutely no real clothing or motocross brand logos (no Alpinestars, Fox, Troy Lee, Shift or similar marks). Spell every text exactly as written, letter by letter.
 ${VAR[i]}`,
-  retouch:r=>`Edit the attached motocross kit design board. Keep exactly the same 4 views, layout, texts and overall style. Apply this change requested by the parent (in French): "${r}". Keep everything else identical.`,
+  retouch:(r,cols,n)=>`Edit the motocross kit design board in image 1. Keep exactly the same 4 views, layout, texts and overall concept.${cols.length?` Recolour the kit so its main colours are ${cols.map(c=>(KCOLS.find(k=>k[0]===c)||[c,'',c])[2]).join(', ')}.`:''}${n?` Images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design.`:''}${r?` Also apply this change requested by the parent (in French): "${r}".`:''} Keep everything else identical. No real brand logos.`,
   txt:()=>{const col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
     return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS()}
 Image 2 is a typography sheet with 3 labelled lines. Copy each typeface exactly for its own text: line "FIRST NAME" for the first name on the pants back, line "LAST NAME" for the name on the jersey back, line "NUMBER" for every number. Colour ${col}${S.outline?', with a contrasting outline':''}. Do not mix the typefaces. The team wordmark keeps its current lettering: do not apply the sheet typefaces to it. Spell everything exactly as written, letter by letter.`},
@@ -310,12 +314,14 @@ document.addEventListener('click',e=>{
   if(t.dataset.font){S.fonts[fTab]=t.dataset.font;S.gen.txt=false;save();renderStudio();return}
   if(t.id==='fSame'){const v=S.fonts[fTab];S.fonts={first:v,last:v,num:v};S.gen.txt=false;save();renderStudio();toast('Même police partout');return}
   if(t.dataset.color){S.color=t.dataset.color;S.gen.txt=false;save();renderStudio();return}
+  if(t.dataset.kc){const v=t.dataset.kc;S.rCols=S.rCols.includes(v)?S.rCols.filter(x=>x!==v):S.rCols.concat(v).slice(-3);save();renderStudio();return}
+  if(t.dataset.rmr!==undefined){S.rPhotos.splice(+t.dataset.rmr,1);save();renderStudio();return}
   if(t.dataset.rmi!==undefined){if(t.dataset.rmi==='d')S.demoInspo=false;else S.photos.splice(+t.dataset.rmi,1);save();renderStudio();return}
   if(t.dataset.rmk!==undefined){kids.splice(+t.dataset.rmk,1);renderStudio();return}
   if(t.dataset.rms!==undefined){const i=+t.dataset.rms,nd=S.demoSp?DEMO_SP.length:0;if(i<nd){S.demoSp=false;S.sponsors=DEMO_SP.filter((_,j)=>j!==i).map(x=>Object.assign({},x)).concat(S.sponsors)}else S.sponsors.splice(i-nd,1);S.gen.sp=false;save();renderStudio();return}
   if(t.id==='useHint'){S.size=sizeFor(S.height);S.glove=gloveFor(S.size);save();renderStudio();return}
   if(t.id==='doProp'){if(!S.photos.length&&!S.text.trim()&&!S.themes.length){toast('Ajoutez une photo, écrivez une idée ou touchez un thème');$('#inText').focus();return}runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
-  if(t.id==='doRetouch'){if(!S.retouch.trim()){$('#retouch').focus();toast('Écrivez ce que vous voulez changer');return}const r=S.retouch.trim();runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.img.base=await HKGen.generate({prompt:P.retouch(r),images:[S.img.base]});S.img.props[S.choice]=S.img.base}S.retouches.push(r);S.retouch='';S.img.txt=null;S.gen.sp=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
+  if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoutez une photo, une couleur ou dites ce qu’il faut changer');return}runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.img.base=await HKGen.generate({prompt:P.retouch(r,cols,rp.length),images:[S.img.base].concat(rp)});S.img.props[S.choice]=S.img.base}S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.rCols=[];S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.img.txt=null;S.gen.sp=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
   if(t.id==='doTxt'){if(S.wantName&&!S.name.trim()){$('#name').focus();toast('Indiquez le prénom');return}if(S.wantNum&&!S.num.trim()){$('#num').focus();toast('Indiquez le numéro');return}runGen(MS.txt,async real=>{S.img.txt=real&&!S.demoImgs?await HKGen.generate({prompt:P.txt(),images:[S.img.base,await typoSample()]}):'img/number.jpg';S.gen.txt=true;S.gen.sp=false});return}
   if(t.id==='doSp'){if(!S.spRights){toast('Cochez l’accord des sponsors');$('#spRights').focus();return}runGen(MS.sp,async real=>{const sp=sponsorsAll();S.img.sp=real&&!S.demoImgs?await HKGen.generate({prompt:P.sp(sp),images:[curImg(2)].concat(sp.map(x=>x.src))}):'img/final.jpg';S.gen.sp=true});return}
   if(t.id==='doKid'){if(!S.kidConsent){toast('Cochez l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoutez 2 ou 3 photos de l’enfant');return}runGen(MS.kid,async real=>{S.img.kid=real&&!S.demoImgs?await HKGen.generate({prompt:P.kid(kids.length),images:kids.concat([curImg(3)]),aspect:'4:5'}):'img/kid.jpg';S.gen.kid=true});return}
@@ -352,12 +358,14 @@ document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target;
   if(t.id==='a_country'){S.addr.country=t.value;save();renderStudio()}
   if(t.name==='pay'){S.pay=t.value;save();renderStudio()}
   if(t.id==='cgv'){S.cgv=t.checked;save()}
+  if(t.id==='rFile'){addRPhotos([...t.files]);t.value=''}
   if(t.id==='inFile'||t.id==='inFile2'){addPhotos([...t.files]);t.value=''}
   if(t.id==='spFile'){addLogos([...t.files]);t.value=''}
   if(t.id==='kidFile'){addKids([...t.files]);t.value=''}});
 for(const ev of ['dragover','dragleave','drop'])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.toggle('hot',ev==='dragover');
-  if(ev==='drop'){const f=[...e.dataTransfer.files];({in:addPhotos,sp:addLogos,kid:addKids})[d.dataset.kind](f)}});
+  if(ev==='drop'){const f=[...e.dataTransfer.files];({in:addPhotos,rin:addRPhotos,sp:addLogos,kid:addKids})[d.dataset.kind](f)}});
 function readImg(file,max,png){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);let tr=false;try{const d=x.getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=16)if(d[i]<250){tr=true;break}}catch(e){}res({src:png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.8),tr})};im.src=fr.result};fr.readAsDataURL(file)})}
+async function addRPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.rPhotos.length>=4){toast('4 photos maximum par retouche');break}try{S.rPhotos.push((await readImg(f,800,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}save();renderStudio()}
 async function addPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.photos.length>=8){toast('8 photos maximum');break}try{S.photos.push((await readImg(f,800,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}save();renderStudio()}
 async function addLogos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const r=await readImg(f,400,true);S.sponsors.push({name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,24),src:r.src,ok:r.tr||f.type==='image/svg+xml',spot:SPOTS[Math.min(sponsorsAll().length,SPOTS.length-1)]})}catch(e){toast('Impossible de lire '+f.name)}}S.gen.sp=false;save();renderStudio()}
 async function addKids(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(kids.length>=3){toast('3 photos suffisent');break}try{kids.push((await readImg(f,500,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}renderStudio()}
