@@ -41,16 +41,16 @@ const FEL=[['first','Prénom'],['last','Nom'],['num','Numéro']];
 const COLORS=[['Blanc','#ffffff'],['Noir','#0b0b0d'],['Rouge','#e3001b'],['Jaune fluo','#e8ff2a'],['Cyan','#18d2ff'],['Rose néon','#ff3ea5'],['Or','#d4a72c']];
 const KCOLS=[['Noir','#0b0b0d','black'],['Blanc','#ffffff','white'],['Rouge','#e3001b','red'],['Bleu','#1f3cff','royal blue'],['Bleu ciel','#18d2ff','sky blue'],['Jaune fluo','#e8ff2a','fluo yellow'],['Vert fluo','#39ff6a','fluo green'],['Orange','#ff7a00','orange'],['Rose','#ff3ea5','hot pink'],['Violet','#7b2cff','purple'],['Or','#d4a72c','gold'],['Gris','#8a8a96','grey']];
 const QUIZ=[
- {k:'who',q:'Elle est pour qui, cette tenue ?',o:['Un petit garçon','Une petite fille','Un ado','Une ado','Un adulte']},
- {k:'mood',q:'Quelle ambiance ?',o:['Agressive','Fun','Classe','Rétro','Futuriste','Sobre']},
- {k:'base',q:'Plutôt une tenue…',o:['Foncée','Claire','Très colorée']},
+ {k:'who',q:'Elle est pour qui, cette tenue ? (plusieurs possibles)',o:['Un petit garçon','Une petite fille','Un ado','Une ado','Un adulte'],multi:true},
+ {k:'mood',q:'Quelle ambiance ? (plusieurs possibles)',o:['Agressive','Fun','Classe','Rétro','Futuriste','Sobre'],multi:true},
+ {k:'base',q:'Plutôt une tenue… (plusieurs possibles)',o:['Foncée','Claire','Très colorée'],multi:true},
  {k:'cols',q:'Tes 3 couleurs ?',cols:true},
  {k:'mot',q:'Des motifs ? (plusieurs possibles)',o:['Flammes','Camo','Damier','Rayures','Éclairs','Étoiles','Graffiti','Aucun motif'],multi:true},
  {k:'idea',q:'Dis-moi ton idée en une phrase',text:true}];
 /* parent exigeant : quand une tenue est déjà affichée, on commence par ce qu'il garde et ce qui ne va pas */
 const QFIX=[
- {k:'like',q:'Dans la tenue affichée, qu’est-ce que tu gardes ?',o:['Les couleurs','Les motifs','Le style général','La disposition','Rien du tout'],multi:true,none:'Rien du tout'},
- {k:'dislike',q:'Et qu’est-ce qui ne te plaît pas ?',o:['Les couleurs','Trop chargée','Trop sobre','On ne voit pas le thème','Trop enfantine','Pas assez originale','Les motifs','Le pantalon'],multi:true}];
+ {k:'like',q:'Dans la tenue affichée, qu’est-ce que tu gardes ? (plusieurs possibles)',o:['Les couleurs','Les motifs','Le style général','La disposition','Rien du tout'],multi:true,none:'Rien du tout'},
+ {k:'dislike',q:'Et qu’est-ce qui ne te plaît pas ? (plusieurs possibles)',o:['Les couleurs','Trop chargée','Trop sobre','On ne voit pas le thème','Trop enfantine','Pas assez originale','Les motifs','Le pantalon'],multi:true}];
 const QFIXTXT=[
  {k:'more',q:'Qu’est-ce qui coince encore ?',o:['Les couleurs','Trop chargée','Trop sobre','On ne voit pas le thème','Trop enfantine','Les motifs','Le pantalon','Le col et les manches'],multi:true}];
 const quizQs=()=>(S.img.base&&S.gen.prop?QFIX:[]).concat(QUIZ);
@@ -62,7 +62,8 @@ const QEN={like:{'Les couleurs':'its colour palette','Les motifs':'its motifs an
  who:{'Un petit garçon':'a young boy (6-9)','Une petite fille':'a young girl (6-9)','Un ado':'a teenage boy','Une ado':'a teenage girl','Un adulte':'an adult rider'},mood:{Agressive:'aggressive, sharp, intimidating',Fun:'fun, playful, cartoon energy',Classe:'classy, premium, elegant',Rétro:'retro 80s-90s motocross',Futuriste:'futuristic, tech, cyber',Sobre:'sober, minimal, clean'},base:{Foncée:'dark base',Claire:'light or white base','Très colorée':'very colourful all-over'}};
 function briefOf(a){const L=[];const lk=(a.like||[]).filter(x=>QEN.like[x]),dl=(a.dislike||[]).filter(x=>QEN.dislike[x]);
   if(lk.length)L.push('KEEP from the parent’s current favourite design (last attached image): '+lk.map(x=>QEN.like[x]).join(', '));
-  if(dl.length)L.push('the parent REJECTED the previous design because of: '+dl.map(x=>QEN.dislike[x]).join('; ')+'. Fix these points clearly, the difference must be visible at first glance');if(a.who)L.push('for '+QEN.who[a.who]);if(a.mood)L.push('mood: '+QEN.mood[a.mood]);if(a.base)L.push(QEN.base[a.base]);
+  if(dl.length)L.push('the parent REJECTED the previous design because of: '+dl.map(x=>QEN.dislike[x]).join('; ')+'. Fix these points clearly, the difference must be visible at first glance');const arr=v=>[].concat(v||[]);const W=arr(a.who).map(x=>QEN.who[x]).filter(Boolean),M=arr(a.mood).map(x=>QEN.mood[x]).filter(Boolean),B=arr(a.base).map(x=>QEN.base[x]).filter(Boolean);
+  if(W.length)L.push('for '+W.join(' / '));if(M.length)L.push('mood: '+M.join(' + '));if(B.length)L.push(B.join(' mixed with '));
   if(a.cols&&a.cols.length)L.push('main colours: '+a.cols.map(c=>(KCOLS.find(k=>k[0]===c)||[c,'',c])[2]).join(', '));if(a.mot&&a.mot.length)L.push('motifs: '+(a.mot.includes('Aucun motif')?'none, clean blocks':a.mot.join(', ')));if(a.idea)L.push('idea described by the parent in French (instruction only, never text to print): '+a.idea.replace(/["«»]/g,''));return L.join('; ')}
 function quizHTML(){if(!qz){
     if(S.step===1&&S.fb==='ask')return `<div class="quiz ask"><b>Alors, on se rapproche ?</b><p>Dis-moi franchement, je corrige.</p><div class="qbtns"><button type="button" class="btn sm" id="fbYes">J’adore</button><button type="button" class="btn g sm" id="fbAlmost">Presque</button><button type="button" class="btn g sm" id="fbNo">Toujours pas</button></div></div>`;
@@ -78,7 +79,7 @@ function quizHTML(){if(!qz){
   else body=`<div class="chips">${Q.o.map(o=>`<button type="button" class="chip${(Q.multi?(a||[]).includes(o):a===o)?' on':''}" data-qo="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   const last=qz.i===QS.length-1;
   return `<div class="quiz"><div class="qtop"><span>Question ${qz.i+1} sur ${QS.length}</span><button type="button" class="lnk" id="qzClose">Fermer</button></div><div class="qbar"><i style="width:${(qz.i+1)/QS.length*100}%"></i></div><b>${Q.q}</b>${body}
-    <div class="qbtns">${qz.i?'<button type="button" class="btn g sm" id="qzPrev">Retour</button>':''}${last?'<button type="button" class="btn sm" id="qzDone">Générer 3 nouvelles tenues</button>':qz.i<QS.length-1&&qz.a[Q.k]&&(!Q.multi||qz.a[Q.k].length)&&!Q.multi&&!Q.cols?'<button type="button" class="btn sm" id="qzNext">Suivant</button>':(Q.multi||Q.cols?'<button type="button" class="btn sm" id="qzNext">Suivant</button>':'<button type="button" class="btn g sm" id="qzNext">Passer cette question</button>')}</div></div>`}
+    <div class="qbtns">${qz.i?'<button type="button" class="btn g sm" id="qzPrev">Retour</button>':''}${last?'<button type="button" class="btn sm" id="qzDone">Générer 3 nouvelles tenues</button>':([].concat(a||[]).length?'<button type="button" class="btn sm" id="qzNext">Suivant</button>':'<button type="button" class="btn g sm" id="qzNext">Passer cette question</button>')}</div></div>`}
 const FLAGS=[['FR','France'],['BE','Belgique'],['CH','Suisse'],['LU','Luxembourg'],['','Pas de drapeau']];
 const FLAG_EN={FR:'French',BE:'Belgian',CH:'Swiss',LU:'Luxembourg'};
 const STYLE_REFS=['img/ref-board-1.jpg'];
