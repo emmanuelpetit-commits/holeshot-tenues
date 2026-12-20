@@ -68,10 +68,16 @@ window.HKGen=(()=>{
       const ps=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
       const t=ps.map(p=>p.text).filter(Boolean).join(' ').trim();if(t)return t;throw new Error('Pas de réponse')}catch(e){last=e;if(e.name==='AbortError')throw e}}
     throw last||new Error('Aucun modèle disponible')}
-  const explain=e=>{const m=String(e&&e.message||e);
-    if(e&&(e.status===400&&/api key/i.test(m)||e.status===401||e.status===403))return 'Clé refusée par Google : vérifie-la dans Réglages.';
-    if(e&&e.status===402)return 'Le studio fait une courte pause : réessaie dans quelques minutes.';
-    if(e&&e.status===429)return 'Quota Google atteint : réessaie dans une minute, ou active la facturation sur la clé.';
+  /* jamais de message technique (ni anglais) affiché au client : un texte clair en français, le détail reste dans la console */
+  const explain=e=>{const m=String(e&&e.message||e),st=e&&e.status;try{console.warn('Studio :',st||'',m)}catch(_){}
+    if(C.AI_PROXY_URL){
+      if(st===402||/prepay|billing|credit|depleted/i.test(m))return 'Le studio fait une courte pause : réessaie dans quelques minutes. Ta tenue est bien gardée.';
+      if(st===429||/quota|rate|exhausted/i.test(m))return 'Le studio est très demandé : réessaie dans une minute. Ta tenue est bien gardée.';
+      if(/SAFETY|PROHIBITED|blocked/i.test(m))return 'Le studio n’a pas pu dessiner cette demande : reformule-la un peu et réessaie.';
+      if(e&&e.name==='TypeError'||/fetch|network|Failed/i.test(m))return 'Connexion perdue : vérifie ton réseau et réessaie.';
+      return 'Petit raté du studio : réessaie, ça passe en général du premier coup.'}
+    if(e&&(st===400&&/api key/i.test(m)||st===401||st===403))return 'Clé refusée par Google : vérifie-la dans Réglages.';
+    if(st===402||st===429)return 'Crédit ou quota Google atteint sur cette clé.';
     return 'Le dessin a échoué : '+m};
   return{mode,isReal,getKey,setKey,generate,ask,explain,shrink};
 })();
