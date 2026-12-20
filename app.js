@@ -1,4 +1,4 @@
-/* Holeshot V1 : tenues uniquement. Vanilla JS, aucune dépendance. */
+/* MAAX V1 : tenues uniquement. Vanilla JS, aucune dépendance. */
 const C=window.HK_CONFIG;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -370,6 +370,10 @@ const first=()=>{const n=S.name.trim();return n.charAt(0).toUpperCase()+n.slice(
 const teamTxt=()=>S.brand.trim().toUpperCase();
 const personal=()=>!!(teamTxt()||S.wantName&&(S.name.trim()||S.last.trim()));
 const brandTxt=()=>teamTxt()||(personal()?'':C.BRAND.toUpperCase());
+/* logo de la marque (logo 3 « Empilé » MAAX / RACING.COM) : imprimé tant que la tenue n'est pas personnalisée */
+const brandOn=()=>!teamTxt()&&!personal()&&!!C.BRAND_LOGO;
+const brandWords=()=>(C.BRAND_WORDS||[C.BRAND.toUpperCase()]);
+const LOGO_DESC=()=>`the MAAX brand logo (${brandWords().map(w=>'"'+w+'"').join(' stacked above ')}, both lines exactly the same width, heavy capitals slanted to the right like racing italics)`;
 /* vue de face : la manche gauche du pilote est à droite de l'image (et inversement) */
 const SLEEVE={g:"the rider's LEFT sleeve only (on the jersey front view it is the sleeve on the right side of the image, on the jersey back view the sleeve on the left side of the image)",d:"the rider's RIGHT sleeve only (on the jersey front view it is the sleeve on the left side of the image, on the jersey back view the sleeve on the right side of the image)"};
 const TEAM_EN={'Devant du maillot':'across the jersey front chest','Haut du dos':'on the upper jersey back, above the rider name','Bas du dos':'on the lower jersey back, below the number','Manche gauche':'down '+SLEEVE.g,'Manche droite':'down '+SLEEVE.d,'Col':'small on the jersey collar','Cuisse gauche':"down the pants LEFT thigh only (rider's left leg, on the right side of the pants front view)",'Cuisse droite':"down the pants RIGHT thigh only (rider's right leg, on the left side of the pants front view)",'Arrière du pantalon':'across the pants back (seat area, pants back view)','Ceinture arrière':'small on the back waistband of the pants','Bas des jambes':'small on the lower part of both pants legs, near the ankles','Gants':'small on the back of both gloves'};
@@ -379,7 +383,7 @@ const WMRULE=()=>{const tm=teamTxt(),out=[];
   if(tm){const sp=teamSpots(),no=Object.keys(TEAM_NOT).filter(k=>!sp.includes(k)).map(k=>TEAM_NOT[k]);
     out.push(sp.length?` TEAM NAME RULE (highest priority, stronger than any creative freedom, any reference image and any old version of the kit): the team name "${tm}" is printed ONLY ${sp.map(k=>TEAM_EN[k]).join('; ')}. Exactly once at each of these places and nowhere else: never on ${no.join(', ')}, and never as a repeated pattern. Remove any other occurrence of "${tm}". If it overlaps the name, the number or a sponsor logo, make it smaller or rearrange it inside the same place, never move it to another place.`
       :` TEAM NAME RULE (highest priority): the team name "${tm}" must NOT appear anywhere on the kit. Remove every occurrence of it.`)}
-  if(personal())out.push(` OLD MARKINGS: remove every "${C.BRAND.toUpperCase()}" lettering and any other wordmark or team text that is not requested here, from the jersey, sleeves, pants, waistband and gloves. Where a marking is removed, continue the kit's own colours and graphics there, never put other text.`);
+  if(personal())out.push(` OLD MARKINGS: remove every ${brandWords().map(w=>'"'+w+'"').join(' or ')} lettering (the brand logo) and any other wordmark or team text that is not requested here, from the jersey, sleeves, pants, waistband and gloves. Where a marking is removed, continue the kit's own colours and graphics there, never put other text.`);
   return out.join('')};
 const theme=()=>[S.text.trim(),S.themes.join(', ')].filter(Boolean).join(' — ')||'free creative';
 const BOARD=()=>`one single image on a dark textured carbon-fibre background showing 4 flat views of the same kit: top-left jersey front, top-right jersey back, bottom-left pants front, bottom-right pants back${S.pieces.includes('gants')?', with the matching gloves placed small between the pants':''}. Premium sublimated all-over racing graphics with sharp brush-stroke shapes, realistic technical fabric, collars, cuffs, belt, knee panels. Small view labels only: no title, heading or year at the top.`;
@@ -393,6 +397,7 @@ const LETTERS=(tx)=>{const L=[];
   if(hasNum&&UP.includes('Hanche'))L.push(`the same number "${S.num}" small on the pants hip`);
   if(S.flag)L.push(`a small ${FLAG_EN[S.flag]} flag at the back collar`);
   if(teamTxt())teamSpots().forEach(k=>L.push(`team name "${teamTxt()}" ${TEAM_EN[k]}`));
+  else if(brandOn())L.push(`${LOGO_DESC()} copied exactly from the brand logo image: big in the centre of the jersey chest, smaller on both sleeves and on the pants thighs, in one solid colour that contrasts with the kit (white on dark areas, black on light areas). Every print of the logo shows BOTH lines together, always the whole logo: never "MAAX" alone, never "RACING.COM" alone, never split or rearranged on one line. Add no other letter, initial or big decorative letter shape anywhere`);
   else if(!personal())L.push(`wordmark "${brandTxt()}" under the number, big across the jersey chest, down both sleeves and down the pants thighs`);
   if(hasN&&NP.includes('Arrière du pantalon'))L.push(`the first name "${first()}" ${tx?' in large lettering, in the FIRST NAME typeface of the sheet (not the old script)':' in large script lettering'} on the pants back yoke`);
   if(hasN&&NP.includes('Devant du maillot'))L.push(`the first name "${first()}" on the jersey front chest`);
@@ -416,10 +421,10 @@ const SP_EN={'Poitrine':'on the jersey front chest','Manche gauche':'down '+SLEE
 const spWhere=spot=>SP_EN[spot]||SP_EN.Poitrine;
 const NUMRULE=(spOn=S.gen&&S.gen.sp)=>{const n=S.wantNum&&S.num.trim(),lg=(spOn?' Digits that are part of a sponsor logo (for example a company name with a number) are allowed inside that logo only.':'')+(/\d/.test(teamTxt())?` Digits written in the team name "${teamTxt()}" are part of it and allowed there only.`:'');return (n?` DIGITS RULE: the only digits allowed anywhere on the kit are "${n}" (exactly this number, nothing added before or after). Never add any other number, digit, year or code anywhere (not on the pants, sleeves, collar, gloves or background), and never copy a number from a reference image.`:` DIGITS RULE: no number, digit, year or code may appear anywhere on the kit, and never copy a number from a reference image.`)+lg};
 /* aucun texte inventé : seuls ces mots ont le droit d'être imprimés, la consigne n'est jamais du texte à imprimer */
-const TEXTRULE=(spOn=S.gen&&S.gen.sp)=>{const W=[];if(brandTxt()&&!(teamTxt()&&!teamSpots().length))W.push(brandTxt());if(S.wantName&&S.name.trim()){W.push((S.last.trim()||S.name.trim()).toUpperCase(),first())}if(S.wantNum&&S.num.trim())W.push(S.num.trim());
+const TEXTRULE=(spOn=S.gen&&S.gen.sp)=>{const W=[];if(brandOn())W.push(...brandWords());else if(brandTxt()&&!(teamTxt()&&!teamSpots().length))W.push(brandTxt());if(S.wantName&&S.name.trim()){W.push((S.last.trim()||S.name.trim()).toUpperCase(),first())}if(S.wantNum&&S.num.trim())W.push(S.num.trim());
   return WMRULE()+` TEXT RULE: ${W.length?`the only words printed on the garments are ${W.map(w=>'"'+w+'"').join(', ')}${spOn?' and the sponsor logos':''}`:`no word or letter is printed on the garments${spOn?' except inside the sponsor logos':''}`}. Everything else in this request is an instruction for you, never text to print: do not write any instruction, colour name, theme name, French word or label on the kit. Small view labels on the background are fine.`};
 const P={
-  props:(i)=>`The first attached image shows ONLY the presentation format and quality to follow; do not copy their colours, motifs, names, numbers or logos.${S.photos.length?` The ${keepImg?'next':'other'} attached images are the parent's inspiration: use them for theme, colours and motifs.`:''}${keepImg?` The LAST attached image is the parent's current favourite design: keep only what the brief says to keep from it, and fix what they rejected.`:''}
+  props:(i)=>`The first attached image shows ONLY the presentation format and quality to follow; do not copy their colours, motifs, names, numbers or logos.${brandOn()?` The second attached image is the brand logo, black on white: it is ${LOGO_DESC()}. Print it on the kit exactly as drawn (same letters, same stacked layout, same proportions, same italic heavy style), never redrawn in another typeface, and recoloured in one solid contrasting colour; its white background is not part of it.`:''}${S.photos.length?` The ${brandOn()?'attached images after the logo':keepImg?'next attached images':'other attached images'} are the parent's inspiration: use them for theme, colours and motifs.`:''}${keepImg?` The LAST attached image is the parent's current favourite design: keep only what the brief says to keep from it, and fix what they rejected.`:''}
 Create a NEW custom youth motocross kit design board: ${BOARD()}
 THEME (most important, it must dominate the graphics on every panel, clearly recognisable at first glance): "${theme()}".${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
@@ -441,7 +446,7 @@ Create a photorealistic picture of the exact person shown in images 2 to ${n+1}.
 THE KIT IS THE MOST IMPORTANT PART: they wear exactly the kit of image 1, copied faithfully, not a new or similar design: same base colour and colour placement, same graphic motifs and illustrations at the same places, same wordmark, same name and same number in the same typeface and colours, same pants and gloves. Do not invent or change any graphics, colours or texts. The kit is tailored to their own body size.
 ${KIDSHOTS[shot]} Natural, realistic photo.${fix?` A previous attempt was rejected because the kit did not match image 1 (${fix}). Fix this: the kit must match image 1.`:''}`};
 async function genProps(real){
-  S.demoImgs=false;const refs=STYLE_REFS.concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
+  S.demoImgs=false;const refs=STYLE_REFS.concat(brandOn()?[C.BRAND_LOGO]:[]).concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
   /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause) */
   const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));return await HKGen.generate({prompt:P.props(i),images:refs})}catch(e){last=e;if(e&&(e.status===401||e.status===403))break}}throw last};
   const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));

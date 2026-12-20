@@ -4,8 +4,10 @@
    à valider avec l'atelier.
    ========================================================= */
 window.HK_CONFIG = {
-  BRAND: 'Holeshot',                 // nom provisoire, non vérifié
-  SHOP_EMAIL: 'commandes@holeshot.demo',      // expéditeur des mails de commande
+  BRAND: 'MAAX',                     // marque (validée le 20/12)
+  BRAND_WORDS: ['MAAX', 'RACING.COM'], // mots du logo imprimé sur les tenues
+  BRAND_LOGO: 'img/logo-maaxracing-print.png', // logo 3 « Empilé » donné au studio pour chaque tenue marquée
+  SHOP_EMAIL: 'commandes@maaxracing.demo',      // expéditeur des mails de commande
   SUPPLIER_NAME: 'BittenX Sports',
   SUPPLIER_EMAIL: 'atelier@exemple.com',      // ← adresse dédiée de l'atelier (à remplacer)
   ORDER_PREFIX: 'HK-',               // numéros de commande : HK-0001, HK-0002…
