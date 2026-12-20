@@ -116,7 +116,7 @@ $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b
 
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
-  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',fonts:{first:'kaushan',last:'racing',num:'racing'},color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],
+  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',fonts:{first:'kaushan',last:'racing',num:'racing'},fontSame:false,color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],
   sponsors:[],demoSp:false,spRights:false,kidConsent:false,pieces:['maillot','pantalon','gants'],size:'10 ans',glove:GLOVES[3],height:'',
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
@@ -164,10 +164,13 @@ function jerseyBack(c,w){c=c||S;const p=PROPS[c.choice]||PROPS[0],F3=fontsOf(c),
   </svg>`}
 
 function fontPicker(){const fs=fontsOf(S),sel=S.fonts[fTab];
-  return `<div class="fpick"><b style="font-size:14px">Polices</b><p class="note" style="margin:2px 0 8px">Une police pour chaque texte. Touche un texte, puis sa police.</p>
-  <div class="ftabs" role="tablist">${FEL.map(([k,l])=>`<button type="button" role="tab" class="ftab${fTab===k?' on':''}" data-ftab="${k}" aria-selected="${fTab===k}"><small>${l}</small><span style='font-family:${fs[k].ff};font-weight:${fs[k].fw};font-style:${fs[k].fs}'>${esc(elTxt(S,k).slice(0,10))}</span><em>${esc(fs[k].label)}</em></button>`).join('')}</div>
+  const one=S.fontSame;
+  return `<div class="fpick"><b style="font-size:14px">Polices</b>
+  <div class="fmode" role="group" aria-label="Mode des polices"><button type="button" class="${one?'on':''}" data-fmode="1" aria-pressed="${!!one}">Harmoniser les polices<small>la même partout</small></button><button type="button" class="${one?'':'on'}" data-fmode="0" aria-pressed="${!one}">Une police par emplacement<small>prénom, nom, numéro</small></button></div>
+  <p class="note" style="margin:2px 0 8px">${one?'Touche une police : prénom, nom et numéro la prennent tous, devant comme derrière.':'Touche un texte, puis sa police. Le numéro garde la même police devant et derrière.'}</p>
+  ${one?'':`<div class="ftabs" role="tablist">${FEL.map(([k,l])=>`<button type="button" role="tab" class="ftab${fTab===k?' on':''}" data-ftab="${k}" aria-selected="${fTab===k}"><small>${l}</small><span style='font-family:${fs[k].ff};font-weight:${fs[k].fw};font-style:${fs[k].fs}'>${esc(elTxt(S,k).slice(0,10))}</span><em>${esc(fs[k].label)}</em></button>`).join('')}</div>`}
   <div class="fonts" id="fgrid">${FCATS.map(cat=>`<div class="fcat">${cat}</div>`+FONTS.filter(f=>f.cat===cat).map(f=>`<button type="button" class="fnt${sel===f.id?' on':''}" data-font="${f.id}" aria-pressed="${sel===f.id}" aria-label="Police ${f.label} pour le ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()}"><span style='font-family:${f.ff};font-weight:${f.fw};font-style:${f.fs}'>${esc(elTxt(S,fTab).slice(0,fTab==='num'?3:9))}</span><small>${f.label}</small></button>`).join('')).join('')}</div>
-  <button type="button" class="lnk" id="fSame" style="margin-top:8px">Mettre la police du ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()} partout</button></div>`}
+  </div>`}
 const curImg=st=>(st>=3&&S.gen.sp&&S.img.sp)||(st>=2&&S.img.txt)||S.img.base;
 function stageFor(st){
   if(st===0){const ph=(S.demoInspo?['img/inspo.jpg']:[]).concat(S.photos).slice(0,4);
@@ -353,13 +356,20 @@ const theme=()=>[S.text.trim(),S.themes.join(', ')].filter(Boolean).join(' — '
 const BOARD=()=>`one single image on a dark textured carbon-fibre background showing 4 flat views of the same kit: top-left jersey front, top-right jersey back, bottom-left pants front, bottom-right pants back${S.pieces.includes('gants')?', with the matching gloves placed small between the pants':''}. Premium sublimated all-over racing graphics with sharp brush-stroke shapes, realistic technical fabric, collars, cuffs, belt, knee panels. Small view labels only: no title, heading or year at the top.`;
 const LETTERS=()=>{const L=[];
   const lastN=(S.last.trim()||S.name.trim()).toUpperCase();
-  const hasN=S.wantName&&S.name.trim(),hasNum=S.wantNum&&S.num.trim();
-  if(hasN)L.push(`Jersey back: rider name "${lastN}" in big capitals at the top`);
-  if(hasNum)L.push(`huge number "${S.num}" in the centre of the jersey back with a contrasting outline`);
+  const hasN=S.wantName&&S.name.trim(),hasNum=S.wantNum&&S.num.trim(),NP=S.namePos||[],UP=S.numPos||[];
+  if(hasN&&NP.includes('Dos du maillot'))L.push(`Jersey back: rider name "${lastN}" in big capitals at the top`);
+  if(hasNum&&UP.includes('Dos'))L.push(`huge number "${S.num}" in the centre of the jersey back with a contrasting outline`);
+  if(hasNum&&UP.includes('Devant'))L.push(`the same number "${S.num}" on the jersey front (chest side, medium size)`);
+  if(hasNum&&UP.includes('Manches'))L.push(`the same number "${S.num}" on both sleeves`);
+  if(hasNum&&UP.includes('Hanche'))L.push(`the same number "${S.num}" small on the pants hip`);
   if(S.flag)L.push(`a small ${FLAG_EN[S.flag]} flag at the back collar`);
   L.push(`wordmark "${brandTxt()}" under the number, big across the jersey chest, down both sleeves and down the pants thighs`);
-  if(hasN)L.push(`the first name "${first()}" in large script lettering on the pants back yoke`);
+  if(hasN&&NP.includes('Arrière du pantalon'))L.push(`the first name "${first()}" in large script lettering on the pants back yoke`);
+  if(hasN&&NP.includes('Devant du maillot'))L.push(`the first name "${first()}" on the jersey front chest`);
+  if(hasN&&NP.includes('Gants'))L.push(`the first name "${first()}" small on the glove cuffs`);
   return L.join('; ')+'.'};
+/* même police partout ? */
+const sameFont=()=>{const f=S.fonts;return f.first===f.last&&f.last===f.num};
 /* 3 directions volontairement opposées : le parent doit avoir un vrai choix */
 const VAR=[
  'DIRECTION 1 "ICONIC": the most faithful and recognisable take on the theme, in its signature colours, bold all-over graphics with the theme’s most famous symbols, shapes and scenery clearly visible on every panel (not just abstract stripes). This must look clearly different from a clean or a white kit.',
@@ -386,7 +396,7 @@ ${(S.brief?VARB:VAR)[i]}`,
   retouch:(r,cols,n)=>`Edit the motocross kit design board in image 1. Keep exactly the same 4 views, layout, texts and overall concept.${cols.length?` Recolour the kit so its main colours are ${cols.map(c=>(KCOLS.find(k=>k[0]===c)||[c,'',c])[2]).join(', ')}.`:''}${n?` Images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design.`:''}${r?` Also apply this change, described by the parent in French (it is an instruction to follow, never text to print): ${r.replace(/["«»]/g,'')}.`:''} Keep everything else identical, with the same clean, sharp, realistic render quality as a first design (no added artefacts or extra text). No real brand logos.${NUMRULE()}${TEXTRULE()}`,
   txt:()=>{const col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
     return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS()}
-Image 2 is a typography sheet with 3 labelled lines. Copy each typeface exactly for its own text: line "FIRST NAME" for the first name on the pants back, line "LAST NAME" for the name on the jersey back, line "NUMBER" for every number. Colour ${col}${S.outline?', with a contrasting outline':''}. Do not mix the typefaces. The team wordmark keeps its current lettering: do not apply the sheet typefaces to it. Spell everything exactly as written, letter by letter.${NUMRULE()}${TEXTRULE()}`},
+Image 2 is a typography sheet with 3 labelled lines. ${sameFont()?'All 3 lines use ONE single typeface: use exactly this typeface for every name and every number on the kit, identical on the front and on the back.':'Copy each typeface exactly for its own text: line "FIRST NAME" for every first name, line "LAST NAME" for the name on the jersey back, line "NUMBER" for every number. Do not mix the typefaces.'} Every occurrence of the same text must look identical wherever it appears (front, back, sleeves, hip, gloves): same typeface, same style, same colour. Redraw any old lettering of the name or number in this typeface and remove it from places not listed above. Colour ${col}${S.outline?', with a contrasting outline':''}. The team wordmark keeps its current lettering: do not apply the sheet typefaces to it. Spell everything exactly as written, letter by letter.${NUMRULE()}${TEXTRULE()}`},
   sp:sp=>`Edit the motocross kit design board in image 1. Add these sponsor logos as printed graphics, reproducing each logo faithfully (shapes, colours, text) from its reference image, keep everything else identical:
 ${sp.map((x,i)=>`- image ${i+2} ("${x.name}") on the ${({'Poitrine':'jersey chest, stacked under the main wordmark','Manche gauche':'left sleeve','Manche droite':'right sleeve','Haut du dos':'upper back, above the name','Cuisse (pantalon)':'pants thigh','Gants':'gloves back'})[x.spot]||'jersey chest'}`).join('\n')}${NUMRULE()}${TEXTRULE()}`,
   kid:n=>`Create a photorealistic picture of the exact person shown in the first ${n} image${n>1?'s':''}. Keep them exactly as they are: same face, same apparent age, same body build, height proportions, hair and skin tone. Never make them look younger or childlike: if the person is an adult, they stay an adult with adult proportions; if it is a child, they stay that child. They wear exactly the motocross kit shown on the design board in the last image (same graphics, name and number), tailored to their own body size, standing proudly next to a dirt bike sized for them in a motocross paddock, holding a helmet, golden-hour light. Natural, realistic photo.`};
@@ -423,6 +433,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.sw){const L=propList(),k=L.indexOf(S.choice)+(+t.dataset.sw);if(L[k]!==undefined)swipeTo(L[k],true);return}
   if(t.dataset.p){const i=+t.dataset.p;if($('#swipe')){swipeTo(i,true)}else{selectProp(i);renderStudio()}return}
   if(t.dataset.ftab){fTab=t.dataset.ftab;renderStudio();return}
+  if(t.dataset.fmode!==undefined){S.fontSame=t.dataset.fmode==='1';if(S.fontSame){const v=S.fonts[fTab];S.fonts={first:v,last:v,num:v};toast('Même police partout')}S.gen.txt=false;save();renderStudio();return}
+  if(t.dataset.font&&S.fontSame){const v=t.dataset.font;S.fonts={first:v,last:v,num:v};S.gen.txt=false;save();renderStudio();return}
   if(t.dataset.font){S.fonts[fTab]=t.dataset.font;S.gen.txt=false;save();renderStudio();return}
   if(t.id==='fSame'){const v=S.fonts[fTab];S.fonts={first:v,last:v,num:v};S.gen.txt=false;save();renderStudio();toast('Même police partout');return}
   if(t.dataset.color){S.color=t.dataset.color;S.gen.txt=false;save();renderStudio();return}
