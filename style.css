@@ -505,3 +505,10 @@ input[type=date]{color-scheme:dark}
 .ver{flex:0 0 96px;padding:0;border:2px solid var(--line);background:var(--k3);display:flex;flex-direction:column}
 .ver img{width:100%;aspect-ratio:1;object-fit:cover}.ver span{font:italic 800 14px "Barlow Condensed";text-transform:uppercase;padding:4px}
 .ver.on{border-color:var(--r2);box-shadow:0 0 0 2px var(--r2)}
+
+/* questionnaire guidé */
+.quiz{background:#24161a;border:2px solid var(--r);padding:16px;display:grid;gap:12px;margin:12px 0}
+.quiz b{font:italic 900 24px/1.1 "Barlow Condensed";text-transform:uppercase}.quiz p{margin:0;color:#cfcfd6}
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
+.qbar{height:5px;background:var(--k3)}.qbar i{display:block;height:100%;background:var(--r);transition:width .2s}
+.qbtns{display:flex;gap:10px;flex-wrap:wrap}

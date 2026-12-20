@@ -3,7 +3,7 @@
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)return;
-  const IDS=['inText','retouch','req'];
+  const IDS=['inText','retouch','req','qzIdea'];
   let rec=null,cur=null,base='';
   const ico='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12z"/></svg>';
   function stop(){if(rec){try{rec.stop()}catch(e){}}}
