@@ -45,5 +45,8 @@ window.HK_CONFIG = {
   GUIDE_AT: 1,
   GEN_PACK: 10,          // générations débloquées par achat
   GEN_PACK_PRICE: 5,     // prix du pack en euros (paiement simulé pour l'instant)
+  /* Clubs et teams : remise par nombre de tenues (valeurs de démo, à valider avec l'atelier) */
+  CLUB_TIERS: [[5, 0.10], [10, 0.15], [20, 0.20]],
+  CLUB_REPLY_H: 48,      // délai de réponse annoncé à un club, en heures
   SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] }
 };

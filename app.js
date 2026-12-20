@@ -272,7 +272,7 @@ function sizeStep(){const hint=sizeFor(S.height),t=total();
     <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : −${eur(t.disc)}</span>`:'Maillot + pantalon + gants ensemble : −15 %.'}</p></div>
     <div class="box"><b>Taille</b>
       <div class="two"><label class="f">Taille du pilote en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label><label class="f">Taille maillot et pantalon <select id="size">${SIZES.map(z=>`<option${z===S.size?' selected':''}>${z}</option>`).join('')}</select></label></div>
-      <p class="note" id="sizeHint" style="margin:0">${+S.height>176?'Au-delà de 176 cm, il faut une taille adulte : elles arrivent bientôt.':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${hint!==S.size?` <button type="button" class="lnk" id="useHint">Prendre le ${hint}</button>`:' ✓'} Entre deux tailles, prends la plus grande.`:'Guide : 4 ans jusqu’à 109 cm, 6 ans 110-121, 8 ans 122-133, 10 ans 134-145, 12 ans 146-157, 14 ans 158-165, 16 ans 166-176 cm.'}</p>
+      <p class="note" id="sizeHint" style="margin:0">${+S.height>176?'Au-delà de 176 cm, il faut une taille adulte : elles arrivent bientôt.':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${hint!==S.size?` <button type="button" class="lnk" id="useHint">Prendre le ${hint}</button>`:' ✓'} Entre deux tailles, prends la plus grande.`:'Guide : 4 ans jusqu’à 109 cm, 6 ans 110-121, 8 ans 122-133, 10 ans 134-145, 12 ans 146-157, 14 ans 158-165, 16 ans 166-176 cm.'} <button type="button" class="lnk" data-sizeguide>Guide des tailles</button></p>
       ${S.pieces.includes('gants')?`<label class="f">Taille des gants <select id="glove">${GLOVES.map(z=>`<option${z===S.glove?' selected':''}>${z}</option>`).join('')}</select></label>`:''}</div>
     <div class="box"><label class="sib"><input type="checkbox" id="sibOn"${S.sib.on?' checked':''}> <span><b>Ajouter une 2e tenue assortie</b><br><small>Frère, sœur, copain du club : même design, son prénom et son numéro. −10 % sur la 2e.</small></span></label>
       ${S.sib.on?`<div class="three"><label class="f">Prénom <input type="text" id="sibName" maxlength="14" value="${esc(S.sib.name)}" placeholder="ex. Léo"></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" id="sibNum" value="${esc(S.sib.num)}" placeholder="ex. 7"></label><label class="f">Taille <select id="sibSize">${SIZES.map(z=>`<option${z===S.sib.size?' selected':''}>${z}</option>`).join('')}</select></label></div>`:''}</div>
@@ -637,7 +637,7 @@ $('#atList').addEventListener('click',e=>{const b=e.target.closest('[data-bat],[
 
 /* ---------- routage ---------- */
 function route(){const h=(location.hash||'#accueil').slice(1),[v,arg]=h.split('/');
-  const known=['studio','suivi','atelier','merci'];const view=known.includes(v)?v:'accueil';
+  const known=['studio','suivi','atelier','merci','clubs'];const view=known.includes(v)?v:'accueil';
   $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+view));
   $$('nav a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===view));
   if(view==='studio')renderStudio();if(view==='suivi')renderOrders();if(view==='atelier')renderAtelier();if(view==='merci')renderMerci(arg);

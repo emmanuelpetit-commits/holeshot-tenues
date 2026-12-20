@@ -528,6 +528,46 @@ input[type=date]{color-scheme:dark}
 @media(max-width:520px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.aibar{flex-wrap:wrap}}
 
 .fmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}.fmode button{background:#17171c;border:2px solid #2c2c34;color:#d6d6dc;padding:9px 8px;font:italic 800 15px/1.1 "Barlow Condensed";text-transform:uppercase;cursor:pointer;text-align:left}.fmode button small{display:block;font:400 11px/1.3 inherit;font-style:normal;text-transform:none;color:var(--mut);margin-top:2px}.fmode button.on{border-color:var(--r);background:#24161a;color:#fff}
+.stage .img img.kidkit{position:absolute;right:10px;bottom:10px;width:26%;aspect-ratio:1;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 14px #0009;background:#111}
+
+/* ---------- idées reprises des concurrents (extras.js) ---------- */
+.cdc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.cdc-c{scroll-snap-align:start;padding:0;border:1px solid var(--line);background:var(--k3);text-align:left;display:grid;transition:border-color .15s,transform .15s}
+.cdc-c:hover{border-color:var(--r);transform:translateY(-2px)}
+.cdc-c img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.cdc-c span{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px}
+.cdc-c b{font:italic 900 22px/1 "Barlow Condensed";text-transform:uppercase}
+.cdc-c i{font-style:normal;font-size:13px;font-weight:700;color:var(--r2);white-space:nowrap}
+@media(max-width:760px){.cdc{grid-auto-columns:68%}}
+.btn.pulse{animation:pulse 1.2s ease-in-out 3}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(227,0,27,.35);transform:scale(1.02)}}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs>div{padding:22px;border:1px solid var(--line);background:var(--k2)}
+.vs b{display:block;font:italic 900 26px/1.05 "Barlow Condensed";text-transform:uppercase;margin-bottom:10px}
+.vs ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.vs li{padding-left:26px;position:relative}
+.vs-a{color:#a3a3ad}.vs-a li:before{content:"✕";position:absolute;left:0;color:#6b6b75}
+.vs-b{border-color:var(--r)!important;box-shadow:inset 4px 0 0 var(--r)}.vs-b li:before{content:"✓";position:absolute;left:0;color:var(--r2);font-weight:900}
+@media(max-width:760px){.vs{grid-template-columns:1fr}}
+.sizes{overflow-x:auto}
+.sizes table{width:100%;border-collapse:collapse;background:var(--k2);border:1px solid var(--line);font-size:15px}
+.sizes th,.sizes td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.sizes th{font:italic 800 14px "Barlow Condensed";text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.sizes tbody tr:nth-child(odd){background:var(--k3)}
+@media(max-width:520px){.sizes th,.sizes td{padding:8px 8px;font-size:14px}}
+.modal .mbox{background:var(--k2);border:1px solid var(--line);border-top:4px solid var(--r);padding:18px;max-width:560px;width:100%;display:grid;gap:14px;max-height:90vh;overflow:auto}
+.clubt-in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.clubt-in>div{max-width:720px}
+.race{max-width:560px;margin-top:18px}
+.race input{background:var(--k);border:1px solid #3a3a44;padding:10px 12px;min-height:48px}
+.race-msg{margin:0;color:#e4e4ea}.race-msg.ok{color:#7be08a}.race-msg.ko{color:#ffb4b4}
+.clubs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;padding-top:6px;padding-bottom:70px;align-items:start}
+.clubs .box{margin:12px 0}
+.clubs input,.clubs select,.clubs textarea{background:var(--k);border:1px solid #3a3a44;padding:10px 12px;min-height:48px;width:100%}
+#clubDone:empty{display:none}
+.ticks{margin:0;padding:0;list-style:none;display:grid;gap:8px}.ticks li{padding-left:24px;position:relative}.ticks li:before{content:"✓";position:absolute;left:0;color:var(--r2);font-weight:900}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tiers div{background:var(--k3);padding:14px}.tiers b{display:block;font:italic 900 30px/1 "Barlow Condensed";color:var(--r2)}.tiers span{font-size:13px;color:#c7c7cf}
+@media(max-width:860px){.clubs{grid-template-columns:1fr}}
 .stage .img img.kidkit{position:absolute;height:auto;z-index:2;right:10px;bottom:10px;width:26%;aspect-ratio:1;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 14px #0009;background:#111}
 
 @media(hover:none){.sw-ar.k{display:grid;width:36px;height:52px;font-size:30px}}
