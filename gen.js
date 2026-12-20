@@ -70,6 +70,7 @@ window.HKGen=(()=>{
     throw last||new Error('Aucun modèle disponible')}
   const explain=e=>{const m=String(e&&e.message||e);
     if(e&&(e.status===400&&/api key/i.test(m)||e.status===401||e.status===403))return 'Clé refusée par Google : vérifie-la dans Réglages.';
+    if(e&&e.status===402)return 'Le studio fait une courte pause : réessaie dans quelques minutes.';
     if(e&&e.status===429)return 'Quota Google atteint : réessaie dans une minute, ou active la facturation sur la clé.';
     return 'Le dessin a échoué : '+m};
   return{mode,isReal,getKey,setKey,generate,ask,explain,shrink};
