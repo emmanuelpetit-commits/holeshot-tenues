@@ -40,6 +40,9 @@ window.HK_CONFIG = {
   // le pack était payé (aucun paiement, rien déduit de la commande). Remettre à false
   // pour réactiver le paywall. Une adresse avec ?free=N le réactive aussi pour un test A/B.
   PAYWALL_OFF: true,
+  // Après combien de générations on propose le guide « On voit que tu es exigeant ».
+  // 1 pendant les tests avec les amis (3 prévu en prod). Lien direct : ?guide=1
+  GUIDE_AT: 1,
   GEN_PACK: 10,          // générations débloquées par achat
   GEN_PACK_PRICE: 5,     // prix du pack en euros (paiement simulé pour l'instant)
   SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] }

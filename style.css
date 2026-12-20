@@ -507,6 +507,7 @@ input[type=date]{color-scheme:dark}
 .ver.on{border-color:var(--r2);box-shadow:0 0 0 2px var(--r2)}
 
 /* questionnaire guidé */
+.guide{display:block;width:100%;text-align:left;background:#1b1b21;border:1px dashed var(--r);color:#e6e6ea;padding:10px 14px;margin:10px 0;font:inherit;font-size:14px;cursor:pointer}.guide b{color:#fff;font:italic 900 17px "Barlow Condensed";text-transform:uppercase;margin-right:6px}.box.dim{opacity:.45}
 .quiz{background:#24161a;border:2px solid var(--r);padding:16px;display:grid;gap:12px;margin:12px 0}
 .quiz b{font:italic 900 24px/1.1 "Barlow Condensed";text-transform:uppercase}.quiz p{margin:0;color:#cfcfd6}
 .qtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
