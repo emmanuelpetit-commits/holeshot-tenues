@@ -26,5 +26,12 @@ window.HK_CONFIG = {
   PACK_DISCOUNT: 0.15,               // maillot + pantalon + gants
   SECOND_KIT_DISCOUNT: 0.10,         // 2e tenue assortie
 
+  /* Générateur d'images IA (Google Gemini « Nano Banana »).
+     AI_PROXY_URL : URL du Cloudflare Worker (voir worker/README.md) qui garde
+     la clé Google côté serveur. Vide = clé saisie dans « Réglages IA » sur
+     l'appareil, ou à défaut visuels de démonstration pré-générés. */
+  AI_PROXY_URL: '',
+  AI_MODELS: ['gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
+
   SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] }
 };

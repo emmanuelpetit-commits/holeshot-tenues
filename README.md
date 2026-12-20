@@ -25,8 +25,13 @@ Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et
 ## Configuration
 Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUPPLIER_EMAIL`), préfixe des numéros de commande, nombre de corrections, délais, prix des pièces, remises, frais de port.
 
+## Vrai générateur IA
+Le studio génère réellement les tenues avec **Google Gemini « Nano Banana 2 »** (`gen.js`) : 3 propositions à partir des inspirations, retouches, ajout du prénom et du numéro (une image de la police choisie est envoyée comme référence), pose des logos sponsors (chaque logo envoyé en référence), et projection de l'enfant dans sa tenue.
+- **Démo (propriétaire)** : bouton « IA : mode démo » dans le studio → coller une clé de [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Elle reste dans le navigateur, jamais dans le repo.
+- **Production** : relais Cloudflare qui garde la clé secrète, voir [`worker/README.md`](worker/README.md), puis `AI_PROXY_URL` dans `config.js`.
+- Sans clé ni relais : visuels d'exemple pré-générés (Noah #24).
+
 ## Ce qui est simulé
-- Visuels **pré-générés** par IA (Higgsfield) : ils ne dépendent pas des saisies. Seul l'aperçu prénom/numéro/police est calculé en direct.
 - Paiement, envoi du mail, réponses de l'atelier, suivi : simulés. Brouillon et commandes stockés dans le navigateur (localStorage).
 
 ## Pour une vraie version
@@ -36,4 +41,4 @@ Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUP
 - Vérifier le nom de marque et les droits sur les logos sponsors.
 
 ## Fichiers
-`index.html` (pages), `style.css`, `config.js` (réglages), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).
+`index.html` (pages), `style.css`, `config.js` (réglages), `gen.js` (générateur IA), `worker/` (relais IA pour la production), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).

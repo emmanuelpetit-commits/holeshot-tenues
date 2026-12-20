@@ -134,7 +134,7 @@ footer small{display:block;color:var(--mut);margin-top:12px;max-width:420px}
 .panel p.sub{color:#cfcfd6;font-size:17px}
 .box{background:var(--k2);border:1px solid var(--line);padding:18px;display:grid;gap:14px;margin:18px 0}
 label.f{display:grid;gap:6px;font-weight:700;font-size:14px;color:#e4e4ea}
-input[type=text],input[type=number],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;min-height:48px;background:var(--k);border:1px solid #3a3a44;padding:10px 14px;font-size:16px;border-radius:0}
+input[type=text],input[type=number],input[type=email],input[type=tel],input[type=password],input[type=date],select,textarea{width:100%;min-height:48px;background:var(--k);border:1px solid #3a3a44;padding:10px 14px;font-size:16px;border-radius:0}
 input:focus,select:focus,textarea:focus{border-color:var(--r2);outline:none}
 textarea{min-height:100px;resize:vertical}
 .drop{display:block;border:1px dashed #4a4a55;padding:20px;text-align:center;cursor:pointer;color:#cfcfd6;font-weight:600}
@@ -435,3 +435,7 @@ nav a.btn{color:#fff;margin-left:8px;padding:6px 16px;box-shadow:none}nav a.btn:
 code{background:#1b1b21;padding:1px 5px}
 .sp small{display:block}
 input[type=date]{color-scheme:dark}
+.aibar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.aib{background:transparent;border:1px solid var(--line);color:var(--mut);font:600 12px Barlow,system-ui;padding:5px 10px;border-radius:99px}
+.aib.on{color:#fff;border-color:#2bd36b}.aib.on:before{content:"● ";color:#2bd36b}
+.modal ol a{color:#fff}

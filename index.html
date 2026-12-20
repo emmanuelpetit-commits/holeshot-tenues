@@ -124,6 +124,7 @@
       <div class="cap"><b id="stageCap"></b><span class="badge g" id="stageBadge"></span></div>
     </div>
     <div class="panel">
+      <div class="aibar"><button type="button" class="aib" id="aiBtn">IA : mode démo</button></div>
       <div class="prog" id="prog"></div>
       <div id="stepBox"></div>
     </div>
@@ -155,9 +156,22 @@
 </footer>
 
 <div class="aiov" id="payov" role="status" aria-live="polite"><div class="scan"></div><div><b>Paiement sécurisé…</b><span id="payS">Connexion à la banque (simulé)</span><div class="gbar"><i id="payB"></i></div></div></div>
+<div class="modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiT">
+  <form id="aiForm">
+    <h3 id="aiT">Vrai générateur IA</h3>
+    <p class="note" style="margin:0">Le studio dessine les tenues avec Google Gemini (« Nano Banana »), le modèle utilisé pour les visuels d'exemple. Collez une clé API Gemini : elle reste uniquement dans ce navigateur et n'est jamais publiée.</p>
+    <ol class="note" style="margin:0;padding-left:18px"><li>Ouvrez <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> avec votre compte Google.</li><li>« Create API key », copiez-la.</li><li>Collez-la ici.</li></ol>
+    <label class="f">Clé API Gemini <input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
+    <p class="note" id="aiState" style="margin:0"></p>
+    <button class="btn" type="submit">Tester et activer</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g sm nx" type="button" id="aiDel">Supprimer la clé</button><button class="btn g sm nx" type="button" id="aiClose">Fermer</button></div>
+    <p class="note" style="margin:0">Chaque image est facturée quelques centimes sur votre compte Google. Pour les vrais clients, la clé passera par un petit serveur (voir worker/README.md).</p>
+  </form>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
+<script src="gen.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

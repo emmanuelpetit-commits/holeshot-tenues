@@ -1,0 +1,13 @@
+# Serveur IA (production)
+
+En démo, la clé Gemini peut être collée dans « Réglages IA » sur votre appareil.
+Pour de vrais clients, la clé ne doit jamais être dans le navigateur : ce petit relais Cloudflare (gratuit jusqu'à 100 000 requêtes par jour) la garde secrète.
+
+1. Créez un compte sur [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Worker**.
+2. Remplacez le code par le contenu de `gemini-proxy.js`, puis **Deploy**.
+3. Dans **Settings → Variables and Secrets** du Worker :
+   - `GEMINI_API_KEY` (type *Secret*) : votre clé de [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+   - `ALLOWED_ORIGINS` (type *Text*) : `https://emmanuelpetit-commits.github.io`
+4. Copiez l'URL du Worker (`https://….workers.dev`) dans `AI_PROXY_URL` de `config.js`.
+
+À prévoir avant l'ouverture au public : une limite de générations par visiteur (Cloudflare Rate Limiting ou Turnstile) pour éviter les abus sur votre facture Google.

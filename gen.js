@@ -1,0 +1,66 @@
+/* =========================================================
+   Générateur d'images IA (Google Gemini « Nano Banana »).
+   Trois modes, choisis automatiquement :
+   1. PROXY  : HK_CONFIG.AI_PROXY_URL est renseigné (Cloudflare Worker,
+               clé cachée côté serveur) → mode production.
+   2. CLÉ    : une clé Gemini est enregistrée dans ce navigateur
+               (Réglages IA) → mode démo réelle, pour le propriétaire.
+   3. DÉMO   : rien de configuré → visuels pré-générés.
+   ========================================================= */
+window.HKGen=(()=>{
+  const C=window.HK_CONFIG,KEY='hk1_gemini_key';
+  const API='https://generativelanguage.googleapis.com/v1beta/models/';
+  let goodModel=null;
+  const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+  const setKey=k=>{try{k?localStorage.setItem(KEY,k.trim()):localStorage.removeItem(KEY)}catch(e){}};
+  const mode=()=>C.AI_PROXY_URL?'proxy':getKey()?'key':'demo';
+  const isReal=()=>mode()!=='demo';
+
+  /* une image (chemin, URL ou dataURL) → {mime, data base64}, réduite à max px */
+  async function toPart(src,max=1024){
+    const im=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('Image illisible'));i.src=src});
+    const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const x=c.getContext('2d');const png=/^data:image\/(png|svg)/.test(src)||/\.png$|\.svg$/.test(src);
+    if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);
+    const url=png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9);
+    return{inline_data:{mime_type:png?'image/png':'image/jpeg',data:url.split(',')[1]}};
+  }
+  /* réduit une image générée pour la garder dans le navigateur */
+  async function shrink(src,max=1024,q=.86){const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+    const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+
+  async function call(model,body,signal){
+    const m=mode();let url,headers={'Content-Type':'application/json'};
+    if(m==='proxy'){url=C.AI_PROXY_URL;body=Object.assign({model},body)}
+    else{url=API+encodeURIComponent(model)+':generateContent';headers['x-goog-api-key']=getKey()}
+    const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){const msg=(j&&j.error&&j.error.message)||('Erreur '+r.status);const e=new Error(msg);e.status=r.status;throw e}
+    return j;
+  }
+  /* prompt + images de référence → dataURL de l'image générée */
+  async function generate({prompt,images=[],aspect='1:1',signal}){
+    if(!isReal())throw new Error('Générateur non configuré');
+    const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s));
+    const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:aspect}}};
+    const models=goodModel?[goodModel]:C.AI_MODELS;let last;
+    for(const model of models){
+      try{const j=await call(model,body,signal);
+        const ps=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
+        const img=ps.find(p=>p.inlineData||p.inline_data);
+        if(!img){const why=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].finishReason)||(j&&j.promptFeedback&&j.promptFeedback.blockReason)||'';
+          const txt=ps.map(p=>p.text).filter(Boolean).join(' ').slice(0,160);throw new Error('Pas d’image renvoyée'+(why?' ('+why+')':'')+(txt?' : '+txt:''))}
+        goodModel=model;const d=img.inlineData||img.inline_data;
+        return await shrink(`data:${d.mimeType||d.mime_type||'image/png'};base64,${d.data}`);
+      }catch(e){last=e;if(e.name==='AbortError')throw e;if(e.status===404||e.status===400&&/model/i.test(e.message))continue;throw e}
+    }
+    throw last||new Error('Aucun modèle disponible');
+  }
+  const explain=e=>{const m=String(e&&e.message||e);
+    if(e&&(e.status===400&&/api key/i.test(m)||e.status===401||e.status===403))return 'Clé refusée par Google : vérifiez-la dans Réglages IA.';
+    if(e&&e.status===429)return 'Quota Google atteint : réessayez dans une minute, ou activez la facturation sur la clé.';
+    return 'La génération a échoué : '+m};
+  return{mode,isReal,getKey,setKey,generate,explain,shrink};
+})();
