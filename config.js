@@ -28,7 +28,7 @@ window.HK_CONFIG = {
   ],
   PACK_PRICE: 139,                   // maillot + pantalon + gants, BAT inclus
   BAT_PRICE: 10,                     // BAT, ajouté une fois par commande sans pack
-  SECOND_KIT_DISCOUNT: 0.10,         // 2e tenue assortie
+  SECOND_KIT_DISCOUNT: 0,            // tenue en plus : même prix, pas de remise (0.10 = −10 %)
 
   /* Générateur d'images IA (Google Gemini « Nano Banana »).
      AI_PROXY_URL : URL du Cloudflare Worker (voir worker/README.md) qui garde
@@ -59,7 +59,8 @@ window.HK_CONFIG = {
   EXPRESS: null,
   /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
      PRODUCT et EXTRA_PRODUCT : adresse (« handle ») des deux articles dans Shopify, la tenue et la tenue en plus. Leurs variantes
-     sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et des remises.
+     sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et PACK_PRICE
+     (tenue en plus : moins SECOND_KIT_DISCOUNT).
      BAT_PRODUCT : l'article BAT (MAAX-BAT, au prix BAT_PRICE).
      Un prix changé ici doit l'être aussi dans Shopify : en cas d'écart, le studio refuse d'ouvrir le paiement.
      Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */

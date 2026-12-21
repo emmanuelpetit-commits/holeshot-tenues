@@ -13,7 +13,7 @@ const day=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}
 const fill=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
 fill('.dBat',batTxt());fill('.dWeeks',weeksTxt());fill('.dFab',`${D.fabMin} à ${D.fabMax} jours`);fill('.dShip',`${D.shipMin} à ${D.shipMax} jours`);
 const fp=$('#footPay');if(fp)fp.innerHTML=(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('');
-fill('.dBatPx',eur(C.BAT_PRICE));fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib','−'+pct(C.SECOND_KIT_DISCOUNT));
+fill('.dBatPx',eur(C.BAT_PRICE));fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib',C.SECOND_KIT_DISCOUNT?'−'+pct(C.SECOND_KIT_DISCOUNT):'même prix');
 const SH=Object.entries(C.SHIPPING);
 const shipLine=([k,v])=>`<li><span>Livraison ${esc(v[0])}</span><b>${v[1]?eur(v[1]):'offerte'}</b></li>`;
 const so=$('#shipOpts');if(so)so.innerHTML=SH.map(shipLine).join('')+(EXP?`<li><span>Express (${EXP.days} jours plus tôt)</span><b>+${eur(EXP.price)}</b></li>`:'');
