@@ -36,6 +36,8 @@ window.HK_CONFIG = {
      l'appareil, ou à défaut visuels de démonstration pré-générés. */
   AI_PROXY_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev',
   AI_MODELS: ['gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
+  // Moteurs à comparer avant de changer celui du site : adresse du site + ?moteur=2.1
+  AI_MODELS_TRY: { '2.1': 'gemini-nano-banana-2.1' }, // environ 45 % moins cher par image
 
   // Générations de design (3 propositions = 1, une retouche = 1) offertes avant le paywall.
   // À tester en A/B : on peut aussi forcer la valeur avec ?free=6 dans l'adresse.

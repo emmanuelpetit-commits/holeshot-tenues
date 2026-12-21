@@ -5,6 +5,12 @@
   // Rangement des designs commandés. Sans "id" : Cloudflare le crée tout seul au premier déploiement.
   "kv_namespaces": [{ "binding": "DESIGNS" }],
   "vars": {
-    "ALLOWED_ORIGINS": "https://maaxracing.com,https://www.maaxracing.com,https://emmanuelpetit-commits.github.io"
-  }
+    "ALLOWED_ORIGINS": "https://maaxracing.com,https://www.maaxracing.com,https://emmanuelpetit-commits.github.io",
+    // Garde-fou de la facture : images par jour, au total et par visiteur (environ 0,06 € l'image)
+    "DAY_MAX_IMAGES": "400",
+    "VISITOR_DAY_MAX_IMAGES": "80"
+  },
+  // Compteur du jour (voir limits.js), inclus dans l'offre gratuite de Cloudflare
+  "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }]
 }
