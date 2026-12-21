@@ -10,7 +10,7 @@ const on=!!(K.DOMAIN&&K.DESIGN_URL&&K.PRODUCT&&K.EXTRA_PRODUCT);
 /* « MAAX-7K3F9QX2 » : tirée au hasard, car deux parents sur deux téléphones ne doivent pas avoir le même numéro */
 const newRef=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(8));return window.HK_CONFIG.ORDER_PREFIX+[...b].map(x=>A[x%32]).join('')};
 
-/* pièces d'une tenue → articles : maillot + pantalon ensemble = l'article « pack » (remise éventuelle déjà dans son prix) */
+/* pièces d'une tenue → articles : maillot + pantalon + gants ensemble = l'article « pack » (remise déjà dans son prix) */
 const units=pieces=>PACK.every(k=>pieces.includes(k))?['pack'].concat(pieces.filter(k=>!PACK.includes(k))):pieces.slice();
 const attr=o=>Object.entries(o).filter(([,v])=>v!=null&&String(v).trim()).map(([key,value])=>({key,value:String(value).slice(0,250)}));
 const sizes=(k,c)=>{const has=p=>k===p||(k==='pack'&&PACK.includes(p));

@@ -22,11 +22,11 @@ window.HK_CONFIG = {
   PIECES: [
     ['maillot',   'Maillot',            49, true],
     ['pantalon',  'Pantalon',           80, true],
-    ['gants',     'Gants assortis',     23, false],
+    ['gants',     'Gants assortis',     23, true],
     ['veste',     'Veste sans manches', 55, false],
     ['coupevent', 'Coupe-vent',         65, false]
   ],
-  PACK_DISCOUNT: 0,                  // remise sur maillot + pantalon ensemble (0 : tenue complète = 49 + 80 = 129 €)
+  PACK_DISCOUNT: 0.15,               // maillot + pantalon + gants
   SECOND_KIT_DISCOUNT: 0.10,         // 2e tenue assortie
 
   /* Générateur d'images IA (Google Gemini « Nano Banana »).
@@ -58,7 +58,7 @@ window.HK_CONFIG = {
   EXPRESS: null,
   /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
      PRODUCT et EXTRA_PRODUCT : adresse (« handle ») des deux articles dans Shopify, la tenue et la tenue en plus. Leurs variantes
-     sont reconnues par leur SKU : MAAX-PACK (maillot + pantalon), MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et des remises.
+     sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et des remises.
      Un prix changé ici doit l'être aussi dans Shopify : en cas d'écart, le studio refuse d'ouvrir le paiement.
      Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
   SHOPIFY: {
