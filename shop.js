@@ -1,0 +1,173 @@
+/* Leçons du test Impulse (15 parents, 21/12) : tout ce qui rassure et fait commander.
+   Chargé après app.js et extras.js : utilise leurs données (C, S, D, total, etaMax, go…).
+   - barre « Commander » toujours visible dans le studio, total port compris + date de réception
+   - délais, frais de port et remises lus dans config.js, jamais écrits en dur
+   - pages CGV, mentions légales, contact ; moyens de paiement affichés
+   - carte cadeau, partage de la tenue, zoom par vue, liste de pilotes pour les clubs
+   - avis, photos portées et fiche matière : affichés seulement quand config.js en contient */
+(()=>{
+const pct=x=>Math.round(x*100)+' %';
+const day=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+
+/* ---------- 1. délais et frais de port : une seule source, config.js ---------- */
+const fill=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
+fill('.dBat',batTxt());fill('.dWeeks',weeksTxt());fill('.dFab',`${D.fabMin} à ${D.fabMax} jours`);fill('.dShip',`${D.shipMin} à ${D.shipMax} jours`);
+const fp=$('#footPay');if(fp)fp.innerHTML=(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('');
+fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib','−'+pct(C.SECOND_KIT_DISCOUNT));
+const SH=Object.entries(C.SHIPPING);
+const shipLine=([k,v])=>`<li><span>Livraison ${esc(v[0])}</span><b>${v[1]?eur(v[1]):'offerte'}</b></li>`;
+const so=$('#shipOpts');if(so)so.innerHTML=SH.map(shipLine).join('')+(EXP?`<li><span>Express (${EXP.days} jours plus tôt)</span><b>+${eur(EXP.price)}</b></li>`:'');
+const fr=C.SHIPPING.FR;fill('.dShipFR',fr&&!fr[1]?'Livraison offerte en France':fr?'Livraison France '+eur(fr[1]):'');
+
+/* ---------- 2. barre « Commander » toujours visible dans le studio ---------- */
+const bar=$('#obar');
+function renderBar(){if(!bar)return;const on=studioOn()&&S.gen.prop&&S.step<6;bar.classList.toggle('on',!!on);document.body.classList.toggle('hasbar',!!on);if(!on){bar.innerHTML='';return}
+  const t=total(),sh=(C.SHIPPING[S.addr.country]||C.SHIPPING.FR);
+  bar.innerHTML=`<div class="wrap"><div class="ob-t"><b>${eur(t.tot)}</b><small>${sh[1]?'livraison '+esc(sh[0])+' comprise':'livraison offerte'} · chez toi avant le ${day(etaMax(null,S.express))} · sans compte</small></div>
+  <div class="ob-a"><button type="button" class="btn g sm nx" id="obShare" aria-label="Partager la tenue">Partager</button><button type="button" class="btn sm" id="obGo">${S.step===5?'Récapitulatif':'Commander'}</button></div></div>`}
+window.HKAfterRender=renderBar;
+addEventListener('hashchange',renderBar);renderBar();
+document.addEventListener('click',e=>{const t=e.target.closest('#obGo');if(!t)return;
+  if(S.step===5){$('#toPay')&&$('#toPay').click();return}
+  go(5);if(S.step===5)toast('Choisis les tailles, puis vérifie ton récapitulatif')});
+
+/* ---------- 3. partage de la tenue (famille, coéquipiers) ---------- */
+const kitImg=()=>S.gen&&S.gen.prop?(curImg(Math.min(S.step,3))||S.img.base):null;
+async function share(){const img=kitImg(),url=location.origin+location.pathname,who=(S.wantName&&S.name.trim())?' de '+S.name.trim():'';
+  const text=`Regarde la tenue${who} qu’on a créée sur ${C.SITE||C.BRAND} ! Tu en penses quoi ?`;
+  try{if(img&&navigator.canShare){const b=await (await fetch(img)).blob(),f=new File([b],`tenue${who?'-'+slug(S.name):''}.jpg`,{type:b.type||'image/jpeg'});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Ma tenue '+(C.SITE||''),text:text+' '+url});return}}
+    if(navigator.share){await navigator.share({title:'Ma tenue',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  /* ordinateur : on télécharge l'image et on copie le texte */
+  if(img){const a=document.createElement('a');a.href=img;a.download=`tenue${who?'-'+slug(S.name):''}.jpg`;document.body.appendChild(a);a.click();a.remove()}
+  try{await navigator.clipboard.writeText(text+' '+url);toast(img?'Image téléchargée, texte copié : colle-le où tu veux':'Lien copié')}catch(e){toast(img?'Image téléchargée':'Partage impossible ici')}}
+document.addEventListener('click',e=>{if(e.target.closest('#obShare,[data-share]'))share()});
+
+/* ---------- 4. zoom par vue sur la planche (maillot avant / dos, pantalon avant / arrière) ---------- */
+const VIEWS=[['all','Tout'],['jf','Maillot avant'],['jb','Maillot dos'],['pf','Pantalon avant'],['pb','Pantalon dos']];
+let zv='all';
+function zoomBar(){const st=$('#v-studio .stage');if(!st)return;let z=$('#zoomBar');const img=$('#stageImg > img');
+  const ok=studioOn()&&S.gen.prop&&img&&!$('#stageImg').classList.contains('swp')&&!$('#stageImg').classList.contains('short');
+  if(!ok){if(z)z.remove();zv='all';return}
+  if(!z){z=document.createElement('div');z.id='zoomBar';z.className='zoombar';z.setAttribute('role','group');z.setAttribute('aria-label','Zoom sur une vue');st.querySelector('.cap').before(z)}
+  z.innerHTML=VIEWS.map(([k,l])=>`<button type="button" data-zv="${k}" class="${zv===k?'on':''}" aria-pressed="${zv===k}">${l}</button>`).join('');
+  img.className='zv-'+zv}
+const _after=window.HKAfterRender;window.HKAfterRender=()=>{_after();zoomBar()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zv]');if(!b)return;zv=b.dataset.zv;zoomBar()});
+
+/* ---------- 5. couleurs moto nommées, dans « Affine-la » ---------- */
+/* (les couleurs elles-mêmes sont dans app.js : MOTOCOLS) */
+
+/* ---------- 6. carte cadeau : montant libre, envoyée par mail, sans compte ---------- */
+const GKEY='hk1_gifts';
+const gifts=()=>store.get(GKEY,[]);
+const code=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=n=>Array.from({length:n},()=>A[Math.floor(Math.random()*A.length)]).join('');return `${(C.BRAND||'MAAX').toUpperCase().slice(0,4)}-${r(4)}-${r(4)}`};
+window.HKGift={value:c=>{c=String(c||'').trim().toUpperCase();if(!c)return 0;const g=gifts().find(x=>x.code===c&&!x.used);return g?g.amount:0},
+  use:c=>{const all=gifts(),g=all.find(x=>x.code===String(c).trim().toUpperCase());if(g){g.used=Date.now();store.set(GKEY,all)}}};
+const G=C.GIFT||{min:20,max:500};
+function renderGift(done){const v=$('#giftBox');if(!v)return;
+  if(done){const g=done;v.innerHTML=`<div class="giftc"><span class="lbl">Carte cadeau</span><b class="d" style="font-size:46px">${eur(g.amount)}</b><div><b>Pour ${esc(g.to)}</b><small style="display:block;color:#cfcfd6">De la part de ${esc(g.from)}${g.msg?' · « '+esc(g.msg)+' »':''}</small></div><div class="gcode">${esc(g.code)}</div></div>
+    <div class="box"><b>C’est envoyé&nbsp;!</b><p style="margin:0">${esc(g.to)} reçoit la carte par e-mail à <b>${esc(g.mail)}</b>${g.when?' le '+day(g.when):''}, avec le code et le lien pour créer sa tenue. Valable 1 an, sur toute la boutique, sans compte.</p>
+    <p class="note" style="margin:0">Démo : aucun paiement ni mail réel. Le code ne fonctionne que sur cet appareil tant que la boutique n’est pas ouverte.</p><div class="nav2"><button type="button" class="btn g sm nx" id="gAgain">Offrir une autre carte</button><a class="btn sm" href="#studio">Créer une tenue</a></div></div>`;return}
+  v.innerHTML=`<form class="box" id="giftForm" novalidate><b class="d" style="font-size:26px">Offre une tenue sur mesure</b>
+    <div><span class="note">Montant</span><div class="chips" id="gAmts">${[50,100,150,200].filter(a=>a>=G.min&&a<=G.max).map(a=>`<button type="button" class="chip" data-gamt="${a}">${eur(a)}</button>`).join('')}</div></div>
+    <label class="f">Ou un montant libre (de ${eur(G.min)} à ${eur(G.max)}) <input type="number" inputmode="numeric" id="gAmt" min="${G.min}" max="${G.max}" placeholder="ex. 120"></label>
+    <div class="two"><label class="f">Pour (prénom) <input type="text" id="gTo" maxlength="30" placeholder="ex. Léo"></label><label class="f">Son e-mail <input type="email" id="gMail" autocomplete="off"></label></div>
+    <div class="two"><label class="f">De la part de <input type="text" id="gFrom" maxlength="30" placeholder="ex. Papi et Mamie"></label><label class="f">Envoyer le (facultatif) <input type="date" id="gWhen"></label></div>
+    <label class="f">Petit mot (facultatif) <textarea id="gMsg" rows="2" maxlength="160" placeholder="ex. Pour ta première saison en 85 !"></textarea></label>
+    ${payPills()}
+    <button class="btn full" type="submit" id="gPay">Payer et envoyer</button>
+    <p class="note" style="margin:0">Sans compte. Valable 1 an. Le code se saisit au moment de commander.</p></form>`;
+  const w=$('#gWhen');if(w)w.min=new Date().toISOString().slice(0,10)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-gamt]');if(a){$('#gAmt').value=a.dataset.gamt;$$('#gAmts .chip').forEach(c=>c.classList.toggle('on',c===a))}
+  if(e.target.id==='gAgain')renderGift()});
+document.addEventListener('input',e=>{if(e.target.id==='gAmt')$$('#gAmts .chip').forEach(c=>c.classList.toggle('on',c.dataset.gamt===e.target.value))});
+document.addEventListener('submit',e=>{if(e.target.id!=='giftForm')return;e.preventDefault();const v=id=>($('#'+id).value||'').trim(),amt=Math.round(+v('gAmt')*100)/100;
+  if(!(amt>=G.min&&amt<=G.max)){toast(`Choisis un montant entre ${eur(G.min)} et ${eur(G.max)}`);$('#gAmt').focus();return}
+  if(!v('gTo')){toast('Indique le prénom de la personne');$('#gTo').focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('gMail'))){toast('Vérifie son e-mail');$('#gMail').focus();return}
+  if(!v('gFrom')){toast('Indique de la part de qui');$('#gFrom').focus();return}
+  const g={code:code(),amount:amt,to:v('gTo'),mail:v('gMail'),from:v('gFrom'),msg:v('gMsg'),when:v('gWhen'),at:Date.now()};
+  const ov=$('#payov'),b=$('#payB');ov.classList.add('on');let k=0;const iv=setInterval(()=>{k++;b.style.width=Math.min(100,k*6)+'%';if(k>=17){clearInterval(iv);ov.classList.remove('on');b.style.width='0';const all=gifts();all.push(g);store.set(GKEY,all);renderGift(g);scrollTo({top:0,behavior:'smooth'})}},90)});
+
+/* ---------- 7. contact ---------- */
+const CT=C.CONTACT||{};
+function renderContact(){const v=$('#contactBox');if(!v)return;
+  const lines=[CT.email?`<a href="mailto:${esc(CT.email)}">${esc(CT.email)}</a>`:'',CT.phone?`<a href="tel:${esc(CT.phone.replace(/\s/g,''))}">${esc(CT.phone)}</a>`:'',CT.whatsapp?`<a href="https://wa.me/${esc(CT.whatsapp.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a>`:''].filter(Boolean);
+  v.innerHTML=`${lines.length?`<div class="box"><b>Nous joindre</b><p style="margin:0;display:flex;gap:16px;flex-wrap:wrap">${lines.join('')}</p></div>`:''}
+  <form class="box" id="ctForm" novalidate><b class="d" style="font-size:26px">Écris-nous</b>
+    <div class="two"><label class="f">Ton prénom <input type="text" id="ctWho" maxlength="30" autocomplete="given-name"></label><label class="f">Ton e-mail <input type="email" id="ctMail" autocomplete="email"></label></div>
+    <label class="f">N° de commande (facultatif) <input type="text" id="ctOrder" maxlength="12" placeholder="ex. ${esc(C.ORDER_PREFIX)}0002"></label>
+    <label class="f">Ton message <textarea id="ctMsg" rows="4" maxlength="1500" placeholder="ex. Mon fils est entre deux tailles, laquelle prendre ?"></textarea></label>
+    <button class="btn full" type="submit">Envoyer</button>
+    <p class="note" style="margin:0">On te répond par e-mail. Tes données servent uniquement à te répondre.</p></form><div id="ctDone"></div>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='ctForm')return;e.preventDefault();const v=id=>($('#'+id).value||'').trim();
+  if(!v('ctWho')){toast('Indique ton prénom');$('#ctWho').focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('ctMail'))){toast('Vérifie ton e-mail');$('#ctMail').focus();return}
+  if(!v('ctMsg')){toast('Écris ton message');$('#ctMsg').focus();return}
+  if(CT.email){location.href=`mailto:${CT.email}?subject=${encodeURIComponent((v('ctOrder')?'['+v('ctOrder')+'] ':'')+'Question de '+v('ctWho'))}&body=${encodeURIComponent(v('ctMsg')+'\n\n'+v('ctWho')+' · '+v('ctMail'))}`;return}
+  $('#ctForm').hidden=true;$('#ctDone').innerHTML=`<div class="box"><b>Merci ${esc(v('ctWho'))}&nbsp;!</b><p style="margin:0">Ton message est bien noté, on te répond à ${esc(v('ctMail'))}.</p><p class="note" style="margin:0">Démo : le message n’est pas encore réellement envoyé.</p></div>`});
+
+/* ---------- 8. CGV et mentions légales (texte de travail, à faire relire) ---------- */
+const L=C.LEGAL||{},site=C.SITE||C.BRAND,who=L.company||site;
+const todo=v=>v?esc(v):'<span class="todo">en cours de création</span>';
+const ctMail=()=>CT.email?`<a href="mailto:${esc(CT.email)}">${esc(CT.email)}</a>`:'le <a href="#contact">formulaire de contact</a>';
+const idt=()=>L.company?`${esc(L.company)}${L.form?', '+esc(L.form):''}${L.rcs?', '+esc(L.rcs):''}${L.vat?', TVA '+esc(L.vat):''}. Siège : ${todo(L.address)}`:`une société <span class="todo">en cours de création</span> (raison sociale, siège et immatriculation publiés dès sa création)`;
+const draft=`<p class="draft">Texte de travail : la société qui exploitera ${esc(site)} est en cours de création. Ces conditions seront complétées et relues avant l’ouverture des ventes.</p>`;
+function cgvHTML(){const sh=SH.map(([k,v])=>`${esc(v[0])} : ${v[1]?eur(v[1]):'offerte'}`).join(' · ');
+  return `<span class="lbl">Mis à jour le ${esc(L.updated||'')}</span><h2>Conditions générales de vente</h2>${draft}
+  <h3>1. Qui vend</h3><p>${esc(site)} est exploité par ${idt()}. Contact : ${ctMail()}.</p>
+  <h3>2. Ce que tu achètes</h3><p>Des tenues de motocross (maillot, pantalon, gants, veste, coupe-vent) fabriquées à l’unité d’après le design que tu crées et valides. Les images du studio sont des aperçus : la référence de fabrication est le BAT (bon à tirer) que tu valides. De légers écarts de teinte entre l’écran et le tissu imprimé par sublimation sont possibles.</p>
+  <h3>3. Prix</h3><p>Les prix sont en euros, toutes taxes comprises. Le total, livraison comprise, s’affiche avant le paiement. Livraison : ${sh}.</p>
+  <h3>4. Commande, sans compte</h3><p>Tu commandes sans créer de compte : tu choisis les pièces et les tailles, tu vérifies le récapitulatif, tu acceptes ces conditions et tu paies. Tu reçois une confirmation par e-mail avec ton numéro de commande.</p>
+  <h3>5. Paiement</h3><p>Le paiement se fait à la commande (${esc((C.PAY_METHODS||[]).join(', '))}). Une carte cadeau se déduit du total.</p>
+  <h3>6. Le BAT, avant toute fabrication</h3><p>L’atelier t’envoie le BAT ${batTxt()} après la commande. Tu le valides ou tu demandes une correction : ${C.MAX_BAT_REVISIONS} corrections sont incluses. Rien n’est fabriqué sans ta validation. Si, après ces corrections, le BAT ne te convient pas, tu peux annuler : tu es remboursé intégralement.</p>
+  <h3>7. Délais</h3><p>Fabrication ${D.fabMin} à ${D.fabMax} jours après la validation du BAT, puis livraison ${D.shipMin} à ${D.shipMax} jours. La date de réception estimée s’affiche avant le paiement. En cas de retard, tu peux nous demander une nouvelle date ; si elle n’est pas tenue, tu peux annuler la commande et être remboursé, comme le prévoit le Code de la consommation.</p>
+  <h3>8. Droit de rétractation</h3><p>Une tenue fabriquée selon tes choix (design, prénom, numéro, logos, tailles) est un bien nettement personnalisé : le droit de rétractation de 14 jours ne s’applique pas (article L221-28 du Code de la consommation). C’est pour cela que rien n’est fabriqué avant ta validation du BAT. La carte cadeau, elle, peut être annulée et remboursée dans les 14 jours suivant l’achat tant qu’elle n’a pas été utilisée.</p>
+  <h3>9. Tailles</h3><p>Le guide des tailles et le conseil d’après la taille en cm sont là pour t’aider ; la taille choisie est rappelée sur le BAT. Une tenue personnalisée n’est ni reprise ni échangée pour une erreur de taille, sauf si l’erreur vient de nous.</p>
+  <h3>10. Garanties</h3><p>Tu bénéficies de la garantie légale de conformité (articles L217-3 et suivants du Code de la consommation, 2 ans à compter de la livraison) et de la garantie des vices cachés (articles 1641 et suivants du Code civil). Un défaut de fabrication ou une différence avec le BAT validé est pris en charge. Une faute d’orthographe présente sur un BAT validé n’est pas un défaut.</p>
+  <h3>11. Logos et images que tu fournis</h3><p>Pour mettre les vrais logos de tes sponsors, tu signes dans le studio une déclaration d’autorisation : tu certifies que chaque sponsor t’autorise à reproduire son logo, tu t’engages à le prouver sur demande et tu prends à ta charge toute réclamation d’un titulaire. À défaut de preuve, nous pouvons suspendre la fabrication et te proposer la tenue sans ces logos. Sans autorisation, aucune marque protégée n’est reproduite : quand tu envoies la photo d’une tenue existante, ses marques et logos sont retirés. Les photos de ton pilote servent uniquement à l’image « voir mon pilote avec sa tenue » et ne sont pas conservées.</p>
+  <h3>12. Données personnelles</h3><p>Voir les <a href="#mentions">mentions légales et la politique de confidentialité</a>.</p>
+  <h3>13. Litiges</h3><p>Contacte-nous d’abord : on cherche une solution. Tu peux aussi recourir gratuitement au médiateur de la consommation : ${todo(L.mediator)}. Ces conditions sont soumises au droit français.</p>`}
+function mentionsHTML(){return `<span class="lbl">Mis à jour le ${esc(L.updated||'')}</span><h2>Mentions légales et confidentialité</h2>${draft}
+  <h3>Éditeur</h3><p>${esc(site)} est édité par ${idt()}.${L.director?' Directeur de la publication : '+esc(L.director)+'.':''} Contact : ${ctMail()}.</p>
+  <h3>Hébergement</h3><p>Site hébergé par GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Le studio de création passe par un serveur Cloudflare (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis).</p>
+  <h3>Tes données</h3><p>Pendant que tu crées ta tenue, ton brouillon, tes créations et tes commandes restent dans ton navigateur, sur ton appareil. Pour dessiner ta tenue, tes textes et images (inspirations, logos, et les photos de ton pilote si tu utilises cette option) sont envoyés à notre prestataire technique Google (Google LLC), qui peut les traiter hors de l’Union européenne, uniquement pour produire l’image. Les photos de ton pilote ne sont pas conservées par le site.</p>
+  <p>Quand tu commandes, ton nom, ton adresse, ton e-mail et ton téléphone servent à fabriquer, livrer et suivre ta commande, et sont transmis à l’atelier qui fabrique et expédie la tenue. Ils sont conservés le temps nécessaire à la commande et aux obligations comptables.</p>
+  <p>Tu peux accéder à tes données, les corriger ou les faire effacer en nous écrivant via ${ctMail()}. Tu peux aussi saisir la CNIL (cnil.fr).</p>
+  <h3>Cookies</h3><p>Aucun cookie publicitaire ni de mesure d’audience. Les polices de caractères sont chargées depuis Google Fonts, ce qui transmet ton adresse IP à Google.</p>
+  <h3>Propriété</h3><p>Le site, ses textes, son logo et ses visuels appartiennent à ${esc(who)}. Les logos de sponsors restent la propriété de leurs titulaires.</p>`}
+
+/* ---------- 9. confiance : avis, photos portées, matières (seulement s'il y a du vrai contenu) ---------- */
+function trustBlocks(){const box=$('#proofs');if(!box)return;const R=C.REVIEWS||[],P=C.WORN_PHOTOS||[],M=C.MATERIALS||[];
+  if(!R.length&&!P.length&&!M.length){box.hidden=true;return}box.hidden=false;
+  box.innerHTML=`<div class="wrap">${P.length?`<div class="sh"><div><span class="lbl">Portées par nos pilotes</span><h2>Sur la piste, en vrai</h2></div></div><div class="worn">${P.map(p=>`<img src="${esc(p.src)}" alt="${esc(p.alt||'Tenue portée')}" loading="lazy">`).join('')}</div>`:''}
+  ${R.length?`<div class="sh" style="margin-top:30px"><div><span class="lbl">Avis</span><h2>Ce qu’en disent les parents</h2></div></div><div class="revs">${R.map(r=>`<figure><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><blockquote>${esc(r.text)}</blockquote><figcaption>${esc(r.name)}${r.city?', '+esc(r.city):''}${r.date?' · '+esc(r.date):''}</figcaption></figure>`).join('')}</div>`:''}
+  ${M.length?`<div class="sh" style="margin-top:30px"><div><span class="lbl">Fiche matière</span><h2>Ce qu’il y a dedans</h2></div></div><div class="sizes"><table><tbody>${M.map(m=>`<tr><td><b>${esc(m[0])}</b></td><td style="white-space:normal">${esc(m[1])}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}
+trustBlocks();
+
+/* ---------- 10. guide des tailles : colonnes de l'atelier dès qu'elles existent ---------- */
+const SM=C.SIZE_MEASURES||{},COLS=[['chest','Poitrine'],['waist','Taille'],['inseam','Entrejambe']].filter(([k])=>SIZES.some(z=>SM[z]&&SM[z][k]));
+if(COLS.length)['#sizeTable','#sizeTable2'].forEach(s=>{const t=$(s+' table');if(!t)return;
+  t.querySelector('thead tr').insertAdjacentHTML('beforeend',COLS.map(c=>`<th>${c[1]}</th>`).join(''));
+  [...t.querySelectorAll('tbody tr')].forEach((tr,i)=>tr.insertAdjacentHTML('beforeend',COLS.map(([k])=>`<td>${SM[SIZES[i]]&&SM[SIZES[i]][k]?esc(SM[SIZES[i]][k])+' cm':'—'}</td>`).join('')))});
+
+/* ---------- 11. clubs : la liste des pilotes, prénom / numéro / taille ---------- */
+const ros=$('#clRoster');
+const rosRow=(i)=>`<div class="sibrow"><label class="f">Prénom <input type="text" maxlength="14" data-ro="name" placeholder="Pilote ${i+1}" autocomplete="off"></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" data-ro="num" autocomplete="off"></label><label class="f">Taille <select data-ro="size"><option value="">—</option>${SIZES.map(z=>`<option>${z}</option>`).join('')}</select></label><button type="button" class="x" data-rorm aria-label="Retirer ce pilote">✕ <span>Retirer</span></button></div>`;
+if(ros){ros.innerHTML=[0,1,2].map(rosRow).join('');
+  document.addEventListener('click',e=>{if(e.target.id==='clAddRow'){ros.insertAdjacentHTML('beforeend',rosRow(ros.children.length));ros.lastElementChild.querySelector('input').focus()}
+    const rm=e.target.closest('[data-rorm]');if(rm&&ros.children.length>1)rm.closest('.sibrow').remove()});
+  document.addEventListener('input',e=>{if(e.target.dataset.ro==='num')e.target.value=e.target.value.replace(/\D/g,'')});
+  /* la liste part avec la demande de devis */
+  const cf=$('#clubForm');if(cf)cf.addEventListener('submit',()=>{const rows=[...ros.children].map(r=>({name:r.querySelector('[data-ro=name]').value.trim(),num:r.querySelector('[data-ro=num]').value.trim(),size:r.querySelector('[data-ro=size]').value})).filter(r=>r.name||r.num);
+    const all=store.get('hk1_clubs',[]);if(all.length&&rows.length){all[all.length-1].roster=rows;store.set('hk1_clubs',all)}},true)}
+
+/* ---------- 12. routage des nouvelles pages ---------- */
+function page(){const v=(location.hash||'').slice(1).split('/')[0];
+  if(v==='cgv')$('#legalBox').innerHTML=cgvHTML();
+  if(v==='mentions')$('#legalBox').innerHTML=mentionsHTML();
+  if(v==='contact')renderContact();
+  if(v==='cadeau'&&!$('#giftBox .giftc'))renderGift()}
+addEventListener('hashchange',page);page();
+})();

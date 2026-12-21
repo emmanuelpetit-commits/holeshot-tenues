@@ -51,5 +51,44 @@ window.HK_CONFIG = {
   /* Clubs et teams : remise par nombre de tenues (valeurs de démo, à valider avec l'atelier) */
   CLUB_TIERS: [[5, 0.10], [10, 0.15], [20, 0.20]],
   CLUB_REPLY_H: 48,      // délai de réponse annoncé à un club, en heures
-  SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] }
+  /* Frais de port par pays : [libellé, prix €]. Valeurs de démo, à valider avec l'atelier. */
+  SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] },
+  /* Livraison express : null = pas proposée (aucun délai express garanti par l'atelier pour l'instant).
+     Exemple quand l'atelier le garantit : { days: 5, price: 30 } = 5 jours gagnés pour 30 €. */
+  EXPRESS: null,
+  /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
+  PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],
+
+  /* Contact affiché sur le site. Vide = non affiché (le formulaire de contact reste disponible). */
+  CONTACT: { email: '', phone: '', whatsapp: '' },
+  /* Mentions légales et CGV : à compléter quand la société existe. Vide = « en cours de création ». */
+  LEGAL: {
+    company: '',        // raison sociale, ex. MAAX SAS
+    form: '',           // forme et capital, ex. SAS au capital de 1 000 €
+    rcs: '',            // RCS + n°, ex. RCS Paris 123 456 789
+    vat: '',            // n° de TVA intracommunautaire
+    address: '',        // adresse du siège
+    director: '',       // directeur de la publication (nom)
+    mediator: '',       // médiateur de la consommation : nom + site (obligatoire pour vendre aux particuliers)
+    updated: '21/12/2026'
+  },
+  /* Mesures de l'atelier par taille, en cm. null = colonne masquée tant que l'atelier ne les a pas fournies. */
+  SIZE_MEASURES: {
+    '4 ans':  { chest: null, waist: null, inseam: null },
+    '6 ans':  { chest: null, waist: null, inseam: null },
+    '8 ans':  { chest: null, waist: null, inseam: null },
+    '10 ans': { chest: null, waist: null, inseam: null },
+    '12 ans': { chest: null, waist: null, inseam: null },
+    '14 ans': { chest: null, waist: null, inseam: null },
+    '16 ans': { chest: null, waist: null, inseam: null }
+  },
+  /* Contenus réels à fournir : tant qu'ils sont vides, la section correspondante n'est pas affichée.
+     REVIEWS : [{ name: 'Karine', city: 'Melun', stars: 5, text: '…', date: '2027-03' }] (vrais avis uniquement)
+     WORN_PHOTOS : [{ src: 'img/portees/1.jpg', alt: '…' }] (avec l'accord écrit des parents)
+     MATERIALS : [['Maillot', 'composition, grammage…'], ['Pantalon', '…'], ['Gants', '…']] (fiche de l'atelier) */
+  REVIEWS: [],
+  WORN_PHOTOS: [],
+  MATERIALS: [],
+  /* Carte cadeau : montant libre entre min et max, en euros */
+  GIFT: { min: 20, max: 500 }
 };
