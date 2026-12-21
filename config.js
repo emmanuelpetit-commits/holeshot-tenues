@@ -56,6 +56,17 @@ window.HK_CONFIG = {
   /* Livraison express : null = pas proposée (aucun délai express garanti par l'atelier pour l'instant).
      Exemple quand l'atelier le garantit : { days: 5, price: 30 } = 5 jours gagnés pour 30 €. */
   EXPRESS: null,
+  /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
+     VARIANTS : numéro de chaque article dans Shopify, au prix de PIECES (pack = maillot + pantalon + gants, remise PACK_DISCOUNT comprise).
+     EXTRA_VARIANTS : les mêmes au prix « tenue en plus » (remise SECOND_KIT_DISCOUNT). Un prix changé ici doit l'être aussi dans Shopify :
+     en cas d'écart, le studio refuse d'ouvrir le paiement. Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
+  SHOPIFY: {
+    DOMAIN: '',          // ex. ma-boutique.myshopify.com
+    API_VERSION: '2026-10',
+    DESIGN_URL: '',      // serveur qui garde le design pour l'atelier, voir worker/README.md
+    VARIANTS:       { maillot: '', pantalon: '', gants: '', veste: '', coupevent: '', pack: '' },
+    EXTRA_VARIANTS: { maillot: '', pantalon: '', gants: '', veste: '', coupevent: '', pack: '' }
+  },
   /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],
 

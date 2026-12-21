@@ -1,5 +1,7 @@
 /* Cloudflare Worker : relais vers Google Gemini qui garde la clé API secrète.
    Déploiement : voir worker/README.md. */
+import { saveDesign, readDesign } from './designs.js';
+
 const ALLOWED_MODELS = ['gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
 
 export default {
@@ -14,7 +16,11 @@ export default {
       'Vary': 'Origin'
     };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const { pathname } = new URL(req.url);
+    if (req.method === 'GET' && pathname.startsWith('/design/')) return readDesign(pathname, env);
     if (req.method !== 'POST' || !ok) return new Response('Forbidden', { status: 403, headers: cors });
+
+    if (pathname === '/design') return saveDesign(req, env, cors);
 
     const body = await req.json().catch(() => null);
     if (!body || !ALLOWED_MODELS.includes(body.model)) {

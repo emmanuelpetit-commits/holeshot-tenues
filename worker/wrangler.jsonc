@@ -2,7 +2,9 @@
   "name": "holeshot-studio",
   "main": "gemini-proxy.js",
   "compatibility_date": "2025-09-01",
+  // Rangement des designs commandés. Sans "id" : Cloudflare le crée tout seul au premier déploiement.
+  "kv_namespaces": [{ "binding": "DESIGNS" }],
   "vars": {
-    "ALLOWED_ORIGINS": "https://emmanuelpetit-commits.github.io"
+    "ALLOWED_ORIGINS": "https://maaxracing.com,https://www.maaxracing.com,https://emmanuelpetit-commits.github.io"
   }
 }
