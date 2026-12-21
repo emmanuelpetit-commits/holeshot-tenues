@@ -26,7 +26,8 @@ window.HK_CONFIG = {
     ['veste',     'Veste sans manches', 55, false],
     ['coupevent', 'Coupe-vent',         65, false]
   ],
-  PACK_DISCOUNT: 0.15,               // maillot + pantalon + gants
+  PACK_PRICE: 139,                   // maillot + pantalon + gants, BAT inclus
+  BAT_PRICE: 10,                     // BAT, ajouté une fois par commande sans pack
   SECOND_KIT_DISCOUNT: 0.10,         // 2e tenue assortie
 
   /* Générateur d'images IA (Google Gemini « Nano Banana »).
@@ -59,6 +60,7 @@ window.HK_CONFIG = {
   /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
      PRODUCT et EXTRA_PRODUCT : adresse (« handle ») des deux articles dans Shopify, la tenue et la tenue en plus. Leurs variantes
      sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et des remises.
+     BAT_PRODUCT : l'article BAT (MAAX-BAT, au prix BAT_PRICE).
      Un prix changé ici doit l'être aussi dans Shopify : en cas d'écart, le studio refuse d'ouvrir le paiement.
      Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
   SHOPIFY: {
@@ -66,7 +68,8 @@ window.HK_CONFIG = {
     API_VERSION: '2026-10',
     DESIGN_URL: '',      // serveur qui garde le design pour l'atelier, voir worker/README.md
     PRODUCT: 'tenue-maax-sur-mesure',
-    EXTRA_PRODUCT: 'tenue-maax-en-plus'
+    EXTRA_PRODUCT: 'tenue-maax-en-plus',
+    BAT_PRODUCT: 'bat-maax'
   },
   /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],

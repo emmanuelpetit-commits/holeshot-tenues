@@ -13,7 +13,7 @@ const day=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}
 const fill=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
 fill('.dBat',batTxt());fill('.dWeeks',weeksTxt());fill('.dFab',`${D.fabMin} à ${D.fabMax} jours`);fill('.dShip',`${D.shipMin} à ${D.shipMax} jours`);
 const fp=$('#footPay');if(fp)fp.innerHTML=(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('');
-fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib','−'+pct(C.SECOND_KIT_DISCOUNT));
+fill('.dBatPx',eur(C.BAT_PRICE));fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib','−'+pct(C.SECOND_KIT_DISCOUNT));
 const SH=Object.entries(C.SHIPPING);
 const shipLine=([k,v])=>`<li><span>Livraison ${esc(v[0])}</span><b>${v[1]?eur(v[1]):'offerte'}</b></li>`;
 const so=$('#shipOpts');if(so)so.innerHTML=SH.map(shipLine).join('')+(EXP?`<li><span>Express (${EXP.days} jours plus tôt)</span><b>+${eur(EXP.price)}</b></li>`:'');
@@ -118,7 +118,7 @@ function cgvHTML(){const sh=SH.map(([k,v])=>`${esc(v[0])} : ${v[1]?eur(v[1]):'of
   return `<span class="lbl">Mis à jour le ${esc(L.updated||'')}</span><h2>Conditions générales de vente</h2>${draft}
   <h3>1. Qui vend</h3><p>${esc(site)} est exploité par ${idt()}. Contact : ${ctMail()}.</p>
   <h3>2. Ce que tu achètes</h3><p>Des tenues de motocross (maillot, pantalon, gants, veste, coupe-vent) fabriquées à l’unité d’après le design que tu crées et valides. Les images du studio sont des aperçus : la référence de fabrication est le BAT (bon à tirer) que tu valides. De légers écarts de teinte entre l’écran et le tissu imprimé par sublimation sont possibles.</p>
-  <h3>3. Prix</h3><p>Les prix sont en euros, toutes taxes comprises. Le total, livraison comprise, s’affiche avant le paiement. Livraison : ${sh}.</p>
+  <h3>3. Prix</h3><p>Les prix sont en euros, toutes taxes comprises. Le total, livraison comprise, s’affiche avant le paiement. Le BAT est inclus dans le pack maillot + pantalon + gants ; sans ce pack, il coûte ${eur(C.BAT_PRICE)} par commande. Livraison : ${sh}.</p>
   <h3>4. Commande, sans compte</h3><p>Tu commandes sans créer de compte : tu choisis les pièces et les tailles, tu vérifies le récapitulatif, tu acceptes ces conditions et tu paies. Tu reçois une confirmation par e-mail avec ton numéro de commande.</p>
   <h3>5. Paiement</h3><p>Le paiement se fait à la commande (${esc((C.PAY_METHODS||[]).join(', '))}). Une carte cadeau se déduit du total.</p>
   <h3>6. Le BAT, avant toute fabrication</h3><p>L’atelier t’envoie le BAT ${batTxt()} après la commande. Tu le valides ou tu demandes une correction : ${C.MAX_BAT_REVISIONS} corrections sont incluses. Rien n’est fabriqué sans ta validation. Si, après ces corrections, le BAT ne te convient pas, tu peux annuler : tu es remboursé intégralement.</p>

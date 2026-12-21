@@ -119,7 +119,7 @@ const STEPS=[['Inspirations','Photos, captures de jeu, thèmes : dis-nous ce qui
   ['BAT '+batTxt(),`L’atelier reçoit tout automatiquement et te renvoie le BAT. Tu valides, ou ${C.MAX_BAT_REVISIONS} corrections incluses.`,'Atelier + toi'],
   ['Fabrication et livraison',`Fabrication ${D.fabMin} à ${D.fabMax} jours, livraison ${D.shipMin} à ${D.shipMax} jours, suivi à chaque étape.`,'Atelier']];
 $('#steps').innerHTML=STEPS.map((s,i)=>`<div class="step"><i>${String(i+1).padStart(2,'0')}</i><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></div>`).join('');
-$$('.pxPack').forEach(e=>e.textContent=eur(Math.round(packFull*(1-C.PACK_DISCOUNT))));
+$$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));
 $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join('');
 
 /* ---------- studio : état ---------- */
@@ -230,10 +230,10 @@ const back=n=>`<button class="btn g sm nx" type="button" data-go="${n}">Retour</
 /* les packs de générations payés sont déduits de la commande */
 function genCreditAvail(){const c=Object.assign({used:0,paid:0,packs:0,deducted:0},store.get('hk1_cred',{}));return Math.max(0,(c.packs||0)*(C.GEN_PACK_PRICE||5)-(c.deducted||0))}
 /* prix des articles d'une tenue : le pack compte pour un seul article, comme dans Shopify (checkout.js) */
-const unitPrices=ps=>{const pk=PACK.every(k=>ps.includes(k));return (pk?[packFull-Math.round(packFull*C.PACK_DISCOUNT)]:[]).concat(ps.filter(k=>!(pk&&PACK.includes(k))).map(k=>piece(k)[2]))};
+const unitPrices=ps=>{const pk=PACK.every(k=>ps.includes(k));return (pk?[C.PACK_PRICE]:[]).concat(ps.filter(k=>!(pk&&PACK.includes(k))).map(k=>piece(k)[2]))};
 const shopOn=()=>!!(window.HKCheckout&&HKCheckout.on);
-function total(c){c=c||S;const sub=c.pieces.reduce((a,k)=>a+piece(k)[2],0);const pack=PACK.every(k=>c.pieces.includes(k));const disc=pack?Math.round(packFull*C.PACK_DISCOUNT):0;const one=sub-disc;
-  const sib=(Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[])).length*unitPrices(c.pieces).reduce((a,v)=>a+Math.floor(v*(1-C.SECOND_KIT_DISCOUNT)),0);const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const ex=c.express&&EXP?EXP.price:0;const gen=Math.min(c.genDed!=null?c.genDed:(c===S&&!shopOn()?genCreditAvail():0),one+sib);const gift=Math.min(c.giftDed!=null?c.giftDed:(c===S&&!shopOn()&&window.HKGift?HKGift.value(c.gift):0),one+sib+ship+ex-gen);return{sub,disc,one,sib,ship,ex,gen,gift,tot:one+sib+ship+ex-gen-gift}}
+function total(c){c=c||S;const sub=c.pieces.reduce((a,k)=>a+piece(k)[2],0);const pack=PACK.every(k=>c.pieces.includes(k));const disc=pack?packFull-C.PACK_PRICE:0;const one=sub-disc;const bat=pack?0:C.BAT_PRICE;/* BAT déjà compris dans le pack */
+  const sib=(Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[])).length*unitPrices(c.pieces).reduce((a,v)=>a+Math.floor(v*(1-C.SECOND_KIT_DISCOUNT)),0);const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const ex=c.express&&EXP?EXP.price:0;const gen=Math.min(c.genDed!=null?c.genDed:(c===S&&!shopOn()?genCreditAvail():0),one+sib+bat);const gift=Math.min(c.giftDed!=null?c.giftDed:(c===S&&!shopOn()&&window.HKGift?HKGift.value(c.gift):0),one+sib+bat+ship+ex-gen);return{sub,disc,one,sib,bat,ship,ex,gen,gift,tot:one+sib+bat+ship+ex-gen-gift}}
 const thumbOf=c=>(c.img&&(c.img.final||(c.gen.sp&&c.img.sp)||(c.gen.txt&&c.img.txt)||c.img.base))||(c.gen.sp?'img/final.jpg':c.gen.txt?'img/number.jpg':PROPS[c.choice].img);
 
 function stepHTML(){
@@ -307,7 +307,7 @@ const MEAS=[['chest','Tour de poitrine','sous les bras, mètre bien à plat'],['
 function sizeStep(){const hint=sizeFor(S.height),t=total(),sb=sibsOf(S);
   return `<span class="lbl">Étape 6</span><h2>Pièces et tailles</h2><p class="sub">Donne la taille de ton pilote en cm : on te conseille la taille de chaque pièce.</p>
     <div class="box"><b>Pièces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
-    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : −${eur(t.disc)}</span>`:`Maillot + pantalon + gants ensemble : −${Math.round(C.PACK_DISCOUNT*100)} %.`}</p></div>
+    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : −${eur(t.disc)}, BAT inclus</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, BAT inclus. Sans le pack, le BAT est à ${eur(C.BAT_PRICE)} par commande.`}</p></div>
     <div class="box"><div class="bhead"><b>Tailles</b><button type="button" class="lnk" data-sizeguide>Guide des tailles</button></div>
       <label class="f">1. Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>
       <p class="note" id="sizeHint" style="margin:0">${+S.height>176?'Au-delà de 176 cm, il faut une taille adulte : elles arrivent bientôt.':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${hint!==S.size||hint!==S.pSize?` <button type="button" class="lnk" id="useHint">Tout mettre en ${hint}</button>`:' ✓'}`:'Mesure-le pieds nus, dos au mur.'} <b>Entre deux tailles, prends la plus grande</b> : elle tiendra une saison de plus.</p>
@@ -327,6 +327,7 @@ function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(
     <div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
       ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(szOf(k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div class="ds"><span>Pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
       ${sb.map((x,i)=>`<div><span>Tenue ${i+2} · ${esc(x.name||'prénom à saisir')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)} (−${Math.round(C.SECOND_KIT_DISCOUNT*100)} %)</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
+      <div><span>BAT, la maquette à valider</span><span>${t.bat?eur(t.bat):'inclus'}</span></div>
       <div class="shiprow"><label for="a_country">Livraison</label><select id="a_country">${Object.entries(C.SHIPPING).map(([k,v])=>`<option value="${k}"${k===a.country?' selected':''}>${v[0]} · ${v[1]?eur(v[1]):'offerte'}</option>`).join('')}</select><span>${t.ship?eur(t.ship):'offerte'}</span></div>
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b> : ${EXP.days} jours plus tôt</span><span>+${eur(EXP.price)}</span></label>`:''}
       ${t.gen?`<div class="ds"><span>Générations déjà payées, déduites</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Carte cadeau ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
