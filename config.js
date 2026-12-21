@@ -20,10 +20,10 @@ window.HK_CONFIG = {
 
   /* pièces : [clé, libellé, prix €, dans le pack] */
   PIECES: [
-    ['maillot',   'Maillot',            69, true],
-    ['pantalon',  'Pantalon',           99, true],
-    ['gants',     'Gants assortis',     35, true],
-    ['veste',     'Veste sans manches', 79, false],
+    ['maillot',   'Maillot',            49, true],
+    ['pantalon',  'Pantalon',           80, true],
+    ['gants',     'Gants assortis',     23, true],
+    ['veste',     'Veste sans manches', 55, false],
     ['coupevent', 'Coupe-vent',         65, false]
   ],
   PACK_DISCOUNT: 0.15,               // maillot + pantalon + gants
@@ -57,15 +57,16 @@ window.HK_CONFIG = {
      Exemple quand l'atelier le garantit : { days: 5, price: 30 } = 5 jours gagnés pour 30 €. */
   EXPRESS: null,
   /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
-     VARIANTS : numéro de chaque article dans Shopify, au prix de PIECES (pack = maillot + pantalon + gants, remise PACK_DISCOUNT comprise).
-     EXTRA_VARIANTS : les mêmes au prix « tenue en plus » (remise SECOND_KIT_DISCOUNT). Un prix changé ici doit l'être aussi dans Shopify :
-     en cas d'écart, le studio refuse d'ouvrir le paiement. Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
+     PRODUCT et EXTRA_PRODUCT : adresse (« handle ») des deux articles dans Shopify, la tenue et la tenue en plus. Leurs variantes
+     sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et des remises.
+     Un prix changé ici doit l'être aussi dans Shopify : en cas d'écart, le studio refuse d'ouvrir le paiement.
+     Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
   SHOPIFY: {
     DOMAIN: '',          // ex. ma-boutique.myshopify.com
     API_VERSION: '2026-10',
     DESIGN_URL: '',      // serveur qui garde le design pour l'atelier, voir worker/README.md
-    VARIANTS:       { maillot: '', pantalon: '', gants: '', veste: '', coupevent: '', pack: '' },
-    EXTRA_VARIANTS: { maillot: '', pantalon: '', gants: '', veste: '', coupevent: '', pack: '' }
+    PRODUCT: 'tenue-maax-sur-mesure',
+    EXTRA_PRODUCT: 'tenue-maax-en-plus'
   },
   /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],

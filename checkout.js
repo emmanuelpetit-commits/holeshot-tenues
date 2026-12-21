@@ -3,12 +3,10 @@
    API utilisée : Storefront API sans clé (création de panier), donc rien de secret dans le navigateur.
    Chargé avant app.js : S, C, total, curImg… (app.js) ne sont lus qu'au moment de payer. */
 window.HKCheckout=(()=>{
-const K=window.HK_CONFIG.SHOPIFY||{},V=K.VARIANTS||{},X=K.EXTRA_VARIANTS||{};
+const K=window.HK_CONFIG.SHOPIFY||{};
 const PACK=window.HK_CONFIG.PIECES.filter(p=>p[3]).map(p=>p[0]);
-const keys=window.HK_CONFIG.PIECES.map(p=>p[0]).concat('pack');
-/* tout ou rien : une commande sans design joint ou sans article vendu ne doit pas pouvoir être payée */
-const on=!!(K.DOMAIN&&K.DESIGN_URL&&keys.every(k=>V[k]&&X[k]));
-const gid=id=>'gid://shopify/ProductVariant/'+id;
+/* tout ou rien : une commande sans design joint ne doit pas pouvoir être payée */
+const on=!!(K.DOMAIN&&K.DESIGN_URL&&K.PRODUCT&&K.EXTRA_PRODUCT);
 /* « MAAX-7K3F9QX2 » : tirée au hasard, car deux parents sur deux téléphones ne doivent pas avoir le même numéro */
 const newRef=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(8));return window.HK_CONFIG.ORDER_PREFIX+[...b].map(x=>A[x%32]).join('')};
 
@@ -17,9 +15,10 @@ const units=pieces=>PACK.every(k=>pieces.includes(k))?['pack'].concat(pieces.fil
 const attr=o=>Object.entries(o).filter(([,v])=>v!=null&&String(v).trim()).map(([key,value])=>({key,value:String(value).slice(0,250)}));
 const sizes=(k,c)=>{const has=p=>k===p||(k==='pack'&&PACK.includes(p));
   return{'Taille haut':['maillot','veste','coupevent'].some(has)?c.size:'','Taille pantalon':has('pantalon')?c.pSize:'','Taille gants':has('gants')?c.glove:''}};
-function lines(c,ref,url){
-  const out=units(c.pieces).map(k=>({merchandiseId:gid(V[k]),quantity:1,attributes:attr(Object.assign({'Prénom':c.wantName?c.name.trim().toUpperCase():'','Numéro':c.wantNum?c.num:''},sizes(k,c),{'_Référence':ref,'_Design':url}))}));
-  sibsOf(c).forEach((x,i)=>units(c.pieces).forEach(k=>out.push({merchandiseId:gid(X[k]),quantity:1,attributes:attr({'Tenue':i+2,'Prénom':x.name.trim().toUpperCase(),'Numéro':x.num,'Taille':x.size,'_Référence':ref,'_Design':url})})));
+function lines(c,ref,url,ids){
+  const id=sku=>{if(!ids[sku])throw new Error('article absent de Shopify : '+sku);return ids[sku]};
+  const out=units(c.pieces).map(k=>({merchandiseId:id('MAAX-'+k.toUpperCase()),quantity:1,attributes:attr(Object.assign({'Prénom':c.wantName?c.name.trim().toUpperCase():'','Numéro':c.wantNum?c.num:''},sizes(k,c),{'_Référence':ref,'_Design':url}))}));
+  sibsOf(c).forEach((x,i)=>units(c.pieces).forEach(k=>out.push({merchandiseId:id('MAAX-PLUS-'+k.toUpperCase()),quantity:1,attributes:attr({'Tenue':i+2,'Prénom':x.name.trim().toUpperCase(),'Numéro':x.num,'Taille':x.size,'_Référence':ref,'_Design':url})})));
   return out}
 
 async function post(url,body,ms){const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);
@@ -33,15 +32,20 @@ async function saveDesign(c,ref,sheet){
   const r=await post(K.DESIGN_URL,{ref,sheet,images},60000);
   if(!r.url)throw new Error('design non enregistré');return r.url}
 
+const api=(query,variables)=>post(`https://${K.DOMAIN}/api/${K.API_VERSION}/graphql.json`,{query,variables},20000);
+/* SKU → identifiant Shopify, pour les deux articles */
+async function variantIds(){const f='{variants(first:50){nodes{id sku}}}',r=await api(`query($a:String!,$b:String!){a:product(handle:$a)${f} b:product(handle:$b)${f}}`,{a:K.PRODUCT,b:K.EXTRA_PRODUCT});
+  if(!r.data||!r.data.a||!r.data.b)throw new Error('articles introuvables : '+JSON.stringify(r.errors||r.data));
+  return Object.fromEntries(r.data.a.variants.nodes.concat(r.data.b.variants.nodes).map(v=>[v.sku,v.id]))}
 const Q=`mutation($input:CartInput!){cartCreate(input:$input){cart{checkoutUrl cost{subtotalAmount{amount currencyCode}}} userErrors{message}}}`;
 async function start(){
   const c=clone(S),t=total(c),ref=newRef(),sheet=orderSheet(c).join('\n');
-  const url=await saveDesign(c,ref,sheet);
-  const input={lines:lines(c,ref,url),note:sheet.slice(0,4900),
+  const ids=await variantIds(),url=await saveDesign(c,ref,sheet);
+  const input={lines:lines(c,ref,url,ids),note:sheet.slice(0,4900),
     attributes:attr({'Référence':ref,'Design':url,'Prochaine course':c.race}),
     buyerIdentity:{countryCode:c.addr.country},
     delivery:{addresses:[{selected:true,address:{deliveryAddress:{countryCode:c.addr.country}}}]}};
-  const r=await post(`https://${K.DOMAIN}/api/${K.API_VERSION}/graphql.json`,{query:Q,variables:{input}},20000);
+  const r=await api(Q,{input});
   const p=r.data&&r.data.cartCreate;
   if(!p||!p.cart||p.userErrors.length)throw new Error(JSON.stringify(r.errors||(p&&p.userErrors)));
   /* garde-fou : le prix Shopify doit être celui affiché par le studio */
