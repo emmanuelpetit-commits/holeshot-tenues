@@ -65,7 +65,7 @@ window.HK_CONFIG = {
      Un prix changé ici doit l'être aussi dans Shopify : en cas d'écart, le studio refuse d'ouvrir le paiement.
      Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
   SHOPIFY: {
-    DOMAIN: '',          // ex. ma-boutique.myshopify.com
+    DOMAIN: 'gjffpc-6i.myshopify.com',
     API_VERSION: '2026-10',
     DESIGN_URL: '',      // serveur qui garde le design pour l'atelier, voir worker/README.md
     PRODUCT: 'tenue-maax-sur-mesure',
