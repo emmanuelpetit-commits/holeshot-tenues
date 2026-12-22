@@ -19,7 +19,8 @@ const EL_ZONES={first:NAMEZ,last:NAMEZ,nick:NAMEZ,
   sp:['Devant du maillot','Bas du devant','Manche gauche','Manche droite','Haut du dos','Bas du dos','Cuisse gauche','Cuisse droite','Bas des jambes','Gants']};
 const ZGROUPS=[['Maillot',['Devant du maillot','Bas du devant','Haut du dos','Centre du dos','Bas du dos','Col','Manche gauche','Manche droite']],['Pantalon',['Cuisse gauche','Cuisse droite','Hanche','Bas des jambes']],['Gants',['Gants']]];
 const POS_DEF={first:['Haut du dos'],last:['Haut du dos'],nick:['Bas du dos'],num:['Centre du dos','Devant du maillot'],team:['Devant du maillot']};
-const STY_DEF={off:false,color:'#ffffff',outline:true,ocol:'#0b0b0d',ow:1,k:1,slant:0,fx:''};
+/* auto : noir ou blanc choisi selon la tenue sous le texte, tant que le client n'a pas pris une couleur */
+const STY_DEF={off:false,auto:true,color:'#ffffff',outline:true,ocol:'#0b0b0d',ow:1,k:1,slant:0,fx:''};
 /* ordre dans lequel un nouveau logo sponsor cherche sa place */
 const SPOTS=['Devant du maillot','Manche gauche','Manche droite','Haut du dos','Cuisse droite','Cuisse gauche','Bas du dos','Bas du devant','Gants'];
 /* logo de la marque. Règle d'Emmanuel (22/12) : la team prend la grande place sur la poitrine, puis viennent les sponsors.
@@ -29,11 +30,15 @@ const SIGNS={col:'sous le col, devant',nuque:'sous le drapeau, dans le dos',bas:
 const OLDSPOT={'Poitrine':'Devant du maillot','Cuisse (pantalon)':'Cuisse droite','Dos':'Centre du dos','Devant':'Devant du maillot','Dos du maillot':'Haut du dos','Manches':'Manche gauche'};
 /* règle d'Emmanuel (22/12) : rien du client sur l'arrière du pantalon (fesses, ceinture), seulement le logo de la marque, discret.
    Une tenue commencée avant est corrigée : l'élément garde ses autres places, sinon il part sur une place libre. */
+/* règle absolue d'Emmanuel (22/12) : jamais plus d'un numéro sur le devant du maillot. Le dernier emplacement choisi gagne.
+   Les chiffres d'un nom de team ou d'un logo fourni par le client ne comptent pas. */
+const NUMFRONT=['Devant du maillot','Bas du devant'];
+function oneFront(L){const f=(L||[]).filter(z=>NUMFRONT.includes(z)),last=f[f.length-1];return(L||[]).filter((z,i,a)=>!NUMFRONT.includes(z)||z===last&&a.lastIndexOf(z)===i)}
 const NOZONE=['Arrière du pantalon','Ceinture arrière'];
 function offSeat(L,fallback){const l=(L||[]).filter(z=>!NOZONE.includes(z));return l.length||!(L||[]).length?l:[fallback]}
 const newId=()=>'L'+Math.random().toString(36).slice(2,8);
 const spotsOf=x=>(Array.isArray(x.spots)?x.spots:[x.spot||'Poitrine']).map(z=>OLDSPOT[z]||z);
-const styOf=(c,el)=>Object.assign({},STY_DEF,(c.sty||{})[el]);
+const styOf=(c,el)=>{const s=(c.sty||{})[el]||{};return Object.assign({},STY_DEF,s.color&&s.color!=='#ffffff'?{auto:false}:null,s)};
 /* textes exacts : accents, tirets et zéros gardés tels que saisis */
 const elText=(c,el)=>String({first:c.name,last:c.last,nick:c.nick,num:c.num,team:c.brand}[el]||'').trim();
 const elPrint=(c,el)=>{const t=elText(c,el);return el==='num'?t:t.toLocaleUpperCase('fr-FR')};
@@ -47,7 +52,7 @@ function layMigrate(S,old){
   for(const k in S.pos)S.pos[k]=offSeat(S.pos[k],POS_DEF[k][0]);
   (S.sponsors||[]).forEach(x=>{const used=S.sponsors.flatMap(y=>y===x?[]:y.spots);x.spots=offSeat(x.spots,SPOTS.find(z=>!used.includes(z))||'Bas des jambes')});laySync(S);return S}
 /* anciens champs encore lus par le panier et l'atelier, déduits de la configuration */
-function laySync(S){S.wantName=elOn(S,'first');S.wantNum=elOn(S,'num');S.gen=S.gen||{};S.gen.txt=!!S.gen.prop;S.gen.sp=!!(S.sponsors&&S.sponsors.length||S.demoSp)&&!!S.spRights&&!!(S.spSign||'').trim()}
+function laySync(S){if(S.pos)S.pos.num=oneFront(S.pos.num);S.wantName=elOn(S,'first');S.wantNum=elOn(S,'num');S.gen=S.gen||{};S.gen.txt=!!S.gen.prop;S.gen.sp=!!(S.sponsors&&S.sponsors.length||S.demoSp)&&!!S.spRights&&!!(S.spSign||'').trim()}
 
 const LAY=(()=>{
 const TPL='img/template-blank.jpg',MASK='img/template-mask.png',N=1024;
@@ -80,7 +85,7 @@ const allSp=c=>(c.demoSp?DEMO_SP.map((x,i)=>Object.assign({id:'demo'+i},x)):[]).
 
 /* ---------- dessin d'un élément, net à toutes les tailles ---------- */
 const arts=new Map();
-async function textArt(c,el){const t=elPrint(c,el),s=styOf(c,el),f=fontOf((c.fonts||{})[el]),key=JSON.stringify([t,s.color,s.outline,s.ocol,s.ow,s.slant,s.fx,f.id]);
+async function textArt(c,el,col){const t=elPrint(c,el),s=Object.assign(styOf(c,el),col),f=fontOf((c.fonts||{})[el]),key=JSON.stringify([t,s.color,s.outline,s.ocol,s.ow,s.slant,s.fx,f.id]);
   if(arts.has(key))return arts.get(key);
   const P=260,font=`${f.fs} ${f.fw} ${P}px ${f.ff}, "Barlow Condensed", Arial`;
   try{await document.fonts.load(font,t)}catch(e){}
@@ -105,15 +110,15 @@ const flagArt=async f=>{const i=await load(HKFlags.src(f));return{c:i,w:i.natura
 /* ---------- qui va où ---------- */
 /* toutes les poses demandées par le client */
 function wanted(c){const L=[];
-  for(const[el]of ELS)if(elOn(c,el))for(const z of (c.pos||{})[el]||[])L.push({el,z});
-  for(const s of allSp(c))for(const z of spotsOf(s))L.push({el:'sp:'+s.id,z,sp:s});
+  for(const[el]of ELS)if(elOn(c,el))for(const z of el==='num'?oneFront((c.pos||{}).num):(c.pos||{})[el]||[])if(!NOZONE.includes(z))L.push({el,z});
+  for(const s of allSp(c))for(const z of spotsOf(s))if(!NOZONE.includes(z))L.push({el:'sp:'+s.id,z,sp:s});
   return L}
 /* poitrine libre : ni team ni sponsor devant */
 const chestFree=c=>!wanted(c).some(x=>(x.z==='Devant du maillot'||x.z==='Bas du devant')&&/^(team|sp:)/.test(x.el));
 const frontNum=c=>elOn(c,'num')&&(c.pos.num||[]).includes('Devant du maillot');
 function brandItems(c){if(!C.BRAND_LOGO)return[];const s=signAt(),big=chestFree(c),G=frontNum(c)?BIGN:BIG,mk=([cx,cy,w,h],z)=>{const k=Math.min(w/1024,h/347);return{el:'maax',k:'maax',z,cx,cy,w:1024*k,h:347*k,rot:0,base:0,bi:0}};
   return(big?(s==='col'?[mk(G,'Signature')]:[mk(G,'Poitrine'),mk(SIGN[s].at,'Signature')]):[mk(SIGN[s].at,'Signature')]).concat(mk(SEAT,'Arrière du pantalon'))}
-async function items(c,lumAt){const L=wanted(c),brand=brandItems(c);
+async function items(c,lumAt,bgAt){const L=wanted(c),brand=brandItems(c);
   for(const it of L){const k=kindOf(it.el);it.k=k;
     if(k==='sp'){try{const im=await load(it.sp.src);it.art={c:im,w:im.naturalWidth||400,h:im.naturalHeight||200}}catch(e){it.art=null}}
     else it.art=await textArt(c,it.el)}
@@ -141,6 +146,8 @@ async function items(c,lumAt){const L=wanted(c),brand=brandItems(c);
   out.push(...brand);
   for(const it of out){const A=it.k!=='maax'&&(c.adj||{})[it.el+'|'+it.z];if(A){const t=it.base*Math.PI/180,k=A.k||1;it.cx+=Math.cos(t)*(A.u||0)-Math.sin(t)*(A.v||0);it.cy+=Math.sin(t)*(A.u||0)+Math.cos(t)*(A.v||0);it.w*=k;it.h*=k;it.rot+=A.r||0}
     if(it.k==='maax')it.art=await brandArt(lumAt&&lumAt(it.cx,it.cy,it.w/2)>150?'black':'white')}
+  /* couleur réelle de la tenue sous chaque texte : sert aux conseils, et au choix automatique du noir ou du blanc */
+  if(bgAt)for(const it of out)if(EL_ZONES[it.k]&&it.k!=='sp'){it.bg=await bgAt(it);if(styOf(c,it.el).auto){const a=HKColors.advise(it.bg,{pour:'texte'}).find(x=>/^(Noir|Blanc)$/.test(x.name));if(a){it.col={color:a.hex,ocol:a.out};it.art=await textArt(c,it.el,it.col)}}}
   /* ordre d'impression : les logos des sponsors toujours au-dessus */
   const Z={maax:0,sp:2};out.sort((a,b)=>(Z[a.k]??1)-(Z[b.k]??1));
   if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Col',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0})}
@@ -186,7 +193,8 @@ async function compose(base,c,size=1280){const T=await tpl(),im=await load(base)
   if(!c.copied){const L0=await items(c);for(const p of['jf','jb','pb'])clearZone(o,T,p,zoneItems(L0,p,c))}
   const g=cv(64),gx=g.getContext('2d',{willReadFrequently:true});gx.drawImage(o,0,0,64,64);const px=gx.getImageData(0,0,64,64).data;
   const lumAt=(cx,cy,r)=>{let s=0,n=0;const q=Math.max(1,Math.round(r/20));for(let j=-1;j<=1;j++)for(let i=-q;i<=q;i++){const X=Math.round(cx/16)+i,Y=Math.round(cy/16)+j;if(X<0||Y<0||X>63||Y>63)continue;const a=(Y*64+X)*4;s+=px[a]*.3+px[a+1]*.59+px[a+2]*.11;n++}return n?s/n:0};
-  const L=await items(c,lumAt),a=cv(size),y=a.getContext('2d');y.imageSmoothingQuality='high';
+  const bgAt=it=>{const t=it.rot*Math.PI/180,w=Math.abs(it.w*Math.cos(t))+Math.abs(it.h*Math.sin(t)),h=Math.abs(it.w*Math.sin(t))+Math.abs(it.h*Math.cos(t)),q=v=>Math.max(0,Math.min(1,v/N)),x0=q(it.cx-w/2),y0=q(it.cy-h/2);return HKColors.zone(o,[x0,y0,Math.max(.01,q(it.cx+w/2)-x0),Math.max(.01,q(it.cy+h/2)-y0)])};
+  const L=await items(c,lumAt,bgAt),a=cv(size),y=a.getContext('2d');y.imageSmoothingQuality='high';
   for(const it of L){y.save();y.translate(it.cx*k,it.cy*k);y.rotate(it.rot*Math.PI/180);y.drawImage(it.art.c,-it.w*k/2,-it.h*k/2,it.w*k,it.h*k);y.restore()}
   const b=cv(size),z=b.getContext('2d');z.drawImage(a,0,0);z.globalCompositeOperation='multiply';z.drawImage(T.shade,0,0,size,size);z.globalCompositeOperation='destination-in';z.drawImage(a,0,0);z.drawImage(T.mask,0,0,size,size);
   x.drawImage(b,0,0);return{url:o.toDataURL('image/jpeg',.9),items:L}}
@@ -228,6 +236,7 @@ const boxCss=(cx,cy,w,h,r)=>`left:${pct(cx-w/2)};top:${pct(cy-h/2)};width:${pct(
 let shown=[];
 function overlay(L){const st=$('#stageImg');if(!st)return;if(L)shown=L;let o=$('#layov');if(!(S.step===2||S.step===3)||!S.gen.prop||!live()){if(o)o.remove();return}
   if(!o){o=document.createElement('div');o.id='layov';st.appendChild(o)}const im=st.querySelector(':scope>img');o.className=im&&im.className||'';
+  const ab=$('#layAdv');if(ab&&S.step===2)ab.innerHTML=advice();
   const el=selEl(),on=el?listOf(el):[],busyZ=new Set(shown.map(x=>x.z)),can=el&&(/^sp:/.test(el)||elOn(S,el));
   o.innerHTML=(can?zonesOf(el).filter(z=>!on.includes(z)).map(z=>zBoxes(z).map(b=>`<button type="button" class="lz${busyZ.has(z)?' oc':''}" data-lz="${esc(z)}" style="${boxCss(...b)}" aria-label="Ajouter : ${esc(z)}" title="${esc(z)}">+</button>`).join('')).join(''):'')
     +shown.filter(x=>x.k!=='flag'&&x.k!=='maax').map(x=>`<div class="li${x.el===el?' on':''}${S.selZ===x.z&&x.el===el?' cur':''}" data-li="${esc(x.el)}" data-z="${esc(x.z)}" data-bi="${x.bi}" style="${boxCss(x.cx,x.cy,x.w,x.h,x.rot)}"></div>`).join('')}
@@ -242,8 +251,12 @@ document.addEventListener('pointermove',e=>{if(!dr)return;const dx=(e.clientX-dr
   A.u=dr.a.u+dx*Math.cos(t)+dy*Math.sin(t);A.v=dr.a.v-dx*Math.sin(t)+dy*Math.cos(t);dr.t.style.left=pct(dr.it.cx+dx-dr.it.w/2);dr.t.style.top=pct(dr.it.cy+dy-dr.it.h/2);dr.t.classList.add('mv')});
 const drop=()=>{if(!dr)return;const d=dr;dr=null;save();renderStudio();if(!d.mv&&!d.was)toast('Glisse pour déplacer, ou règle la taille en dessous')};
 document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+/* conseils de couleur pour le texte réglé, lus sur la tenue à l'endroit choisi */
+const cur=el=>shown.find(x=>x.el===el&&x.z===S.selZ&&x.bg)||shown.find(x=>x.el===el&&x.bg);
+const colOf=el=>{const s=styOf(S,el),i=cur(el);return s.auto&&i&&i.col?i.col:{color:s.color,ocol:s.ocol}};
+function advice(){const el=S.sel,i=cur(el);if(!i)return'';return HKColors.adviceHTML(i.bg,HKColors.advise(i.bg,{pour:'texte'}),c=>`data-adv="${c.hex}" data-advo="${c.out}" data-advm="${c.must?1:0}" aria-pressed="${colOf(el).color===c.hex}"`,true)+(styOf(S,el).auto?'':'<button type="button" class="lnk" data-advauto="1">Revenir à la couleur automatique</button>')}
 const toggle=(el,z)=>{const L=listOf(el);if(!L)return;if(L.includes(z)){L.splice(L.indexOf(z),1);delete S.adj[el+'|'+z];if(S.selZ===z)S.selZ=null}else{L.push(z);S.selZ=z}};
-return{compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,brandItems,signTxt:()=>SIGNS[signAt()],readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown}}})();
+return{advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,brandItems,signTxt:()=>SIGNS[signAt()],readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown}}})();
 const layImg=i=>LAY.img(i);
 
 /* ---------- réglages d'un élément posé : taille, rotation, remise en place ---------- */
@@ -265,8 +278,8 @@ function layStep2(){const el=LAY.selEl();fTab=el;const s=styOf(S,el),lab=ELS.fin
     <div><b style="font-size:14px">Règle chaque texte</b><div class="etabs" role="tablist">${ELS.map(([k,l])=>`<button type="button" role="tab" class="chip${k===el?' on':''}" data-etab="${k}" aria-selected="${k===el}">${l}</button>`).join('')}</div></div>
     ${has?`<label class="sib"><input type="checkbox" id="elOn"${s.off?'':' checked'}> <span>${lab} sur la tenue</span></label>${s.off?'':`
     <div><b style="font-size:14px">Où&nbsp;?</b><p class="note" style="margin:2px 0 0">Touche les + sur l’image, ou choisis ici.</p>${layChips(el)}</div>${layCtl(el)}${layWarn()}
-    <div><b style="font-size:14px">Couleur</b>${COLSW(s.color,'data-ec')}</div>
-    <div><label class="sib"><input type="checkbox" id="elOut"${s.outline?' checked':''}> <span><b>Contour</b></span></label>${s.outline?COLSW(s.ocol,'data-eo'):''}</div>
+    <div><b style="font-size:14px">Couleur</b><div id="layAdv">${LAY.advice()}</div>${COLSW(LAY.colOf(el).color,'data-ec')}</div>
+    <div><label class="sib"><input type="checkbox" id="elOut"${s.outline?' checked':''}> <span><b>Contour</b></span></label>${s.outline?COLSW(LAY.colOf(el).ocol,'data-eo'):''}</div>
     <div class="rngs">${s.outline?`<label class="f">Épaisseur du contour <input type="range" data-er="ow" min=".3" max="2.4" step=".1" value="${s.ow}"></label>`:''}<label class="f">Taille <input type="range" data-er="k" min=".5" max="1.6" step=".05" value="${s.k}"></label><label class="f">Inclinaison <input type="range" data-er="slant" min="-20" max="25" step="1" value="${s.slant}"></label></div>
     <div><b style="font-size:14px">Effet</b><div class="chips">${[['','Aucun'],['ombre','Ombre'],['double','Double contour']].map(([k,l])=>`<button type="button" class="chip${s.fx===k?' on':''}" data-efx="${k}" aria-pressed="${s.fx===k}">${l}</button>`).join('')}</div></div>
     <button type="button" class="btn g sm" id="styAll">Même style pour tous les textes</button>`}`:`<p class="note">Écris un ${lab.toLowerCase()} au-dessus pour le régler. Vide = rien sur la tenue.</p>`}
@@ -351,10 +364,13 @@ document.addEventListener('click',async e=>{if(!studioOn())return;const t=e.targ
   if(D.ab!==undefined){layAB(!abOn);return}
   if(t.id==='layDup'){const u=await LAY.ready();addGal(u,'Copie de ta tenue',{base:S.img.base,cfg:layCfg()});toast('Copie gardée dans ta galerie : tu peux faire tous tes essais');return}
   if(D.etab){S.sel=D.etab;S.selZ=null;save();renderStudio();return}
-  if(D.lz){const el=LAY.selEl();if(!el)return;LAY.toggle(el,D.lz);up();return}
+  if(D.lz){const el=LAY.selEl();if(!el)return;const two=el==='num'&&NUMFRONT.includes(D.lz)&&S.pos.num.some(z=>z!==D.lz&&NUMFRONT.includes(z));LAY.toggle(el,D.lz);if(two)toast('Un seul numéro devant : je l’ai déplacé');up();return}
   if(D.lact){const el=LAY.selEl(),z=S.selZ;if(!el||!z)return;if(D.lact==='x'){LAY.toggle(el,z);up();return}if(D.lact==='0'){delete S.adj[el+'|'+z];up();return}const A=LAY.adjOf(el,z);if(D.lact==='-')A.k=Math.max(.3,A.k/1.12);if(D.lact==='+')A.k=Math.min(3,A.k*1.12);if(D.lact==='l')A.r-=5;if(D.lact==='r')A.r+=5;up();return}
   const st=()=>S.sty[S.sel]=styOf(S,S.sel);
-  if(D.ec){st().color=D.ec;up();return}if(D.eo){st().ocol=D.eo;up();return}if(D.efx!==undefined){st().fx=D.efx;up();return}
+  /* un choix du client remplace le réglage automatique, en gardant l'autre couleur affichée */
+  const own=o=>{const c=LAY.colOf(S.sel);Object.assign(st(),c,{auto:false},o)};
+  if(D.adv){own(Object.assign({color:D.adv,ocol:D.advo},D.advm==='1'?{outline:true}:null));up();return}if(D.advauto){st().auto=true;S.sty[S.sel].color=STY_DEF.color;S.sty[S.sel].ocol=STY_DEF.ocol;up();return}
+  if(D.ec){own({color:D.ec});up();return}if(D.eo){own({ocol:D.eo});up();return}if(D.efx!==undefined){st().fx=D.efx;up();return}
   if(t.id==='styAll'){const s=styOf(S,S.sel),f=S.fonts[S.sel];ELS.forEach(([k])=>{S.sty[k]=Object.assign({},s,{off:styOf(S,k).off,k:styOf(S,k).k});S.fonts[k]=f});up();toast('Même style partout');return}
   if(D.sps){S.sel='sp:'+D.sps;S.selZ=null;save();renderStudio();return}
   const cur=()=>S.sponsors.find(x=>'sp:'+x.id===S.sel);
@@ -372,7 +388,7 @@ document.addEventListener('input',e=>{if(!studioOn())return;const t=e.target,D=t
   if(t.id==='nick')S.nick=t.value;
   if(D.el){S.gen.kid=false;const w=S.sel!==D.el;S.sel=D.el;if(S.step===2&&(w||!elText(S,D.el)!==!$('#elOn'))){save();const p=t.selectionStart;renderStudio();const n=$('#'+t.id);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(p,p)}catch(_){}}return}}
   if(D.er){st()[D.er]=+t.value;S.gen.kid=false}
-  if(D.ecx!==undefined){st().color=t.value}if(D.eox!==undefined){st().ocol=t.value}
+  if(D.ecx!==undefined||D.eox!==undefined){const c=LAY.colOf(S.sel);Object.assign(st(),c,{auto:false},D.ecx!==undefined?{color:t.value}:{ocol:t.value})}
   if(D.el||D.er||D.ecx!==undefined||D.eox!==undefined){save();LAY.soon()}});
 document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target,st=()=>S.sty[S.sel]=styOf(S,S.sel),up=()=>{S.gen.kid=false;save();renderStudio()};
   if(t.id==='elOn'){st().off=!t.checked;up()}if(t.id==='elOut'){st().outline=t.checked;up()}
