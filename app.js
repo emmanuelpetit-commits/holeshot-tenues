@@ -2,7 +2,9 @@
 const C=window.HK_CONFIG;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur=n=>{const v=Math.round(n*100)/100;return v.toLocaleString('fr-FR',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2})+' €'};
+const ENG=window.HK_LANG==='en';/* version anglaise : i18n/build.js traduit les textes de ce fichier, seul le reste se règle ici */
+const eur=n=>{const v=Math.round(n*100)/100,t=v.toLocaleString('fr-FR',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2});return ENG?'€'+t:t+' €'};
+const PLANG=ENG?'English':'French';/* langue du parent, dite au générateur */
 const clone=o=>JSON.parse(JSON.stringify(o));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 let tT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -75,7 +77,7 @@ function briefOf(a){const L=[];const lk=(a.like||[]).filter(x=>QEN.like[x]),dl=(
   if(lk.length)L.push('KEEP from the parent’s current favourite design (last attached image): '+lk.map(x=>QEN.like[x]).join(', '));
   if(dl.length)L.push('the parent REJECTED the previous design because of: '+dl.map(x=>QEN.dislike[x]).join('; ')+'. Fix these points clearly, the difference must be visible at first glance');const arr=v=>[].concat(v||[]);const W=arr(a.who).map(x=>QEN.who[x]).filter(Boolean),M=arr(a.mood).map(x=>QEN.mood[x]).filter(Boolean),B=arr(a.base).map(x=>QEN.base[x]).filter(Boolean);
   if(W.length)L.push('for '+W.join(' / '));if(M.length)L.push('mood: '+M.join(' + '));if(B.length)L.push(B.join(' mixed with '));
-  if(a.cols&&a.cols.length)L.push('main colours: '+a.cols.map(c=>colEN(c)).join(', '));if(a.mot&&a.mot.length)L.push('motifs: '+(a.mot.includes('Aucun motif')?'none, clean blocks':a.mot.join(', ')));if(a.idea)L.push('idea described by the parent in French (instruction only, never text to print): '+a.idea.replace(/["«»]/g,''));return L.join('; ')}
+  if(a.cols&&a.cols.length)L.push('main colours: '+a.cols.map(c=>colEN(c)).join(', '));if(a.mot&&a.mot.length)L.push('motifs: '+(a.mot.includes('Aucun motif')?'none, clean blocks':a.mot.join(', ')));if(a.idea)L.push('idea described by the parent in '+PLANG+' (instruction only, never text to print): '+a.idea.replace(/["«»]/g,''));return L.join('; ')}
 function quizHTML(){if(!qz){
     if(S.step===1&&S.fb==='ask')return `<div class="quiz ask"><b>Alors, on se rapproche ?</b><p>Dis-le franchement, on corrige.</p><div class="qbtns"><button type="button" class="btn sm" id="fbYes">J’adore</button><button type="button" class="btn g sm" id="fbAlmost">Presque</button><button type="button" class="btn g sm" id="fbNo">Toujours pas</button></div></div>`;
     if(S.step===1&&S.fb==='almost')return `<div class="quiz"><div class="qtop"><span>On y est presque</span><button type="button" class="lnk" id="fbClose">Fermer</button></div><b>Qu’est-ce qui coince encore ?</b><div class="chips">${QFIXTXT[0].o.map(o=>`<button type="button" class="chip${fbFix.includes(o)?' on':''}" data-fbf="${esc(o)}">${esc(o)}</button>`).join('')}</div><textarea id="fbTxt" rows="2" placeholder="ex. Le rouge trop foncé, et je veux le logo plus gros sur la poitrine"></textarea><p class="note" style="margin:0">On corrige la tenue affichée, sans tout recommencer.</p><div class="qbtns"><button type="button" class="btn sm" id="fbFixGo">Corriger cette tenue</button></div></div>`;
@@ -107,21 +109,21 @@ const CHAIN=[['img/inspo.jpg','Ton inspiration','Une capture de jeu, une photo, 
   ['img/number.jpg','Le numéro','Le 24, comme sur la plaque.',''],
   ['img/final.jpg','Les sponsors','Les logos du club, posés au propre.',''],
   ['img/kid.jpg','Projection','Ton pilote, déjà dans ta tenue (option).',''],
-  ['img/bat.jpg','Le BAT atelier','Les panneaux à plat, prêts à imprimer. Tu valides.','wide'],
+  ['img/bat.jpg','La maquette finale','Ta tenue à plat, comme elle sera imprimée. Tu dis oui, ou tu demandes un changement.','wide'],
   ['img/hero.jpg','Sur la piste','Et tu roules comme un pro.','']];
 $('#chain').innerHTML=CHAIN.map(c=>`<figure class="${c[3]}"><img src="${c[0].replace('.jpg','.webp')}" alt="${esc(c[1])}" loading="lazy" decoding="async"><figcaption><b>${c[1]}</b><span>${c[2]}</span></figcaption></figure>`).join('');
 const sc=d=>{const el=$('#chain');el.scrollBy({left:d*(el.firstElementChild.offsetWidth+18),behavior:'smooth'})};
 $('#cPrev').addEventListener('click',()=>sc(-1));$('#cNext').addEventListener('click',()=>sc(1));
 const STEPS=[['Imagine','Une photo, une capture de jeu ou quelques mots. Le studio te dessine 3 tenues complètes, tu choisis celle qui te plaît.','Gratuit, sans compte'],
   ['Personnalise','Prénom, numéro, 20 polices, couleurs, logos de tes sponsors. Tu vois ta tenue portée avant de commander.','Tu gardes la main'],
-  ['Valide et reçois',`L’atelier t’envoie la maquette à valider avant fabrication (BAT) ${batTxt()}, ${C.MAX_BAT_REVISIONS} corrections incluses. Ensuite : fabrication ${D.fabMin} à ${D.fabMax} jours, livraison ${D.shipMin} à ${D.shipMax} jours.`,'Rien n’est fabriqué sans ton accord']];
+  ['Valide et reçois',`Tu vois ta tenue ${batTxt()}, avant qu’on la fabrique. Un détail à changer ? On la corrige, jusqu’à ${C.MAX_BAT_REVISIONS} fois, gratuitement. Ensuite : fabrication ${D.fabMin} à ${D.fabMax} jours, livraison ${D.shipMin} à ${D.shipMax} jours.`,'Rien n’est fabriqué sans ton accord']];
 $('#steps').innerHTML=STEPS.map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></li>`).join('');
 $$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));
 $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join('');
 
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
-  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},engine:2,sel:'first',selZ:null,
+  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:HKFlags.first,brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},engine:2,sel:'first',selZ:null,
   sponsors:[],demoSp:false,spRights:false,kidConsent:false,tryMode:'man',man:{who:'Garçon',age:'8 ans',build:'Moyenne',skin:'Claire',hair:'Bruns'},pieces:['maillot','pantalon','gants'],size:'',pSize:'',vSize:'',glove:'',height:'',meas:{chest:'',waist:'',inseam:'',arm:'',hand:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},sibs:[],inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
@@ -139,7 +141,7 @@ const DDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=inde
 let heavyT;const heavy=()=>({engine:2,photos:S.photos,rPhotos:S.rPhotos,img:S.img,vers:S.vers,vcur:S.vcur,sponsors:S.sponsors});
 const save=()=>{laySync(S);HIST.track();store.set('hk1_draft',lite())||store.set('hk1_draft',Object.assign(lite(),{sponsors:[]}));clearTimeout(heavyT);heavyT=setTimeout(()=>{if(imgReady)DDB.put(heavy())},150)};/* jamais avant d’avoir relu les images, sinon on les écraserait */
 let imgReady=false;/* images du brouillon relues depuis IndexedDB ? */
-DDB.get().then(h=>{imgReady=true;if(!h){if(studioOn())renderStudio();return}let ch=false;if(h.engine!==2){h.img=h.vers=null}/* anciennes tenues : textes incrustés dans l'image */
+DDB.get().then(h=>{imgReady=true;HKLang.conv(h);if(!h){if(studioOn())renderStudio();return}let ch=false;if(h.engine!==2){h.img=h.vers=null}/* anciennes tenues : textes incrustés dans l'image */
   if(h.sponsors)h.sponsors.forEach(x=>{x.id=x.id||newId();x.spots=spotsOf(x);delete x.spot});
   const emptyImg=!S.img.base&&!(S.img.props||[]).some(Boolean);
   if(emptyImg&&h.img&&(h.img.base||(h.img.props||[]).some(Boolean))){S.img=Object.assign(clone(DEF.img),h.img)}
@@ -298,7 +300,7 @@ function tryStep(){const ph=S.tryMode==='photo',real=HKGen.isReal(),done=S.gen.k
     <div class="thumbs">${kids.map((p,i)=>`<div><img src="${p}" alt=""><button type="button" data-rmk="${i}" aria-label="Retirer">✕</button></div>`).join('')}</div>
     <details class="fold"><summary>Que deviennent les photos ?</summary><ul class="note"><li><b>Pourquoi :</b> le studio a besoin du visage et de la silhouette, visage bien visible, de face.</li><li><b>Envoi :</b> ${real?'elles sont transmises à notre prestataire technique, Google, pour dessiner ces images. Google les traite selon les conditions de son service.':'dans cette démo, aucune photo n’est envoyée.'}</li><li><b>Conservation :</b> notre site ne les enregistre pas. Elles disparaissent dès que tu fermes ou recharges la page.</li><li><b>Images obtenues :</b> elles restent sur ton téléphone, jamais publiées. Tu les effaces avec « Supprimer ces images ».</li></ul></details>`
     :`${MAN.map(([k,l,o])=>`<div class="manr"><span>${l}</span><div class="chips">${Object.keys(o).map(v=>`<button type="button" class="chip${S.man[k]===v?' on':''}" data-man="${k}" data-v="${v}" aria-pressed="${S.man[k]===v}">${v}</button>`).join('')}</div></div>`).join('')}<p class="note" style="margin:0">Ce pilote n’existe pas : le studio l’invente.</p>`}
-    <p class="note" style="margin:0">Images d’illustration : seule la maquette à valider (BAT) fait référence pour la fabrication.</p></div>
+    <p class="note" style="margin:0">Images d’illustration : seule la maquette finale, que tu valides, fait référence pour la fabrication.</p></div>
     <div class="nav2">${back(3)}${ready?`<button class="btn${done?' g':''}" type="button" id="doKid">${done?'Refaire les images':ph?'Découvrir mon pilote en tenue':'Voir la tenue portée'}</button>`:''}<button class="btn${done||!ready?'':' g'}" type="button" data-go="5">${done?'Suivant':'Passer cette étape'}</button></div>`}
 
 const sibsOf=c=>Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[]);
@@ -320,9 +322,9 @@ const MEAS=[['chest','Tour de poitrine','sous les bras, mètre bien à plat'],['
 function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSmall(S.height)?sizeFor(S.height):null,t=total(),sb=sibsOf(S),P=k=>S.pieces.includes(k),used=[P('maillot')&&S.size,P('pantalon')&&S.pSize,hasVest(S)&&S.vSize].filter(v=>v!==false);
   return `<h2>Tes pièces et tes tailles</h2><p class="sub">Donne la taille de ton pilote en cm : on te conseille la taille de chaque pièce.</p>
     <div class="box"><b>Pièces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
-    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : tu économises ${eur(t.disc)}, maquette (BAT) incluse</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, BAT inclus. Sans le pack, le BAT est à ${eur(C.BAT_PRICE)} par commande.`}</p></div>
+    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : tu économises ${eur(t.disc)}, maquette finale incluse</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, maquette finale incluse. Sans le pack, elle coûte ${eur(C.BAT_PRICE)} par commande.`}</p></div>
     <div class="box"><div class="bhead"><b>Tailles</b><button type="button" class="lnk" data-sizeguide>Guide des tailles</button></div>
-      <label class="f">Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>
+      <label class="f">Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>${HKLang.height(S.height)}
       ${tall?`<div class="gerr" role="alert"><b>Taille adulte : pas encore disponible</b><p>Nos tenues vont aujourd’hui jusqu’à ${MAX_CM} cm. Pour ${esc(S.height)} cm, aucune taille ne conviendrait : on préfère bloquer la commande plutôt que de t’envoyer une tenue trop petite. Ton design est gardé.</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Ton e-mail" aria-label="Ton e-mail" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Me prévenir</button></div></div>`:`
       <p class="note" id="sizeHint" style="margin:0">${tooSmall(S.height)?'<span class="ko">Vérifie la mesure : elle doit être en cm, à partir de '+MIN_CM+'.</span>':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${used.some(v=>v!==hint)?` <button type="button" class="lnk" id="useHint">Tout mettre en ${hint}</button>`:' ✓'}`:'Mesure ton pilote pieds nus, dos au mur.'} <b>Entre deux tailles, prends la plus grande</b> : elle tiendra une saison de plus.</p>
       <div class="two">${P('maillot')?sizeSel('size',S.size,'Maillot'):''}${P('pantalon')?sizeSel('pSize',S.pSize,'Pantalon'):''}${P('gants')?`<label class="f">Gants <select id="glove">${S.glove?'':'<option value="" selected>Choisis</option>'}${GLOVES.map(z=>`<option${z===S.glove?' selected':''}>${z}</option>`).join('')}</select></label>`:''}${hasVest(S)?sizeSel('vSize',S.vSize,topOf(S).map(k=>k==='veste'?'Veste':piece(k)[1]).join(', ')):''}</div>`}
@@ -335,31 +337,31 @@ function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSma
 
 const payPills=()=>`<div class="pills" aria-label="Moyens de paiement">${(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('')}<span class="lock">Paiement sécurisé</span></div>`;
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
-  return `<h2>Livraison et paiement</h2><p class="sub">Sans compte, sans inscription. Tu vérifies, tu paies, et l’atelier t’envoie la maquette à valider avant fabrication (BAT) ${batTxt()}. Rien n’est fabriqué sans ta validation.</p>
+  return `<h2>Livraison et paiement</h2><p class="sub">Sans compte, sans inscription. Tu vérifies, tu paies, et tu vois ta tenue ${batTxt()}, avant qu’on la fabrique. Rien n’est fabriqué tant que tu n’as pas dit oui.</p>
     ${window.HKEquip?HKEquip():''}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'drapeau '+esc(HKFlags.name(S.flag)):'sans drapeau'}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
       ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div><span>Sous-total</span><span>${eur(t.sub)}</span></div><div class="ds"><span>Réduction pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
       ${sb.map((x,i)=>`<div><span>Tenue ${i+2} · ${esc(x.name||'prénom à saisir')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)}${C.SECOND_KIT_DISCOUNT?` (−${Math.round(C.SECOND_KIT_DISCOUNT*100)} %)`:''}</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
-      <div><span>BAT, la maquette à valider</span><span>${t.bat?eur(t.bat):'inclus'}</span></div>
+      <div><span>Maquette finale à valider</span><span>${t.bat?eur(t.bat):'incluse'}</span></div>
       <div class="shiprow"><label for="a_country">Livraison</label><select id="a_country">${Object.entries(C.SHIPPING).map(([k,v])=>`<option value="${k}"${k===a.country?' selected':''}>${v[0]} · ${v[1]?eur(v[1]):'offerte'}</option>`).join('')}</select><span>${t.ship?eur(t.ship):'offerte'}</span></div>
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b> : ${EXP.days} jours plus tôt</span><span>+${eur(EXP.price)}</span></label>`:''}
       ${t.gen?`<div class="ds"><span>Code reçu avec tes générations</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Carte cadeau ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
       <div class="tt"><span>Total TTC, livraison comprise</span><span>${eur(t.tot)}</span></div>${t.disc?`<p class="ok" style="margin:0">Tu économises ${eur(t.disc)} avec le pack.</p>`:''}
       <p class="eta" style="margin:0">Réception estimée <b>${etaTxt(null,S.express)}</b></p></div>
     <div class="box"><b>Quand vas-tu la recevoir&nbsp;?</b>
-      <div class="frise"><div><b>Maquette (BAT)</b><span>${batTxt()}</span></div><div><b>Ta validation</b><span>en 1 clic</span></div><div><b>Fabrication</b><span>${D.fabMin} à ${D.fabMax} jours</span></div><div><b>Livraison</b><span>${D.shipMin} à ${D.shipMax} jours</span></div></div>
+      <div class="frise"><div><b>Maquette finale</b><span>${batTxt()}</span></div><div><b>Ta validation</b><span>en 1 clic</span></div><div><b>Fabrication</b><span>${D.fabMin} à ${D.fabMax} jours</span></div><div><b>Livraison</b><span>${D.shipMin} à ${D.shipMax} jours</span></div></div>
       <label class="f">Date de ta prochaine course (facultatif) <input type="date" id="race" value="${esc(race)}"></label>
-      ${race?`<p class="eta" style="margin:0">${etaMin(null,S.express)>new Date(race)?`<span class="ko">Trop tard pour la course du ${fmtDay(race)} : vise la suivante</span>`:etaMax(null,S.express)>new Date(race)?`<span class="ko">Juste pour la course du ${fmtDay(race)} : valide le BAT dès réception</span>`:`<span class="ok">À temps pour la course du ${fmtDay(race)}</span>`}</p>`:''}</div>
+      ${race?`<p class="eta" style="margin:0">${etaMin(null,S.express)>new Date(race)?`<span class="ko">Trop tard pour la course du ${fmtDay(race)} : vise la suivante</span>`:etaMax(null,S.express)>new Date(race)?`<span class="ko">Juste pour la course du ${fmtDay(race)} : valide la maquette finale dès que tu la reçois</span>`:`<span class="ok">À temps pour la course du ${fmtDay(race)}</span>`}</p>`:''}</div>
 ${shop?'':`    <div class="box"><b>Adresse de livraison</b>
       <div class="two"><label class="f">Prénom <input type="text" id="a_first" autocomplete="given-name" value="${esc(a.first)}"></label><label class="f">Nom <input type="text" id="a_last" autocomplete="family-name" value="${esc(a.last)}"></label></div>
       <label class="f">Adresse <input type="text" id="a_line" autocomplete="street-address" value="${esc(a.line)}"></label>
       <div class="two"><label class="f">Code postal <input type="text" id="a_zip" inputmode="numeric" autocomplete="postal-code" value="${esc(a.zip)}"></label><label class="f">Ville <input type="text" id="a_city" autocomplete="address-level2" value="${esc(a.city)}"></label></div>
       <p class="note" style="margin:0">Pays : ${esc(C.SHIPPING[a.country][0])}${Object.keys(C.SHIPPING).length>1?' (à changer dans le récapitulatif)':''}.</p>
-      <div class="two"><label class="f">E-mail (pour recevoir le BAT) <input type="email" id="mail" autocomplete="email" value="${esc(S.mail)}"></label><label class="f">Téléphone (livreur, facultatif) <input type="tel" id="a_phone" autocomplete="tel" value="${esc(a.phone)}"></label></div></div>
+      <div class="two"><label class="f">E-mail (pour recevoir ta maquette) <input type="email" id="mail" autocomplete="email" value="${esc(S.mail)}"></label><label class="f">Téléphone (livreur, facultatif) <input type="tel" id="a_phone" autocomplete="tel" value="${esc(a.phone)}"></label></div></div>
     <div class="box"><label class="sib"><input type="checkbox" id="invOn"${S.inv.on?' checked':''}> <span><b>Facture au nom d'une entreprise ou d'un club</b><br><small>Par exemple un sponsor qui offre la tenue.</small></span></label>${S.inv.on?`<div class="two"><label class="f">Raison sociale <input type="text" id="invRs" maxlength="60" value="${esc(S.inv.rs)}"></label><label class="f">N° de TVA (facultatif) <input type="text" id="invTva" maxlength="20" value="${esc(S.inv.tva)}"></label></div>`:''}
       <div class="giftrow"><label class="f">Carte cadeau (facultatif) <input type="text" id="giftCode" maxlength="20" value="${esc(S.gift)}" placeholder="ex. MAAX-ABCD-1234" autocomplete="off" autocapitalize="characters"></label><button type="button" class="btn g sm nx" id="giftApply">Appliquer</button></div></div>
 `}    <div class="box"><b>Paiement</b>${shop?`<p class="note" style="margin:0">Ton adresse, ton e-mail et ton moyen de paiement se saisissent sur la page suivante, sécurisée par Shopify. Tu as une carte cadeau ou un code&nbsp;? Tu pourras aussi le saisir là.</p>${cred().real>0?`<p class="ok" style="margin:0"><b>Pense à ton code de ${eur(C.GEN_PACK_PRICE||5)}</b>, reçu par e-mail avec tes générations : saisis-le sur la page de paiement pour le déduire.</p>`:''}`:`<div class="paym">${[['card','Carte bancaire'],['apple','Apple Pay'],['paypal','PayPal']].map(([k,l])=>`<label class="${S.pay===k?'on':''}"><input type="radio" name="pay" value="${k}"${S.pay===k?' checked':''}> ${l}</label>`).join('')}</div>`}
       ${payPills()}
-      <p class="note" style="margin:0">Remboursé si le BAT ne te convient pas après les corrections. Une question&nbsp;? <a href="#contact" target="_blank" rel="noopener">Contacte-nous</a>.</p>
+      <p class="note" style="margin:0">Remboursé si, même corrigée, la maquette finale ne te convient pas. Une question&nbsp;? <a href="#contact" target="_blank" rel="noopener">Contacte-nous</a>.</p>
       <label class="consent"><input type="checkbox" id="cgv"${S.cgv?' checked':''}> <span>J'ai vérifié l'orthographe du prénom, le numéro et les tailles. J'accepte les <a href="#cgv" target="_blank" rel="noopener">conditions de vente</a> (pièce personnalisée, sans droit de rétractation).</span></label></div>
     ${shop?'':`<div class="demo">Démo : aucun paiement réel, aucune donnée bancaire demandée. L'envoi à l'atelier est simulé.</div>`}
     <div class="nav2">${back(5)}<button class="btn" type="button" id="pay">${shop?'Passer au paiement':'Payer'} · ${eur(t.tot)}</button></div>`}
@@ -380,7 +382,7 @@ async function openGal(){const all=((await GDB.all())||[]).reverse(),nf=all.filt
   m.classList.add('on')}
 async function pickGal(id){if(busy){toast('Attends la fin du dessin en cours pour la reprendre');return}const g=((await GDB.all())||[]).find(x=>x.id===id);if(!g)return;$('#galModal').classList.remove('on');
   if(g.engine!==2&&HKGen.isReal()){if(!credit())return;location.hash='studio';runGen(MS.ret,async()=>{const im=await HKGen.generate({prompt:P.clean(),images:[g.img,TEMPLATE]});useCredit();useKit(im)});return}/* ancienne tenue : on retire les textes incrustés */
-  if(g.cfg)Object.assign(S,clone(g.cfg));useKit(g.base||g.img);renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Tenue reprise')}
+  if(g.cfg)Object.assign(S,HKLang.conv(clone(g.cfg)));useKit(g.base||g.img);renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Tenue reprise')}
 function useKit(im){if(!S.img.props.length)S.img.props=[im,null,null];S.img.props[S.choice]=im;S.img.base=im;S.gen.prop=true;S.gen.kid=false;
   const V=S.vers[S.choice]=(S.vers[S.choice]||[]);V.push(im);S.vcur[S.choice]=V.length-1;S.step=1;S.max=Math.max(S.max,1);save()}
 document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#genGal,#galClose,[data-gal],[data-galf],.gmodal');if(!t)return;
@@ -394,7 +396,8 @@ const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);
 /* crédit en images : used = dessinées ; paid = achat simulé ; real = packs payés, selon le studio */
 const cred=()=>Object.assign({used:0,paid:0,real:0},store.get('hk1_cred',{}));
 const credLeft=()=>{const c=cred();return FREE+Math.max(c.paid,c.real)-c.used};
-HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=used;c.real=paid}store.set('hk1_cred',c);credBadge()};
+/* 3 images partent ensemble et reviennent dans le désordre : on garde le plus grand compte */
+HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=Math.max(c.used,used);c.real=Math.max(c.real,paid)}store.set('hk1_cred',c);credBadge()};
 const useCredit=()=>credBadge(); /* chaque image est déjà comptée par HKGen.onImage */
 function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='';b.classList.remove('low');return}const l=Math.max(0,Math.ceil(credLeft()/3));b.textContent=`Encore ${l} création${l>1?'s':''}`;b.classList.toggle('low',l<=2)}
 function credit(){if(!HKGen.isReal()||PAYOFF||credLeft()>0)return true;openPay();return false}
@@ -465,14 +468,14 @@ const safeFr=t=>String(t||'').replace(/["«»]/g,'').trim();
 const COPYLOGO=()=>' NO COUNTERFEIT: remove every logo, brand mark, brand name, manufacturer name, sponsor badge, word, name and number visible in the photos, and every distinctive graphic that identifies a brand (brand icons, mascots, signature emblems): continue the kit\'s own colours and pattern where they were. Keep everything else as close as possible: colours, colour blocks, stripes, shapes and generic patterns. The parent adds their own name, number and sponsor logos later.';
 const P_COPY=()=>`${BOARD()} The other attached images are photos or files of an EXISTING motocross kit that the parent wants reproduced.
 Paint this same kit onto the template. ${GEOM}
-FIDELITY IS THE ONLY GOAL: same base colours and exact shades, same colour blocks at the same places, same stripes, shapes, patterns and graphic motifs on the jersey front, back, sleeves, collar, cuffs, pants and gloves. Do not reinterpret, modernise, simplify or add anything. If a part is not visible in the photos, continue the same design logically and discreetly.${S.copyNote.trim()?` Parent's remark in French (instruction only, never text to print): ${safeFr(S.copyNote)}.`:''}${COPYLOGO()}
+FIDELITY IS THE ONLY GOAL: same base colours and exact shades, same colour blocks at the same places, same stripes, shapes, patterns and graphic motifs on the jersey front, back, sleeves, collar, cuffs, pants and gloves. Do not reinterpret, modernise, simplify or add anything. If a part is not visible in the photos, continue the same design logically and discreetly.${S.copyNote.trim()?` Parent's remark in ${PLANG} (instruction only, never text to print): ${safeFr(S.copyNote)}.`:''}${COPYLOGO()}
 ${NOTEXT}
 ${NOFAKE}`;
 const P={
   props:i=>`${BOARD()}
 Image 2 is the same template with soft MAGENTA areas: they roughly mark the places where names, a number and logos will be added later by another tool. It is only a plan: no magenta in the result, and never the outline of an area, a rectangle, a frame or an empty box.
 Paint a NEW custom youth motocross kit design onto the template of image 1. ${GEOM} Compose the design AROUND the places marked in image 2: there the fabric is plain, in the background colour of that garment, while the lines, waves, splashes and illustrations bend around them, frame them and lead the eye to them, as if the design had been made for them from the start.${S.photos.length?` The next ${Math.min(3,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
-THEME, described by the parent in French (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement"), obey it literally in every direction.${S.brief?`
+THEME, described by the parent in ${PLANG} (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement", "no", "without", "only"), obey it literally in every direction.${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
 ${COLRULE()}
 ${(keepVar?VARK:VAR)[i]}
@@ -480,7 +483,7 @@ ${QUALITY} ${CALM}
 ${NOTEXT}
 ${NOFAKE}`,
   retouch:(r,cols,n)=>`Edit the motocross kit design in image 1. ${GEOM}
-Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${cols.length?` recolour the kit so its main colours are ${cols.map(colName).join(', ')};`:''}${n?` images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design;`:''}${r?` apply this change, described by the parent in French (an instruction, never text to print): ${safeFr(r)}.`:''}
+Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${cols.length?` recolour the kit so its main colours are ${cols.map(colName).join(', ')};`:''}${n?` images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design;`:''}${r?` apply this change, described by the parent in ${PLANG} (an instruction, never text to print): ${safeFr(r)}.`:''}
 Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality.
 ${NOTEXT}
 ${NOFAKE}`,
@@ -535,14 +538,14 @@ async function genProps(real){S.copied=false;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);
   S.nGen=(S.nGen||0)+1;useCredit();S.img.props.forEach((im,i)=>addGal(im,'Proposition '+propName(i)));S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice]}
 /* « ajoute ma team en bas du dos », « déplace le numéro » : ce n'est pas du dessin, on règle les calques sans toucher à la tenue */
-const LAYASK=/num[ée]ro|pr[ée]nom|\bnom\b|surnom|team|[ée]quipe|logo|sponsor|texte|[ée]cri[srt]|lettr|chiffre|drapeau|maax/i;
+const LAYASK=/num[ée]ro|pr[ée]nom|\bnom\b|surnom|team|[ée]quipe|logo|sponsor|texte|[ée]cri[srt]|lettr|chiffre|drapeau|maax|\bnumbers?\b|\b(nick)?names?\b|\btexts?\b|\bletter|\bwrit|\bdigit|\bflags?\b/i;
 async function splitAsk(r){const words=[S.name,S.last,S.nick,S.num,S.brand].map(x=>String(x||'').trim()).filter(x=>x.length>1);
   if(!LAYASK.test(r)&&!words.some(w=>r.toLowerCase().includes(w.toLowerCase())))return{design:r,ops:[]};
   const now=ELS.map(([k,l])=>`${k} (${l}) = "${elText(S,k)}" at ${JSON.stringify(S.pos[k])}`).join('; '),Z=[...new Set(Object.values(EL_ZONES).flat())];
-  try{const t=await HKGen.ask({prompt:`A parent edits a motocross kit. Texts and numbers are separate layers, the drawing is an image. Split the parent's request (French) into layer operations and drawing changes.
+  try{const t=await HKGen.ask({prompt:`A parent edits a motocross kit. Texts and numbers are separate layers, the drawing is an image. Split the parent's request (${PLANG}) into layer operations and drawing changes.
 Layers now: ${now}. Allowed places: ${JSON.stringify(Z)}.
 Request: "${safeFr(r)}"
-Reply with JSON only: {"ops":[{"el":"first|last|nick|num|team","text":"new text, or null if unchanged","add":["places to add"],"remove":["places to remove"]}],"flag":ISO 3166 two-letter country code if the request changes the flag on the collar, "" if it removes it, else null,"logo":true if the request concerns a sponsor logo or the MAAX logo else false,"design":"the part of the request about the drawing, colours or motifs, in French, or empty"}. Moving = remove the old place and add the new one. Only do what is asked.`});
+Reply with JSON only: {"ops":[{"el":"first|last|nick|num|team","text":"new text, or null if unchanged","add":["places to add"],"remove":["places to remove"]}],"flag":ISO 3166 two-letter country code if the request changes the flag on the collar, "" if it removes it, else null,"logo":true if the request concerns a sponsor logo or the MAAX logo else false,"design":"the part of the request about the drawing, colours or motifs, in ${PLANG}, or empty"}. Moving = remove the old place and add the new one. Only do what is asked.`});
     const j=JSON.parse((t.match(/\{[\s\S]*\}/)||['{}'])[0]);
     const ops=(j.ops||[]).filter(o=>S.pos[o.el]).map(o=>({el:o.el,text:typeof o.text==='string'&&o.text.trim()?o.text.trim():null,add:(o.add||[]).filter(z=>EL_ZONES[o.el].includes(z)),remove:(o.remove||[]).filter(z=>S.pos[o.el].includes(z))}));
     const fl=typeof j.flag==='string'?j.flag.toUpperCase():null;
@@ -695,14 +698,14 @@ async function shopPay(){if(!S.cgv){toast('Coche la vérification avant de payer
 addEventListener('pageshow',e=>{if(e.persisted)$('#payov').classList.remove('on')});
 function pay(){if(shopOn()){shopPay();return}const a=S.addr,need=[['a_first',a.first,'ton prénom'],['a_last',a.last,'ton nom'],['a_line',a.line,'l’adresse'],['a_zip',a.zip,'le code postal'],['a_city',a.city,'la ville']];
   for(const[id,v,l]of need)if(!String(v).trim()){toast('Indique '+l);$('#'+id).focus();return}
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.mail||'')){toast('Indique un e-mail valide : le BAT y sera envoyé');$('#mail').focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.mail||'')){toast('Indique un e-mail valide : ta maquette y sera envoyée');$('#mail').focus();return}
   if(S.inv.on&&!S.inv.rs.trim()){toast('Indique la raison sociale');$('#invRs').focus();return}
   if(!S.cgv){toast('Coche la vérification avant de payer');$('#cgv').focus();return}
   const ov=$('#payov'),b=$('#payB');ov.classList.add('on');let k=0;const msgs=['Connexion à la banque (simulé)','Validation 3-D Secure (simulé)','Paiement accepté'];
   const iv=setInterval(()=>{k++;b.style.width=Math.min(100,k*5)+'%';$('#payS').textContent=msgs[Math.min(2,Math.floor(k/7))];if(k>=20){clearInterval(iv);ov.classList.remove('on');b.style.width='0';newOrder()}},90)}
 
 /* ---------- commandes ---------- */
-const OST=['Payée','Envoyée à l’atelier','BAT en préparation','BAT à valider','En fabrication','Expédiée','Livrée'];
+const OST=['Payée','Envoyée à l’atelier','Maquette en préparation','Maquette à valider','En fabrication','Expédiée','Livrée'];
 let orders=store.get('hk1_orders',null),sel=null;const timers={};
 const saveO=()=>{const strip=all=>orders.map((o,i)=>Object.assign({},o,{cfg:Object.assign({},o.cfg,{photos:[],img:all||i<3?o.cfg.img:{},sponsors:o.cfg.sponsors.filter(s=>!s.src||s.src.length<4000)})}));if(!store.set('hk1_orders',strip(true)))store.set('hk1_orders',strip(false))};
 const nextId=()=>{const n=store.get('hk1_seq',1)+1;store.set('hk1_seq',n);return C.ORDER_PREFIX+String(n).padStart(C.ORDER_DIGITS,'0')};
@@ -740,7 +743,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
 
 function seed(){const t=Date.now()-36e5*30,cfg=Object.assign(clone(DEF),{size:'10 ans',pSize:'10 ans',vSize:'10 ans',glove:GLOVES[3],name:'Noah',num:'24',pos:clone(POS_DEF),fonts:{first:'racing',num:'racing'},wantName:true,wantNum:true,demoSp:true,text:'Miami néon',gen:{prop:true,txt:true,sp:true},addr:{first:'Camille',last:'Leroy',line:'12 rue des Pilotes',zip:'77000',city:'Melun',country:'FR',phone:''},mail:'parent@exemple.fr',spRights:true,height:'140'});
   const o={id:C.ORDER_PREFIX+'1'.padStart(C.ORDER_DIGITS,'0'),demo:true,created:t,step:3,v:1,rev:0,cfg,log:[]};
-  o.log=[{w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)}.`},{w:'sys',t:t+6e4,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)},{w:'at',t:t+36e5*4,m:'Bien reçu, on prépare le BAT.'},{w:'at',t:t+36e5*26,m:'BAT V1 en PDF en pièce jointe. Merci de vérifier l’orthographe du prénom et les logos.'}];return o}
+  o.log=[{w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)}.`},{w:'sys',t:t+6e4,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)},{w:'at',t:t+36e5*4,m:'Bien reçu, on prépare ta maquette finale.'},{w:'at',t:t+36e5*26,m:'Maquette finale en PDF en pièce jointe. Merci de vérifier l’orthographe du prénom et les logos.'}];return o}
 if(!orders||!orders.length){orders=[seed()];saveO()}
 async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).gen;if(cfg.genDed){const cr=Object.assign({used:0,paid:0},store.get('hk1_cred',{}));cr.deducted=(cr.deducted||0)+cfg.genDed;store.set('hk1_cred',cr)}cfg.photos=[];cfg.propLabel=propName(S.choice);const fin=await LAY.ready();let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
   o.log.push({w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)} (simulé).`});
@@ -749,15 +752,15 @@ async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).ge
   S=Object.assign(clone(DEF),{addr:clone(S.addr),mail:S.mail});save();
   location.hash='merci/'+o.id}
 function adv(o,why){if(o.step>=OST.length-1)return;o.step++;const t=Date.now();if(why)o.log.push({w:'me',t,m:why});
-  const M={2:['at','Bien reçu ! On prépare le BAT.'],3:['at',`BAT V${o.v} en PDF en pièce jointe. Merci de vérifier avant fabrication.`],4:['sys',`BAT V${o.v} validé. Fabrication lancée : ${D.fabMin} à ${D.fabMax} jours.`],5:['at',`Colis expédié. Livraison en ${D.shipMin} à ${D.shipMax} jours.`],6:['sys','Colis livré. Bonne course !']};
+  const M={2:['at','Bien reçu ! On prépare ta maquette finale.'],3:['at',`Maquette finale${o.v>1?' (version '+o.v+')':''} en PDF en pièce jointe. Merci de vérifier avant fabrication.`],4:['sys',`Maquette finale validée. Fabrication lancée : ${D.fabMin} à ${D.fabMax} jours.`],5:['at',`Colis expédié. Livraison en ${D.shipMin} à ${D.shipMax} jours.`],6:['sys','Colis livré. Bonne course !']};
   if(o.step===5)o.tn='LP'+Math.floor(1e8+Math.random()*9e8)+'PK';
   const m=M[o.step];if(m)o.log.push({w:m[0],t,m:m[1],mail:o.step===4?followMail(o,'ok'):undefined});saveO();if($('#v-suivi').classList.contains('on'))renderOrders();if($('#v-atelier').classList.contains('on'))renderAtelier()}
 function auto(o){if(timers[o.id]||o.step<1||o.step>2)return;timers[o.id]=setTimeout(()=>{timers[o.id]=null;adv(o);auto(o)},o.step===1?2500:4000)}
 
 function renderMerci(id){const o=orders.find(x=>x.id===id);if(!o){location.hash='suivi';return}const c=o.cfg;
   $('#merci').innerHTML=`<span class="tag">Commande ${esc(o.id)}</span><h2 style="margin-top:14px">Merci&nbsp;! La tenue de ${esc((c.name||'ton pilote').trim())} est lancée.</h2>
-  <p class="sub">Paiement reçu. Ta commande vient de partir automatiquement chez l'atelier, qui t’enverra le BAT ${batTxt()} à <b>${esc(c.mail)}</b>.</p>
-  <div class="box"><div class="frise"><div class="ok"><b>Payée</b><span>✓</span></div><div class="ok"><b>Envoyée à l'atelier</b><span>✓</span></div><div><b>BAT</b><span>${batTxt()}</span></div><div><b>Réception</b><span>${fmtDay(etaMin(o.created,c.express))} – ${fmtDay(etaMax(o.created,c.express))}</span></div></div></div>
+  <p class="sub">Paiement reçu. Ta commande vient de partir automatiquement chez l'atelier, qui t’enverra ta maquette finale ${batTxt()} à <b>${esc(c.mail)}</b>.</p>
+  <div class="box"><div class="frise"><div class="ok"><b>Payée</b><span>✓</span></div><div class="ok"><b>Envoyée à l'atelier</b><span>✓</span></div><div><b>Maquette finale</b><span>${batTxt()}</span></div><div><b>Réception</b><span>${fmtDay(etaMin(o.created,c.express))} – ${fmtDay(etaMax(o.created,c.express))}</span></div></div></div>
   <div class="box"><span class="lbl">Le mail reçu par l'atelier</span>${mailHTML(o.log.find(l=>l.mail).mail,true)}<p class="note" style="margin:0">Démo : le mail n'est pas réellement envoyé. L'adresse de l'atelier se règle dans <code>config.js</code>.</p></div>
   <div class="nav2"><a class="btn g sm nx" href="#studio">Créer une autre tenue</a><a class="btn" href="#suivi">Suivre ma commande</a></div>`;
   auto(o)}
@@ -766,13 +769,13 @@ function renderOrders(){
   if(!sel||!orders.find(o=>o.id===sel))sel=orders[0].id;
   $('#olist').innerHTML=orders.map(o=>`<button type="button" class="oi${o.id===sel?' on':''}" data-o="${o.id}"><img src="${thumbOf(o.cfg)}" alt=""><div><b>${esc(o.cfg.wantName?o.cfg.name:'Sans prénom')} ${o.cfg.wantNum?'#'+esc(o.cfg.num):''}</b><small>${o.id}${o.demo?' (exemple)':''} · ${OST[o.step]}</small></div></button>`).join('');
   const o=orders.find(x=>x.id===sel),c=o.cfg;let body='';
-  if(o.step<3)body=`<h3>${o.step===2?'L’atelier prépare ton BAT':'Envoi à l’atelier…'}</h3><p class="eta" style="margin:0">BAT promis ${batTxt()} · réception estimée <b>${etaTxt(o.created,c.express)}</b></p><p style="color:#d8cdbf">L'atelier a reçu par mail la commande ${o.id} : les visuels HD (face, dos, manches), chaque logo en fichier séparé et la fiche récap. Il prépare les panneaux pour l'impression et te renvoie le BAT en PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
-  else if(o.step===3)body=`<h3>Ta maquette à valider est arrivée (BAT V${o.v})</h3><p class="note" style="margin:0">Reçu de l’atelier en PDF · <a href="img/bat.jpg" target="_blank" rel="noopener">Ouvrir le PDF</a> (démo : image)</p><img class="batimg" src="img/bat.jpg" alt="BAT : panneaux de la tenue à plat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="La tenue validée dans le studio"><figcaption class="note">Ta tenue dans le studio</figcaption></figure><p class="note">Démo : le BAT affiché est un exemple. En vrai, c’est le PDF envoyé par l’atelier pour ta tenue.</p></div>
+  if(o.step<3)body=`<h3>${o.step===2?'L’atelier prépare ta maquette finale':'Envoi à l’atelier…'}</h3><p class="eta" style="margin:0">Maquette finale ${batTxt()} · réception estimée <b>${etaTxt(o.created,c.express)}</b></p><p style="color:#d8cdbf">L'atelier a reçu par mail la commande ${o.id} : les visuels HD (face, dos, manches), chaque logo en fichier séparé et la fiche récap. Il prépare les panneaux pour l'impression et t’envoie ta maquette finale en PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
+  else if(o.step===3)body=`<h3>Ta maquette finale est arrivée${o.v>1?' (version '+o.v+')':''}</h3><p class="note" style="margin:0">Reçu de l’atelier en PDF · <a href="img/bat.jpg" target="_blank" rel="noopener">Ouvrir le PDF</a> (démo : image)</p><img class="batimg" src="img/bat.jpg" alt="Maquette finale : la tenue à plat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="La tenue validée dans le studio"><figcaption class="note">Ta tenue dans le studio</figcaption></figure><p class="note">Démo : la maquette affichée est un exemple. En vrai, c’est le PDF envoyé par l’atelier pour ta tenue.</p></div>
     <div class="two"><div class="chk"><b>À vérifier</b><ul><li>Prénom : <b>${c.wantName?esc(c.name.trim().toUpperCase()):'aucun'}</b></li><li>Numéro : <b>${c.wantNum?esc(c.num):'aucun'}</b></li><li>Polices : ${esc(fontsTxt(c))}</li><li>Taille : <b>${esc(c.size)}</b>${c.pieces.includes('pantalon')?' · pantalon <b>'+esc(c.pSize||c.size)+'</b>':''}${hasVest(c)?' · veste <b>'+esc(c.vSize||c.size)+'</b>':''}${c.pieces.includes('gants')?' · gants '+esc(c.glove.split(' ')[0]):''}</li>${sibsOf(c).map((x,i)=>`<li>Tenue ${i+2} : <b>${esc(x.name.trim().toUpperCase())}</b> #${esc(x.num||'—')} · ${esc(x.size)}</li>`).join('')}<li>${spOf(c).length} logo${spOf(c).length>1?'s':''} sponsor${spOf(c).length>1?'s':''}</li></ul></div>
-    <div><button class="btn" type="button" id="ok">Je valide le BAT</button>
-    ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Demander une correction <textarea id="req" placeholder="ex. Le logo Turbo Garage un peu plus grand."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Envoyer la correction</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`${C.MAX_BAT_REVISIONS} corrections incluses`:`Il te reste ${revLeft(o)} correction${revLeft(o)>1?'s':''}`}.</p>`
-      :`<p class="note" style="margin-top:14px">Tu as utilisé tes ${C.MAX_BAT_REVISIONS} corrections incluses. Si le BAT ne te convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] BAT')}">écris-nous</a> : on trouve une solution ou on te rembourse.</p>`}</div></div>`;
-  else if(o.step===4)body=`<h3>En fabrication</h3><p style="color:#d8cdbf">Impression par sublimation, découpe, couture et contrôle qualité, d’après le BAT V${o.v} validé. Compte ${D.fabMin} à ${D.fabMax} jours, puis ${D.shipMin} à ${D.shipMax} jours de livraison.</p><p class="eta" style="margin:0">Réception estimée <b>${etaTxt(o.created,c.express)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
+    <div><button class="btn" type="button" id="ok">Oui, on fabrique</button>
+    ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Demander une correction <textarea id="req" placeholder="ex. Le logo Turbo Garage un peu plus grand."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Envoyer la correction</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`Un détail à changer ? On la corrige, jusqu’à ${C.MAX_BAT_REVISIONS} fois, gratuitement`:`Tu peux encore demander ${revLeft(o)} correction${revLeft(o)>1?'s':''} gratuite${revLeft(o)>1?'s':''}`}.</p>`
+      :`<p class="note" style="margin-top:14px">Tes ${C.MAX_BAT_REVISIONS} corrections gratuites sont faites. Si la maquette ne te convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] BAT')}">écris-nous</a> : on trouve une solution ou on te rembourse.</p>`}</div></div>`;
+  else if(o.step===4)body=`<h3>En fabrication</h3><p style="color:#d8cdbf">Impression par sublimation, découpe, couture et contrôle qualité, d’après la maquette que tu as validée. Compte ${D.fabMin} à ${D.fabMax} jours, puis ${D.shipMin} à ${D.shipMax} jours de livraison.</p><p class="eta" style="margin:0">Réception estimée <b>${etaTxt(o.created,c.express)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
   else if(o.step===5)body=`<h3>Expédiée</h3><div class="two"><div><span class="lbl">Suivi</span><p class="d" style="font-size:30px">${esc(o.tn)}</p></div><div><span class="lbl">Livraison estimée</span><p class="d" style="font-size:30px">${D.shipMin} à ${D.shipMax} jours</p></div></div><p class="note">Numéro et transporteur fictifs.</p>`;
   else body=`<h3>Livrée. Bonne course ${esc((c.name||'').trim())}&nbsp;!</h3><img src="img/hero.jpg" alt=""><div><a class="btn" href="#studio">Créer une autre tenue</a></div>`;
   $('#odetail').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><span class="note">Commande ${o.id}${o.demo?' (exemple)':''} · ${fmt(o.created)}</span><h2 style="font-size:42px">${esc(c.wantName?c.name:'Sans prénom')} ${c.wantNum?'#'+esc(c.num):''}</h2></div><span class="d" style="font-size:30px">${eur(total(c).tot)}</span></div>
@@ -781,7 +784,7 @@ function renderOrders(){
     <div class="demo" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Démo : <button class="btn sm" type="button" id="nextSt" ${o.step>=OST.length-1||o.step===3?'disabled':''}>Simuler l’étape suivante</button><a href="#atelier">Voir la boîte mail de l’atelier</a></div></div>`;
   const g=id=>document.getElementById(id);
   g('nextSt').addEventListener('click',()=>{clearTimeout(timers[o.id]);timers[o.id]=null;adv(o)});
-  g('ok')&&g('ok').addEventListener('click',()=>{adv(o,`BAT V${o.v} validé.`);toast('BAT validé, fabrication lancée')});
+  g('ok')&&g('ok').addEventListener('click',()=>{adv(o,`Maquette finale${o.v>1?' (version '+o.v+')':''} validée.`);toast('C’est validé, fabrication lancée')});
   g('fix')&&g('fix').addEventListener('click',()=>{const r=g('req').value.trim();if(!r){g('req').focus();toast('Décris la correction');return}o.rev++;o.v++;o.step=2;const t=Date.now();
     o.log.push({w:'me',t,m:`Correction ${o.rev}/${C.MAX_BAT_REVISIONS} demandée : ${r}`});o.log.push({w:'sys',t,m:'Correction transmise automatiquement à l’atelier.',mail:followMail(o,'fix',r)});saveO();renderOrders();auto(o)});
   auto(o);
