@@ -394,7 +394,8 @@ const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);
 /* crédit en images : used = dessinées ; paid = achat simulé ; real = packs payés, selon le studio */
 const cred=()=>Object.assign({used:0,paid:0,real:0},store.get('hk1_cred',{}));
 const credLeft=()=>{const c=cred();return FREE+Math.max(c.paid,c.real)-c.used};
-HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=used;c.real=paid}store.set('hk1_cred',c);credBadge()};
+/* 3 images partent ensemble et reviennent dans le désordre : on garde le plus grand compte */
+HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=Math.max(c.used,used);c.real=Math.max(c.real,paid)}store.set('hk1_cred',c);credBadge()};
 const useCredit=()=>credBadge(); /* chaque image est déjà comptée par HKGen.onImage */
 function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='';b.classList.remove('low');return}const l=Math.max(0,Math.ceil(credLeft()/3));b.textContent=`Encore ${l} création${l>1?'s':''}`;b.classList.toggle('low',l<=2)}
 function credit(){if(!HKGen.isReal()||PAYOFF||credLeft()>0)return true;openPay();return false}
@@ -416,7 +417,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.datase
 function renderQuiz(){const b=$('#quizBox');if(b)b.innerHTML=quizHTML();const cp=$('#stepBox .comp');if(cp)cp.classList.toggle('dim',!!qz);const q=$('#quizBox .quiz');if(q&&qz)q.scrollIntoView({behavior:'smooth',block:'nearest'})}
 const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
 function newKit(){qz=null;genErr=null;modOn=false;fbFix=[];const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
-function progHTML(){$('#progT').innerHTML=`<b>Étape ${S.step+1} sur ${STEPN.length}<em> · ${STEPN[S.step]}</em></b><span>${hasDraft()?'✓ Enregistré automatiquement':''}</span>`;
+function progHTML(){$('#progT').innerHTML=`<b>Étape ${S.step+1} sur ${STEPN.length}<em> · ${STEPN[S.step]}</em></b><span>${hasDraft()?'✓ Enregistré<i> automatiquement</i>':''}</span>`;
   $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''} ${i===S.step?'aria-current="step"':''} aria-label="Étape ${i+1} : ${n}${i<S.step?', terminée':''}"><span>${i<S.step?'✓ ':''}${n}</span></button>`).join('')}
 function renderStudio(){
   /* page rechargée : les images reviennent dans un instant, on n'affiche surtout pas d'exemple à la place */
