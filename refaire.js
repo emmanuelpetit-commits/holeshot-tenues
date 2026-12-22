@@ -1,0 +1,64 @@
+/* « Changer de design » depuis la page de commande (commande.html) : le client revient au studio avec la tenue de sa commande,
+   la modifie ou repart de zéro, puis renvoie le nouveau design dans la même commande, sans payer.
+     HKRefaire.etat(c)   à la commande : la tenue modifiable, gardée avec le design (checkout.js), sans photo de l'enfant ni adresse
+     HKRefaire.open(d)   page de commande : relit cette tenue, la range dans un brouillon à part, ouvre le studio
+     HKRefaire.on        au studio : la commande en cours de changement, ou null. Limité à cet onglet.
+   Le brouillon « hk1_refaire » ne touche jamais à la tenue que le client est peut-être en train de créer (« hk1_draft »).
+   Chargé avant app.js, qui l'appelle : S, $, esc… (app.js) ne sont lus qu'à l'usage. */
+window.HKRefaire=(()=>{
+const C=window.HK_CONFIG,KEY='mx_refaire',DRAFT='hk1_refaire',HEAVY='refaire';
+const SIZE={Jersey:'size',Pants:'pSize',Gloves:'glove','Sleeveless jacket':'vSize',Windbreaker:'vSize'},PIECE={Jersey:'maillot',Pants:'pantalon',Gloves:'gants','Sleeveless jacket':'veste',Windbreaker:'coupevent'};
+const API=()=>new URL(C.ACCOUNT.STATUS_URL).origin+'/commande/';
+let on=null;try{on=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
+const close=()=>{try{sessionStorage.removeItem(KEY);localStorage.removeItem(DRAFT)}catch(e){}};
+const back=()=>{const u='commande.html#'+on.tok;close();location.href=u};
+
+/* ---------- à la commande ---------- */
+function etat(c){
+  const img={props:[],base:c.img.base,txt:null,sp:null,kid:null,vst:c.img.vst};img.props[c.choice]=c.img.base;for(let i=0;i<3;i++)img.props[i]=img.props[i]||null;
+  const s={...c,photos:[],rPhotos:[],vers:{},vcur:{},img:{props:[],base:null,txt:null,sp:null,kid:null},sponsors:[],gen:{...c.gen,kid:false},cgv:false,mail:''};
+  for(const k of['addr','inv','gift','man','kidConsent'])delete s[k];
+  return JSON.stringify({s,heavy:{engine:2,photos:[],rPhotos:[],img,vers:{[c.choice]:[c.img.base]},vcur:{[c.choice]:0},sponsors:c.sponsors}})}
+
+/* ---------- depuis la page de commande ---------- */
+const idb=v=>new Promise((ok,ko)=>{const r=indexedDB.open('hk1_draftimg',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onerror=()=>ko(r.error);
+  r.onsuccess=()=>{const t=r.result.transaction('d','readwrite');t.objectStore('d').put(v,HEAVY);t.oncomplete=ok;t.onerror=()=>ko(t.error)}});
+async function open(d){
+  let e=null;
+  if(d.design)try{const r=await fetch(C.SHOPIFY.DESIGN_URL+'/'+d.design+'/etat');if(r.ok)e=await r.json()}catch(x){console.warn('Tenue à recharger',x)}
+  const s=Object.assign({engine:2,vSize:''},e&&e.s),k=d.kits[0]||{items:[]};
+  /* ce qui est dans la commande fait foi : pièces payées, prénoms, numéros et tailles, même changés depuis */
+  Object.assign(s,{pieces:k.items.map(([w])=>PIECE[w]).filter(Boolean),name:k.name||'',num:k.num||'',wantName:!!k.name||!e,wantNum:!!k.num||!e,step:e?1:0,max:e?6:0});
+  k.items.forEach(([w,z])=>{if(SIZE[w])s[SIZE[w]]=z});if(!s.size)s.size=s.vSize||s.pSize||'';
+  s.sibs=d.kits.slice(1).map(x=>({name:x.name||'',num:x.num||'',size:(x.items.find(([w])=>w!=='Gloves')||[])[1]||''}));
+  localStorage.setItem(DRAFT,JSON.stringify(s));
+  await idb(e?e.heavy:null);
+  sessionStorage.setItem(KEY,JSON.stringify({...d,blank:!e}));
+  location.href='./#studio'}
+
+/* ---------- au studio ---------- */
+const bar=()=>`<div class="resume"><div><b>Tu changes le design de la commande ${esc(on.ref)}</b><small>${on.blank?'Crée ta nouvelle tenue, puis envoie-la.':'Ta tenue est chargée. Modifie-la, ou touche « Nouvelle tenue » pour repartir de zéro.'} Rien à payer.</small></div><button type="button" class="btn g sm" id="rfBack">Garder mon ancien design</button></div>`;
+const step=()=>`<h2>Envoie ton nouveau design</h2><p class="sub">Il remplace l’ancien dans ta commande. L’atelier refait la maquette, et tu la valides avant la fabrication.</p>
+  ${HKVeste.todo()}<div class="box recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>Commande ${esc(on.ref)}</small></div></div>${S.pieces.map(k=>`<div><span>${piece(k)[1]}</span><span>${esc(k==='gants'?S.glove:szOf(S,k))}</span></div>`).join('')}${sibsOf(S).map((x,i)=>`<div><span>Tenue ${i+2}</span><span>${esc([x.name,x.num&&'#'+x.num,x.size].filter(Boolean).join(' · '))}</span></div>`).join('')}<div class="tt"><span>À payer</span><span>${eur(0)}</span></div></div>
+  <label class="consent"><input type="checkbox" id="rfOk"> <span>J’ai vérifié l’orthographe du prénom, le numéro et les tailles. Ce design remplace l’ancien.</span></label>
+  <div class="nav2"><button class="btn g nx" type="button" data-go="5">Retour</button><button class="btn" type="button" id="rfSend">Envoyer mon nouveau design</button></div>`;
+/* prénom, numéro et tailles, tenue par tenue, tels qu'au studio */
+const infos=()=>on.kits.map((k,i)=>{const x=i?sibsOf(S)[i-1]:null;
+  return{kit:k.kit,name:x?x.name.trim():S.wantName?S.name.trim():'',num:x?x.num:S.wantNum?S.num:'',sizes:Object.fromEntries(k.items.map(([w,z])=>[w,x?(w==='Gloves'?z:x.size):S[SIZE[w]]||z]))}});
+let sending=false;
+async function send(){
+  if(sending)return;if(!HKVeste.ready())return;
+  if(!S.gen.prop||!S.img.base){toast('Crée d’abord ta tenue');go(0);return}
+  if(!$('#rfOk').checked){toast('Coche la vérification avant d’envoyer');$('#rfOk').focus();return}
+  sending=true;const b=$('#rfSend');b.disabled=true;b.textContent='Envoi…';
+  try{
+    const c=clone(S),sheet=orderSheet(c).join('\n'),url=await HKCheckout.saveDesign(c,on.ref,sheet),f=new FormData();
+    Object.entries({do:'design',v:on.v,design:url.split('/').pop(),sheet,infos:JSON.stringify(infos())}).forEach(([k,v])=>f.set(k,v));
+    const r=await fetch(API()+on.tok,{method:'POST',body:f});
+    if(r.status===409){toast('Ta commande a changé entre-temps : on te ramène dessus');setTimeout(back,1800);return}
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    back()
+  }catch(e){console.error('Nouveau design',e);sending=false;b.disabled=false;b.textContent='Envoyer mon nouveau design';toast('Ton design n’est pas parti. Il est gardé ici : réessaie dans un instant.')}}
+if(on)document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rfBack')back();else if(b.id==='rfSend')send()});
+return{on,DRAFT,HEAVY,etat,open,bar,step}
+})();

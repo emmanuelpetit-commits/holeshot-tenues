@@ -114,13 +114,13 @@ function order(o){
   const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Cancelled':s?s.label||NAMES[step]:kit?NAMES[step]:'Paid';
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=Date.parse(o.processedAt),D=C.DELAYS;
   const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=6)&&max>Date.now()?`<p class="note">Estimated delivery between ${day(eta+D.totalMin*864e5)} and ${day(max)}.</p>`:'';
-  const bat=s&&s.status==='bat_client'&&!dead&&web(s.bat);
-  /* une fois validée, la maquette reste accessible, jusqu'après la livraison */
-  const seen=!bat&&s&&!dead&&step>=2&&web(s.page);
-  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Your gear':lines[0]?lines[0].name:'Order'))}</h2><p class="note">${esc([ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('en-US',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
+  /* sa page de commande : maquette en grand, validation, correction, suivi */
+  const page=s&&!dead&&web(s.page),bat=page&&s.status==='bat_client',photo=s&&web(s.photo);
+  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Your gear':lines[0]?lines[0].name:'Order'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('en-US',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
   ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
   <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Detailed progress is not available right now. Your order is safely recorded.</p>':''}
-  ${bat?`<p>Check it carefully, then approve it or ask for a change. Nothing is made before that.</p><a class="btn full" href="${esc(bat)}">See my final proof</a>`:seen?`<a class="btn g full" href="${esc(seen)}">See my final proof again</a>`:''}
+  ${photo&&page&&step>=2?`<a class="mq" href="${esc(page)}"><img src="${esc(photo)}" alt="Your final proof" loading="lazy" referrerpolicy="no-referrer"></a>`:''}
+  ${bat?`<p>Check it carefully, then approve it or ask for a change. Nothing is made before that.</p><a class="btn full" href="${esc(page)}">View and approve my final proof</a>`:page?`<a class="btn g full" href="${esc(page)}">Track my order</a>`:''}
   ${track?`<p>Package tracking: ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Package tracking: <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Order details</a>`:''}</section>`}
 function paint(){
@@ -141,7 +141,10 @@ async function start(q){
     if(no.length===2||no.some(e=>e instanceof Out))throw no.find(e=>e instanceof Out)||no[1];
     me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value||null,bug:ord.reason};
     if(mem.get(NEWS)){mem.del(NEWS);try{await setNews(true)}catch(e){console.warn('Newsletter',e);msg='The newsletter sign-up didn\'t work. Tick the box below to try again.'}}
-    steps=null;if(A.STATUS_URL&&me.orders&&me.orders.nodes.length)try{steps=(await atelier()).orders}catch(e){console.warn('Progress',e)}
+    steps=null;if(A.STATUS_URL&&me.orders)try{const d=await atelier();steps=d.orders;
+      /* commandes d'essai : l'atelier ne les donne qu'au responsable */
+      (d.essais||[]).forEach(x=>{steps[x.ref]=x;me.orders.nodes.unshift({id:x.ref,name:x.ref+' · essai',processedAt:x.date,fulfillmentStatus:'',totalPrice:null,lineItems:{nodes:x.names.map(n=>({name:n,customAttributes:[{key:'First name',value:n}]}))},fulfillments:{nodes:[]}})})
+    }catch(e){console.warn('Progress',e)}
     if(!A.STATUS_URL)steps={};
     /* venu de la page de sa maquette : on l'amène sur cette commande, si elle est bien à lui */
     const want=mem.get(CMD);mem.del(CMD);

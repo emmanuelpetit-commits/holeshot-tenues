@@ -31,7 +31,7 @@ function syncMain(){const b=$('#obGo'),m=mainBtn();if(!b)return;b.hidden=!m;if(!
 function renderBar(){if(!bar)return;const on=studioOn()&&!($('#stepBox .quiz .qbar'));bar.classList.toggle('on',!!on);document.body.classList.toggle('hasbar',!!on);if(!on){bar.innerHTML='';return}
   const t=total(),sh=(C.SHIPPING[S.addr.country]||C.SHIPPING.FR),s=S.step;
   bar.innerHTML=`${barOpen?`<div class="wrap ob-p recap" id="obPanel">${lines()}<div class="ob-l">${S.gen.prop&&s<5?'<button type="button" class="lnk" id="obBuy">Aller directement à la commande</button>':''}${S.gen.prop?'<button type="button" class="lnk" id="obShare">Partager ma tenue</button>':''}</div></div>`:''}
-  <div class="wrap"><button type="button" class="ob-t" id="obTot" aria-expanded="${barOpen}" aria-controls="obPanel"><b>${eur(t.tot)}<i>${barOpen?'▾':'▴'}</i></b><small>${sh[1]?'livraison comprise':'livraison offerte'}<span class="wide"> · chez toi avant le ${day(etaMax(null,S.express))} · sans compte</span></small></button>
+  <div class="wrap">${REF?`<div class="ob-t"><b>${eur(0)}</b><small>Rien à payer</small></div>`:`<button type="button" class="ob-t" id="obTot" aria-expanded="${barOpen}" aria-controls="obPanel"><b>${eur(t.tot)}<i>${barOpen?'▾':'▴'}</i></b><small>${sh[1]?'livraison comprise':'livraison offerte'}<span class="wide"> · chez toi avant le ${day(etaMax(null,S.express))} · sans compte</span></small></button>`}
   <div class="ob-a">${s===1?`<button type="button" class="btn g sm nx" id="obMod">Modifier</button>`:''}<button type="button" class="btn sm" id="obGo"></button></div></div>`;
   syncMain()}
 /* à l'étape 1, la barre n'apparaît que si le bouton « Créer » n'est plus à l'écran */
