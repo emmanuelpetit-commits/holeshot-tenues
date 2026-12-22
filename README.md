@@ -48,7 +48,7 @@ Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code
 `checkout.js` crée un panier Shopify et envoie le parent sur la page de paiement, avec pièces, tailles, prénom, numéro, pays et lien vers le design. Réglages : `SHOPIFY` dans `config.js`. Tant qu'une valeur manque ou que `OPEN` vaut false, le paiement reste simulé ; `?paiement=1` dans l'adresse ouvre le vrai paiement pour un essai. Si le prix Shopify diffère de celui du studio, le paiement ne s'ouvre pas.
 
 ## Compte du parent
-`compte.html` et `compte.js` : connexion par les comptes clients Shopify (code reçu par e-mail), commandes, avancement de l'atelier, newsletter, demande de suppression. Toujours facultatif. Réglages : `ACCOUNT` dans `config.js` ; tant que `CLIENT_ID` est vide, rien n'apparaît sur le site. Dans Shopify, canal Headless > Customer Account API : client **Public**, origine `https://maaxracing.com`, retour et déconnexion `https://maaxracing.com/compte.html`.
+`compte.html` et `compte.js` : connexion par les comptes clients Shopify (code reçu par e-mail), commandes, avancement de l'atelier, newsletter, demande de suppression. Toujours facultatif. Réglages : `ACCOUNT` dans `config.js` ; tant que `OPEN` vaut `false`, aucun lien n'apparaît sur le site, seule l'adresse directe `compte.html` marche (essais). Dans Shopify, canal Headless > Customer Account API : client **Public**, origine `https://maaxracing.com`, retour et déconnexion `https://maaxracing.com/compte.html`.
 
 ## Ce qui est simulé
 - Paiement, envoi du mail, réponses de l'atelier, suivi : simulés. Brouillon et commandes stockés dans le navigateur (localStorage).

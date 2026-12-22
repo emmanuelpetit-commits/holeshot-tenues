@@ -131,7 +131,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='ctForm')return;e.preven
   $('#ctForm').hidden=true;$('#ctDone').innerHTML=`<div class="box"><b>Merci ${esc(v('ctWho'))}&nbsp;!</b><p style="margin:0">Ton message est bien noté, on te répond à ${esc(v('ctMail'))}.</p><p class="note" style="margin:0">Démo : le message n’est pas encore réellement envoyé.</p></div>`});
 
 /* ---------- 8. CGV et mentions légales (texte de travail, à faire relire) ---------- */
-const ACC=!!(C.ACCOUNT&&C.ACCOUNT.CLIENT_ID);
+const ACC=!!(C.ACCOUNT&&C.ACCOUNT.CLIENT_ID&&C.ACCOUNT.OPEN);
 const L=C.LEGAL||{},site=C.SITE||C.BRAND,who=L.company||site;
 const todo=v=>v?esc(v):'<span class="todo">en cours de création</span>';
 const ctMail=()=>CT.email?`<a href="mailto:${esc(CT.email)}">${esc(CT.email)}</a>`:'le <a href="#contact">formulaire de contact</a>';
