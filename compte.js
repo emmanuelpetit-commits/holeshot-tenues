@@ -5,7 +5,9 @@
    Réglages : ACCOUNT dans config.js. Client « Public » du canal Headless : aucun secret dans le navigateur. */
 (()=>{
 const C=window.HK_CONFIG,A=C.ACCOUNT||{},box=document.getElementById('compte');
-const AUTH=`https://shopify.com/authentication/${A.SHOP_ID}`,API=`https://shopify.com/${A.SHOP_ID}/account/customer/api/${C.SHOPIFY.API_VERSION}/graphql`,BACK=location.origin+location.pathname;
+const AUTH=`https://shopify.com/authentication/${A.SHOP_ID}`,API=`https://shopify.com/${A.SHOP_ID}/account/customer/api/${C.SHOPIFY.API_VERSION}/graphql`,BACK=location.origin+location.pathname,EN=document.documentElement.lang==='en';
+/* Shopify ne connaît que l'adresse française : la page anglaise y passe, puis revient chez elle (LANG, même onglet) */
+const HUB=EN?BACK.replace(/\/en\/([^/]*)$/,'/$1'):BACK,LANG='mx_langue';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const mem={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{sessionStorage.setItem(k,JSON.stringify(v))},del:k=>sessionStorage.removeItem(k)};
 const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter',CMD='mx_commande';
@@ -17,10 +19,10 @@ class Bug extends Error{constructor(code){super(code);this.code=code}}   // code
 /* ---------- connexion ---------- */
 async function login(news){
   const p={state:rnd(),nonce:rnd(),verifier:rnd(),at:Date.now()};
-  mem.set(PEND,p);if(news)mem.set(NEWS,true);else mem.del(NEWS);
+  mem.set(PEND,p);EN?mem.set(LANG,'en'):mem.del(LANG);if(news)mem.set(NEWS,true);else mem.del(NEWS);
   const u=new URL(AUTH+'/oauth/authorize');
-  Object.entries({client_id:A.CLIENT_ID,scope:'openid email customer-account-api:full',response_type:'code',redirect_uri:BACK,state:p.state,nonce:p.nonce,
-    code_challenge:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.verifier))),code_challenge_method:'S256',locale:document.documentElement.lang==='en'?'en':'fr',region_country:'FR'}).forEach(([k,v])=>u.searchParams.set(k,v));
+  Object.entries({client_id:A.CLIENT_ID,scope:'openid email customer-account-api:full',response_type:'code',redirect_uri:HUB,state:p.state,nonce:p.nonce,
+    code_challenge:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.verifier))),code_challenge_method:'S256',locale:EN?'en':'fr',region_country:'FR'}).forEach(([k,v])=>u.searchParams.set(k,v));
   location.assign(u)}
 async function token(params){
   const r=await fetch(AUTH+'/oauth/token',{method:'POST',body:new URLSearchParams({client_id:A.CLIENT_ID,...params})});
@@ -33,7 +35,7 @@ async function callback(q){
   const p=mem.get(PEND);mem.del(PEND);history.replaceState(null,'',BACK);
   if(q.get('error'))throw new Out('connexion annulée');
   if(!p||p.state!==q.get('state')||Date.now()-p.at>6e5)throw new Out('connexion expirée');
-  const t=await token({grant_type:'authorization_code',redirect_uri:BACK,code:q.get('code'),code_verifier:p.verifier});
+  const t=await token({grant_type:'authorization_code',redirect_uri:HUB,code:q.get('code'),code_verifier:p.verifier});
   let id={};try{id=JSON.parse(atob(t.id_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}
   if(id.nonce!==p.nonce)throw new Out('connexion non vérifiée');
   keep(t)}
@@ -47,7 +49,7 @@ async function access(){
 function logout(){
   const s=mem.get(KEY);[KEY,PEND,NEWS,CMD].forEach(mem.del);
   if(!s||!s.id){signin();return}
-  const u=new URL(AUTH+'/logout');u.searchParams.set('id_token_hint',s.id);u.searchParams.set('post_logout_redirect_uri',BACK);location.assign(u)}
+  if(EN)mem.set(LANG,'en');const u=new URL(AUTH+'/logout');u.searchParams.set('id_token_hint',s.id);u.searchParams.set('post_logout_redirect_uri',HUB);location.assign(u)}
 
 /* ---------- données ---------- */
 async function gql(query){
@@ -164,7 +166,8 @@ box.addEventListener('change',e=>{if(e.target.id==='sub'){const on=e.target.chec
 addEventListener('pageshow',e=>{if(e.persisted)start()});        // retour arrière depuis Shopify ou la maquette
 
 if(!A.CLIENT_ID)box.innerHTML='<h1>Mon compte</h1><p class="sub">Les comptes ouvrent bientôt.</p><a class="btn full" href="./#studio">Créer une tenue</a>';
-else{const q=new URLSearchParams(location.search),c=q.get('commande');
+else if(!EN&&mem.get(LANG)==='en'){mem.del(LANG);location.replace('en/'+BACK.split('/').pop()+location.search)}
+else{mem.del(LANG);const q=new URLSearchParams(location.search),c=q.get('commande');
   if(/^MAAX-[A-Z0-9]{4,12}$/.test(c||'')){mem.set(CMD,c);history.replaceState(null,'',BACK)}
   start(q.has('state')&&(q.has('code')||q.has('error'))?q:null)}
 })();

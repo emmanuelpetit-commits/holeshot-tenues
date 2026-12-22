@@ -105,7 +105,7 @@ window.HK_CONFIG = {
   /* Compte du parent (compte.html, voir compte.js), géré par les comptes clients Shopify. OPEN false = aucun lien sur le site, seule l'adresse directe compte.html marche (essais).
      CLIENT_ID : canal Headless > Customer Account API, client « Public ». Pas un secret.
      STATUS_URL : Worker maax-atelier suivi de /compte. Vide = la page montre les commandes sans l'avancement de l'atelier. */
-  ACCOUNT: { OPEN: false, SHOP_ID: '108360335708', CLIENT_ID: '675b28f8-9da4-43a6-92f3-3b7f4cb3093b', STATUS_URL: 'https://maax-atelier.emmanuelpetit-travail.workers.dev/compte' },
+  ACCOUNT: { OPEN: true, SHOP_ID: '108360335708', CLIENT_ID: '675b28f8-9da4-43a6-92f3-3b7f4cb3093b', STATUS_URL: 'https://maax-atelier.emmanuelpetit-travail.workers.dev/compte' },
   /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],
 
