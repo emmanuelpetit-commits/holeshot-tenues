@@ -31,6 +31,7 @@ const asData=async src=>{if(/^data:/.test(src))return src;const b=await(await fe
 async function saveDesign(c,ref,sheet){
   const images=[{name:'tenue',data:await asData(await LAY.ready())}];
   for(const s of spOf(c))if(s.src)images.push({name:'logo '+s.name,data:await asData(s.src)});
+  images.push(...await HKVeste.files(c));
   const r=await post(K.DESIGN_URL,{ref,sheet,images},60000);
   if(!r.url)throw new Error('design not saved');return r.url}
 

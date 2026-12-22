@@ -822,3 +822,10 @@ footer a[data-lang][aria-current]{display:none}
 /* proposition de langue : à l'accueil seulement, elle couvrait les boutons du studio */
 body:not(.home) .lgp{display:none}
 #layov .li.no{pointer-events:none}
+
+/* coupe-vent et veste sans manches assortis (vestes.js) */
+.vst-i,.vst-m button{display:block;padding:0;border:0;background:#0b0b0c;cursor:zoom-in;overflow:hidden;border-radius:3px}.vst-i{width:100%}.vst-i img,.vst-m img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.vst.done{outline:2px solid #3ddc84;outline-offset:-2px}.vst textarea{width:100%;margin:8px 0}
+.vst-m{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.eq-c>img{display:block;width:100%;aspect-ratio:1.15;object-fit:contain;background:#0b0b0c}
+.equip .vst{background:var(--k3);margin:0}

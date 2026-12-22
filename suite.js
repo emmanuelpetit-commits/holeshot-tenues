@@ -89,18 +89,19 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&sh)close()});addEventListene
 window.HKShare={open,close};
 
 /* ---------- complète ton équipement : au récapitulatif, seulement ce que l'atelier fabrique ---------- */
-window.HKEquip=()=>{const L=PIECES.filter(p=>!S.pieces.includes(p[0])),img=curImg(3);if(!L.length||!img)return '';
+window.HKEquip=()=>{const L=PIECES.filter(p=>!S.pieces.includes(p[0])),img=curImg(3),R=L.filter(p=>!HKVeste.on()||!HKVeste.is(p[0]));if(!L.length||!img)return '';
   return `<div class="box equip"><b>Complète ton équipement</b><p class="note" style="margin:0">Dans le même univers que ta tenue. La maquette te montre chaque pièce avant fabrication.</p>
-  <div class="eq">${L.map(p=>`<div class="eq-c"><i style="background-image:url('${img}');${p[0]==='pantalon'?'background-position:0 97%':p[0]==='gants'?'background-size:370%;background-position:50% 66%':''}" role="img" aria-label="Aperçu de ton motif"></i><b>${esc(p[1])}</b><span>+${eur(p[2])}</span><button type="button" class="btn sm nx" data-eq="${p[0]}">Ajouter</button></div>`).join('')}
+  <div class="eq">${HKVeste.on()?L.filter(p=>HKVeste.is(p[0])).map(p=>`<div class="eq-c"><img data-vst="${p[0]}" src="img/${p[0]}-blank.jpg" alt="${esc(p[1])}, assortie à ta tenue"><b>${esc(p[1])}</b><span>+${eur(p[2])}</span><button type="button" class="btn sm nx" data-vsee="${p[0]}">Voir</button></div>`).join(''):''}${R.map(p=>`<div class="eq-c"><i style="background-image:url('${img}');${p[0]==='pantalon'?'background-position:0 97%':p[0]==='gants'?'background-size:370%;background-position:50% 66%':''}" role="img" aria-label="Aperçu de ton motif"></i><b>${esc(p[1])}</b><span>+${eur(p[2])}</span><button type="button" class="btn sm nx" data-eq="${p[0]}">Ajouter</button></div>`).join('')}
   <div class="eq-c"><i style="background-image:url('${img}')" role="img" aria-label="Aperçu de ton motif"></i><b>Tenue d’un frère, d’une sœur</b><span>Même design, son prénom</span><button type="button" class="btn g sm nx" data-eqsib="1">Choisir</button></div></div>
-  <p class="note" style="margin:0">Aperçu du motif de ton maillot, pas de la pièce elle-même.</p></div>`};
+  ${HKVeste.peek()}${R.length?'<p class="note" style="margin:0">Aperçu du motif de ton maillot, pas de la pièce elle-même.</p>':''}</div>`};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-eq],[data-eqsib]');if(!t||!studioOn())return;
   if(t.dataset.eqsib){go(5);const a=$('#sibAdd');if(a){a.click();const b=$('#sibBox');if(b)b.scrollIntoView({block:'center'})}return}
-  const k=t.dataset.eq;if(S.pieces.includes(k))return;S.pieces=PIECES.map(p=>p[0]).filter(x=>x===k||S.pieces.includes(x));
+  add(t.dataset.eq)});
+const add=window.HKAddPiece=k=>{if(S.pieces.includes(k))return;S.pieces=PIECES.map(p=>p[0]).filter(x=>x===k||S.pieces.includes(x));
   /* même taille que le maillot par défaut, modifiable à l'étape précédente ; si rien ne peut être déduit, on y retourne */
   if(!PACK.includes(k)&&!noSize(k)&&!S.vSize)S.vSize=S.size||S.pSize;if(k==='maillot'&&!S.size)S.size=S.pSize||S.vSize;if(k==='pantalon'&&!S.pSize)S.pSize=S.size||S.vSize;if(k==='gants'&&!S.glove&&S.size)S.glove=gloveFor(S.size);
   save();const no=sizeIssue();if(no){go(5);toast(no.msg);return}
-  const y=scrollY;renderStudio();scrollTo(0,y);toast(`${piece(k)[1]} ajouté${/^(Veste|Casquette|Housse|Gourde)/.test(piece(k)[1])?'e':k==='gants'?'s':''}${noSize(k)?'':' en taille '+szOf(S,k).split(' (')[0]} : total ${eur(total().tot)}`)});
+  const y=scrollY;renderStudio();scrollTo(0,y);toast(`${piece(k)[1]} ajouté${/^(Veste|Casquette|Housse|Gourde)/.test(piece(k)[1])?'e':k==='gants'?'s':''}${noSize(k)?'':' en taille '+szOf(S,k).split(' (')[0]} : total ${eur(total().tot)}`)};
 
 /* ---------- accueil : comparateur idée / tenue, puis projets réels dès qu'il y en a ---------- */
 const ba=$('#ba');if(ba){const r=ba.querySelector('input'),f=()=>ba.style.setProperty('--x',r.value+'%');r.addEventListener('input',f);f()}

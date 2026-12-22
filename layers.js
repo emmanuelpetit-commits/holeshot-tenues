@@ -128,7 +128,7 @@ function fabric(o,it,n=N){const W=64,H=Math.max(12,Math.min(64,Math.round(64*it.
   G.sort((a,z)=>z.n-a.n);const hex=g=>'#'+[g.r,g.g,g.b].map(v=>Math.round(v/g.n).toString(16).padStart(2,'0')).join('');if(!G.length)return{cols:['#808080'],busy:false};
   const main=hex(G[0]),far=G.slice(1).filter(g=>HKColors.contrast(hex(g),main)>1.35||Math.hypot(...['r','g','b'].map(q=>g[q]/g.n-G[0][q]/G[0].n))>85).reduce((a,g)=>a+g.n,0);
   return{cols:G.filter((g,i)=>!i||g.n/n2>.1).slice(0,4).map(hex),busy:far/n2>.16}}
-const spArts=new Map(),SEEN=2.6;
+const spArts=new Map(),SEEN=3;
 async function sponsorArt(art,fab){const{cols,busy}=fab,K=HKColors.contrast,s=Math.min(1,900/Math.max(art.w,art.h)),W=Math.max(1,Math.round(art.w*s)),H=Math.max(1,Math.round(art.h*s)),src=art.c.src||'',key=[src.length,src.slice(-60),W,H,busy,cols].join();
   if(spArts.has(key))return spArts.get(key);let o=art;
   try{const e=cv(W,H),z=e.getContext('2d',{willReadFrequently:true});z.drawImage(art.c,0,0,W,H);const D=z.getImageData(0,0,W,H),d=D.data,hx=i=>'#'+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');
@@ -193,7 +193,7 @@ async function items(c,bgAt){const L=wanted(c),brand=brandItems(c);
   /* textes du devant : un seul fond mesuré pour tout le bloc, donc une seule couleur automatique */
   const bloc=it=>{if(it.z!=='Devant du maillot')return it;const T=out.filter(x=>x.z===it.z&&EL_ZONES[x.k]&&x.k!=='sp'),x0=Math.min(...T.map(x=>x.cx-x.w/2)),x1=Math.max(...T.map(x=>x.cx+x.w/2)),y0=Math.min(...T.map(x=>x.cy-x.h/2)),y1=Math.max(...T.map(x=>x.cy+x.h/2));return{rot:0,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}};
   if(bgAt)for(const it of out)if(EL_ZONES[it.k]&&it.k!=='sp'){it.bg=await bgAt(bloc(it));if(styOf(c,it.el).auto){const a=HKColors.advise(it.bg,{pour:'texte'}).find(x=>/^(Noir|Blanc|Black|White)$/.test(x.name));if(a){it.col={color:a.hex,ocol:a.out};it.art=await textArt(c,it.el,it.col)}}}
-  if(bgAt)for(const it of out)if(it.k==='sp'){const a=await sponsorArt(it.art,await bgAt(it,true));if(a.gx){it.art=a;it.w*=a.gx;it.h*=a.gy;/* manche, jambe : le fond ne déborde pas du tissu */const m=ZONE[it.z]&&!((c.adj||{})[it.el+'|'+it.z])&&!(it.sp.k>1)?Math.min(1,(ZONE[it.z][0][3]+5)/(it.rot===it.base?it.h:it.w)):1;it.w*=m;it.h*=m}}
+  if(bgAt)for(const it of out)if(it.k==='sp'){const f=await bgAt(it,true);if(!f)continue;/* null : l'appelant déplace les logos et s'en charge (vestes.js) */const a=await sponsorArt(it.art,f);if(a.gx){it.art=a;it.w*=a.gx;it.h*=a.gy;/* manche, jambe : le fond ne déborde pas du tissu */const m=ZONE[it.z]&&!((c.adj||{})[it.el+'|'+it.z])&&!(it.sp.k>1)?Math.min(1,(ZONE[it.z][0][3]+5)/(it.rot===it.base?it.h:it.w)):1;it.w*=m;it.h*=m}}
   /* ordre d'impression : les logos des sponsors toujours au-dessus */
   const Z={maax:0,sp:2};out.sort((a,b)=>(Z[a.k]??1)-(Z[b.k]??1));
   if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Col',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0})}

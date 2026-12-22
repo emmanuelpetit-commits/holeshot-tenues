@@ -323,7 +323,7 @@ function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSma
   return `<h2>Tes pièces et tes tailles</h2><p class="sub">Donne la taille de ton pilote en cm : on te conseille la taille de chaque pièce.</p>
     <div class="box"><b>Pièces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
     <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : tu économises ${eur(t.disc)}, maquette finale incluse</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, maquette finale incluse. Sans le pack, elle coûte ${eur(C.BAT_PRICE)} par commande.`}</p></div>
-    <div class="box"><div class="bhead"><b>Tailles</b><button type="button" class="lnk" data-sizeguide>Guide des tailles</button></div>
+    ${HKVeste.cards()}<div class="box"><div class="bhead"><b>Tailles</b><button type="button" class="lnk" data-sizeguide>Guide des tailles</button></div>
       <label class="f">Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>${HKLang.height(S.height)}
       ${tall?`<div class="gerr" role="alert"><b>Taille adulte : pas encore disponible</b><p>Nos tenues vont aujourd’hui jusqu’à ${MAX_CM} cm. Pour ${esc(S.height)} cm, aucune taille ne conviendrait : on préfère bloquer la commande plutôt que de t’envoyer une tenue trop petite. Ton design est gardé.</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Ton e-mail" aria-label="Ton e-mail" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Me prévenir</button></div></div>`:`
       <p class="note" id="sizeHint" style="margin:0">${tooSmall(S.height)?'<span class="ko">Vérifie la mesure : elle doit être en cm, à partir de '+MIN_CM+'.</span>':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${used.some(v=>v!==hint)?` <button type="button" class="lnk" id="useHint">Tout mettre en ${hint}</button>`:' ✓'}`:'Mesure ton pilote pieds nus, dos au mur.'} <b>Entre deux tailles, prends la plus grande</b> : elle tiendra une saison de plus.</p>
@@ -338,7 +338,7 @@ function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSma
 const payPills=()=>`<div class="pills" aria-label="Moyens de paiement">${(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('')}<span class="lock">Paiement sécurisé</span></div>`;
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
   return `<h2>Livraison et paiement</h2><p class="sub">Sans compte, sans inscription. Tu vérifies, tu paies, et tu vois ta tenue ${batTxt()}, avant qu’on la fabrique. Rien n’est fabriqué tant que tu n’as pas dit oui.</p>
-    ${window.HKEquip?HKEquip():''}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'drapeau '+esc(HKFlags.name(S.flag)):'sans drapeau'}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
+    ${HKVeste.todo()}${window.HKEquip?HKEquip():''}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'drapeau '+esc(HKFlags.name(S.flag)):'sans drapeau'}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>${HKVeste.mini()}
       ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div><span>Sous-total</span><span>${eur(t.sub)}</span></div><div class="ds"><span>Réduction pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
       ${sb.map((x,i)=>`<div><span>Tenue ${i+2} · ${esc(x.name||'prénom à saisir')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)}${C.SECOND_KIT_DISCOUNT?` (−${Math.round(C.SECOND_KIT_DISCOUNT*100)} %)`:''}</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
       <div><span>Maquette finale à valider</span><span>${t.bat?eur(t.bat):'incluse'}</span></div>
@@ -787,7 +787,7 @@ async function shopPay(){if(!S.cgv){toast('Coche la vérification avant de payer
   try{await HKCheckout.start()}catch(e){console.error('Paiement Shopify',e);ov.classList.remove('on');toast('Le paiement n’a pas pu s’ouvrir. Rien n’a été débité, ta tenue est gardée : réessaie dans un instant.')}}
 /* retour arrière depuis Shopify : iOS réaffiche la page telle quelle, on retire l'écran d'attente */
 addEventListener('pageshow',e=>{if(e.persisted)$('#payov').classList.remove('on')});
-function pay(){if(shopOn()){shopPay();return}const a=S.addr,need=[['a_first',a.first,'ton prénom'],['a_last',a.last,'ton nom'],['a_line',a.line,'l’adresse'],['a_zip',a.zip,'le code postal'],['a_city',a.city,'la ville']];
+function pay(){if(!HKVeste.ready())return;if(shopOn()){shopPay();return}const a=S.addr,need=[['a_first',a.first,'ton prénom'],['a_last',a.last,'ton nom'],['a_line',a.line,'l’adresse'],['a_zip',a.zip,'le code postal'],['a_city',a.city,'la ville']];
   for(const[id,v,l]of need)if(!String(v).trim()){toast('Indique '+l);$('#'+id).focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.mail||'')){toast('Indique un e-mail valide : ta maquette y sera envoyée');$('#mail').focus();return}
   if(S.inv.on&&!S.inv.rs.trim()){toast('Indique la raison sociale');$('#invRs').focus();return}
@@ -811,6 +811,7 @@ function orderSheet(c){const sp=spOf(c),L=[];
   sibsOf(c).forEach((x,i)=>L.push(`- Tenue ${i+2}, même design : prénom « ${x.name.trim().toUpperCase()} », numéro ${x.num||'—'}, taille ${x.size} (mêmes pièces)`));
   L.push(``,`TEXTES EXACTS (respecter l'orthographe)`);
   L.push(...laySheet(c));
+  L.push(...HKVeste.sheet(c));
   L.push(``,`LOGOS SPONSORS (fichiers séparés en PJ)`);if(sp.length)L.push('  Imprimer le contour ou le fond visible autour des logos sur la maquette.');if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1} : ${s.name} · ${spotsOf(s).join(', ')||'pas encore placé'}${s.ok?'':' · fond opaque, à détourer'}`));L.push(c.spSign?`  Autorisation des sponsors déclarée et signée par ${c.spSign.trim()}${c.spAt?' le '+fmt(c.spAt):''}.`:'  Autorisation des sponsors cochée (exemple de démo).')}else L.push('- aucun');
   return L}
 /* le mail envoyé automatiquement à l'atelier */
