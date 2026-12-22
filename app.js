@@ -483,7 +483,7 @@ ${KIDSHOTS[shot]} Natural, realistic photo.${fix?` A previous attempt was reject
 async function inspect(img,colours){try{const r=await HKGen.ask({prompt:`You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background.
 TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag?
 LOGO: is there any clothing brand mark, sponsor badge, club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine.
-${colours?`COLOUR: the request was: ${safeFr(colours)}. Does the fabric use an important colour that contradicts colours explicitly named in this request? If the request names no colour, answer OK.`:'COLOUR: answer OK.'}
+${colours?`COLOUR: the request was: ${safeFr(colours)}. Does the fabric use an important colour that contradicts colours explicitly named in this request? If the request names no colour, answer OK. Ignore buckles, seams, lining and black or grey technical panels (knees, crotch, palms).`:'COLOUR: answer OK.'}
 Reply with exactly 3 lines: "TEXT: OK" or "TEXT: BAD, what and where"; "LOGO: OK" or "LOGO: BAD, what and where"; "COLOUR: OK" or "COLOUR: BAD, which colour and where". Report only clear defects.`,images:[img]});
   return [...r.matchAll(/(TEXT|LOGO|COLOU?R)\W*BAD\W*([^\n]*)/gi)].map(m=>m[1].toLowerCase()+' defect: '+m[2].slice(0,160)).join('; ')}catch(e){if(e.name==='AbortError')throw e;return ''}}
 const colAsk=()=>lockCols().length?'only these colours: '+lockCols().map(colName).join(', '):S.brief?S.brief+'. '+theme():theme();
