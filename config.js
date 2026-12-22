@@ -15,8 +15,9 @@ window.HK_CONFIG = {
   ORDER_DIGITS: 4,
   MAX_BAT_REVISIONS: 2,              // allers-retours de modification inclus
 
-  /* délais en jours */
-  DELAYS: { bat: 3, fabMin: 6, fabMax: 9, shipMin: 6, shipMax: 9 },
+  /* délais en jours. bat, fab, ship : étapes, annoncées par l'atelier.
+     totalMin à totalMax : de la commande à la réception, BAT et corrections compris. C'est ce que le client voit (totalTxt) et ce qui calcule les dates. */
+  DELAYS: { bat: 3, fabMin: 6, fabMax: 9, shipMin: 6, shipMax: 9, totalMin: 21, totalMax: 30, totalTxt: '3 semaines à 1 mois' },
 
   /* pièces : [clé, libellé, prix €, dans le pack] */
   PIECES: [
@@ -25,6 +26,19 @@ window.HK_CONFIG = {
     ['gants',     'Gants assortis',     23, true],
     ['veste',     'Veste sans manches', 55, false],
     ['coupevent', 'Coupe-vent',         65, false]
+  ],
+  /* Produits à venir, invisibles tant que « on » est à false ou que le prix est null.
+     [clé, libellé, prix €, en vente ?, a une taille enfant ?]. À activer seulement quand l'atelier l'a validé
+     et qu'un prix est décidé ; il faut aussi créer l'article dans Shopify. */
+  PIECES_PLUS: [
+    ['tshirt',    'T-shirt paddock',      null, false, true],
+    ['sweat',     'Sweat à capuche',      null, false, true],
+    ['casquette', 'Casquette',            null, false, false],
+    ['tapis',     'Tapis de moto',        null, false, false],
+    ['housse',    'Housse de moto',       null, false, false],
+    ['kitdeco',   'Kit décoration moto',  null, false, false],
+    ['sac',       'Sac personnalisé',     null, false, false],
+    ['gourde',    'Gourde personnalisée', null, false, false]
   ],
   PACK_PRICE: 139,                   // maillot + pantalon + gants, BAT inclus
   BAT_PRICE: 10,                     // BAT, ajouté une fois par commande sans pack
@@ -36,20 +50,24 @@ window.HK_CONFIG = {
      l'appareil, ou à défaut visuels de démonstration pré-générés. */
   AI_PROXY_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev',
   AI_MODELS: ['gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
+  // Contrôles en texte seul (tenue fidèle, logos en place). Jamais le 2.1 : il renvoie une image, facturée, même quand on demande du texte.
+  AI_CHECK_MODELS: ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
   // Moteurs à comparer avant de changer celui du site : adresse du site + ?moteur=2.1
   AI_MODELS_TRY: { '2.1': 'gemini-nano-banana-2.1' }, // environ 45 % moins cher par image
 
-  // Générations de design (3 propositions = 1, une retouche = 1) offertes avant le paywall.
-  // À tester en A/B : on peut aussi forcer la valeur avec ?free=6 dans l'adresse.
-  GEN_FREE: 10,
+  // Images offertes à chaque personne avant le paywall (environ 2 €). Toutes comptent : propositions, retouches,
+  // relances, lettrage, sponsors, photos pilote. Même valeur que FREE_IMAGES dans worker/wrangler.jsonc : c'est le
+  // studio qui tient le vrai compte. ?free=6 dans l'adresse force une autre valeur pour un test A/B.
+  FREE_IMAGES: 33,
   // Interrupteur du paywall. true = phase de test : générations illimitées, comme si
   // le pack était payé (aucun paiement, rien déduit de la commande). Remettre à false
-  // pour réactiver le paywall. Une adresse avec ?free=N le réactive aussi pour un test A/B.
+  // pour réactiver le paywall, en même temps que PAYWALL: "on" dans worker/wrangler.jsonc. Une adresse avec ?free=N le réactive aussi pour un test A/B.
   PAYWALL_OFF: true,
-  // Après combien de générations on propose le guide « On voit que tu es exigeant ».
-  // 1 pendant les tests avec les amis (3 prévu en prod). Lien direct : ?guide=1
-  GUIDE_AT: 1,
-  GEN_PACK: 10,          // générations débloquées par achat
+  // Après combien de générations on propose le guide « Envie d'aller encore plus loin ? ».
+  // Jamais dès la première : c'était perçu comme négatif. Lien direct : ?guide=1
+  GUIDE_AT: 3,
+  GEN_PACK: 10,          // générations débloquées par achat, une génération = 3 propositions
+  GEN_PACK_IMAGES: 30,   // soit ce nombre d'images
   GEN_PACK_PRICE: 5,     // prix du pack en euros (paiement simulé pour l'instant)
   /* Clubs et teams : remise par nombre de tenues (valeurs de démo, à valider avec l'atelier) */
   CLUB_TIERS: [[5, 0.10], [10, 0.15], [20, 0.20]],
@@ -60,6 +78,9 @@ window.HK_CONFIG = {
   /* Livraison express : null = pas proposée (aucun délai express garanti par l'atelier pour l'instant).
      Exemple quand l'atelier le garantit : { days: 5, price: 30 } = 5 jours gagnés pour 30 €. */
   EXPRESS: null,
+  /* Liens de vote privés (images des propositions, en Europe, effacées après 30 jours, voir worker/vote.js).
+     Adresse du Worker suivie de /vote. Vide = pas de lien, seulement l'image numérotée à envoyer. */
+  VOTE_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev/vote',
   /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
      PRODUCT et EXTRA_PRODUCT : adresse (« handle ») des deux articles dans Shopify, la tenue et la tenue en plus. Leurs variantes
      sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et PACK_PRICE
@@ -75,7 +96,8 @@ window.HK_CONFIG = {
     DESIGN_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev/design',      // serveur qui garde le design pour l'atelier, voir worker/README.md
     PRODUCT: 'tenue-maax-sur-mesure',
     EXTRA_PRODUCT: 'tenue-maax-en-plus',
-    BAT_PRODUCT: 'bat-maax'
+    BAT_PRODUCT: 'bat-maax',
+    PACK_PRODUCT: 'pack-10-generations-5-sur-ta-tenue'   // carte cadeau au prix GEN_PACK_PRICE : Shopify envoie le code par e-mail, valable sur une tenue
   },
   /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],
@@ -91,7 +113,7 @@ window.HK_CONFIG = {
     address: '',        // adresse du siège
     director: '',       // directeur de la publication (nom)
     mediator: '',       // médiateur de la consommation : nom + site (obligatoire pour vendre aux particuliers)
-    updated: '21/12/2026'
+    updated: '22/12/2026'
   },
   /* Mesures de l'atelier par taille, en cm. null = colonne masquée tant que l'atelier ne les a pas fournies. */
   SIZE_MEASURES: {
@@ -110,6 +132,10 @@ window.HK_CONFIG = {
   REVIEWS: [],
   WORN_PHOTOS: [],
   MATERIALS: [],
+  /* « De ton idée à la réalité », projets réellement fabriqués (avec l'accord écrit des parents) :
+     [{ title: 'Le requin de Léo', inspo: 'img/reel/1-idee.webp', design: '…', bat: '…', made: '…', worn: '…' }]
+     Vide = seule la démonstration numérique est affichée. */
+  REALITY: [],
   /* Carte cadeau : montant libre entre min et max, en euros */
   GIFT: { min: 20, max: 500 }
 };

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Aide-moi à choisir ma tenue | MAAXRACING.COM</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261222u">
+<style>
+.vp{max-width:620px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.vp h1{font-size:clamp(34px,9vw,52px)}.vc{border:2px solid var(--line);background:var(--k2)}.vc.on{border-color:var(--r)}.vc img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#111}.vc div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px}.vc b{font:italic 900 26px "Barlow Condensed";text-transform:uppercase}.vc p{margin:0;padding:0 12px 12px}.vc i{display:block;height:8px;background:var(--k3)}.vc i u{display:block;height:100%;background:var(--r)}
+</style>
+</head>
+<body>
+<main class="vp">
+  <a class="logo" href="./" aria-label="MAAXRACING.COM, accueil"><img src="img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="45"></a>
+  <div id="vote" aria-live="polite"><p class="note">Chargement…</p></div>
+  <a class="btn full" href="./#studio">Crée toi aussi ta tenue</a>
+</main>
+<script src="config.js?v=20261222u"></script>
+<script>
+/* Page de vote : aucun compte, aucun nom demandé. L'identifiant est après le # : il n'est pas envoyé à l'hébergeur du site. */
+(()=>{
+const U=HK_CONFIG.VOTE_URL,box=document.getElementById('vote');
+const mem={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let who=mem.get('hk1_voter');if(!/^[0-9a-f]{32}$/.test(who||'')){who=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');mem.set('hk1_voter',who)}
+let id='',d=null,mine=null,busy=false,msg='';
+const gone=()=>{d=null;box.innerHTML='<h1>Ce vote est terminé</h1><p class="sub">Le lien a été effacé, ou il a plus de 30 jours.</p>'};
+const net=()=>{box.innerHTML='<h1>Connexion impossible</h1><p class="sub">Vérifie ton réseau, puis réessaie.</p><button type="button" class="btn g" id="again">Réessayer</button>'};
+function paint(){const t=d.counts.reduce((a,b)=>a+b,0),v=mine!==null;
+  box.innerHTML=`<h1>Aide-moi à choisir ma tenue</h1><p class="sub">${v?'Merci, ton vote est compté. Tu peux encore changer d’avis.':'Touche ta préférée. Sans compte, et ton nom n’est pas demandé.'}</p>${msg?`<p class="ko" role="alert">${msg}</p>`:''}<div style="display:grid;gap:14px;margin-top:14px">${Array.from({length:d.n},(_,i)=>`<section class="vc${mine===i?' on':''}"><img src="${U}/${id}/${i}" alt="Proposition ${i+1}" referrerpolicy="no-referrer"><div><b>N° ${i+1}</b><button type="button" class="btn sm nx${mine===i?' g':''}" data-c="${i}"${busy||mine===i?' disabled':''}>${mine===i?'Ton choix':'Je vote'}</button></div>${v?`<p class="note">${d.counts[i]} vote${d.counts[i]>1?'s':''}</p><i><u style="width:${t?Math.round(d.counts[i]/t*100):0}%"></u></i>`:''}</section>`).join('')}</div>`}
+async function start(){id=location.hash.slice(1);mine=null;msg='';if(!U||!/^[0-9a-f]{32}$/.test(id)){gone();return}
+  const m=mem.get('hk1_v_'+id);if(/^[0-2]$/.test(m||''))mine=+m;
+  try{const r=await fetch(U+'/'+id);if(r.status===404){gone();return}if(!r.ok)throw 0;d=await r.json();paint()}catch(e){net()}}
+box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='again'){start();return}if(busy||b.dataset.c===undefined)return;
+  const c=+b.dataset.c;busy=true;msg='';paint();
+  try{const r=await fetch(U+'/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice:c,voter:who})});if(r.status===404){busy=false;gone();return}
+    if(r.status===429)msg='Ce vote a reçu le nombre maximal de réponses.';else if(!r.ok)throw 0;else{d.counts=(await r.json()).counts;mine=c;mem.set('hk1_v_'+id,String(c))}}catch(x){msg='Vote non envoyé : vérifie ton réseau et réessaie.'}
+  busy=false;paint()});
+addEventListener('hashchange',start);start()})();
+</script>
+</body>
+</html>

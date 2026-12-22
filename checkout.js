@@ -14,7 +14,7 @@ const newRef=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomV
 const units=pieces=>PACK.every(k=>pieces.includes(k))?['pack'].concat(pieces.filter(k=>!PACK.includes(k))):pieces.slice();
 const attr=o=>Object.entries(o).filter(([,v])=>v!=null&&String(v).trim()).map(([key,value])=>({key,value:String(value).slice(0,250)}));
 const sizes=(k,c)=>{const has=p=>k===p||(k==='pack'&&PACK.includes(p));
-  return{'Taille haut':['maillot','veste','coupevent'].some(has)?c.size:'','Taille pantalon':has('pantalon')?c.pSize:'','Taille gants':has('gants')?c.glove:''}};
+  return{'Taille maillot':has('maillot')?c.size:'','Taille veste':hasVest(c)?(c.vSize||c.size):'','Taille pantalon':has('pantalon')?c.pSize:'','Taille gants':has('gants')?c.glove:''}};
 function lines(c,ref,url,ids){
   const id=sku=>{if(!ids[sku])throw new Error('article absent de Shopify : '+sku);return ids[sku]};
   const out=units(c.pieces).map(k=>({merchandiseId:id('MAAX-'+k.toUpperCase()),quantity:1,attributes:attr(Object.assign({'Prénom':c.wantName?c.name.trim().toUpperCase():'','Numéro':c.wantNum?c.num:''},sizes(k,c),{'_Référence':ref,'_Design':url}))}));
@@ -46,12 +46,35 @@ async function start(){
     attributes:attr({'Référence':ref,'Design':url,'Prochaine course':c.race}),
     buyerIdentity:{countryCode:c.addr.country},
     delivery:{addresses:[{selected:true,address:{deliveryAddress:{countryCode:c.addr.country}}}]}};
+  location.href=await cart(input,t.one+t.sib+t.bat)}
+/* crée le panier et rend l'adresse de paiement ; garde-fou : le prix Shopify doit être celui affiché par le studio */
+async function cart(input,want){
   const r=await api(Q,{input});
   const p=r.data&&r.data.cartCreate;
   if(!p||!p.cart||p.userErrors.length)throw new Error(JSON.stringify(r.errors||(p&&p.userErrors)));
-  /* garde-fou : le prix Shopify doit être celui affiché par le studio */
-  const got=p.cart.cost.subtotalAmount,want=t.one+t.sib+t.bat;
+  const got=p.cart.cost.subtotalAmount;
   if(got.currencyCode!=='EUR'||Math.abs(+got.amount-want)>.005)throw new Error(`prix différent : Shopify ${got.amount} ${got.currencyCode}, studio ${want}`);
-  location.href=p.cart.checkoutUrl}
-return{on,start}
+  return p.cart.checkoutUrl}
+
+/* pack d'images : payé dans un autre onglet pour garder le studio ouvert. Shopify prévient le relais (worker/packs.js),
+   qui crédite le jeton de l'appareil ; ici on relit le solde jusqu'à voir le pack arriver. */
+const WAIT='hk1_packwait',waiting=()=>store.get(WAIT,null);let timer=null;
+async function solde(){const r=await fetch(new URL('/solde/'+HKGen.token(),K.DESIGN_URL));if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function check(){clearTimeout(timer);const w=waiting();if(!w)return;
+  if(Date.now()-w.at>36e5){store.set(WAIT,null);return}
+  try{const s=await solde();
+    if(s.paid>w.paid){store.set(WAIT,null);HKGen.onImage(s.used,s.paid);toast('Merci ! Tes nouvelles créations sont débloquées. Ton code de réduction arrive par e-mail.');return}}catch(e){console.warn('Solde',e)}
+  timer=setTimeout(check,5000)}
+async function buyPack(){
+  const tab=window.open('','_blank'); /* tout de suite : après une attente, le navigateur bloque l'ouverture */
+  try{
+    const before=await solde();
+    const q=await api('query($h:String!){product(handle:$h){variants(first:1){nodes{id}}}}',{h:K.PACK_PRODUCT}),v=q.data&&q.data.product&&q.data.product.variants.nodes[0];
+    if(!v)throw new Error('pack introuvable : '+JSON.stringify(q.errors||q.data));
+    const url=await cart({lines:[{merchandiseId:v.id,quantity:1,attributes:[{key:'_Pack',value:HKGen.token()}]}],buyerIdentity:{countryCode:Object.keys(window.HK_CONFIG.SHIPPING)[0]}},window.HK_CONFIG.GEN_PACK_PRICE);
+    store.set(WAIT,{paid:before.paid,at:Date.now()});
+    if(tab){tab.location.href=url;check()}else location.href=url;
+  }catch(e){if(tab)tab.close();throw e}}
+if(on){addEventListener('load',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
+return Object.assign({on,start},on&&K.PACK_PRODUCT?{buyPack}:{})
 })();
