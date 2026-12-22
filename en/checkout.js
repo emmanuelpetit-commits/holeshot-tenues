@@ -32,7 +32,8 @@ async function saveDesign(c,ref,sheet){
   const images=[{name:'tenue',data:await asData(await LAY.ready())}];
   for(const s of spOf(c))if(s.src)images.push({name:'logo '+s.name,data:await asData(s.src)});
   images.push(...await HKVeste.files(c));
-  const r=await post(K.DESIGN_URL,{ref,sheet,images},60000);
+  /* la tenue modifiable, pour « Changer de design » depuis la commande. Facultative : trop lourde, on s'en passe */
+  const etat=HKRefaire.etat(c),r=await post(K.DESIGN_URL,{ref,sheet,images,...(etat.length<6e6?{etat}:{})},60000);
   if(!r.url)throw new Error('design not saved');return r.url}
 
 const api=(query,variables)=>post(`https://${K.DOMAIN}/api/${K.API_VERSION}/graphql.json`,{query,variables},20000,K.PUBLIC_TOKEN?{'X-Shopify-Storefront-Access-Token':K.PUBLIC_TOKEN}:{});
@@ -79,5 +80,5 @@ async function buyPack(){
     if(tab){tab.location.href=url;check()}else location.href=url;
   }catch(e){if(tab)tab.close();throw e}}
 if(on){addEventListener('load',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
-return Object.assign({on,start},on&&K.PACK_PRODUCT?{buyPack}:{})
+return Object.assign({on,start,saveDesign},on&&K.PACK_PRODUCT?{buyPack}:{})
 })();

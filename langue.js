@@ -27,7 +27,7 @@ function conv(c){if(!c||typeof c!=='object')return c;
   ['img','vers','photos'].forEach(k=>{if(c[k])c[k]=path(c[k])});
   if(c.cfg)conv(c.cfg);
   return c}
-for(const k of['hk1_draft','hk1_orders']){try{const t=mem.get(k);if(!t)continue;const v=JSON.parse(t);[].concat(v).forEach(conv);const n=JSON.stringify(v);if(n!==t)mem.set(k,n)}catch(e){}}
+for(const k of['hk1_draft','hk1_refaire','hk1_orders']){try{const t=mem.get(k);if(!t)continue;const v=JSON.parse(t);[].concat(v).forEach(conv);const n=JSON.stringify(v);if(n!==t)mem.set(k,n)}catch(e){}}
 
 /* ---------- pieds et pouces ---------- */
 const feet=cm=>{const i=Math.round(cm/2.54);return `${Math.floor(i/12)}'${i%12}"`};

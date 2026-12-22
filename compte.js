@@ -113,13 +113,13 @@ function order(o){
   const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Annulée':s?s.label||NAMES[step]:kit?NAMES[step]:'Payée';
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=Date.parse(o.processedAt),D=C.DELAYS;
   const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=6)&&max>Date.now()?`<p class="note">Réception estimée entre le ${day(eta+D.totalMin*864e5)} et le ${day(max)}.</p>`:'';
-  const bat=s&&s.status==='bat_client'&&!dead&&web(s.bat);
-  /* une fois validée, la maquette reste accessible, jusqu'après la livraison */
-  const seen=!bat&&s&&!dead&&step>=2&&web(s.page);
-  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].name:'Commande'))}</h2><p class="note">${esc([ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
+  /* sa page de commande : maquette en grand, validation, correction, suivi */
+  const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',photo=s&&web(s.photo);
+  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].name:'Commande'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
   ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
   <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Le détail de l’avancement est indisponible pour l’instant. Ta commande est bien enregistrée.</p>':''}
-  ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(bat)}">Voir ma maquette finale</a>`:seen?`<a class="btn g full" href="${esc(seen)}">Revoir ma maquette finale</a>`:''}
+  ${photo&&page&&step>=2?`<a class="mq" href="${esc(page)}"><img src="${esc(photo)}" alt="Ta maquette finale" loading="lazy" referrerpolicy="no-referrer"></a>`:''}
+  ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(page)}">Voir et valider ma maquette finale</a>`:page?`<a class="btn g full" href="${esc(page)}">Suivre ma commande</a>`:''}
   ${track?`<p>Suivi du colis : ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Suivi du colis : <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Détail de la commande</a>`:''}</section>`}
 function paint(){
@@ -140,7 +140,10 @@ async function start(q){
     if(no.length===2||no.some(e=>e instanceof Out))throw no.find(e=>e instanceof Out)||no[1];
     me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value||null,bug:ord.reason};
     if(mem.get(NEWS)){mem.del(NEWS);try{await setNews(true)}catch(e){console.warn('Newsletter',e);msg='L’inscription à la newsletter n’a pas marché. Coche la case ci-dessous pour réessayer.'}}
-    steps=null;if(A.STATUS_URL&&me.orders&&me.orders.nodes.length)try{steps=(await atelier()).orders}catch(e){console.warn('Avancement',e)}
+    steps=null;if(A.STATUS_URL&&me.orders)try{const d=await atelier();steps=d.orders;
+      /* commandes d'essai : l'atelier ne les donne qu'au responsable */
+      (d.essais||[]).forEach(x=>{steps[x.ref]=x;me.orders.nodes.unshift({id:x.ref,name:x.ref+' · essai',processedAt:x.date,fulfillmentStatus:'',totalPrice:null,lineItems:{nodes:x.names.map(n=>({name:n,customAttributes:[{key:'Prénom',value:n}]}))},fulfillments:{nodes:[]}})})
+    }catch(e){console.warn('Avancement',e)}
     if(!A.STATUS_URL)steps={};
     /* venu de la page de sa maquette : on l'amène sur cette commande, si elle est bien à lui */
     const want=mem.get(CMD);mem.del(CMD);
