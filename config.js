@@ -99,6 +99,10 @@ window.HK_CONFIG = {
     BAT_PRODUCT: 'bat-maax',
     PACK_PRODUCT: 'pack-10-generations-5-sur-ta-tenue'   // carte cadeau au prix GEN_PACK_PRICE : Shopify envoie le code par e-mail, valable sur une tenue
   },
+  /* Compte du parent (compte.html, voir compte.js), géré par les comptes clients Shopify. CLIENT_ID vide = pas de compte sur le site.
+     CLIENT_ID : canal Headless > Customer Account API, client « Public ». Pas un secret.
+     STATUS_URL : Worker maax-atelier suivi de /compte. Vide = la page montre les commandes sans l'avancement de l'atelier. */
+  ACCOUNT: { SHOP_ID: '108360335708', CLIENT_ID: '', STATUS_URL: '' },
   /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],
 

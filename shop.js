@@ -131,6 +131,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='ctForm')return;e.preven
   $('#ctForm').hidden=true;$('#ctDone').innerHTML=`<div class="box"><b>Merci ${esc(v('ctWho'))}&nbsp;!</b><p style="margin:0">Ton message est bien noté, on te répond à ${esc(v('ctMail'))}.</p><p class="note" style="margin:0">Démo : le message n’est pas encore réellement envoyé.</p></div>`});
 
 /* ---------- 8. CGV et mentions légales (texte de travail, à faire relire) ---------- */
+const ACC=!!(C.ACCOUNT&&C.ACCOUNT.CLIENT_ID);
 const L=C.LEGAL||{},site=C.SITE||C.BRAND,who=L.company||site;
 const todo=v=>v?esc(v):'<span class="todo">en cours de création</span>';
 const ctMail=()=>CT.email?`<a href="mailto:${esc(CT.email)}">${esc(CT.email)}</a>`:'le <a href="#contact">formulaire de contact</a>';
@@ -156,6 +157,7 @@ function mentionsHTML(){return `<span class="lbl">Mis à jour le ${esc(L.updated
   <h3>Hébergement</h3><p>Site hébergé par GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Le studio de création passe par un serveur Cloudflare (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis).</p>
   <h3>Tes données</h3><p>Pendant que tu crées ta tenue, ton brouillon, tes créations et tes commandes restent dans ton navigateur, sur ton appareil. Pour dessiner ta tenue, tes textes et images (inspirations, logos, et les photos de ton pilote si tu utilises cette option) sont envoyés à notre prestataire technique Google (Google LLC), qui peut les traiter hors de l’Union européenne, uniquement pour produire l’image. Les photos de ton pilote ne sont pas conservées par le site. Si tu crées un lien de vote, les images de tes propositions sont gardées dans l’Union européenne, sans ton nom ni ton e-mail. Toute personne qui a le lien peut les voir. Elles sont effacées après 30 jours, ou dès que tu effaces le lien.</p>
   <p>Quand tu commandes, ton nom, ton adresse, ton e-mail et ton téléphone servent à fabriquer, livrer et suivre ta commande, et sont transmis à l’atelier qui fabrique et expédie la tenue. Ils sont conservés le temps nécessaire à la commande et aux obligations comptables.</p>
+  ${ACC?`<p>Si tu crées un compte, ton e-mail et tes commandes sont gérés par notre prestataire Shopify, qui peut les traiter hors de l’Union européenne. Le compte est réservé aux adultes et n’est jamais obligatoire. La newsletter n’est envoyée que si tu coches la case, et tu peux te désinscrire à tout moment. Tu peux demander la suppression de ton compte depuis la page <a href="compte.html">Mon compte</a>.</p>`:''}
   <p>Tu peux accéder à tes données, les corriger ou les faire effacer en nous écrivant via ${ctMail()}. Tu peux aussi saisir la CNIL (cnil.fr).</p>
   <h3>Cookies</h3><p>Aucun cookie publicitaire ni de mesure d’audience. Les polices de caractères sont chargées depuis Google Fonts, ce qui transmet ton adresse IP à Google.</p>
   <h3>Propriété</h3><p>Le site, ses textes, son logo et ses visuels appartiennent à ${esc(who)}. Les logos de sponsors restent la propriété de leurs titulaires.</p>`}
@@ -184,6 +186,10 @@ if(ros){ros.innerHTML=[0,1,2].map(rosRow).join('');
   /* la liste part avec la demande de devis */
   const cf=$('#clubForm');if(cf)cf.addEventListener('submit',()=>{const rows=[...ros.children].map(r=>({name:r.querySelector('[data-ro=name]').value.trim(),num:r.querySelector('[data-ro=num]').value.trim(),size:r.querySelector('[data-ro=size]').value})).filter(r=>r.name||r.num);
     const all=store.get('hk1_clubs',[]);if(all.length&&rows.length){all[all.length-1].roster=rows;store.set('hk1_clubs',all)}},true)}
+
+/* ---------- compte du parent : les liens « Mes commandes » mènent au vrai compte dès qu'il est réglé (ACCOUNT, config.js) ---------- */
+if(ACC){$$('nav a[href="#suivi"],footer a[href="#suivi"]').forEach(a=>{a.href='compte.html';a.textContent='Mon compte';a.removeAttribute('data-r')});
+  const q=$('#faqAcct');if(q)q.textContent+=' Pour retrouver tes commandes au même endroit, connecte-toi à « Mon compte » avec l’e-mail de ta commande.'}
 
 /* ---------- 12. routage des nouvelles pages ---------- */
 function page(){const v=(location.hash||'').slice(1).split('/')[0];
