@@ -10,12 +10,12 @@
 window.HKGen=(()=>{
   const C=window.HK_CONFIG,KEY='hk1_gemini_key';
   const API='https://generativelanguage.googleapis.com/v1beta/models/';
-  let goodModel=null;
+  const gone=new Set();/* moteurs que Google ne connaît pas : inutile de les redemander */
   /* jeton au hasard, un par appareil : le studio s'en sert pour compter les images de chaque personne et les packs payés */
   const token=(()=>{let t='';try{t=localStorage.getItem('hk1_pack')||''}catch(e){}
     if(!/^[0-9a-f]{32}$/.test(t)){t=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('hk1_pack',t)}catch(e){}}
     return()=>t})();
-  /* essai d'un autre moteur sur un seul appareil, sans toucher au site : ?moteur=2.1 */
+  /* essai d'un autre moteur sur un seul appareil, sans toucher au site : ?moteur=ancien ou ?moteur=2.1 */
   const TRY=(C.AI_MODELS_TRY||{})[new URLSearchParams(location.search).get('moteur')];
   const MODELS=TRY?[TRY].concat(C.AI_MODELS):C.AI_MODELS;
   const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
@@ -60,21 +60,23 @@ window.HKGen=(()=>{
     if(HKGen.onImage&&body.generationConfig.responseModalities.includes('IMAGE')){const u=r.headers.get('X-Maax-Used');HKGen.onImage(u==null?null:+u,+r.headers.get('X-Maax-Paid')||0)}
     return j;
   }
+  /* moteur retiré, saturé ou en panne chez Google : on dessine avec le suivant. Pas pour un refus de notre studio (code en lettres) ni un crédit épuisé */
+  const away=e=>!final(e)&&(e.status===404||e.status===400&&/model/i.test(e.message)||[429,500,503].includes(e.status)&&!/^[A-Z_]+$/.test(e.code||''));
   /* prompt + images de référence → dataURL de l'image générée */
   async function generate({prompt,images=[],aspect='1:1',signal}){
     if(!isReal())throw new Error('Générateur non configuré');
     const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s));
     const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:aspect}}};
-    const models=goodModel?[goodModel]:MODELS;let last;
+    const models=MODELS.filter(m=>!gone.has(m));let last;
     for(const model of models){
       try{const j=await call(model,body,signal);
         const ps=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
         const img=ps.find(p=>p.inlineData||p.inline_data);
         if(!img){const why=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].finishReason)||(j&&j.promptFeedback&&j.promptFeedback.blockReason)||'';
           const txt=ps.map(p=>p.text).filter(Boolean).join(' ').slice(0,160);throw new Error('Pas d’image renvoyée'+(why?' ('+why+')':'')+(txt?' : '+txt:''))}
-        goodModel=model;made++;const d=img.inlineData||img.inline_data;
+        made++;const d=img.inlineData||img.inline_data;
         return await shrink(`data:${d.mimeType||d.mime_type||'image/png'};base64,${d.data}`);
-      }catch(e){last=e;if(e.name==='AbortError'||e.name==='TimeoutError')throw e;if(e.status===404||e.status===400&&/model/i.test(e.message))continue;throw e}
+      }catch(e){last=e;if(e.name==='AbortError'||e.name==='TimeoutError')throw e;if(!away(e))throw e;if(e.status===404)gone.add(model);console.info('HKGen',model,e.status)}
     }
     throw last||new Error('Aucun modèle disponible');
   }

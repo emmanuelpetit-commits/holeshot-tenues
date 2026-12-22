@@ -7,7 +7,7 @@ import { voteRoutes } from './vote.js';
 export { Meter } from './limits.js';
 export { Vote } from './vote.js';
 
-const ALLOWED_MODELS = ['gemini-nano-banana-2.1', 'gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
+const ALLOWED_MODELS = ['gemini-nano-banana-3', 'gemini-nano-banana-2.1', 'gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
 
 export default {
   async fetch(req, env) {
