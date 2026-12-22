@@ -156,7 +156,7 @@ async function items(c,bgAt){const L=wanted(c),brand=brandItems(c);
   for(const it of out){const A=it.k!=='maax'&&(c.adj||{})[it.el+'|'+it.z];if(A){const t=it.base*Math.PI/180,k=A.k||1;it.cx+=Math.cos(t)*(A.u||0)-Math.sin(t)*(A.v||0);it.cy+=Math.sin(t)*(A.u||0)+Math.cos(t)*(A.v||0);it.w*=k;it.h*=k;it.rot+=A.r||0}
     if(it.k==='maax'){const b=bgAt?(await bgAt(it))[0]:'#000000';it.art=await brandArt(HKColors.contrast('#ffffff',b)>=Math.min(3.5,HKColors.contrast('#0b0b0d',b))?'white':'black')}}
   /* couleur réelle de la tenue sous chaque texte : sert aux conseils, et au choix automatique du noir ou du blanc */
-  if(bgAt)for(const it of out)if(EL_ZONES[it.k]&&it.k!=='sp'){it.bg=await bgAt(it);if(styOf(c,it.el).auto){const a=HKColors.advise(it.bg,{pour:'texte'}).find(x=>/^(Noir|Blanc)$/.test(x.name));if(a){it.col={color:a.hex,ocol:a.out};it.art=await textArt(c,it.el,it.col)}}}
+  if(bgAt)for(const it of out)if(EL_ZONES[it.k]&&it.k!=='sp'){it.bg=await bgAt(it);if(styOf(c,it.el).auto){const a=HKColors.advise(it.bg,{pour:'texte'}).find(x=>/^(Noir|Blanc|Black|White)$/.test(x.name));if(a){it.col={color:a.hex,ocol:a.out};it.art=await textArt(c,it.el,it.col)}}}
   /* ordre d'impression : les logos des sponsors toujours au-dessus */
   const Z={maax:0,sp:2};out.sort((a,b)=>(Z[a.k]??1)-(Z[b.k]??1));
   if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Col',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0})}
