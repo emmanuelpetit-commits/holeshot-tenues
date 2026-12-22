@@ -803,7 +803,7 @@ async function shopPay(){if(!S.cgv){toast('Tick the check box before you pay');$
   try{await HKCheckout.start()}catch(e){console.error('Shopify payment',e);ov.classList.remove('on');toast('The payment page couldn\'t open. Nothing was charged and your gear is saved: try again in a moment.')}}
 /* retour arrière depuis Shopify : iOS réaffiche la page telle quelle, on retire l'écran d'attente */
 addEventListener('pageshow',e=>{if(e.persisted)$('#payov').classList.remove('on')});
-function pay(){if(!HKVeste.ready())return;if(shopOn()){shopPay();return}const a=S.addr,need=[['a_first',a.first,'your first name'],['a_last',a.last,'your last name'],['a_line',a.line,'the address'],['a_zip',a.zip,'the ZIP / postal code'],['a_city',a.city,'the city']];
+function pay(){if(!HKVeste.ready()||!HKPreuves.signee())return;if(shopOn()){shopPay();return}const a=S.addr,need=[['a_first',a.first,'your first name'],['a_last',a.last,'your last name'],['a_line',a.line,'the address'],['a_zip',a.zip,'the ZIP / postal code'],['a_city',a.city,'the city']];
   for(const[id,v,l]of need)if(!String(v).trim()){toast('Enter '+l);$('#'+id).focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.mail||'')){toast('Enter a valid email: your proof will be sent there');$('#mail').focus();return}
   if(S.inv.on&&!S.inv.rs.trim()){toast('Enter the company name');$('#invRs').focus();return}
