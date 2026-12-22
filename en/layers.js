@@ -195,8 +195,8 @@ const zoneItems=(L,p,c)=>L.filter(x=>!(c.adj||{})[x.el+'|'+x.z]&&(p==='pb'?x.k==
 
 /* ---------- assemblage ---------- */
 let tplP;const tpl=()=>tplP||(tplP=Promise.all([load(TPL),load(MASK)]).then(([t,m])=>{
-  /* plis du tissu : la luminosité du gabarit blanc ombre les textes et logos */
-  const s=cv(N),x=s.getContext('2d');x.drawImage(t,0,0,N,N);const d=x.getImageData(0,0,N,N),p=d.data;for(let i=0;i<p.length;i+=4){const v=Math.max(120,Math.min(255,(p[i]+p[i+1]+p[i+2])/3*255/212));p[i]=p[i+1]=p[i+2]=v;p[i+3]=255}x.putImageData(d,0,0);
+  /* plis du tissu : la luminosité du gabarit blanc ombre les textes et logos, à moitié seulement pour qu'ils restent lisibles dans un creux */
+  const s=cv(N),x=s.getContext('2d');x.drawImage(t,0,0,N,N);const d=x.getImageData(0,0,N,N),p=d.data;for(let i=0;i<p.length;i+=4){const v=255-(255-Math.max(120,Math.min(255,(p[i]+p[i+1]+p[i+2])/3*255/212)))*.5;p[i]=p[i+1]=p[i+2]=v;p[i+3]=255}x.putImageData(d,0,0);
   const b=cv(N),y=b.getContext('2d');y.drawImage(t,0,0,N,N);y.globalCompositeOperation='destination-out';y.drawImage(m,0,0,N,N);
   return{shade:s,bg:b,mask:m}}).catch(e=>{tplP=null;throw e}));
 async function compose(base,c,size=1280){const T=await tpl(),im=await load(base),o=cv(size),x=o.getContext('2d'),k=size/N;x.imageSmoothingQuality='high';x.drawImage(im,0,0,size,size);x.drawImage(T.bg,0,0,size,size);
@@ -442,7 +442,15 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-zv]'))setTimeou
 async function cutBg(src){const i=await LAY.load(src),w=i.naturalWidth,h=i.naturalHeight,c=LAY.cv(w,h),x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,w,h),p=d.data,at=(X,Y)=>(Y*w+X)*4,k=[at(0,0),at(w-1,0),at(0,h-1),at(w-1,h-1)],R=[0,1,2].map(j=>p[k[0]+j]),D=a=>Math.abs(p[a]-R[0])+Math.abs(p[a+1]-R[1])+Math.abs(p[a+2]-R[2]);
   if(k.some(a=>D(a)>45))return null;const seen=new Uint8Array(w*h),q=[];for(let X=0;X<w;X++)q.push(X,(h-1)*w+X);for(let Y=0;Y<h;Y++)q.push(Y*w,Y*w+w-1);let n=0;
   while(q.length){const a=q.pop();if(seen[a])continue;seen[a]=1;const v=D(a*4);if(v>90)continue;p[a*4+3]=v>45?Math.round((v-45)/45*255):0;n++;if(v>45)continue;const X=a%w;if(X)q.push(a-1);if(X<w-1)q.push(a+1);if(a>=w)q.push(a-w);if(a<w*(h-1))q.push(a+w)}
-  if(n>w*h*.97)return null;x.putImageData(d,0,0);return c.toDataURL('image/png')}
+  if(n>w*h*.97)return null;x.putImageData(d,0,0);if(Math.min(...R)<235)return c.toDataURL('image/png');
+  /* fond blanc : le logo est rogné à son dessin et garde un liseré blanc, pour rester lisible sur une tenue foncée */
+  let x0=w,y0=h,x1=0,y1=0;for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++)if(p[at(X,Y)+3]>128){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+  if(x1<=x0||y1<=y0)return null;
+  const W=x1-x0+1,H=y1-y0+1,r=Math.max(2,Math.round(Math.max(W,H)*.012)),f=LAY.cv(W,H),y=f.getContext('2d'),o=LAY.cv(W+2*r,H+2*r),z=o.getContext('2d');
+  y.drawImage(c,-x0,-y0);y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,W,H);
+  for(let t=0;t<32;t++)z.drawImage(f,r+Math.cos(t*Math.PI/16)*r,r+Math.sin(t*Math.PI/16)*r);z.drawImage(c,r-x0,r-y0);return o.toDataURL('image/png')}
+/* à l'ajout : un fond blanc est retiré tout seul. Un fond de couleur fait souvent partie du logo, on n'y touche pas */
+async function autoCut(src){try{const i=await LAY.load(src),c=LAY.cv(1),x=c.getContext('2d'),w=i.naturalWidth,h=i.naturalHeight;for(const[X,Y]of[[0,0],[w-1,0],[0,h-1],[w-1,h-1]]){x.drawImage(i,X,Y,1,1,0,0,1,1);if(Math.min(...x.getImageData(0,0,1,1).data)<235)return null}return await cutBg(src)}catch(e){return null}}
 /* tout ce qu'il faut pour retrouver une tenue à l'identique */
 const LCFG=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj'];
 const layCfg=()=>Object.assign(clone(Object.fromEntries(LCFG.map(k=>[k,S[k]===undefined?null:S[k]]))),{sponsors:clone(S.sponsors)});
