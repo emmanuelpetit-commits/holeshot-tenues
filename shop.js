@@ -19,17 +19,39 @@ const shipLine=([k,v])=>`<li><span>Livraison ${esc(v[0])}</span><b>${v[1]?eur(v[
 const so=$('#shipOpts');if(so)so.innerHTML=SH.map(shipLine).join('')+(EXP?`<li><span>Express (${EXP.days} jours plus tôt)</span><b>+${eur(EXP.price)}</b></li>`:'');
 const fr=C.SHIPPING.FR;fill('.dShipFR',fr&&!fr[1]?'Livraison offerte en France':fr?'Livraison France '+eur(fr[1]):'');
 
-/* ---------- 2. barre « Commander » toujours visible dans le studio ---------- */
-const bar=$('#obar');
-function renderBar(){if(!bar)return;const on=studioOn()&&S.gen.prop&&S.step<6;bar.classList.toggle('on',!!on);document.body.classList.toggle('hasbar',!!on);if(!on){bar.innerHTML='';return}
-  const t=total(),sh=(C.SHIPPING[S.addr.country]||C.SHIPPING.FR);
-  bar.innerHTML=`<div class="wrap"><div class="ob-t"><b>${eur(t.tot)}</b><small>${sh[1]?'livraison '+esc(sh[0])+' comprise':'livraison offerte'} · chez toi avant le ${day(etaMax(null,S.express))} · sans compte</small></div>
-  <div class="ob-a"><button type="button" class="btn g sm nx" id="obShare" aria-label="Partager la tenue">Partager</button><button type="button" class="btn sm" id="obGo">${S.step===5?'Récapitulatif':'Commander'}</button></div></div>`}
-window.HKAfterRender=renderBar;
-addEventListener('hashchange',renderBar);renderBar();
-document.addEventListener('click',e=>{const t=e.target.closest('#obGo');if(!t)return;
-  if(S.step===5){$('#toPay')&&$('#toPay').click();return}
-  go(5);if(S.step===5)toast('Choisis les tailles, puis vérifie ton récapitulatif')});
+/* ---------- 2. barre fixe : le bouton principal de l'étape et le total, toujours à portée ---------- */
+const bar=$('#obar');let barOpen=false;
+/* le bouton principal est celui de l'étape : la barre recopie son libellé et clique dessus */
+const mainBtn=()=>S.step===0?$('#doProp,#doCopy'):$$('#stepBox .nav2 .btn').find(b=>!b.classList.contains('g')&&!b.disabled)||$$('#stepBox .nav2 .btn:not(.g)').pop();
+function lines(){const t=total(),sh=C.SHIPPING[S.addr.country]||C.SHIPPING.FR,sb=sibsOf(S),L=(a,b,c)=>`<div class="${c||''}"><span>${a}</span><span>${b}</span></div>`;
+  return S.pieces.map(k=>L(piece(k)[1]+(szOf(S,k)?' · '+esc(szOf(S,k).split(' (')[0]):''),eur(piece(k)[2]))).join('')+(t.disc?L('Sous-total',eur(t.sub))+L('Réduction pack','−'+eur(t.disc),'ds'):'')
+   +(sb.length?L(`${sb.length} tenue${sb.length>1?'s':''} en plus`,eur(t.sib)):'')+L('Maquette à valider (BAT)',t.bat?eur(t.bat):'incluse')+(t.ex?L('Express','+'+eur(t.ex)):'')+(t.gen?L('Générations déjà payées','−'+eur(t.gen),'ds'):'')+(t.gift?L('Carte cadeau','−'+eur(t.gift),'ds'):'')
+   +L('Livraison '+esc(sh[0]),t.ship?eur(t.ship):'offerte')+L('Total TTC',eur(t.tot),'tt')+(t.disc?`<p class="ok">Tu économises ${eur(t.disc)} avec le pack.</p>`:'')+`<p class="note">Chez toi avant le ${day(etaMax(null,S.express))} si tu commandes aujourd’hui.</p>`}
+function syncMain(){const b=$('#obGo'),m=mainBtn();if(!b)return;b.hidden=!m;if(!m)return;const l=m.textContent.trim();if(b.textContent!==l)b.textContent=l;b.disabled=m.disabled}
+function renderBar(){if(!bar)return;const on=studioOn()&&!($('#stepBox .quiz .qbar'));bar.classList.toggle('on',!!on);document.body.classList.toggle('hasbar',!!on);if(!on){bar.innerHTML='';return}
+  const t=total(),sh=(C.SHIPPING[S.addr.country]||C.SHIPPING.FR),s=S.step;
+  bar.innerHTML=`${barOpen?`<div class="wrap ob-p recap" id="obPanel">${lines()}<div class="ob-l">${S.gen.prop&&s<5?'<button type="button" class="lnk" id="obBuy">Aller directement à la commande</button>':''}${S.gen.prop?'<button type="button" class="lnk" id="obShare">Partager ma tenue</button>':''}</div></div>`:''}
+  <div class="wrap"><button type="button" class="ob-t" id="obTot" aria-expanded="${barOpen}" aria-controls="obPanel"><b>${eur(t.tot)}<i>${barOpen?'▾':'▴'}</i></b><small>${sh[1]?'livraison comprise':'livraison offerte'}<span class="wide"> · chez toi avant le ${day(etaMax(null,S.express))} · sans compte</span></small></button>
+  <div class="ob-a">${s===1?`<button type="button" class="btn g sm nx" id="obMod">Modifier</button>`:''}<button type="button" class="btn sm" id="obGo"></button></div></div>`;
+  syncMain()}
+/* à l'étape 1, la barre n'apparaît que si le bouton « Créer » n'est plus à l'écran */
+let seen=true;const io=new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;bar.classList.toggle('dup',seen&&S.step===0)},{rootMargin:'0px 0px -20px 0px'});
+function watch(){io.disconnect();bar.classList.remove('dup');if(S.step===0&&studioOn()){const m=mainBtn();if(m)io.observe(m)}}
+new MutationObserver(syncMain).observe($('#stepBox'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','class'],characterData:true});
+window.HKAfterRender=()=>{const f=document.activeElement;if(!f||!/^(INPUT|TEXTAREA)$/.test(f.tagName))document.body.classList.remove('kb');renderBar();watch()};
+addEventListener('hashchange',()=>{renderBar();watch()});renderBar();watch();
+/* clavier du téléphone ouvert : la barre se retire pour ne rien masquer */
+const typing=e=>{const f=e.target;return innerWidth<900&&f.matches&&f.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]),textarea')};
+document.addEventListener('focusin',e=>{if(typing(e))document.body.classList.add('kb')});
+document.addEventListener('focusout',e=>{if(typing(e))setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))document.body.classList.remove('kb')},120)});
+document.addEventListener('input',e=>{if(studioOn()&&e.target.id==='height')syncMain()});
+document.addEventListener('click',e=>{const t=e.target.closest('#obGo,#obTot,#obMod,#obBuy');
+  if(!t){if(barOpen&&!e.target.closest('#obar')){barOpen=false;renderBar()}return}
+  if(t.id==='obTot'){barOpen=!barOpen;renderBar();return}
+  if(t.id==='obMod'){const x=$('#modBox');if(x)x.scrollIntoView({block:'start',behavior:'smooth'});else $('#modGo').click();return}
+  barOpen=false;
+  if(t.id==='obBuy'){go(5);if(S.step===5)toast('Choisis les tailles, puis vérifie ton récapitulatif');return}
+  const m=mainBtn();if(m)m.click()});
 
 /* ---------- 3. partage de la tenue (famille, coéquipiers) ---------- */
 const kitImg=()=>S.gen&&S.gen.prop?(curImg(Math.min(S.step,3))||S.img.base):null;
@@ -44,7 +66,7 @@ async function share(){const img=kitImg(),url=location.origin+location.pathname,
 document.addEventListener('click',e=>{if(e.target.closest('#obShare,[data-share]'))share()});
 
 /* ---------- 4. zoom par vue sur la planche (maillot avant / dos, pantalon avant / arrière) ---------- */
-const VIEWS=[['all','Tout'],['jf','Maillot avant'],['jb','Maillot dos'],['pf','Pantalon avant'],['pb','Pantalon dos']];
+const VIEWS=[['all','Tout'],['jf','Maillot devant'],['jb','Maillot dos'],['pf','Pantalon devant'],['pb','Pantalon dos']];
 let zv='all';
 function zoomBar(){const st=$('#v-studio .stage');if(!st)return;let z=$('#zoomBar');const img=$('#stageImg > img');
   const ok=studioOn()&&S.gen.prop&&img&&!$('#stageImg').classList.contains('swp')&&!$('#stageImg').classList.contains('short');
@@ -126,7 +148,7 @@ function cgvHTML(){const sh=SH.map(([k,v])=>`${esc(v[0])} : ${v[1]?eur(v[1]):'of
   <h3>8. Droit de rétractation</h3><p>Une tenue fabriquée selon tes choix (design, prénom, numéro, logos, tailles) est un bien nettement personnalisé : le droit de rétractation de 14 jours ne s’applique pas (article L221-28 du Code de la consommation). C’est pour cela que rien n’est fabriqué avant ta validation du BAT. La carte cadeau, elle, peut être annulée et remboursée dans les 14 jours suivant l’achat tant qu’elle n’a pas été utilisée.</p>
   <h3>9. Tailles</h3><p>Le guide des tailles et le conseil d’après la taille en cm sont là pour t’aider ; la taille choisie est rappelée sur le BAT. Une tenue personnalisée n’est ni reprise ni échangée pour une erreur de taille, sauf si l’erreur vient de nous.</p>
   <h3>10. Garanties</h3><p>Tu bénéficies de la garantie légale de conformité (articles L217-3 et suivants du Code de la consommation, 2 ans à compter de la livraison) et de la garantie des vices cachés (articles 1641 et suivants du Code civil). Un défaut de fabrication ou une différence avec le BAT validé est pris en charge. Une faute d’orthographe présente sur un BAT validé n’est pas un défaut.</p>
-  <h3>11. Logos et images que tu fournis</h3><p>Pour mettre les vrais logos de tes sponsors, tu signes dans le studio une déclaration d’autorisation : tu certifies que chaque sponsor t’autorise à reproduire son logo, tu t’engages à le prouver sur demande et tu prends à ta charge toute réclamation d’un titulaire. À défaut de preuve, nous pouvons suspendre la fabrication et te proposer la tenue sans ces logos. Sans autorisation, aucune marque protégée n’est reproduite : quand tu envoies la photo d’une tenue existante, ses marques et logos sont retirés. Les photos de ton pilote servent uniquement à l’image « voir mon pilote avec sa tenue » et ne sont pas conservées.</p>
+  <h3>11. Logos et images que tu fournis</h3><p>Pour mettre les vrais logos de tes sponsors, tu signes dans le studio une déclaration d’autorisation : tu certifies que chaque sponsor t’autorise à reproduire son logo, tu t’engages à le prouver sur demande et tu prends à ta charge toute réclamation d’un titulaire. À défaut de preuve, nous pouvons suspendre la fabrication et te proposer la tenue sans ces logos. Sans autorisation, aucune marque protégée n’est reproduite : quand tu envoies la photo d’une tenue existante, ses marques et logos sont retirés. Les photos de ton pilote servent uniquement à l’image « ta tenue portée » et ne sont pas conservées.</p>
   <h3>12. Données personnelles</h3><p>Voir les <a href="#mentions">mentions légales et la politique de confidentialité</a>.</p>
   <h3>13. Litiges</h3><p>Contacte-nous d’abord : on cherche une solution. Tu peux aussi recourir gratuitement au médiateur de la consommation : ${todo(L.mediator)}. Ces conditions sont soumises au droit français.</p>`}
 function mentionsHTML(){return `<span class="lbl">Mis à jour le ${esc(L.updated||'')}</span><h2>Mentions légales et confidentialité</h2>${draft}

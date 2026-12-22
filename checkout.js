@@ -14,7 +14,7 @@ const newRef=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomV
 const units=pieces=>PACK.every(k=>pieces.includes(k))?['pack'].concat(pieces.filter(k=>!PACK.includes(k))):pieces.slice();
 const attr=o=>Object.entries(o).filter(([,v])=>v!=null&&String(v).trim()).map(([key,value])=>({key,value:String(value).slice(0,250)}));
 const sizes=(k,c)=>{const has=p=>k===p||(k==='pack'&&PACK.includes(p));
-  return{'Taille haut':['maillot','veste','coupevent'].some(has)?c.size:'','Taille pantalon':has('pantalon')?c.pSize:'','Taille gants':has('gants')?c.glove:''}};
+  return{'Taille maillot':has('maillot')?c.size:'','Taille veste':['veste','coupevent'].some(has)?(c.vSize||c.size):'','Taille pantalon':has('pantalon')?c.pSize:'','Taille gants':has('gants')?c.glove:''}};
 function lines(c,ref,url,ids){
   const id=sku=>{if(!ids[sku])throw new Error('article absent de Shopify : '+sku);return ids[sku]};
   const out=units(c.pieces).map(k=>({merchandiseId:id('MAAX-'+k.toUpperCase()),quantity:1,attributes:attr(Object.assign({'Prénom':c.wantName?c.name.trim().toUpperCase():'','Numéro':c.wantNum?c.num:''},sizes(k,c),{'_Référence':ref,'_Design':url}))}));

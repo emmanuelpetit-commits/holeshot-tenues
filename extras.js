@@ -20,7 +20,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cdc]');if(
   if(busy){const keep={name:S.name,last:S.last,num:S.num};newKit();Object.assign(S,keep)}
   S.text=c[2];S.themes=[];S.step=0;resumeAsked=true;save();
   if(location.hash==='#studio')renderStudio();else location.hash='studio';
-  setTimeout(()=>{const g=$('#doProp');if(g){g.classList.add('pulse');g.scrollIntoView({block:'center',behavior:'smooth'})}toast(`${c[1]} : touche « Générer 3 propositions »`)},120)});
+  setTimeout(()=>{const g=$('#doProp');if(g){g.classList.add('pulse');g.scrollIntoView({block:'center',behavior:'smooth'})}toast(`${c[1]} : touche « Créer mes 3 propositions »`)},120)});
 
 /* ---------- date de réception, partout la même ---------- */
 const day=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
@@ -32,13 +32,21 @@ const rd=$('#raceDate');
 if(rd){rd.min=new Date().toISOString().slice(0,10);rd.addEventListener('change',()=>{const m=$('#raceMsg');if(!rd.value){m.className='race-msg';m.innerHTML=`Commandée aujourd'hui, ta tenue arrive au plus tard le <b>${day(etaMax())}</b>.`;return}
   const race=new Date(rd.value+'T12:00:00'),max=etaMax(),last=addDays(race,-(D.bat+1+D.fabMax+D.shipMax)),ok=race>=max;
   m.className='race-msg '+(ok?'ok':'ko');
-  m.innerHTML=ok?`C'est jouable : commande avant le <b>${day(last)}</b> et valide ton BAT rapidement. Tu indiqueras la date de course à la commande, l'atelier la voit.`
-    :`Trop juste pour être sûr : commandée aujourd'hui, elle arrive au plus tard le <b>${day(max)}</b> (au plus tôt le ${day(etaMin())}). Valide ton BAT le jour même pour gagner du temps.`})}
+  m.innerHTML=ok?`C'est jouable : commande avant le <b>${day(last)}</b> et valide ta maquette rapidement. Tu indiqueras la date de course à la commande, l'atelier la voit.`
+    :`Trop juste pour être sûr : commandée aujourd'hui, elle arrive au plus tard le <b>${day(max)}</b> (au plus tôt le ${day(etaMin())}). Valide ta maquette le jour même pour gagner du temps.`})}
 
 /* ---------- guide des tailles ---------- */
 const AGE=['4-5 ans','6-7 ans','8-9 ans','10-11 ans','12-13 ans','14-15 ans','16 ans'];
 const sizeHTML=()=>`<table><thead><tr><th>Taille</th><th>Enfant</th><th>Âge</th><th>Gants</th></tr></thead><tbody>${SIZE_CM.map((r,i)=>`<tr><td><b>${r[2]}</b></td><td>${i?r[0]+' à '+(r[1]-1)+' cm':'jusqu’à '+(r[1]-1)+' cm'}</td><td>${AGE[i]}</td><td>${esc(gloveFor(r[2]).split(' ')[0])}</td></tr>`).join('')}</tbody></table>`;
 ['#sizeTable','#sizeTable2'].forEach(s=>{const t=$(s);if(t)t.innerHTML=sizeHTML()});
+/* où poser le mètre : dessin + une ligne par mesure (aucune correspondance de taille ici, elle vient de l'atelier) */
+const HOW=[['Taille','pieds nus, dos au mur, du sol au sommet du crâne'],['Tour de poitrine','mètre bien à plat, sous les bras, à l’endroit le plus large'],['Tour de taille','au-dessus du nombril, sans serrer'],['Entrejambe','de l’entrejambe au sol, pieds nus'],['Longueur du bras','de l’épaule au poignet, bras légèrement plié'],['Main','du pli du poignet au bout du majeur']];
+const num=(n,x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#e3001b"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="Barlow,Arial" font-weight="700" font-size="13" fill="#fff">${n}</text>`;
+const FIG=`<svg viewBox="0 0 330 330" role="img" aria-label="Où prendre les six mesures"><g fill="#34343d"><circle cx="135" cy="42" r="22"/><path d="M107 72h56q14 0 18 14l21 82-15 5-24-66v78l-5 125h-20l-3-108-3 108h-20l-5-125v-78l-24 66-15-5 21-82q4-14 18-14z"/>
+  <path d="M262 300v-46l-13-22q-3-7 4-8l13 13v-46q0-7 5.500-7t5.500 7v32-41q0-7 5.500-7t5.500 7v41-37q0-7 5.500-7t5.500 7v40-27q0-6 5-6t5 6v55q0 22-10 32v14z"/></g>
+  <g fill="none" stroke="#ff2a3d" stroke-width="3"><path d="M40 20v290M32 20h16M32 310h16"/><path d="M103 104q32 12 64 0"/><path d="M106 152q29 10 58 0"/><path d="M135 200v110M128 310h14"/><path d="M172 80l27 88"/><path d="M322 176v108M315 176h14M315 284h14"/></g>
+  ${num(1,40,165)}${num(2,135,108)}${num(3,135,156)}${num(4,135,262)}${num(5,200,118)}${num(6,322,230)}</svg>`.replace('viewBox="0 0 330 330"','viewBox="20 8 318 312"');
+$$('[data-mesure]').forEach(x=>x.innerHTML=`<b class="d" style="font-size:22px">Comment mesurer</b><div class="mes-g">${FIG}<ol>${HOW.map(m=>`<li><b>${m[0]}</b> : ${m[1]}.</li>`).join('')}</ol></div><p class="note" style="margin:0">Seule la taille en cm sert à te conseiller pour l’instant. Les autres mesures partent à l’atelier, qui vérifie avant de fabriquer.</p>`);
 const sm=$('#sizeModal');
 document.addEventListener('click',e=>{if(e.target.closest('[data-sizeguide]')){e.preventDefault();sm.classList.add('on');$('#sizeClose').focus()}
   if(e.target===sm||e.target.id==='sizeClose')sm.classList.remove('on')});

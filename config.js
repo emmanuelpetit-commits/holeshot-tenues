@@ -46,9 +46,9 @@ window.HK_CONFIG = {
   // le pack était payé (aucun paiement, rien déduit de la commande). Remettre à false
   // pour réactiver le paywall. Une adresse avec ?free=N le réactive aussi pour un test A/B.
   PAYWALL_OFF: true,
-  // Après combien de générations on propose le guide « On voit que tu es exigeant ».
-  // 1 pendant les tests avec les amis (3 prévu en prod). Lien direct : ?guide=1
-  GUIDE_AT: 1,
+  // Après combien de générations on propose le guide « Envie d'aller encore plus loin ? ».
+  // Jamais dès la première : c'était perçu comme négatif. Lien direct : ?guide=1
+  GUIDE_AT: 3,
   GEN_PACK: 10,          // générations débloquées par achat
   GEN_PACK_PRICE: 5,     // prix du pack en euros (paiement simulé pour l'instant)
   /* Clubs et teams : remise par nombre de tenues (valeurs de démo, à valider avec l'atelier) */
