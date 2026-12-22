@@ -40,6 +40,7 @@ Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code
 - Un seul numéro au plus sur le devant du maillot (`oneFront`), quel que soit le réglage.
 - Sans choix du client, les textes sont noirs ou blancs selon la tenue. `HKColors.advise` propose 2 à 4 couleurs lisibles.
 - « Adapter le design autour de mes textes » (`genAdapt`) redonne ses proportions au dessin resserré. Toute retouche passe par `safeEdit` : liste des éléments par vue, contrôle avant/après (un sujet principal ne disparaît jamais, un motif répété peut perdre des exemplaires), 3 essais au plus, sinon la tenue reste comme avant.
+- Logos des sponsors : toujours visibles. `LAY.fabric` lit le tissu sous le logo, `LAY.sponsorArt` ajoute un contour (tissu uni) ou un fond découpé à la forme du logo (tissu dessiné). Le fichier du client n'est jamais modifié. Fonctions réutilisables pour tout vêtement.
 - `EL_ZONES` : emplacements (repère 1024 × 1024 du gabarit). Changer le gabarit impose de refaire ces coordonnées et `img/template-mask.png`.
 - Drapeau au col : `drapeaux.js` (243 pays et territoires, recherche sans accents) et `img/drapeaux/` (tirés de Noto Color Emoji, licence SIL OFL 1.1).
 - Après chaque dessin, un contrôle cherche texte, logo ou couleur non demandés, et corrige une fois au plus.
