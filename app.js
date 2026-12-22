@@ -394,7 +394,8 @@ const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);
 /* crédit en images : used = dessinées ; paid = achat simulé ; real = packs payés, selon le studio */
 const cred=()=>Object.assign({used:0,paid:0,real:0},store.get('hk1_cred',{}));
 const credLeft=()=>{const c=cred();return FREE+Math.max(c.paid,c.real)-c.used};
-HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=used;c.real=paid}store.set('hk1_cred',c);credBadge()};
+/* 3 images partent ensemble et reviennent dans le désordre : on garde le plus grand compte */
+HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=Math.max(c.used,used);c.real=Math.max(c.real,paid)}store.set('hk1_cred',c);credBadge()};
 const useCredit=()=>credBadge(); /* chaque image est déjà comptée par HKGen.onImage */
 function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='';b.classList.remove('low');return}const l=Math.max(0,Math.ceil(credLeft()/3));b.textContent=`Encore ${l} création${l>1?'s':''}`;b.classList.toggle('low',l<=2)}
 function credit(){if(!HKGen.isReal()||PAYOFF||credLeft()>0)return true;openPay();return false}
