@@ -81,7 +81,7 @@ window.HK_CONFIG = {
   EXPRESS: null,
   /* Liens de vote privés (images des propositions, en Europe, effacées après 30 jours, voir worker/vote.js).
      Adresse du Worker suivie de /vote. Vide = pas de lien, seulement l'image numérotée à envoyer. */
-  VOTE_URL: '',
+  VOTE_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev/vote',
   /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
      PRODUCT et EXTRA_PRODUCT : adresse (« handle ») des deux articles dans Shopify, la tenue et la tenue en plus. Leurs variantes
      sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et PACK_PRICE
