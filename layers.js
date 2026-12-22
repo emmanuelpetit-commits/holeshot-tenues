@@ -24,7 +24,7 @@ const STY_DEF={off:false,auto:true,color:'#ffffff',outline:true,ocol:'#0b0b0d',o
 /* ordre dans lequel un nouveau logo sponsor cherche sa place */
 const SPOTS=['Devant du maillot','Manche gauche','Manche droite','Haut du dos','Cuisse droite','Cuisse gauche','Bas du dos','Bas du devant','Gants'];
 /* logo de la marque. Règle d'Emmanuel (22/12) : la team prend la grande place sur la poitrine, puis viennent les sponsors.
-   Le logo garde sa petite signature, toujours au même endroit sur tous les maillots, jamais proposé à la team ni aux sponsors.
+   Le logo garde sa petite signature, toujours aux mêmes endroits sur tous les maillots (devant et dans le dos, son choix du 22/12), jamais proposé à la team ni aux sponsors.
    Il ne s'affiche en grand que si la poitrine n'a ni team ni sponsor. Place réglée par BRAND_SIGN dans config.js. */
 const SIGNS={col:'sous le col, devant',nuque:'sous le drapeau, dans le dos',bas:'en bas du maillot, devant'};
 const OLDSPOT={'Poitrine':'Devant du maillot','Cuisse (pantalon)':'Cuisse droite','Dos':'Centre du dos','Devant':'Devant du maillot','Dos du maillot':'Haut du dos','Manches':'Manche gauche'};
@@ -82,7 +82,7 @@ function chestRows(Q){const T=Q.filter(x=>x.z==='Devant du maillot'&&(x.k==='num
 const SIGN={col:{at:[281,106,68,23],p:'jf',y0:124},nuque:{at:[768,60,56,19],p:'jb',y0:78},bas:{at:[372,436,68,23],p:'jf',y1:418}};
 /* arrière du pantalon : toujours et seulement le logo de la marque, discret */
 const SEAT=[768,566,82,28];
-const signAt=()=>SIGN[C.BRAND_SIGN]?C.BRAND_SIGN:'col';
+const signsAt=()=>{const L=[].concat(C.BRAND_SIGN||[]).filter((s,i,a)=>SIGN[s]&&a.indexOf(s)===i);return L.length?L:['col']};
 const BIG=[281,130,178,61];
 const RANK={team:1,first:2,last:3,nick:4,sp:5,num:6},RANKF=Object.assign({},RANK,{row:1.5});
 const kindOf=el=>/^sp:/.test(el)?'sp':el;
@@ -124,8 +124,9 @@ function wanted(c){const L=[];
   return L}
 /* poitrine libre : ni team ni sponsor devant */
 const chestFree=c=>!wanted(c).some(x=>(x.z==='Devant du maillot'||x.z==='Bas du devant')&&/^(team|sp:)/.test(x.el));
-function brandItems(c){if(!C.BRAND_LOGO)return[];const s=signAt(),big=chestFree(c),mk=([cx,cy,w,h],z)=>{const k=Math.min(w/1024,h/347);return{el:'maax',k:'maax',z,cx,cy,w:1024*k,h:347*k,rot:0,base:0,bi:0}};
-  return(big?(s==='col'?[mk(BIG,'Signature')]:[mk(BIG,'Poitrine'),mk(SIGN[s].at,'Signature')]):[mk(SIGN[s].at,'Signature')]).concat(mk(SEAT,'Arrière du pantalon'))}
+function brandItems(c){if(!C.BRAND_LOGO)return[];const big=chestFree(c),mk=([cx,cy,w,h],z)=>{const k=Math.min(w/1024,h/347);return{el:'maax',k:'maax',z,cx,cy,w:1024*k,h:347*k,rot:0,base:0,bi:0}};
+  const L=signsAt().map(s=>Object.assign(mk(big&&s==='col'?BIG:SIGN[s].at,SIGN[s].p==='jb'?'Signature dos':'Signature'),{sg:s}));
+  if(big&&!signsAt().includes('col'))L.unshift(mk(BIG,'Poitrine'));return L.concat(mk(SEAT,'Arrière du pantalon'))}
 async function items(c,bgAt){const L=wanted(c),brand=brandItems(c);
   for(const it of L){const k=kindOf(it.el);it.k=k;
     if(k==='sp'){try{const im=await load(it.sp.src);it.art={c:im,w:im.naturalWidth||400,h:im.naturalHeight||200}}catch(e){it.art=null}}
@@ -136,7 +137,7 @@ async function items(c,bgAt){const L=wanted(c),brand=brandItems(c);
   for(const p of ['jf','jb']){const B=Object.assign({},PANEL[p]),G=8,R={top:0,mid:1,bot:2};
     let Q=ok.filter(x=>ZP[x.z]&&ZP[x.z][0]===p).sort((a,b)=>R[ZP[a.z][1]]-R[ZP[b.z][1]]||(p==='jf'?RANKF:RANK)[a.k]-(p==='jf'?RANKF:RANK)[b.k]);if(!Q.length)continue;
     /* la signature de la marque garde sa place : le panneau commence après elle */
-    for(const b of brand){const g=SIGN[signAt()];if(b.z==='Signature'&&b.w<100&&g.p===p){if(g.y0)B.y0=g.y0;if(g.y1)B.y1=g.y1}if(b.cy<200&&b.w>100&&p==='jf')B.y0=b.cy+b.h/2+8}
+    for(const b of brand){const g=SIGN[b.sg];if(g&&b.w<100&&g.p===p){if(g.y0)B.y0=g.y0;if(g.y1)B.y1=g.y1}if(b.cy<200&&b.w>100&&p==='jf')B.y0=b.cy+b.h/2+8}
     Q.forEach(it=>{let[w,h]=p==='jf'&&FRONT[it.k]||SIZE[it.k];if(it.k==='num'&&it.z==='Centre du dos')h=172;const m=it.m=mul(it);[it.w,it.h]=fit(it.art,Math.min(B.w,w*m),h*m)});
     const by=(a,b)=>R[ZP[a.z][1]]-R[ZP[b.z][1]]||(p==='jf'?RANKF:RANK)[a.k]-(p==='jf'?RANKF:RANK)[b.k];if(p==='jf')Q=chestRows(Q).sort(by);
     const tot=()=>Q.reduce((a,x)=>a+x.h+G,-G),sc=Math.min(1,(B.y1-B.y0)/tot())*(p==='jf'&&c.squeeze||1);if(sc<1)Q.forEach(x=>{x.w*=sc;x.h*=sc;(x.parts||[]).forEach(a=>{a.w*=sc;a.h*=sc})});
@@ -289,7 +290,7 @@ const cur=el=>shown.find(x=>x.el===el&&x.z===S.selZ&&x.bg)||shown.find(x=>x.el==
 const colOf=el=>{const s=styOf(S,el),i=cur(el);return s.auto&&i&&i.col?i.col:{color:s.color,ocol:s.ocol}};
 function advice(){const el=S.sel,i=cur(el);if(!i)return'';return HKColors.adviceHTML(i.bg,HKColors.advise(i.bg,{pour:'texte'}),c=>`data-adv="${c.hex}" data-advo="${c.out}" data-advm="${c.must?1:0}" aria-pressed="${colOf(el).color===c.hex}"`,true)+(styOf(S,el).auto?'':'<button type="button" class="lnk" data-advauto="1">Revenir à la couleur automatique</button>')}
 const toggle=(el,z)=>{const L=listOf(el);if(!L)return;if(L.includes(z)){L.splice(L.indexOf(z),1);delete S.adj[el+'|'+z];if(S.selZ===z)S.selZ=null}else{L.push(z);S.selZ=z}};
-return{plan,cleared,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,brandItems,signTxt:()=>SIGNS[signAt()],readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over}}})();
+return{plan,cleared,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,brandItems,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' et '),signBack:()=>signsAt().filter(s=>SIGN[s].p==='jb').map(s=>SIGNS[s]).join(' et '),readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over}}})();
 const layImg=i=>LAY.img(i);
 
 /* ---------- réglages d'un élément posé : taille, rotation, remise en place ---------- */
@@ -330,7 +331,7 @@ function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
     <div class="box"><label class="drop" data-kind="sp">Déposer des logos (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
     <div class="spl">${all.map((sp,i)=>{const me='sp:'+sp.id===el;return `<div class="spw${me?' on':''}"><div class="sp"><button type="button" class="th" data-sps="${esc(sp.id)}" aria-label="Régler ${esc(sp.name)}"><img src="${sp.src}" alt=""></button><button type="button" class="spn" data-sps="${esc(sp.id)}" aria-expanded="${me}"><b>${esc(sp.name)}</b><small>${sp.spots.length?esc(sp.spots.join(', ')):'<span class="ko">Pas encore placé</span>'}</small></button><button class="x" type="button" data-rms="${i}" aria-label="Retirer ${esc(sp.name)}">✕</button></div>
       ${me?`<div class="spx"><div><b style="font-size:14px">Où&nbsp;?</b><p class="note" style="margin:2px 0 0">Un ou plusieurs emplacements : touche les + sur l’image, ou choisis ici.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok?'':'<button type="button" class="chip" id="spCut">Enlever le fond uni</button>'}${sp.src0?'<button type="button" class="chip" id="spUncut">Remettre le fond</button>':''}<button type="button" class="chip" id="spDup">Dupliquer ce logo</button></div>${layWarn()}</div>`:''}</div>`}).join('')||'<p class="note">Aucun logo : pas de souci, la tenue sera sans sponsor.</p>'}</div>
-    <p class="note">Sur la poitrine, le nom de ta team passe en premier, puis tes sponsors. ${esc(C.SITE||C.BRAND)} signe ton maillot en petit, toujours au même endroit : ${esc(LAY.signTxt())}. Son petit logo est aussi à l’arrière du pantalon.</p>
+    <p class="note">Sur la poitrine, le nom de ta team passe en premier, puis tes sponsors. ${esc(C.SITE||C.BRAND)} signe ton maillot en petit, toujours aux mêmes endroits : ${esc(LAY.signTxt())}. Son petit logo est aussi à l’arrière du pantalon.</p>
     ${layAdapt()}
     ${all.length?`<div class="decl"><b>Autorisation des sponsors</b><p>Tu peux mettre les vrais logos de tes sponsors, même de grandes marques (KTM, ton garage, ton club…), si ton pilote est réellement sponsorisé par eux. Pour ça, on te demande de le déclarer :</p>
     <p class="decl-t">« Je déclare être autorisé(e) par chacun des sponsors ci-dessus à reproduire leur logo sur cette tenue, pour l’usage de mon pilote. Je le prouverai si ${esc(C.SITE||C.BRAND)} ou l’atelier me le demande, et je prends à ma charge toute réclamation d’un titulaire de ces logos. Sans cette autorisation, la tenue ne peut pas être fabriquée avec ces logos. »</p>
@@ -449,5 +450,5 @@ function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (
   for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l} : aucun`);continue}
     const f=fontOf((c.fonts||{})[el]);L.push(`- ${l} : « ${t} » · ${z.join(', ')}`,`    police ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italique':''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · couleur ${nm(s.color)}${s.outline?` · contour ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · sans contour'}${s.k!==1?` · taille ${Math.round(s.k*100)} %`:''}${s.slant?` · inclinaison ${s.slant}°`:''}${s.fx?` · effet ${s.fx==='ombre'?'ombre portée':'double contour'}`:''}`)}
   L.push(HKFlags.name(c.flag)?`- Drapeau au col, au dos : ${HKFlags.name(c.flag)} (${c.flag})`:'- Drapeau au col : aucun');
-  if(c.pos)L.push(`- Logo ${C.SITE||C.BRAND} : ${LAY.brandItems(c).some(x=>x.w>100)?'en grand sur la poitrine':'petite signature '+LAY.signTxt()} ; petit logo sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)`);
+  if(c.pos)L.push(`- Logo ${C.SITE||C.BRAND} : ${LAY.brandItems(c).some(x=>x.w>100)?'en grand sur la poitrine'+(LAY.signBack()?' et petite signature '+LAY.signBack():''):'petite signature '+LAY.signTxt()} ; petit logo sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)`);
   L.push('- Rien d’autre ne doit être imprimé : ni numéro, ni texte, ni marque en plus.');return L}

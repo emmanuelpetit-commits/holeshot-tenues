@@ -31,7 +31,7 @@ Le générateur (`gen.js`, Google Gemini) ne peint que le **dessin** de la tenue
 ## Calques (`layers.js`)
 Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code, à des places fixes. Une seule configuration (`S`) sert à l'écran, à la commande et à la fiche atelier : mêmes réglages = même image, au pixel près.
 - Poitrine : une zone sans dessin, réservée aux textes (`chestRows` : la team en grand, puis le numéro et les sponsors sur une même ligne). Le générateur reçoit le plan de ces places (`LAY.plan`) et dessine autour. Si le dessin monte un peu, les textes se resserrent ; s'il déborde vraiment, `clearZone` remonte la couleur de fond.
-- Logo du site : petite signature au même endroit sur tous les maillots (`BRAND_SIGN` dans config.js : col, nuque ou bas), en grand seulement si la poitrine n'a ni team ni sponsor. Un petit logo est toujours à l'arrière du pantalon, où rien d'autre n'est permis (`NOZONE`).
+- Logo du site : petite signature aux mêmes endroits sur tous les maillots (`BRAND_SIGN` dans config.js : une ou plusieurs places parmi col, nuque et bas ; aujourd'hui col et nuque), en grand seulement si la poitrine n'a ni team ni sponsor. Un petit logo est toujours à l'arrière du pantalon, où rien d'autre n'est permis (`NOZONE`).
 - Un seul numéro au plus sur le devant du maillot (`oneFront`), quel que soit le réglage.
 - Sans choix du client, les textes sont noirs ou blancs selon la tenue. `HKColors.advise` propose 2 à 4 couleurs lisibles.
 - « Adapter le design autour de mes textes » (`genAdapt`) apparaît si le dessin passe sous un texte : le code dégage les places, le générateur recompose. 1 à 2 générations, ancienne version gardée.
