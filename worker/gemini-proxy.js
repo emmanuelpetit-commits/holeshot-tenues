@@ -1,6 +1,7 @@
 /* Cloudflare Worker : relais vers Google Gemini qui garde la clé API secrète.
    Déploiement : voir worker/README.md. */
 import { saveDesign, readDesign } from './designs.js';
+import { orderPaid } from './packs.js';
 import { IMAGE, TEXT, visitor, cleanPayload, tokenOf, paidImages } from './limits.js';
 export { Meter } from './limits.js';
 
@@ -21,6 +22,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const { pathname } = new URL(req.url);
     if (req.method === 'GET' && pathname.startsWith('/design/')) return readDesign(pathname, env);
+    if (req.method === 'POST' && pathname === '/shopify/paid') return orderPaid(req, env);   // appelé par Shopify : pas d'origine, mais une signature
     const solde = req.method === 'GET' && ok && /^\/solde\/([0-9a-f]{32})$/.exec(pathname);
     if (solde) {
       const [used, paid] = await Promise.all([env.METER.get(env.METER.idFromName('p:' + solde[1])).used(), paidImages(env, solde[1])]);

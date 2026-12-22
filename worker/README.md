@@ -23,3 +23,12 @@ Contre les robots, `DAY_MAX_IMAGES` et `VISITOR_DAY_MAX_IMAGES` limitent les ima
 ## Designs des commandes
 
 `designs.js` garde le visuel, les logos et la fiche atelier d'une commande (Cloudflare KV, `DESIGNS`, effacés après 180 jours) et renvoie un lien, que le site attache à la commande Shopify. Dans `config.js` du site : `SHOPIFY.DESIGN_URL` = l'adresse du Worker suivie de `/design`.
+
+## Pack de générations
+
+`packs.js` crédite 30 images par pack payé (la carte cadeau de 5 € « Pack 10 générations + 5 € sur ta tenue », variante `VARIANT` : à changer si l'article est recréé) au jeton du visiteur. Réglages, une seule fois :
+
+1. Shopify → **Settings → Notifications → Webhooks** : événement *Order payment*, format JSON, adresse du Worker suivie de `/shopify/paid`.
+2. Copier la clé de signature affichée sous les webhooks dans Cloudflare → **Settings → Variables and Secrets** du Worker : `SHOPIFY_WEBHOOK_SECRET` (type *Secret*).
+
+Sans ce secret, la route répond 503 et ne crédite rien.
