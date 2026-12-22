@@ -11,7 +11,11 @@ Pour de vrais clients, la clé ne doit jamais être dans le navigateur : ce peti
 2. Remplacez le code par le contenu de `gemini-proxy.js`, puis **Deploy**.
 3. Dans **Settings → Variables and Secrets** du Worker :
    - `GEMINI_API_KEY` (type *Secret*) : votre clé de [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
-   - `ALLOWED_ORIGINS` (type *Text*) : `https://emmanuelpetit-commits.github.io`
+   - `ALLOWED_ORIGINS` (type *Text*) : `https://maaxracing.com,https://www.maaxracing.com,https://emmanuelpetit-commits.github.io`
 4. Copiez l'URL du Worker (`https://….workers.dev`) dans `AI_PROXY_URL` de `config.js`.
 
 À prévoir avant l'ouverture au public : une limite de générations par visiteur (Cloudflare Rate Limiting ou Turnstile) pour éviter les abus sur votre facture Google.
+
+## Designs des commandes
+
+`designs.js` garde le visuel, les logos et la fiche atelier d'une commande (Cloudflare KV, `DESIGNS`, effacés après 180 jours) et renvoie un lien, que le site attache à la commande Shopify. Dans `config.js` du site : `SHOPIFY.DESIGN_URL` = l'adresse du Worker suivie de `/design`.
