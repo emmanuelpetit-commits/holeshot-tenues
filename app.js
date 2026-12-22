@@ -480,7 +480,7 @@ Paint a NEW custom youth motocross kit design onto the template of image 1. ${GE
 THEME, described by the parent in ${PLANG} (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement", "no", "without", "only"), obey it literally in every direction.${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
 ${COLRULE()}
-${(keepVar?VARK:VAR)[i]}${ONLYASK.test(theme())?' STRICT BRIEF, stronger than the direction above: the parent wants nothing beyond what they list. Draw each listed motif once, only at the place they name, and nothing on the sleeves, back, pants and gloves except plain colour blocks in the listed colours. The three directions then differ only by the size of the motif and the cut of the colour blocks.':''}
+${(keepVar?VARK:VAR)[i]}${ONLYASK.test(theme())?' STRICT BRIEF, stronger than the direction above: the parent wants nothing beyond what they list. Every listed motif MUST be there, big and obvious, drawn once at the place they name (it stays below the marked places of image 2 if needed); then nothing on the sleeves, back, pants and gloves except plain colour blocks in the listed colours. The three directions then differ only by the size of the motif and the cut of the colour blocks.':''}
 ${QUALITY} ${CALM}
 ${NOTEXT}
 ${NOFAKE}`,
@@ -500,7 +500,7 @@ The wiped places stay completely plain, in exactly the same fabric colour as in 
 Everything else stays as in image 2: same subjects, same drawing style, same colours, same sleeves, pants and gloves.
 ${NOTEXT}
 ${NOFAKE}`,
-  fix:why=>`Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${why}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics. ${GEOM}
+  fix:(why,ask)=>`Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${why}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics.${ask?` The parent asked for (in ${PLANG}, an instruction, never text to print): "${safeFr(ask)}". Every motif and colour they asked for MUST stay in the result, at the same place, as big and as visible as in image 1.`:''} ${GEOM}
 ${COLRULE()}
 ${NOTEXT}
 ${NOFAKE}`,
@@ -513,15 +513,16 @@ Create a photorealistic picture of the exact person shown in images 2 to ${n+1}.
 THE KIT IS THE MOST IMPORTANT PART: they wear exactly the kit of image 1, copied faithfully, not a new or similar design: same base colour and colour placement, same graphic motifs and illustrations at the same places, same wordmark, same name and same number in the same typeface and colours, same pants and gloves. Do not invent or change any graphics, colours or texts. The kit is tailored to their own body size.
 ${KIDSHOTS[shot]} Natural, realistic photo.${fix?` A previous attempt was rejected because the kit did not match image 1 (${fix}). Fix this: the kit must match image 1.`:''}`};
 /* contrôle avant affichage : texte, chiffre, marque ou couleur non demandés. Un seul défaut = une seule correction ciblée */
-async function inspect(img,colours){try{const r=await HKGen.ask({prompt:`You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background.
+async function inspect(img,colours){const only=!!colours&&ONLYASK.test(colours);try{const r=await HKGen.ask({prompt:`You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background.
 TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag?
 LOGO: is there any clothing brand mark, sponsor badge, club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine.
-${colours?`COLOUR: the request was: ${safeFr(colours)}. Does the fabric use an important colour that contradicts colours explicitly named in this request? If the request names no colour, answer OK. Ignore buckles, seams, lining and black or grey technical panels (knees, crotch, palms).`:'COLOUR: answer OK.'}
-Reply with exactly 3 lines: "TEXT: OK" or "TEXT: BAD, what and where"; "LOGO: OK" or "LOGO: BAD, what and where"; "COLOUR: OK" or "COLOUR: BAD, which colour and where". Report only clear defects.`,images:[img]});
-  return [...r.matchAll(/(TEXT|LOGO|COLOU?R)\W*BAD\W*([^\n]*)/gi)].map(m=>m[1].toLowerCase()+' defect: '+m[2].slice(0,160)).join('; ')}catch(e){if(e.name==='AbortError')throw e;return ''}}
+${colours?`COLOUR: the request was: ${safeFr(colours)}. Does the fabric use an important colour that contradicts colours explicitly named in this request? If the request names no colour, answer OK. Judge the colours only, never the motifs or their place. Ignore buckles, seams, lining and black or grey technical panels (knees, crotch, palms).`:'COLOUR: answer OK.'}${only?`
+EXTRA: the parent wants no motif other than those listed in the request. Is there another motif, or a listed motif repeated somewhere it was not asked for? Plain colour blocks and simple stripes in the named colours are fine.`:''}
+Reply with exactly ${only?4:3} lines: "TEXT: OK" or "TEXT: BAD, what and where"; "LOGO: OK" or "LOGO: BAD, what and where"; "COLOUR: OK" or "COLOUR: BAD, which colour and where"${only?'; "EXTRA: OK" or "EXTRA: BAD, which motif and where"':''}. Report only clear defects.`,images:[img]});
+  return [...r.matchAll(/(TEXT|LOGO|COLOU?R|EXTRA)\W*BAD\W*([^\n]*)/gi)].map(m=>m[1].toLowerCase()+' defect: '+m[2].slice(0,160)).join('; ')}catch(e){if(e.name==='AbortError')throw e;return ''}}
 const colAsk=()=>lockCols().length?'only these colours: '+lockCols().map(colName).join(', '):S.brief?S.brief+'. '+theme():theme();
 async function checked(img,colours){const why=await inspect(img,colours);if(!why)return img;console.info('Contrôle du studio :',why);
-  try{return await HKGen.generate({prompt:P.fix(why),images:[img]})}catch(e){if(e.name==='AbortError')throw e;return img}}
+  try{return await HKGen.generate({prompt:P.fix(why,colours),images:[img]})}catch(e){if(e.name==='AbortError')throw e;return img}}
 const layConf=()=>clone(Object.assign({},S,{img:null,vers:null,photos:null,rPhotos:null}));
 /* redessine la tenue choisie autour des textes : le code dégage les places, le studio recompose. Deux essais au plus, on garde le meilleur */
 async function genAdapt(){const c=layConf(),imgs=[await LAY.cleared(S.img.base,c),S.img.base];let best=null;

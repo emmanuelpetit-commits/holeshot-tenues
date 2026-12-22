@@ -173,7 +173,10 @@
   "maaxracing.com",
   "3XS",
   "2XS",
-  "XS"
+  "XS",
+  "Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${0}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics.${1} ${2} ${3} ${4} ${5}",
+  "The parent asked for (in ${0}, an instruction, never text to print): \"${1}\". Every motif and colour they asked for MUST stay in the result, at the same place, as big and as visible as in image 1.",
+  "You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background. TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag? LOGO: is there any clothing brand mark, sponsor badge, club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine. ${0}${1} Reply with exactly ${2} lines: \"TEXT: OK\" or \"TEXT: BAD, what and where\"; \"LOGO: OK\" or \"LOGO: BAD, what and where\"; \"COLOUR: OK\" or \"COLOUR: BAD, which colour and where\"${3}. Report only clear defects."
  ],
  "files": {
   "checkout.js": {
