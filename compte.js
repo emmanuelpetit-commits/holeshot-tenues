@@ -12,6 +12,7 @@ const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter',CMD='mx_commande'
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rnd=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
 class Out extends Error{}                       // plus connecté : on repropose la connexion
+class Bug extends Error{constructor(code){super(code);this.code=code}}   // code court montré au parent, sans donnée personnelle
 
 /* ---------- connexion ---------- */
 async function login(news){
@@ -24,8 +25,8 @@ async function login(news){
 async function token(params){
   const r=await fetch(AUTH+'/oauth/token',{method:'POST',body:new URLSearchParams({client_id:A.CLIENT_ID,...params})});
   if(r.status===400||r.status===401)throw new Out('connexion refusée');
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const t=await r.json();if(!t.access_token)throw new Error('jeton absent');return t}
+  if(!r.ok)throw new Bug('CONNEXION-'+r.status);
+  const t=await r.json();if(!t.access_token)throw new Bug('CONNEXION-VIDE');return t}
 const keep=(t,old={})=>mem.set(KEY,{a:t.access_token,r:t.refresh_token||old.r,id:t.id_token||old.id,exp:Date.now()+t.expires_in*1000});
 /* retour de Shopify : l'adresse porte un code à usage unique, retiré tout de suite de la barre d'adresse */
 async function callback(q){
@@ -52,16 +53,20 @@ function logout(){
 async function gql(query){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:await access()},body:JSON.stringify({query})});
   if(r.status===401)throw new Out('session terminée');
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const d=await r.json();if(!d.data||(d.errors&&d.errors.length))throw new Error(JSON.stringify(d.errors||d));return d.data}
-const ME=`{customer{emailAddress{emailAddress marketingState} orders(first:50,sortKey:PROCESSED_AT,reverse:true){nodes{id name processedAt cancelledAt fulfillmentStatus statusPageUrl totalPrice{amount currencyCode} customAttributes{key value} lineItems(first:30){nodes{title quantity customAttributes{key value}}} fulfillments(first:5){nodes{trackingInformation{company number url}}}}}}}`;
+  if(!r.ok)throw new Bug('SHOPIFY-'+r.status);
+  const d=await r.json(),e=d.errors&&(d.errors[0]||d.errors);
+  if(e){console.warn('Compte',d.errors);throw new Bug([(e.extensions||{}).code||'ERREUR',(e.path||[]).join('.'),(/customer_\w+/.exec(e.message)||[])[0]].filter(Boolean).join(' · '))}
+  if(!d.data)throw new Bug('SHOPIFY-VIDE');return d.data}
+/* deux lectures séparées : si l'une est refusée, l'autre s'affiche quand même. Tailles réduites, Shopify limite le coût d'une lecture */
+const WHO='{customer{emailAddress{emailAddress marketingState}}}';
+const ORDERS=`{customer{orders(first:20,sortKey:PROCESSED_AT,reverse:true){nodes{id name processedAt cancelledAt fulfillmentStatus statusPageUrl totalPrice{amount currencyCode} customAttributes{key value} lineItems(first:10){nodes{title quantity customAttributes{key value}}} fulfillments(first:3){nodes{trackingInformation{company number url}}}}}}}`;
 async function atelier(path=''){
   const r=await fetch(A.STATUS_URL+path,{method:'POST',headers:{Authorization:await access()}});
   if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 async function setNews(on){
   const f=on?'customerEmailMarketingSubscribe':'customerEmailMarketingUnsubscribe',d=(await gql(`mutation{${f}{emailAddress{marketingState} userErrors{code message}}}`))[f];
   if(d.userErrors.length&&!d.userErrors.some(e=>e.code==='CUSTOMER_ALREADY_SUBSCRIBED'))throw new Error(d.userErrors[0].message);
-  me.emailAddress.marketingState=d.emailAddress?d.emailAddress.marketingState:on?'SUBSCRIBED':'UNSUBSCRIBED'}
+  me.emailAddress=me.emailAddress||{};me.emailAddress.marketingState=d.emailAddress?d.emailAddress.marketingState:on?'SUBSCRIBED':'UNSUBSCRIBED'}
 
 /* ---------- pages ---------- */
 let me=null,steps=null,busy=false,msg='',asked=false;
@@ -75,7 +80,8 @@ function signin(){
   <p class="note">Compte réservé aux adultes, parents ou responsables du pilote. Déjà commandé sans compte ? Utilise le même e-mail : ta commande sera là.</p></div>
   <p class="note">La connexion est gérée par Shopify, notre prestataire de vente. <a href="./#mentions">Tes données</a></p>
   <a class="btn g full" href="./#studio">Créer une tenue sans compte</a>`}
-function broken(){box.innerHTML=`<h1>Mon compte</h1><p class="sub">Tes commandes ne s’affichent pas pour l’instant. Vérifie ton réseau, puis réessaie.</p><button type="button" class="btn" id="again">Réessayer</button><button type="button" class="lk" id="out">Me déconnecter</button>`}
+const why=e=>e.code?`<p class="note">Le problème vient de chez nous, pas de toi. Code : ${esc(e.code)}</p>`:'<p class="note">Vérifie ton réseau, puis réessaie.</p>';
+function broken(e){box.innerHTML=`<h1>Mon compte</h1><p class="sub">Ton compte ne s’affiche pas pour l’instant.</p>${why(e)}<button type="button" class="btn" id="again">Réessayer</button><button type="button" class="lk" id="out">Me déconnecter</button>`}
 
 const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,bat_client:2,bat_valide:3,fabrication:3,expediee:4,recue:4,envoyee_client:5,livree:6};
 const NAMES=['Commande payée','Maquette finale en préparation','Maquette finale à valider','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
@@ -102,9 +108,9 @@ function order(o){
   ${track?`<p>Suivi du colis : ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Suivi du colis : <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Détail de la commande</a>`:''}</section>`}
 function paint(){
-  const e=me.emailAddress||{},st=e.marketingState,on=st==='SUBSCRIBED'||st==='PENDING',list=me.orders.nodes;
-  box.innerHTML=`<h1>Mon compte</h1><p class="sub">Connecté avec ${esc(e.emailAddress)}</p>${flash()}
-  <h2>Mes commandes</h2>${list.length?list.map(order).join(''):`<div class="box"><p>Aucune commande avec cet e-mail pour l’instant.</p><p class="note">Tu as commandé avec une autre adresse ? Déconnecte-toi, puis reconnecte-toi avec celle-là.</p><a class="btn full" href="./#studio">Créer une tenue</a></div>`}
+  const e=me.emailAddress||{},st=e.marketingState,on=st==='SUBSCRIBED'||st==='PENDING',list=me.orders?me.orders.nodes:[];
+  box.innerHTML=`<h1>Mon compte</h1><p class="sub">${e.emailAddress?`Connecté avec ${esc(e.emailAddress)}`:'Tu es connecté.'}</p>${flash()}
+  <h2>Mes commandes</h2>${me.bug?`<div class="box"><p>Tes commandes ne s’affichent pas pour l’instant. Elles sont bien enregistrées.</p>${why(me.bug)}<button type="button" class="btn full" id="again">Réessayer</button></div>`:list.length?list.map(order).join(''):`<div class="box"><p>Aucune commande avec cet e-mail pour l’instant.</p><p class="note">Tu as commandé avec une autre adresse ? Déconnecte-toi, puis reconnecte-toi avec celle-là.</p><a class="btn full" href="./#studio">Créer une tenue</a></div>`}
   <h2>Mes e-mails</h2><div class="box"><p class="note">Les e-mails de suivi de tes commandes arrivent toujours, avec ou sans newsletter.</p>
   <label class="ck"><input type="checkbox" id="sub"${on?' checked':''}${busy?' disabled':''}><span>Recevoir la newsletter : nouveautés et offres${st==='PENDING'?'<small class="note"> · confirme ton inscription dans l’e-mail reçu</small>':''}</span></label></div>
   <div><button type="button" class="btn g" id="out">Me déconnecter</button></div>
@@ -114,18 +120,20 @@ async function start(q){
   try{
     if(q)await callback(q);
     if(!mem.get(KEY)){signin();return}
-    me=(await gql(ME)).customer;
+    const [who,ord]=await Promise.allSettled([gql(WHO),gql(ORDERS)]),no=[who,ord].filter(x=>x.reason).map(x=>x.reason);
+    if(no.length===2||no.some(e=>e instanceof Out))throw no.find(e=>e instanceof Out)||no[1];
+    me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value?ord.value.customer.orders:null,bug:ord.reason};
     if(mem.get(NEWS)){mem.del(NEWS);try{await setNews(true)}catch(e){console.warn('Newsletter',e);msg='L’inscription à la newsletter n’a pas marché. Coche la case ci-dessous pour réessayer.'}}
-    steps=null;if(A.STATUS_URL&&me.orders.nodes.length)try{steps=(await atelier()).orders}catch(e){console.warn('Avancement',e)}
+    steps=null;if(A.STATUS_URL&&me.orders&&me.orders.nodes.length)try{steps=(await atelier()).orders}catch(e){console.warn('Avancement',e)}
     if(!A.STATUS_URL)steps={};
     /* venu de la page de sa maquette : on l'amène sur cette commande, si elle est bien à lui */
     const want=mem.get(CMD);mem.del(CMD);
-    if(want&&!me.orders.nodes.some(o=>val(o.customAttributes,REF)===want))msg=`La commande ${want} n’est pas liée à cet e-mail. Déconnecte-toi, puis reconnecte-toi avec l’adresse utilisée pour la commander.`;
+    if(want&&me.orders&&!me.orders.nodes.some(o=>val(o.customAttributes,REF)===want))msg=`La commande ${want} n’est pas liée à cet e-mail. Déconnecte-toi, puis reconnecte-toi avec l’adresse utilisée pour la commander.`;
     paint();
     const at=want&&[...box.querySelectorAll('.od')].find(x=>x.dataset.ref===want);if(at){at.scrollIntoView({block:'start'});at.focus({preventScroll:true})}
   }catch(e){fail(e)}}
 function fail(e){console.warn('Compte',e);
-  if(e instanceof Out){mem.del(KEY);msg='Ta connexion n’a pas abouti ou s’est terminée. Reconnecte-toi.';signin()}else if(me){msg='Ça n’a pas marché. Vérifie ton réseau et réessaie.';paint()}else broken()}
+  if(e instanceof Out){mem.del(KEY);msg='Ta connexion n’a pas abouti ou s’est terminée. Reconnecte-toi.';signin()}else if(me){msg='Ça n’a pas marché. Vérifie ton réseau et réessaie.';paint()}else broken(e)}
 async function act(f){if(busy)return;busy=true;paint();try{await f();busy=false;paint()}catch(e){busy=false;fail(e)}}
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='go'){b.disabled=true;login(document.getElementById('news').checked)}

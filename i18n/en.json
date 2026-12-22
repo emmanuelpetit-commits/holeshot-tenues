@@ -1800,6 +1800,10 @@
   "Démo : le mail n'est pas réellement envoyé.": "Demo: the email is not actually sent.",
   "Maquette V": "Proof V",
   "Répondre avec la maquette V${0} (PDF)": "Reply with proof V${0} (PDF)",
-  "Maquette envoyée : le parent la valide sur le site": "Proof sent: the parent approves it on the site"
+  "Maquette envoyée : le parent la valide sur le site": "Proof sent: the parent approves it on the site",
+  "Le problème vient de chez nous, pas de toi. Code : ${0}": "The problem is on our side, not yours. Code: ${0}",
+  "Ton compte ne s’affiche pas pour l’instant.": "Your account can’t be shown right now.",
+  "Tu es connecté.": "You’re signed in.",
+  "Tes commandes ne s’affichent pas pour l’instant. Elles sont bien enregistrées.": "Your orders can’t be shown right now. They are safely recorded."
  }
 }
