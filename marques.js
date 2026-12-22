@@ -1,0 +1,33 @@
+/* Les 50 marques les plus présentes autour du motocross, et de quoi les reconnaître dans un nom de logo.
+   Fichier identique dans holeshot-studio/atelier/src/marques.js : modifier les deux ensemble.
+   Noms en texte seulement, aucun logo : MAAX n'a de licence d'aucune de ces marques.
+   [identifiant, nom, famille, autres écritures, mot courant ?]. « Mot courant » : le nom existe aussi ailleurs (Garage Scott…), on demande au lieu d'affirmer. */
+(root=>{
+const F={moto:'Constructeur',boisson:'Boisson',huile:'Huile et entretien',pneu:'Pneus',pot:'Échappement',piece:'Pièces et accessoires',tenue:'Équipement du pilote'};
+const L=[
+['ktm','KTM','moto',['ktm factory','ready to race']],['yamaha','Yamaha','moto',['yamalube','blu cru']],['honda','Honda','moto',['hrc','honda racing']],['kawasaki','Kawasaki','moto',['kawa','krt']],
+['husqvarna','Husqvarna','moto',['husky']],['gasgas','GASGAS','moto',['gas gas']],['suzuki','Suzuki','moto',[]],['ducati','Ducati','moto',['ducati corse']],
+['triumph','Triumph','moto',[],1],['beta','Beta','moto',['betamotor'],1],['fantic','Fantic','moto',[]],['tm','TM Moto','moto',['tm racing','tm'],1],
+['redbull','Red Bull','boisson',['redbull']],['monster','Monster Energy','boisson',['monster'],1],['rockstar','Rockstar Energy','boisson',['rockstar'],1],
+['motul','Motul','huile',[]],['motorex','Motorex','huile',[]],['ipone','Ipone','huile',[]],['castrol','Castrol','huile',[]],['maxima','Maxima','huile',['maxima racing oils'],1],
+['pirelli','Pirelli','pneu',[]],['dunlop','Dunlop','pneu',[]],['michelin','Michelin','pneu',[]],['bridgestone','Bridgestone','pneu',[]],['maxxis','Maxxis','pneu',[]],
+['akrapovic','Akrapovič','pot',['akra']],['fmf','FMF','pot',['fmf racing']],['procircuit','Pro Circuit','pot',['procircuit']],['yoshimura','Yoshimura','pot',['yoshi']],['hgs','HGS','pot',['hgs exhaust']],
+['renthal','Renthal','piece',[]],['twinair','Twin Air','piece',['twinair']],['wp','WP Suspension','piece',['wp'],1],['polisport','Polisport','piece',[]],['athena','Athena','piece',['get athena'],1],
+['fox','Fox Racing','tenue',['fox','fox head'],1],['alpinestars','Alpinestars','tenue',['alpinestar','astars']],['thor','Thor','tenue',['thor mx'],1],['fly','Fly Racing','tenue',['fly'],1],['tld','Troy Lee Designs','tenue',['tld','troy lee']],
+['leatt','Leatt','tenue',[]],['oneal','O’Neal','tenue',['oneal','o neal'],1],['scott','Scott Sports','tenue',['scott'],1],['oakley','Oakley','tenue',[]],['100','100%','tenue',['100 percent','ride 100'],1],
+['kenny','Kenny Racing','tenue',['kenny'],1],['shot','Shot Race Gear','tenue',['shot','shot racing'],1],['acerbis','Acerbis','tenue',[]],['airoh','Airoh','tenue',[]],['bell','Bell Helmets','tenue',['bell'],1]
+].map(([id,nom,fam,alias,mot])=>({id,nom,fam,famille:F[fam],alias,mot:!!mot,rival:fam==='tenue'}));/* rival : vend aussi des tenues ou des protections, accord écrit de la marque elle-même exigé */
+const plat=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9%]+/g,' ').trim();
+const noms=m=>[m.nom,...m.alias].map(plat);
+/* YAM → Yamaha. D'abord les noms qui commencent ainsi, puis ceux qui le contiennent */
+const cherche=(q,max=6)=>{q=plat(q);if(!q)return[];const rang=m=>{const n=noms(m);return n.some(x=>x===q)?0:n.some(x=>x.startsWith(q))?1:n.some(x=>x.split(' ').some(w=>w.startsWith(q)))?2:q.length>2&&n.some(x=>x.includes(q))?3:9};
+  return L.map(m=>[rang(m),m]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,max).map(x=>x[1])};
+/* nom d'un logo → { marque, sur }. sur=false : il faut poser la question au client */
+const reconnait=s=>{const t=' '+plat(s)+' ',serre=t.replace(/ /g,'');let doute=null;
+  for(const m of L)for(const n of noms(m)){if(!n)continue;const mot=n.split(' ').length>1||!m.mot;
+    if(mot&&(t.includes(' '+n+' ')||(n.length>5&&serre.includes(n.replace(/ /g,'')))))return{marque:m,sur:true};
+    if(t.includes(' '+n+' ')||(mot&&n.length>2&&serre.includes(n.replace(/ /g,''))))doute=doute||{marque:m,sur:false}}
+  return doute};
+const par=id=>L.find(m=>m.id===id)||null;
+root.HKMarques={liste:L,cherche,reconnait,par,plat};
+})(typeof window!=='undefined'?window:globalThis);
