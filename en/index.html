@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Barlow+Condensed:ital,wght@1,900&family=Bebas+Neue&family=Black+Ops+One&family=Permanent+Marker&family=Russo+One&family=Racing+Sans+One&family=Faster+One&family=Teko:wght@700&family=Anton&family=Squada+One&family=Graduate&family=Alfa+Slab+One&family=Bungee&family=Orbitron:wght@900&family=Audiowide&family=Saira+Stencil+One&family=Kaushan+Script&family=Yellowtail&family=Rock+Salt&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261223t">
+<link rel="stylesheet" href="../style.css?v=20261223u">
 <!-- seo:debut (seo/build.mjs) -->
 <meta property="og:type" content="website"><meta property="og:site_name" content="MAAX"><meta property="og:locale" content="en_US">
 <meta property="og:title" content="Custom Youth Motocross Gear: Name and Number | MAAX"><meta property="og:description" content="Design your kid's custom motocross kit: one-off artwork, name, number and sponsors. Jersey, pants and gloves, ages 4 to 16, €139. You approve the proof."><meta property="og:url" content="https://maaxracing.com/en/">
@@ -42,10 +42,10 @@
 
 <main class="view on" id="v-accueil">
   <div class="m-sc" id="scene"><section class="m-hero">
-    <picture><source media="(max-aspect-ratio:4/5)" srcset="../img/mx/film/p-00.webp"><img class="m-ly" src="../img/mx/film/l-00.webp" fetchpriority="high" alt="A young rider comes up behind the jump at dusk, in gear covered in lava graphics" width="1280" height="720"></picture>
+    <picture><source media="(max-aspect-ratio:4/5)" srcset="../img/mx/saut-p-0.webp"><img class="m-ly" src="../img/mx/saut-l-0.webp" fetchpriority="high" alt="A young rider comes up behind the jump at dusk, in pink, orange and turquoise gear" width="1280" height="720"></picture>
     <canvas class="m-ly" id="film" aria-hidden="true"></canvas><div class="m-fondu" id="fondu"></div>
     <div class="m-htx"><div id="heroTxt"><h1>Launch in your own gear.</h1><p>Give us an idea and we draw 3 motocross gear sets just for you. Ages 4 to 16.</p></div>
-      <div class="m-off"><b class="pxPack">€139</b><p><strong>The full set: jersey, pants and gloves.</strong> Proof to approve and shipping in France included.</p><a class="btn" href="#studio">Create your gear for free</a></div></div>
+      <div class="m-off"><a class="btn" href="#studio">Create your custom gear</a><b class="pxPack">€139</b><p><strong>The full set: jersey, pants and gloves.</strong> Proof to approve and shipping in France included.</p></div></div>
   </section></div>
   <p class="m-facts"><span>Free until you order</span><span>No account needed</span><span>You see your gear before it's made</span><span>Something to change? We fix it, up to <i class="dRev nb">2</i> times, for free</span><span id="heroEta">Delivered in <i class="dWeeks nb">3 weeks to 1 month</i></span></p>
 
@@ -58,7 +58,8 @@
   </section>
 
   <div class="m-dos" id="unique"><section class="m-full">
-    <img class="m-ph" data-p="50" src="../img/mx/poussiere.webp" srcset="../img/mx/poussiere-s.webp 1000w, ../img/mx/poussiere.webp 1800w" sizes="(max-width:760px) 180vw, 100vw" loading="lazy" alt="A young rider seen from behind on the gas, the rear wheel ripping up dirt">
+    <img class="m-ph" src="../img/mx/poussiere.webp" srcset="../img/mx/poussiere-s.webp 1000w, ../img/mx/poussiere.webp 1800w" sizes="(max-width:760px) 180vw, 100vw" loading="lazy" alt="A young rider seen from behind on the gas, the rear wheel ripping up dirt">
+    <canvas id="filmDos" aria-hidden="true"></canvas>
     <div class="m-ftx"><h2>Even from behind, they know it's you.</h2><p>Elsewhere, you change the colors of a template other riders already have. Here, your gear starts from your idea, and the gloves match.</p></div>
   </section></div>
 
@@ -129,7 +130,7 @@
         <details><summary>Where can I get custom motocross gear made?</summary><p>For a name on a jersey you already own, try a local print shop. For a full set built around your kid's idea (jersey, pants and gloves), create it here: you design it in the studio and we have it made. More in <a href="/en/custom-motocross-gear/">how custom gear works</a>.</p></details>
         <details><summary>How much does it cost, and how long does it take?</summary><p>The full custom set is <b class="pxPack">€139</b>, with name, number and logos. Allow <span class="dWeeks">3 weeks to 1 month</span> from order to delivery. All the details are in <a href="#prix">prices and timing</a>.</p></details>
         <details><summary>I don't have a design idea. Is that a problem?</summary><p>Not at all. Just pick two or three themes (colors, video game, flag…): the studio gives you 3 designs and you tweak the one you like.</p></details>
-        <details><summary>Do I need an account?</summary><p>No. You create your gear and order without an account or a password. The total with shipping and the delivery date are shown before you pay. Order updates come by email.</p></details>
+        <details><summary>Do I need an account?</summary><p id="faqAcct">No. You create your gear and order without an account or a password. The total with shipping and the delivery date are shown before you pay. Order updates come by email.</p></details>
         <details><summary>I already have a set I love. Can you make the same one?</summary><p>Yes: in the studio, tap "I already have a set" and send a photo or your club's file. We match it as closely as we can, with your name, your number and your own sponsors. No counterfeits: brands and logos in the photo are removed.</p></details>
         <details><summary>What is the final proof?</summary><p>It's the picture of your gear laid flat, exactly as it will be printed. You receive it after you order, and nothing is made until you say yes. You check the spelling, the number, the logos and the colors before anything is made.</p></details>
         <details><summary>How many changes can I ask for?</summary><p>There are two separate things. In the studio, before you order, you can change your design as many times as it takes to love it. After you order, you receive the final proof. Something to change? We fix it, up to <span class="dRev">2</span> times, for free.</p></details>
@@ -234,21 +235,21 @@
 <div class="modal" id="sizeModal" role="dialog" aria-modal="true" aria-labelledby="sizeT"><div class="mbox"><h3 id="sizeT">Size guide</h3><p class="note" style="margin:0">Measure your rider barefoot, back against a wall. Between two sizes, go for the bigger one.</p><div class="sizes" id="sizeTable2"></div><div class="mesure" data-mesure></div><button class="btn g sm nx" type="button" id="sizeClose">Close</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../i18n/paires.js?v=20261223t"></script>
-<script src="../langue.js?v=20261223t"></script>
-<script src="../config.js?v=20261223t"></script>
-<script src="config-en.js?v=20261223t"></script>
-<script src="gen.js?v=20261223t"></script>
-<script src="checkout.js?v=20261223t"></script>
-<script src="couleurs.js?v=20261223t"></script>
-<script src="drapeaux.js?v=20261223t"></script>
-<script src="layers.js?v=20261223t"></script>
-<script src="app.js?v=20261223t"></script>
-<script src="voice.js?v=20261223t"></script>
-<script src="extras.js?v=20261223t"></script>
-<script src="shop.js?v=20261223t"></script>
-<script src="viewer.js?v=20261223t"></script>
-<script src="suite.js?v=20261223t"></script>
-<script src="accueil.js?v=20261223t"></script>
+<script src="../i18n/paires.js?v=20261223u"></script>
+<script src="../langue.js?v=20261223u"></script>
+<script src="../config.js?v=20261223u"></script>
+<script src="config-en.js?v=20261223u"></script>
+<script src="gen.js?v=20261223u"></script>
+<script src="checkout.js?v=20261223u"></script>
+<script src="couleurs.js?v=20261223u"></script>
+<script src="drapeaux.js?v=20261223u"></script>
+<script src="layers.js?v=20261223u"></script>
+<script src="app.js?v=20261223u"></script>
+<script src="voice.js?v=20261223u"></script>
+<script src="extras.js?v=20261223u"></script>
+<script src="shop.js?v=20261223u"></script>
+<script src="viewer.js?v=20261223u"></script>
+<script src="suite.js?v=20261223u"></script>
+<script src="accueil.js?v=20261223u"></script>
 </body>
 </html>
