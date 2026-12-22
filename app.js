@@ -42,7 +42,7 @@ const FONTS=[F('racing','Racing','Racing','Barlow Condensed',900,'italic'),F('sp
   F('kaushan','Kaushan','Signature','Kaushan Script'),F('yellow','Yellowtail','Signature','Yellowtail'),F('script','Marker','Signature','Permanent Marker',400,'normal','Apache 2.0'),F('salt','Rock Salt','Signature','Rock Salt',400,'normal','Apache 2.0'),
   F('graff','Graffiti','Graffiti','Sedgwick Ave Display')];
 const FCATS=[...new Set(FONTS.map(f=>f.cat))];
-const FEL=[['first','Prénom'],['last','Nom'],['num','Numéro']];
+const FEL=ELS;/* prénom, nom, surnom, numéro, team : voir layers.js */
 const COLORS=[['Blanc','#ffffff'],['Noir','#0b0b0d'],['Rouge','#e3001b'],['Jaune fluo','#e8ff2a'],['Cyan','#18d2ff'],['Rose néon','#ff3ea5'],['Or','#d4a72c']];
 const KCOLS=[['Noir','#0b0b0d','black'],['Blanc','#ffffff','white'],['Rouge','#e3001b','red'],['Bleu','#1f3cff','royal blue'],['Bleu ciel','#18d2ff','sky blue'],['Jaune fluo','#e8ff2a','fluo yellow'],['Vert fluo','#39ff6a','fluo green'],['Orange','#ff7a00','orange'],['Rose','#ff3ea5','hot pink'],['Violet','#7b2cff','purple'],['Or','#d4a72c','gold'],['Gris','#8a8a96','grey']];
 /* couleurs nommées façon moto (repère parlant pour les parents) ; le studio reçoit la teinte, jamais le nom de la marque */
@@ -90,15 +90,14 @@ function quizHTML(){if(!qz){
     <div class="qbtns">${qz.i?'<button type="button" class="btn g sm" id="qzPrev">Retour</button>':''}${last?'<button type="button" class="btn sm" id="qzDone">Générer 3 nouvelles tenues</button>':([].concat(a||[]).length?'<button type="button" class="btn sm" id="qzNext">Suivant</button>':'<button type="button" class="btn g sm" id="qzNext">Passer cette question</button>')}</div></div>`}
 const FLAGS=[['FR','France'],['BE','Belgique'],['CH','Suisse'],['LU','Luxembourg'],['','Pas de drapeau']];
 const FLAG_EN={FR:'French',BE:'Belgian',CH:'Swiss',LU:'Luxembourg'};
-const STYLE_REFS=['img/ref-board-1.jpg'];
-const SPOTS=['Poitrine','Manche gauche','Manche droite','Haut du dos','Cuisse (pantalon)','Gants'];
-const STEPN=['Inspiration','Propositions','Lettrage','Sponsors','Mon pilote','Tailles','Commande'];
+const TEMPLATE='img/template-blank.jpg';/* gabarit vierge envoyé au studio : ni texte, ni numéro, ni logo à recopier */
+const STEPN=['Inspiration','Propositions','Personnalisation','Sponsors','Mon pilote','Tailles','Commande'];
 
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 const DEMO_SP=[
-  {name:'Turbo Garage',ok:true,spot:'Poitrine',src:svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90"><ellipse cx="100" cy="45" rx="96" ry="40" fill="#111" stroke="#ff7a00" stroke-width="6"/><text x="100" y="50" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="34" fill="#ff7a00" text-anchor="middle">TURBO</text><text x="100" y="72" font-family="Arial" font-weight="700" font-size="14" fill="#fff" text-anchor="middle">GARAGE</text></svg>')},
-  {name:'MX Academy 77',ok:true,spot:'Manche gauche',src:svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90"><rect x="4" y="10" width="192" height="70" fill="#fff" stroke="#1f3cff" stroke-width="6"/><text x="70" y="60" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="40" fill="#111" text-anchor="middle">MX</text><rect x="122" y="18" width="66" height="54" fill="#1f3cff"/><text x="155" y="61" font-family="Arial Black,Arial" font-weight="900" font-size="38" fill="#fff" text-anchor="middle">77</text></svg>')},
-  {name:'Ridge Racing',ok:true,spot:'Cuisse (pantalon)',src:svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90"><path d="M60 6h80l10 10v34c0 20-30 34-50 38-20-4-50-18-50-38V16z" fill="#1b1b1b" stroke="#2bd36b" stroke-width="6"/><text x="100" y="48" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff" text-anchor="middle">RIDGE</text><text x="100" y="66" font-family="Arial" font-weight="700" font-size="12" fill="#2bd36b" text-anchor="middle">RACING</text></svg>')}];
+  {name:'Turbo Garage',ok:true,id:'demo0',spots:['Devant du maillot'],src:svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90"><ellipse cx="100" cy="45" rx="96" ry="40" fill="#111" stroke="#ff7a00" stroke-width="6"/><text x="100" y="50" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="34" fill="#ff7a00" text-anchor="middle">TURBO</text><text x="100" y="72" font-family="Arial" font-weight="700" font-size="14" fill="#fff" text-anchor="middle">GARAGE</text></svg>')},
+  {name:'MX Academy 77',ok:true,id:'demo1',spots:['Manche gauche'],src:svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90"><rect x="4" y="10" width="192" height="70" fill="#fff" stroke="#1f3cff" stroke-width="6"/><text x="70" y="60" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="40" fill="#111" text-anchor="middle">MX</text><rect x="122" y="18" width="66" height="54" fill="#1f3cff"/><text x="155" y="61" font-family="Arial Black,Arial" font-weight="900" font-size="38" fill="#fff" text-anchor="middle">77</text></svg>')},
+  {name:'Ridge Racing',ok:true,id:'demo2',spots:['Cuisse droite'],src:svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90"><path d="M60 6h80l10 10v34c0 20-30 34-50 38-20-4-50-18-50-38V16z" fill="#1b1b1b" stroke="#2bd36b" stroke-width="6"/><text x="100" y="48" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff" text-anchor="middle">RIDGE</text><text x="100" y="66" font-family="Arial" font-weight="700" font-size="12" fill="#2bd36b" text-anchor="middle">RACING</text></svg>')}];
 
 /* ---------- accueil ---------- */
 const CHAIN=[['img/inspo.jpg','Ton inspiration','Une capture de jeu, une photo, quelques mots : « Miami, néon, palmiers ».',''],
@@ -124,22 +123,24 @@ $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b
 
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
-  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',fonts:{first:'kaushan',last:'racing',num:'racing'},fontSame:false,color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],teamPos:['Devant du maillot'],
+  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},brandZ:'',engine:2,sel:'first',selZ:null,
   sponsors:[],demoSp:false,spRights:false,kidConsent:false,pieces:['maillot','pantalon','gants'],size:'10 ans',pSize:'10 ans',glove:GLOVES[3],height:'',meas:{chest:'',waist:'',inseam:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},sibs:[],inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
 let kids=[];/* photos de l'enfant : jamais enregistrées */
-let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;if(!S.vers||typeof S.vers!=='object')S.vers={};if(!S.vcur||typeof S.vcur!=='object')S.vcur={};if(!Array.isArray(S.rPhotos))S.rPhotos=[];if(!Array.isArray(S.rCols))S.rCols=[];if(!Array.isArray(S.teamPos))S.teamPos=clone(DEF.teamPos);let fTab='first';if(!S.pSize)S.pSize=S.size;if(!Array.isArray(S.sibs))S.sibs=[];if(S.sib&&S.sib.on&&!S.sibs.length){S.sibs=[{name:S.sib.name,num:S.sib.num,size:S.sib.size}];S.sib.on=false}['sib','inv','addr','gen','img','fonts','meas'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
+let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;if(!S.vers||typeof S.vers!=='object')S.vers={};if(!S.vcur||typeof S.vcur!=='object')S.vcur={};if(!Array.isArray(S.rPhotos))S.rPhotos=[];if(!Array.isArray(S.rCols))S.rCols=[];let fTab='first';if(!S.pSize)S.pSize=S.size;if(!Array.isArray(S.sibs))S.sibs=[];if(S.sib&&S.sib.on&&!S.sibs.length){S.sibs=[{name:S.sib.name,num:S.sib.num,size:S.sib.size}];S.sib.on=false}['sib','inv','addr','gen','img','meas'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
+{const d=store.get('hk1_draft',null);layMigrate(S,!!d&&d.engine!==2)}
 const lite=()=>Object.assign({},S,{photos:[],rPhotos:[],vers:{},vcur:{},img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
 if(S.demoImgs||S.demoInspo){S.demoImgs=false;S.demoInspo=false;S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0}
 /* les images (propositions, versions, photos) vont dans IndexedDB : localStorage est trop petit sur iPhone */
 const DDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=indexedDB.open('hk1_draftimg',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
   return{put:v=>open().then(d=>new Promise(ok=>{const t=d.transaction('d','readwrite');t.objectStore('d').put(v,'cur');t.oncomplete=ok;t.onerror=ok})).catch(()=>{}),
     get:()=>open().then(d=>new Promise(ok=>{const r=d.transaction('d','readonly').objectStore('d').get('cur');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})).catch(()=>null)}})();
-let heavyT;const heavy=()=>({photos:S.photos,rPhotos:S.rPhotos,img:S.img,vers:S.vers,vcur:S.vcur,sponsors:S.sponsors});
-const save=()=>{store.set('hk1_draft',lite())||store.set('hk1_draft',Object.assign(lite(),{sponsors:[]}));clearTimeout(heavyT);heavyT=setTimeout(()=>DDB.put(heavy()),150)};
+let heavyT;const heavy=()=>({engine:2,photos:S.photos,rPhotos:S.rPhotos,img:S.img,vers:S.vers,vcur:S.vcur,sponsors:S.sponsors});
+const save=()=>{laySync(S);HIST.track();store.set('hk1_draft',lite())||store.set('hk1_draft',Object.assign(lite(),{sponsors:[]}));clearTimeout(heavyT);heavyT=setTimeout(()=>DDB.put(heavy()),150)};
 let imgReady=false;/* images du brouillon relues depuis IndexedDB ? */
-DDB.get().then(h=>{imgReady=true;if(!h){if(studioOn())renderStudio();return}let ch=false;
+DDB.get().then(h=>{imgReady=true;if(!h){if(studioOn())renderStudio();return}let ch=false;if(h.engine!==2){h.img=h.vers=null}/* anciennes tenues : textes incrustés dans l'image */
+  if(h.sponsors)h.sponsors.forEach(x=>{x.id=x.id||newId();x.spots=spotsOf(x);delete x.spot});
   const emptyImg=!S.img.base&&!(S.img.props||[]).some(Boolean);
   if(emptyImg&&h.img&&(h.img.base||(h.img.props||[]).some(Boolean))){S.img=Object.assign(clone(DEF.img),h.img);ch=true}
   if(h.vers&&!Object.keys(S.vers).length){S.vers=h.vers;S.vcur=h.vcur||{};ch=true}
@@ -150,55 +151,38 @@ DDB.get().then(h=>{imgReady=true;if(!h){if(studioOn())renderStudio();return}let 
   if(ch&&$('#v-studio').classList.contains('on'))renderStudio()}).then(()=>{if(S.gen.prop&&!S.img.base){S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0;save();if($('#v-studio').classList.contains('on'))renderStudio()}});
 const sponsorsAll=()=>(S.demoSp?DEMO_SP:[]).concat(S.sponsors);
 const fontOf=id=>FONTS.find(f=>f.id===id)||FONTS[0];
-const fontsOf=c=>{const o=c.fonts||{first:c.font,last:c.font,num:c.font};return{first:fontOf(o.first),last:fontOf(o.last),num:fontOf(o.num)}};
-const fontsTxt=c=>{const f=fontsOf(c);return FEL.map(([k,l])=>`${l} ${f[k].label}`).join(' · ')};
-const elTxt=(c,k)=>k==='first'?((c.name||'').trim()||'Noah'):k==='last'?((c.last||'').trim()||(c.name||'').trim()||'Leroy').toUpperCase():((c.num||'').trim()||'24');
-
-/* aperçu vectoriel du dos du maillot : se met à jour à chaque frappe */
-function jerseyBack(c,w){c=c||S;const p=PROPS[c.choice]||PROPS[0],F3=fontsOf(c),col=c.color,st=c.outline?`stroke="${col==='#0b0b0d'?'#fff':'#0b0b0d'}" stroke-width="3" paint-order="stroke"`:'';
-  const T=(f,x,y,sz,t,ex)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family='${f.ff}' font-weight="${f.fw}" font-style="${f.fs}" font-size="${sz}" fill="${col}" ${st} ${ex||''}>${esc(t)}</text>`;
-  const top=c.wantName?((c.last||'').trim()||(c.name||'').trim()).toUpperCase().slice(0,16):'',num=(c.wantNum?c.num:'').slice(0,3),fn=c.wantName?(c.name||'').trim().slice(0,14):'';
-  const tsz=top.length>8?Math.max(18,260/top.length):32,fsz=fn.length>6?Math.max(16,150/fn.length):26;
-  return `<svg class="jback" viewBox="0 0 520 300" ${w?`width="${w}"`:''} role="img" aria-label="Aperçu : ${esc(top||'sans nom')} ${esc(num)} au dos du maillot, ${esc(fn||'sans prénom')} à l’arrière du pantalon">
-  <defs><linearGradient id="jg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.bg[0]}"/><stop offset="1" stop-color="${p.bg[1]}"/></linearGradient></defs>
-  <path d="M95 22 L125 14 Q150 30 175 14 L205 22 L268 62 L290 140 L250 154 L232 110 L232 286 L68 286 L68 110 L50 154 L10 140 L32 62 Z" fill="url(#jg)"/>
-  <path d="M68 110 L68 286 L232 286 L232 110" fill="${p.base}" opacity=".55"/>
-  <path d="M125 14 Q150 30 175 14" fill="none" stroke="#0b0b0d" stroke-width="8"/>
-  ${top?T(F3.last,150,74+tsz/3,tsz,top):''}
-  ${num?T(F3.num,150,226,num.length>2?100:126,num):''}
-  <path d="M322 40 L498 40 L506 150 L486 290 L430 290 L414 140 L406 140 L390 290 L334 290 L314 150 Z" fill="url(#jg)"/>
-  <path d="M322 40 L498 40 L500 70 L320 70 Z" fill="${p.base}" opacity=".75"/>
-  ${fn?T(F3.first,410,118,fsz,fn):''}
-  <text x="410" y="22" text-anchor="middle" font-family="Barlow,Arial" font-size="12" fill="#8a8a96">ARRIÈRE DU PANTALON</text>
-  </svg>`}
+const fontsOf=c=>{const o=c.fonts||{};return Object.fromEntries(FEL.map(([k])=>[k,fontOf(o[k])]))};
+const fontsTxt=c=>{const f=fontsOf(c);return FEL.filter(([k])=>elOn(c,k)).map(([k,l])=>`${l} ${f[k].label}`).join(' · ')};
+/* texte montré dans le choix des polices (jamais sur la tenue) */
+const elTxt=(c,k)=>elPrint(c,k)||{first:'NOAH',last:'LEROY',nick:'FUSÉE',num:'24',team:'TEAM'}[k];
 
 function fontPicker(){const fs=fontsOf(S),sel=S.fonts[fTab];
   const one=S.fontSame;
   return `<div class="fpick"><b style="font-size:14px">Polices</b>
-  <div class="fmode" role="group" aria-label="Mode des polices"><button type="button" class="${one?'on':''}" data-fmode="1" aria-pressed="${!!one}">Harmoniser les polices<small>la même partout</small></button><button type="button" class="${one?'':'on'}" data-fmode="0" aria-pressed="${!one}">Une police par emplacement<small>prénom, nom, numéro</small></button></div>
-  <p class="note" style="margin:2px 0 8px">${one?'Touche une police : prénom, nom et numéro la prennent tous, devant comme derrière.':'Touche un texte, puis sa police. Le numéro garde la même police devant et derrière.'}</p>
-  ${one?'':`<div class="ftabs" role="tablist">${FEL.map(([k,l])=>`<button type="button" role="tab" class="ftab${fTab===k?' on':''}" data-ftab="${k}" aria-selected="${fTab===k}"><small>${l}</small><span style='font-family:${fs[k].ff};font-weight:${fs[k].fw};font-style:${fs[k].fs}'>${esc(elTxt(S,k).slice(0,10))}</span><em>${esc(fs[k].label)}</em></button>`).join('')}</div>`}
+  <div class="fmode" role="group" aria-label="Mode des polices"><button type="button" class="${one?'on':''}" data-fmode="1" aria-pressed="${!!one}">Harmoniser les polices<small>la même partout</small></button><button type="button" class="${one?'':'on'}" data-fmode="0" aria-pressed="${!one}">Une police par emplacement<small>chacun la sienne</small></button></div>
+  <p class="note" style="margin:2px 0 8px">${one?'Touche une police : tous tes textes la prennent.':`Police pour : <b>${FEL.find(e=>e[0]===fTab)[1].toLowerCase()}</b>`}</p>
   <div class="fonts" id="fgrid">${FCATS.map(cat=>`<div class="fcat">${cat}</div>`+FONTS.filter(f=>f.cat===cat).map(f=>`<button type="button" class="fnt${sel===f.id?' on':''}" data-font="${f.id}" aria-pressed="${sel===f.id}" aria-label="Police ${f.label} pour le ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()}"><span style='font-family:${f.ff};font-weight:${f.fw};font-style:${f.fs}'>${esc(elTxt(S,fTab).slice(0,fTab==='num'?3:9))}</span><small>${f.label}</small></button>`).join('')).join('')}</div>
   </div>`}
-const curImg=st=>(st>=3&&S.gen.sp&&S.img.sp)||(st>=2&&S.img.txt)||S.img.base;
+/* st 1 et plus : la proposition choisie avec ses textes et ses logos (layers.js) */
+const curImg=()=>S.img.base?layImg(S.choice):null;
 function stageFor(st){
   if(st===0){const ph=(S.demoInspo?['img/inspo.jpg']:[]).concat(S.photos).slice(0,4);
     const add=(big)=>`<label class="drop stadd${big?' big':''}" data-kind="in"><span class="plus">+</span><b>${big?'Ajouter une inspiration':'Ajouter'}</b>${big?'<small>Capture de jeu vidéo, pilote préféré, dessin… Touche ou dépose.</small>':''}<input type="file" id="inFile2" accept="image/*" multiple></label>`;
     return ph.length?{html:`<div class="col">${ph.map(p=>`<img src="${p}" alt="Inspiration">`).join('')}${ph.length<4?add(false):''}</div>`,cap:'Tes inspirations',badge:ph.length+' image'+(ph.length>1?'s':'')}
       :{html:add(true),cap:'Tes inspirations',badge:'0 image',short:true}}
-  if(st===1&&S.gen.prop){const L=propList();if(L.length>1)return{html:`<div class="swipe" id="swipe" tabindex="0" aria-label="Propositions : glisse pour changer">${L.map(i=>`<div class="sl" data-i="${i}"><img src="${S.img.props[i]||PROPS[i].img}" alt="Proposition ${propName(i)}" draggable="false"></div>`).join('')}</div>
+  if(st===1&&S.gen.prop){const L=propList();if(L.length>1)return{html:`<div class="swipe" id="swipe" tabindex="0" aria-label="Propositions : glisse pour changer">${L.map(i=>`<div class="sl" data-i="${i}"><img src="${layImg(i)||PROPS[i].img}" data-lay="${i}" alt="Proposition ${propName(i)}" draggable="false"></div>`).join('')}</div>
       <button type="button" class="sw-ar l" data-sw="-1" aria-label="Proposition précédente">‹</button><button type="button" class="sw-ar r" data-sw="1" aria-label="Proposition suivante">›</button>
       <div class="dots">${L.map(i=>`<i class="${i===S.choice?'on':''}"></i>`).join('')}</div>`,cap:'Proposition '+propName(S.choice),badge:(L.indexOf(S.choice)+1)+' / '+L.length,swipe:true}}
   if(st===4&&S.gen.kid&&S.img.kid){const K=(S.img.kids&&S.img.kids.length?S.img.kids:[S.img.kid]);return{html:`<div class="swipe" id="kswipe" tabindex="0" aria-label="Photos de ton pilote : glisse pour changer">${K.map((im,n)=>`<div class="sl"><img src="${im}" alt="Projection ${n+1} : ton pilote portant ta tenue" draggable="false" style="object-fit:cover"></div>`).join('')}</div><img class="kidkit" src="${S.img.kidKit||curImg(3)}" alt="La tenue utilisée">${K.length>1?`<button type="button" class="sw-ar k l" data-ksw="-1" aria-label="Photo précédente">‹</button><button type="button" class="sw-ar k r" data-ksw="1" aria-label="Photo suivante">›</button><div class="dots" id="kdots">${K.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}`,cap:KCAP[0],badge:K.length>1?'1 / '+K.length:badgeTxt(),kswipe:true};}
   const img=S.gen.prop&&curImg(st);
   if(!img)return{html:'<p class="empty-st">Lance la génération pour voir tes propositions.</p>',cap:'Proposition',badge:'—'};
-  const cap=(st>=3&&S.gen.sp)?'Tenue finale':(st>=2&&S.gen.txt)?'Avec prénom et numéro':'Proposition « '+propName(S.choice)+' »';
-  return{html:`<img src="${img}" alt="${esc(cap)}">`,cap,badge:badgeTxt()};
+  const cap=st>=3?'Ta tenue avec tes sponsors':st>=2?'Ta tenue personnalisée':'Proposition « '+propName(S.choice)+' »';
+  return{html:`<img src="${img}" data-lay="${S.choice}" alt="${esc(cap)}">`,cap,badge:badgeTxt()};
 }
 const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Ton design':'Exemple';
 const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:S.copied?'Ta tenue reproduite':['Iconique','Épurée','Extrême'][i];
 const propList=()=>[0,1,2].filter(i=>S.demoImgs||!HKGen.isReal()||!S.img.props.length||S.img.props[i]);
-function selectProp(i){if(i===S.choice)return;S.choice=i;S.img.base=S.img.props[i]||PROPS[i].img;S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save()}
+function selectProp(i){if(i===S.choice)return;S.choice=i;S.img.base=S.img.props[i]||PROPS[i].img;S.gen.kid=false;save()}
 function syncSwipe(){const L=propList(),k=L.indexOf(S.choice);$$('#stageImg .dots i').forEach((d,j)=>d.classList.toggle('on',j===k));$('#stageCap').textContent='Proposition '+propName(S.choice);$('#stageBadge').textContent=(k+1)+' / '+L.length;
   $$('#stepBox .prop').forEach(b=>{const on=+b.dataset.p===S.choice;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function swipeTo(i,smooth){const w=$('#swipe');if(!w)return;const k=propList().indexOf(i);if(k<0)return;w.scrollTo({left:k*w.clientWidth,behavior:smooth?'smooth':'auto'})}
@@ -207,7 +191,7 @@ let kswT;document.addEventListener('scroll',e=>{const w=e.target;if(!w||w.id!=='
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ksw],[data-kgo]');if(!t)return;const w=$('#kswipe');if(!w)return;if(t.dataset.kgo!==undefined)w.scrollTo({left:(+t.dataset.kgo)*w.clientWidth,behavior:'smooth'});else w.scrollBy({left:(+t.dataset.ksw)*w.clientWidth,behavior:'smooth'})});
 let swT;document.addEventListener('scroll',e=>{const w=e.target;if(!w||w.id!=='swipe')return;clearTimeout(swT);swT=setTimeout(()=>{const L=propList(),k=Math.max(0,Math.min(L.length-1,Math.round(w.scrollLeft/w.clientWidth)));if(L[k]!==S.choice){selectProp(L[k]);syncSwipe()}},90)},true);
 document.addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.id==='swipe'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();const L=propList(),k=L.indexOf(S.choice)+(e.key==='ArrowRight'?1:-1);if(L[k]!==undefined)swipeTo(L[k],true)}});
-function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('swp',!!(s.swipe||s.kswipe));if(s.swipe)requestAnimationFrame(()=>swipeTo(S.choice,false));$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge}
+function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('swp',!!(s.swipe||s.kswipe));if(s.swipe)requestAnimationFrame(()=>swipeTo(S.choice,false));$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge;layStage()}
 let busy=false;
 async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}busy=true;const g=$('#gen'),b=$('#genB');g.classList.add('on');$('#v-studio .studio').classList.add('busy');$$('#stepBox .btn').forEach(x=>{x.disabled=true;if(x.id&&/^do/.test(x.id))x.innerHTML='<span class="spin"></span> Le studio dessine…'});let t=0;const real=HKGen.isReal();const T=real?16000:2800;
   $('#genT').innerHTML=real?'Le studio dessine…<small style="display:block;font:500 15px Barlow,Arial;text-transform:none;color:#9a9aa5;margin-top:4px">Environ 20 à 40 secondes</small>':'Le studio dessine…';
@@ -216,14 +200,9 @@ async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);
   if(innerWidth<900)$('#v-studio .stage').scrollIntoView({behavior:'smooth',block:'start'});
   try{if(!real)await new Promise(r=>setTimeout(r,T));await job(real)}catch(e){console.warn(e);toast(HKGen.explain(e))}
   finally{clearInterval(iv);kProg=null;g.classList.remove('on');$('#v-studio .studio').classList.remove('busy');b.style.width='0';busy=false;save();renderStudio()}}
-const spPending=()=>sponsorsAll().length&&S.spRights&&!S.gen.sp&&S.gen.prop&&HKGen.isReal()&&!S.demoImgs;
-const go=n=>{if(n>3&&sponsorsAll().length&&!S.gen.sp)n=3;const auto=n===3&&S.step!==3&&spPending();S.step=n;S.max=Math.max(S.max,n);save();renderStudio();scrollTo({top:0,behavior:'smooth'});if(auto)setTimeout(()=>{const b=$('#doSp');if(b&&!b.disabled){toast('On replace tes logos sur ta tenue modifiée');b.click()}},300)};
-/* nom de team : emplacements au choix (zéro autorisé), proposés selon les pièces choisies */
-const TEAMPOS=[['maillot','Maillot',['Devant du maillot','Haut du dos','Bas du dos','Manche gauche','Manche droite','Col']],['pantalon','Pantalon',['Cuisse gauche','Cuisse droite','Arrière du pantalon','Ceinture arrière','Bas des jambes']],['gants','Accessoires',['Gants']]];
-const teamGroups=c=>TEAMPOS.filter(g=>(c||S).pieces.includes(g[0]));
-const teamSpots=c=>{c=c||S;const ok=teamGroups(c).flatMap(g=>g[2]);return(c.teamPos||[]).filter(x=>ok.includes(x))};
-const teamWhere=()=>{const G=teamGroups();return `<div><b style="font-size:14px">Nom de ta team : où&nbsp;?</b><p class="note" style="margin:2px 0 0">Touche un ou plusieurs emplacements, ou aucun : « <span id="teamTxt">${esc(S.brand.trim().toUpperCase())}</span> » n’apparaîtra que là.</p>${G.length?G.map(g=>`<span class="note" style="display:block;margin-top:8px">${g[1]}</span>${chips(g[2],S.teamPos,'teamPos')}`).join(''):'<p class="note">Choisis au moins un maillot, un pantalon ou des gants.</p>'}</div>`};
-const needTxt=()=>S.wantName||S.wantNum||!!S.brand.trim();
+/* les logos ne partent pas chez l'atelier sans la déclaration signée */
+const spMissing=()=>sponsorsAll().length?(!S.spSign.trim()?['#spSign','Signe la déclaration des sponsors avec ton nom']:!S.spRights?['#spRights','Coche la déclaration des sponsors']:null):null;
+const go=n=>{const m=n>3&&spMissing();if(m)n=3;S.step=n;S.max=Math.max(S.max,n);save();renderStudio();if(m){toast(m[1]);setTimeout(()=>{const e=$(m[0]);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.focus({preventScroll:true})}},60);return}scrollTo({top:0,behavior:'smooth'})};
 const chips=(list,sel,key)=>`<div class="chips" data-key="${key}">${list.map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
 const back=n=>`<button class="btn g sm nx" type="button" data-go="${n}">Retour</button>`;
 
@@ -234,7 +213,7 @@ const unitPrices=ps=>{const pk=PACK.every(k=>ps.includes(k));return (pk?[C.PACK_
 const shopOn=()=>!!(window.HKCheckout&&HKCheckout.on);
 function total(c){c=c||S;const sub=c.pieces.reduce((a,k)=>a+piece(k)[2],0);const pack=PACK.every(k=>c.pieces.includes(k));const disc=pack?packFull-C.PACK_PRICE:0;const one=sub-disc;const bat=pack?0:C.BAT_PRICE;/* BAT déjà compris dans le pack */
   const sib=(Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[])).length*unitPrices(c.pieces).reduce((a,v)=>a+Math.floor(v*(1-C.SECOND_KIT_DISCOUNT)),0);const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const ex=c.express&&EXP?EXP.price:0;const gen=Math.min(c.genDed!=null?c.genDed:(c===S&&!shopOn()?genCreditAvail():0),one+sib+bat);const gift=Math.min(c.giftDed!=null?c.giftDed:(c===S&&!shopOn()&&window.HKGift?HKGift.value(c.gift):0),one+sib+bat+ship+ex-gen);return{sub,disc,one,sib,bat,ship,ex,gen,gift,tot:one+sib+bat+ship+ex-gen-gift}}
-const thumbOf=c=>(c.img&&(c.img.final||(c.gen.sp&&c.img.sp)||(c.gen.txt&&c.img.txt)||c.img.base))||(c.gen.sp?'img/final.jpg':c.gen.txt?'img/number.jpg':PROPS[c.choice].img);
+const thumbOf=c=>(c===S?curImg():c.img&&(c.img.final||c.img.base))||(c.gen.sp?'img/final.jpg':c.gen.txt?'img/number.jpg':PROPS[c.choice].img);
 
 function stepHTML(){
   const s=S.step;
@@ -246,7 +225,7 @@ function stepHTML(){
     <textarea id="copyNote" rows="2" aria-label="Une précision" placeholder="Une précision ? ex. Le même mais avec le pantalon tout noir">${esc(S.copyNote)}</textarea>
     <p class="note" style="margin:0">Jamais de contrefaçon : les marques et logos de la photo sont retirés, tout le reste est reproduit au plus près. Tu ajoutes ensuite ton prénom, ton numéro et tes propres sponsors (club, garage…).</p>
     <button class="btn full" type="button" id="doCopy">Reproduire cette tenue</button></div>
-    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Lettrage.</p></div>
+    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Personnalisation.</p></div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom (facultatif) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div></div>`;
     return `<h2 class="h0">Ton idée de tenue</h2>
     <div id="quizBox">${quizHTML()}</div>
@@ -255,13 +234,14 @@ function stepHTML(){
     <textarea id="inText" rows="3" aria-label="Ton idée" placeholder="Ton idée : Star Wars côté obscur, sabre laser rouge, noir et rouge…">${esc(S.text)}</textarea>
     <div class="chips one" aria-label="Thèmes" data-key="themes">${THEMES.map(t=>`<button type="button" class="chip${S.themes.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${S.themes.includes(t)}">${esc(t)}</button>`).join('')}</div>
     <button class="btn full" type="button" id="doProp">Générer 3 propositions</button><button type="button" class="cpy" data-cmode="1"><b>Tu as déjà la tenue&nbsp;?</b> Envoie sa photo, on la reproduit ›</button></div>
-    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Lettrage.</p></div>
+    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Personnalisation.</p></div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom (facultatif) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
     <div class="two"><label class="f">Drapeau au col <select id="flag">${FLAGS.map(([k,l])=>`<option value="${k}"${k===S.flag?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Nom de team (facultatif) <input type="text" id="brand" maxlength="16" value="${esc(S.brand)}" autocomplete="off" placeholder="ex. MX Team 77"></label></div></div>`}
   if(s===1)return `<span class="lbl">Étape 2</span><h2>${S.copied?'Ta tenue reproduite':'Choisis ta tenue'}</h2><p class="sub">${S.copied?'Compare avec ta photo. Un détail à corriger ? Dis-le dans « Affine-la », on ne touche qu’à ça.':'Glisse l’image vers la gauche ou la droite pour passer d’une proposition à l’autre. Celle affichée est celle que tu gardes.'}</p>
     <div id="quizBox">${quizHTML()}</div>
-    <div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${S.img.props[i]||p.img}" alt="Proposition ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>
+    <div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${layImg(i)||p.img}" data-lay="${i}" alt="Proposition ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>
     ${(S.vers[S.choice]||[]).length>1?`<div class="box"><b>Tes versions</b><p class="note" style="margin:0">Une retouche ne te plaît pas ? Touche une version d’avant pour y revenir.</p><div class="inrow vers">${S.vers[S.choice].map((im,k)=>`<button type="button" class="ver${(S.vcur[S.choice]??S.vers[S.choice].length-1)===k?' on':''}" data-ver="${k}" aria-pressed="${(S.vcur[S.choice]??0)===k}"><img src="${im}" alt="Version ${k+1}"><span>${k?'V'+(k+1):'Originale'}</span></button>`).join('')}</div></div>`:''}
+    ${layTools()}
     <div class="box"><b>Affine-la</b>
     <div><span class="note">Nouvelles photos d’inspiration</span><div class="inrow" style="margin-top:6px">${S.rPhotos.map((p,i)=>`<div class="ith"><img src="${p}" alt="Inspiration ajoutée"><button type="button" data-rmr="${i}" aria-label="Retirer">✕</button></div>`).join('')}${S.rPhotos.length<4?`<label class="drop iadd${S.rPhotos.length?'':' wide'}" data-kind="rin"><span class="plus">+</span><span>${S.rPhotos.length?'Photo':'Ajouter une photo'}</span><input type="file" id="rFile" accept="image/*" multiple></label>`:''}</div></div>
     <div><span class="note">Tes couleurs (jusqu’à 3)</span><div class="swatches kc">${KCOLS.map(c=>`<button type="button" class="sw${S.rCols.includes(c[0])?' on':''}" data-kc="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${S.rCols.includes(c[0])}"></button>`).join('')}</div>
@@ -271,25 +251,8 @@ function stepHTML(){
     <div><button class="btn full" type="button" id="doRetouch">Appliquer mes changements</button></div>
     ${S.retouches.length?`<p class="note" style="margin:0">Retouches appliquées : ${S.retouches.map(esc).join(' · ')}</p>`:''}</div>
     <div class="nav2">${back(0)}<button class="btn" type="button" data-go="2">Je garde celle-ci</button></div>`;
-  if(s===2)return `<span class="lbl">Étape 3</span><h2>Lettrage</h2><p class="sub">${S.lettered?'Le prénom et le numéro sont déjà sur ta tenue. Tu peux changer la police, la couleur ou le texte : l’aperçu se met à jour en direct, puis on l’applique.':'Tape ton prénom, ton nom et ton numéro, choisis une police pour chacun : l’aperçu se met à jour en direct, puis on l’applique sur ta tenue.'}</p>
-    <div class="box typo"><div class="jwrap" id="jprev">${jerseyBack()}</div>
-    <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
-    <label class="f">Nom de team (facultatif) <input type="text" id="brand" maxlength="16" value="${esc(S.brand)}" autocomplete="off" placeholder="ex. MX Team 77"></label>
-    <div class="yn"><label class="sib"><input type="checkbox" id="wantName"${S.wantName?' checked':''}> <span>Prénom et nom sur la tenue</span></label><label class="sib"><input type="checkbox" id="wantNum"${S.wantNum?' checked':''}> <span>Numéro sur la tenue</span></label></div>
-    ${fontPicker()}
-    <div><b style="font-size:14px">Couleur du texte</b><div class="swatches">${COLORS.map(c=>`<button type="button" class="sw${S.color===c[1]?' on':''}" data-color="${c[1]}" style="--c:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${S.color===c[1]}"></button>`).join('')}<label class="sib" style="margin-left:8px"><input type="checkbox" id="outline"${S.outline?' checked':''}> <span>Contour</span></label></div></div>
-    ${S.wantName?`<div><b style="font-size:14px">Prénom : où&nbsp;?</b>${chips(['Dos du maillot','Arrière du pantalon','Devant du maillot','Gants'],S.namePos,'namePos')}</div>`:''}
-    ${S.wantNum?`<div><b style="font-size:14px">Numéro : où&nbsp;?</b>${chips(['Dos','Devant','Manches','Hanche'],S.numPos,'numPos')}</div>`:''}
-    ${S.brand.trim()?teamWhere():''}</div>
-    <div class="nav2">${back(1)}${needTxt()?`<button class="btn${S.gen.txt?' g':''}" type="button" id="doTxt">${S.gen.txt?'Réappliquer':'Appliquer sur la tenue'}</button>`:''}<button class="btn${needTxt()?' g':''}" type="button" data-go="3" ${needTxt()&&!S.gen.txt?'disabled':''}>Suivant</button></div>`;
-  if(s===3){const all=sponsorsAll();return `<span class="lbl">Étape 4</span><h2>Tes sponsors</h2><p class="sub">Les logos du club, du garage, de la famille. PNG à fond transparent ou SVG pour un rendu net : l'atelier les reçoit chacun en fichier séparé.</p>
-    <div class="box"><label class="drop" data-kind="sp">Déposer des logos (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
-    <div class="spl">${all.map((sp,i)=>`<div class="sp"><div class="th"><img src="${sp.src}" alt=""></div><div><b>${esc(sp.name)}</b><small class="${sp.ok?'ok':'ko'}">${sp.ok?'Fond transparent : parfait':'Fond opaque : l’atelier le détourera'}</small><select data-spot="${i}" aria-label="Emplacement du logo ${esc(sp.name)}">${SPOTS.map(z=>`<option${z===sp.spot?' selected':''}>${z}</option>`).join('')}</select></div><button class="x" type="button" data-rms="${i}" aria-label="Retirer ${esc(sp.name)}">✕</button></div>`).join('')||'<p class="note">Aucun logo : pas de souci, la tenue sera sans sponsor.</p>'}</div>${brandOn()?`<p class="note">Tes sponsors passent en premier : le logo ${C.SITE||C.BRAND} prend la place laissée libre, ici ${({'Poitrine':'la poitrine','Manche gauche':'la manche gauche','Manche droite':'la manche droite','Haut du dos':'le haut du dos','Cuisse (pantalon)':'la cuisse','Gants':'les gants','Col':'le col'})[brandSpot(true)]}.</p>`:''}
-    ${all.length?`<div class="decl"><b>Autorisation des sponsors</b><p>Tu peux mettre les vrais logos de tes sponsors, même de grandes marques (KTM, ton garage, ton club…), si ton pilote est réellement sponsorisé par eux. Pour ça, on te demande de le déclarer :</p>
-    <p class="decl-t">« Je déclare être autorisé(e) par chacun des sponsors ci-dessus à reproduire leur logo sur cette tenue, pour l’usage de mon pilote. Je le prouverai si ${esc(C.SITE||C.BRAND)} ou l’atelier me le demande, et je prends à ma charge toute réclamation d’un titulaire de ces logos. Sans cette autorisation, la tenue ne peut pas être fabriquée avec ces logos. »</p>
-    <label class="f">Ton prénom et ton nom (signature) <input type="text" id="spSign" maxlength="60" autocomplete="name" value="${esc(S.spSign)}" placeholder="ex. Camille Leroy"></label>
-    <label class="consent"><input type="checkbox" id="spRights"${S.spRights?' checked':''}> Je signe cette déclaration.</label></div>`:''}</div>
-    <div class="nav2">${back(2)}${all.length?`<button class="btn${S.gen.sp?' g':''}" type="button" id="doSp">${S.gen.sp?'Replacer':'Placer les logos'}</button>`:''}<button class="btn${all.length?' g':''}" type="button" data-go="4" ${all.length&&!S.gen.sp?'disabled':''}>${all.length?'Suivant':'Continuer sans sponsor'}</button></div>`}
+  if(s===2)return layStep2();
+  if(s===3)return layStep3();
   if(s===4)return `<span class="lbl">Étape 5 · facultative</span><h2>Voir mon pilote avec&nbsp;?</h2><p class="sub">Ajoute 2 ou 3 photos de ton pilote, toi ou ton enfant (visage bien visible, de face). On te le montre dans ta tenue en 3 photos : au paddock, de dos casque sur la tête, et en piste. Offert.</p>
     <div class="box"><label class="consent"><input type="checkbox" id="kidConsent"${S.kidConsent?' checked':''}> Je suis le parent ou le représentant légal et j'accepte que ces photos servent uniquement à générer cette image${HKGen.isReal()?' (elles sont transmises à notre prestataire technique, Google, pour cette seule image)':''}. Elles ne sont pas conservées par le site.</label>
     <label class="drop" data-kind="kid">Déposer 2 ou 3 photos de l'enfant<input type="file" id="kidFile" accept="image/*" multiple></label>
@@ -355,17 +318,20 @@ ${shop?'':`    <div class="box"><b>Adresse de livraison</b>
 /* ---------- galerie de toutes les générations (IndexedDB, reste sur l'appareil) ---------- */
 const GDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=indexedDB.open('hk1_gal',1);r.onupgradeneeded=()=>r.result.createObjectStore('g',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
   const tx=async(m,f)=>{const d=await open();return new Promise((ok,ko)=>{const t=d.transaction('g',m),st=t.objectStore('g'),r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
-  return{add:(img,label)=>tx('readwrite',st=>st.add({img,label,t:Date.now()})).catch(()=>{}),all:()=>tx('readonly',st=>st.getAll()).catch(()=>[]),clear:()=>tx('readwrite',st=>st.clear()).catch(()=>{})}})();
+  return{add:(img,label,x)=>tx('readwrite',st=>st.add(Object.assign({img,label,t:Date.now()},x))).catch(()=>{}),all:()=>tx('readonly',st=>st.getAll()).catch(()=>[]),clear:()=>tx('readwrite',st=>st.clear()).catch(()=>{})}})();
 let galN=0;GDB.all().then(a=>{galN=(a||[]).length;galBadge()});
-const addGal=(img,label)=>{if(!img||!/^data:/.test(img))return;galN++;galBadge();GDB.add(img,label)};
+/* x.base = tenue sans texte, x.cfg = textes et logos à reposer */
+const addGal=(img,label,x)=>{if(!img||!/^data:/.test(img))return;galN++;galBadge();GDB.add(img,label,Object.assign({engine:2,base:img},x||{}))};
 function galBadge(){const b=$('#galBtn');if(b)b.textContent=`Galerie (${galN})`}
 async function openGal(){const a=((await GDB.all())||[]).reverse();let m=$('#galModal');if(!m){m=document.createElement('div');m.id='galModal';m.className='gmodal';document.body.appendChild(m)}
   m.innerHTML=`<div class="gbox" role="dialog" aria-modal="true" aria-label="Ta galerie"><div class="ghead"><b>Ta galerie</b><span>${a.length} création${a.length>1?'s':''}</span><button type="button" class="lnk" id="galClose">Fermer</button></div>
   ${a.length?`<p class="note" style="margin:0 0 10px">Touche une tenue pour la reprendre et continuer avec.</p><div class="ggrid">${a.map(g=>`<button type="button" class="gitem" data-gal="${g.id}"><img src="${g.img}" alt="${esc(g.label)}" loading="lazy"><span>${esc(g.label)} · ${new Date(g.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></button>`).join('')}</div>`:'<p class="note">Tes créations apparaîtront ici.</p>'}</div>`;
   m.classList.add('on')}
 async function pickGal(id){const g=((await GDB.all())||[]).find(x=>x.id===id);if(!g)return;$('#galModal').classList.remove('on');
-  if(!S.img.props.length)S.img.props=[g.img,null,null];S.img.props[S.choice]=g.img;S.img.base=g.img;S.gen.prop=true;S.img.txt=null;S.gen.txt=false;S.lettered=false;S.gen.sp=S.gen.kid=false;
-  const V=S.vers[S.choice]=(S.vers[S.choice]||[]);V.push(g.img);S.vcur[S.choice]=V.length-1;S.step=1;S.max=Math.max(S.max,1);save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Tenue reprise')}
+  if(g.engine!==2&&HKGen.isReal()){if(!credit())return;location.hash='studio';runGen(MS.ret,async()=>{const im=await HKGen.generate({prompt:P.clean(),images:[g.img,TEMPLATE]});useCredit();useKit(im)});return}/* ancienne tenue : on retire les textes incrustés */
+  if(g.cfg)Object.assign(S,clone(g.cfg));useKit(g.base||g.img);renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Tenue reprise')}
+function useKit(im){if(!S.img.props.length)S.img.props=[im,null,null];S.img.props[S.choice]=im;S.img.base=im;S.gen.prop=true;S.gen.kid=false;
+  const V=S.vers[S.choice]=(S.vers[S.choice]||[]);V.push(im);S.vcur[S.choice]=V.length-1;S.step=1;S.max=Math.max(S.max,1);save()}
 document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#galClose,[data-gal],.gmodal');if(!t)return;
   if(t.id==='galBtn'){openGal();return}if(t.id==='galClose'||t.classList.contains('gmodal')&&e.target===t){$('#galModal').classList.remove('on');return}
   if(t.dataset.gal){pickGal(+t.dataset.gal)}});
@@ -390,7 +356,7 @@ let resumeAsked=false;
 function renderQuiz(){const b=$('#quizBox');if(b)b.innerHTML=quizHTML();const cp=$('#stepBox .comp');if(cp)cp.classList.toggle('dim',!!qz);const q=$('#quizBox .quiz');if(q&&qz)q.scrollIntoView({behavior:'smooth',block:'nearest'})}
 const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
 function newKit(){qz=null;fbFix=[];const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
-function renderStudio(){if(imgReady&&S.gen.kid&&HKGen.isReal()&&!S.demoImgs&&(!S.img.kidKit||S.img.kidKit!==curImg(3)||!(S.img.kids&&S.img.kids.length)))S.gen.kid=false;if(!resumeAsked&&!hasDraft())resumeAsked=true;if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Tu as une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
+function renderStudio(){if(imgReady&&S.gen.kid&&HKGen.isReal()&&!S.demoImgs&&(!S.img.kidKit||S.img.kidKey!==LAY.key()||!(S.img.kids&&S.img.kids.length)))S.gen.kid=false;if(!resumeAsked&&!hasDraft())resumeAsked=true;if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Tu as une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
   credBadge();galBadge();const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);$('#v-studio .studio').classList.toggle('s6',S.step===6);
   $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''}>${n}</button>`).join('');
   $('#stepBox').innerHTML=stepHTML()+'';
@@ -398,142 +364,118 @@ function renderStudio(){if(imgReady&&S.gen.kid&&HKGen.isReal()&&!S.demoImgs&&(!S
 }
 const MS={copy:['Lecture de ta tenue…','Couleurs et motifs, à l’identique…','Maillot, manches et pantalon…','Rendu à plat…'],prop:['Analyse de tes inspirations…','Choix des couleurs et des motifs…','Dessin du maillot et du pantalon…','Rendu des 3 propositions…'],
   ret:['Lecture de ta retouche…','Modification du design…','Nouveau rendu…'],
-  txt:['Chargement de la police…','Placement du prénom dans le dos…','Numéro façon plaque…','Rendu…'],
-  sp:['Détourage des logos…','Placement aux emplacements choisis…','Rendu final…'],
   kid:['Analyse des photos…','Habillage avec ta tenue…','Photo au paddock…','Photo de dos, casque sur la tête…','En piste…','Vérification de la tenue…']};
 
 
 /* ---------- vrai générateur : prompts ---------- */
-const full=()=>(S.name.trim()+' '+S.last.trim()).trim().toUpperCase();
-const first=()=>{const n=S.name.trim();return n.charAt(0).toUpperCase()+n.slice(1).toLowerCase()};
-/* marquage : le nom de team s'il existe ; la marque du site seulement en marquage de démo, tant que la tenue n'est pas personnalisée */
-const teamTxt=()=>S.brand.trim().toUpperCase();
-const personal=()=>!!(teamTxt()||S.wantName&&(S.name.trim()||S.last.trim()));
-const brandTxt=()=>teamTxt()||(personal()?'':C.BRAND.toUpperCase());
-/* logo de la marque (logo 3 « Empilé » MAAX / RACING.COM) : toujours sur la tenue, une seule fois.
-   Les sponsors sont prioritaires : la marque prend le 1er emplacement (dans l'ordre d'importance de SPOTS) laissé libre par les sponsors. */
-const brandOn=()=>!!C.BRAND_LOGO;
-const brandSpot=(spOn=S.gen&&S.gen.sp)=>{const used=spOn?sponsorsAll().map(x=>x.spot||'Poitrine'):[];return SPOTS.find(z=>!used.includes(z))||'Col'};
-const brandWhere=spOn=>{const z=brandSpot(spOn);return z==='Col'?'small on the jersey collar':spWhere(z)};
-const brandWords=()=>(C.BRAND_WORDS||[C.BRAND.toUpperCase()]);
-const LOGO_DESC=()=>`the MAAX brand logo (${brandWords().map(w=>'"'+w+'"').join(' stacked above ')}, both lines exactly the same width, heavy capitals slanted to the right like racing italics)`;
-/* vue de face : la manche gauche du pilote est à droite de l'image (et inversement) */
-const SLEEVE={g:"the rider's LEFT sleeve only (on the jersey front view it is the sleeve on the right side of the image, on the jersey back view the sleeve on the left side of the image)",d:"the rider's RIGHT sleeve only (on the jersey front view it is the sleeve on the left side of the image, on the jersey back view the sleeve on the right side of the image)"};
-const TEAM_EN={'Devant du maillot':'across the jersey front chest','Haut du dos':'on the upper jersey back, above the rider name','Bas du dos':'on the lower jersey back, below the number','Manche gauche':'down '+SLEEVE.g,'Manche droite':'down '+SLEEVE.d,'Col':'small on the jersey collar','Cuisse gauche':"down the pants LEFT thigh only (rider's left leg, on the right side of the pants front view)",'Cuisse droite':"down the pants RIGHT thigh only (rider's right leg, on the left side of the pants front view)",'Arrière du pantalon':'across the pants back (seat area, pants back view)','Ceinture arrière':'small on the back waistband of the pants','Bas des jambes':'small on the lower part of both pants legs, near the ankles','Gants':'small on the back of both gloves'};
-const TEAM_NOT={'Devant du maillot':'the jersey front','Haut du dos':'the upper jersey back','Bas du dos':'the lower jersey back','Manche gauche':"the rider's left sleeve",'Manche droite':"the rider's right sleeve",'Col':'the collar','Cuisse gauche':'the left thigh','Cuisse droite':'the right thigh','Arrière du pantalon':'the pants back','Ceinture arrière':'the waistband','Bas des jambes':'the lower pants legs','Gants':'the gloves'};
-/* règle prioritaire sur le marquage : team uniquement aux emplacements choisis, plus aucun marquage de démo */
-const WMRULE=()=>{const tm=teamTxt(),out=[];
-  if(tm){const sp=teamSpots(),no=Object.keys(TEAM_NOT).filter(k=>!sp.includes(k)).map(k=>TEAM_NOT[k]);
-    out.push(sp.length?` TEAM NAME RULE (highest priority, stronger than any creative freedom, any reference image and any old version of the kit): the team name "${tm}" is printed ONLY ${sp.map(k=>TEAM_EN[k]).join('; ')}. Exactly once at each of these places and nowhere else: never on ${no.join(', ')}, and never as a repeated pattern. Remove any other occurrence of "${tm}". If it overlaps the name, the number or a sponsor logo, make it smaller or rearrange it inside the same place, never move it to another place.`
-      :` TEAM NAME RULE (highest priority): the team name "${tm}" must NOT appear anywhere on the kit. Remove every occurrence of it.`)}
-  if(personal()&&!brandOn())out.push(` OLD MARKINGS: remove every ${brandWords().map(w=>'"'+w+'"').join(' or ')} lettering (the brand logo) and any other wordmark or team text that is not requested here, from the jersey, sleeves, pants, waistband and gloves. Where a marking is removed, continue the kit's own colours and graphics there, never put other text.`);
-  return out.join('')};
+/* Le studio ne dessine jamais de texte, de numéro ni de logo : ils sont posés par le code (layers.js).
+   Une seule règle de marquage suffit donc, la même pour toutes les demandes. */
 const theme=()=>[S.text.trim(),S.themes.join(', ')].filter(Boolean).join(' — ')||'free creative';
-const BOARD=()=>`one single image on a dark textured carbon-fibre background showing 4 flat views of the same kit: top-left jersey front, top-right jersey back, bottom-left pants front, bottom-right pants back${S.pieces.includes('gants')?', with the matching gloves placed small between the pants':''}. Premium sublimated all-over racing graphics with sharp brush-stroke shapes, realistic technical fabric, collars, cuffs, belt, knee panels. Small view labels only: no title, heading or year at the top.`;
-const LETTERS=(tx)=>{const L=[];
-  const lastN=(S.last.trim()||S.name.trim()).toUpperCase();
-  const hasN=S.wantName&&S.name.trim(),hasNum=S.wantNum&&S.num.trim(),NP=S.namePos||[],UP=S.numPos||[];
-  if(hasN&&NP.includes('Dos du maillot'))L.push(`Jersey back: rider name "${lastN}" in big capitals at the top`);
-  if(hasNum&&UP.includes('Dos'))L.push(`huge number "${S.num}" in the centre of the jersey back with a contrasting outline`);
-  if(hasNum&&UP.includes('Devant'))L.push(`the same number "${S.num}" on the jersey front (chest side, medium size)`);
-  if(hasNum&&UP.includes('Manches'))L.push(`the same number "${S.num}" on both sleeves`);
-  if(hasNum&&UP.includes('Hanche'))L.push(`the same number "${S.num}" small on the pants hip`);
-  if(S.flag)L.push(`a small ${FLAG_EN[S.flag]} flag at the back collar`);
-  if(teamTxt())teamSpots().forEach(k=>L.push(`team name "${teamTxt()}" ${TEAM_EN[k]}`));
-  if(brandOn())L.push(`${LOGO_DESC()} printed exactly ONCE on the whole kit, ${brandWhere()}${brandSpot()==='Poitrine'?' (big, in the centre of the jersey chest)':''}, and nowhere else (remove any other copy of it), in one solid colour that contrasts with the kit (white on dark areas, black on light areas). Every print of the logo shows BOTH lines together, always the whole logo: never "MAAX" alone, never "RACING.COM" alone, never split or rearranged on one line. Add no other letter, initial or big decorative letter shape anywhere`);
-  else if(!personal())L.push(`wordmark "${brandTxt()}" under the number, big across the jersey chest, down both sleeves and down the pants thighs`);
-  if(hasN&&NP.includes('Arrière du pantalon'))L.push(`the first name "${first()}" ${tx?' in large lettering, in the FIRST NAME typeface of the sheet (not the old script)':' in large script lettering'} on the pants back yoke`);
-  if(hasN&&NP.includes('Devant du maillot'))L.push(`the first name "${first()}" on the jersey front chest`);
-  if(hasN&&NP.includes('Gants'))L.push(`the first name "${first()}" small on the glove cuffs`);
-  return L.join('; ')+'.'};
-/* même police partout ? */
-const sameFont=()=>{const f=S.fonts;return f.first===f.last&&f.last===f.num};
-/* 3 directions volontairement opposées : le parent doit avoir un vrai choix */
+const BOARD=n=>`Image ${n||1} is a BLANK production template: 4 flat views of one motocross kit (jersey front top-left, jersey back top-right, pants front bottom-left, pants back bottom-right) and a pair of gloves, on a dark carbon-fibre background.`;
+const GEOM='Keep the template geometry strictly unchanged: same garments, same outlines, same position and size of every view, same folds, seams, collar, cuffs, belt, knee panels and gloves, same background. Only the fabric gets printed.';
+const QUALITY='QUALITY: award-winning factory-team sublimated race kit, dynamic and detailed graphics that flow across jersey, sleeves, pants and gloves, crisp edges, realistic technical fabric.';
+const NOTEXT='NO TEXT AT ALL: the kit is delivered unmarked. No letter, word, number, digit, signature, graffiti tag, flag, logo, brand mark, badge, crest, shield or sponsor anywhere on the garments or the background, no view labels, and no empty frame or placeholder waiting for them. Names, numbers and logos are added later by another tool.';
+const CALM='LAYOUT: a large illustration on the chest sits in the lower two thirds of the jersey, with simpler graphics just under the collar. The middle of the jersey back and the forearms have fewer details, while the design still flows through them naturally: never an empty rectangle, box, panel or patch.';
+/* décision d'Emmanuel (21/12) : jamais de contrefaçon */
+const NOFAKE='NO COUNTERFEIT: no clothing or motocross brand mark (no star, fox head, stylised A or similar icon), no official club crest, team, film or game logo, nor the figures and scenes shown on a crest (not even redrawn), and no recognisable character, face or signature object of a franchise: evoke the theme with original symbols, scenery, patterns and colours.';
+/* S.cols : couleurs verrouillées, dans l'ordre principale, secondaire, complémentaire */
+const colName=v=>typeof colEN==='function'?colEN(v):(ALLCOLS.find(k=>k[0]===v)||[v,'',v])[2];
+const lockCols=()=>(S.cols||[]).filter(Boolean).slice(0,3);
+const COLRULE=()=>{const c=lockCols();return c.length?`COLOUR LOCK (highest priority, identical for every direction): ${c.map((v,i)=>['main colour','secondary colour','accent colour'][i]+' '+colName(v)).join(', ')}. These are the only colours allowed on the fabric, plus darker and lighter shades of them. Any other hue is an error, and white may only be used if it is listed.`
+  :`COLOUR RULE (highest priority, identical for every direction): if the theme or the parent brief names colours, use only those colours on the fabric, exactly as named (gold stays metallic gold, never yellow or fluo; burgundy stays burgundy), with no other hue, and no large white area unless white is named.${S.photos.length?' "The colours of my image" means the colours seen in the inspiration images.':''} If no colour is named, use the real signature colours of the ${S.photos.length?'inspiration images':'theme'} in their real proportions and arrangement (for a sports club: its actual home colours and pattern, not those of another club). Never use neon or fluo colours unless they are asked for.`};
+/* 3 directions qui se distinguent par la composition et l'énergie, jamais par des couleurs que le parent n'a pas demandées */
 const VAR=[
- 'DIRECTION 1 "ICONIC": the most faithful and recognisable take on the theme, in its signature colours, bold all-over graphics with the theme’s most famous symbols, shapes and scenery clearly visible on every panel (not just abstract stripes). This must look clearly different from a clean or a white kit.',
- 'DIRECTION 2 "CLEAN": the opposite of direction 1. Mostly WHITE or very light base kit, minimal premium racing layout, large flat colour blocks and sharp diagonal stripes, the theme shown only through 2 accent colours and one or two subtle motifs. Must not reuse the dark all-over look.',
- 'DIRECTION 3 "EXTREME": the wildest version. Unexpected neon or fluo colour palette that clashes with the theme’s usual colours, one giant theme illustration wrapping the jersey front and back, heavy graffiti or comic-book energy (graffiti = shapes and spray strokes only, never extra letters, tags or fake words). Polarising on purpose.'];
-/* parent exigeant guidé : ses réponses priment, les 3 directions restent dans son brief */
-const VARB=[
- 'DIRECTION 1 "FAITHFUL": the most faithful answer to the PARENT BRIEF, the theme obvious at first glance on every panel.',
- 'DIRECTION 2 "CLEANER": same colours, base and mood as the PARENT BRIEF, but a cleaner, more minimal premium layout with larger solid colour areas and fewer graphics.',
- 'DIRECTION 3 "BOLDER": same colours, base and mood as the PARENT BRIEF, but a bolder, more spectacular composition, e.g. one large theme illustration wrapping the jersey. Never switch to neon/fluo colours, graffiti or comic style unless the brief asks for it, and add no extra letters or words.'];
-/* aucun chiffre inventé : seul le numéro demandé a le droit d'apparaître */
-/* emplacements des logos (vue de face : la manche gauche du pilote est à droite de l'image) */
-const SP_EN={'Poitrine':'on the jersey front chest','Manche gauche':'down '+SLEEVE.g,'Manche droite':'down '+SLEEVE.d,'Haut du dos':'on the upper jersey back, above the rider name','Cuisse (pantalon)':'on the front of one pants thigh (pants front view)','Gants':'on the back of the gloves'};
-const spWhere=spot=>SP_EN[spot]||SP_EN.Poitrine;
-const NUMRULE=(spOn=S.gen&&S.gen.sp)=>{const n=S.wantNum&&S.num.trim(),lg=(spOn?' Digits that are part of a sponsor logo (for example a company name with a number) are allowed inside that logo only.':'')+(/\d/.test(teamTxt())?` Digits written in the team name "${teamTxt()}" are part of it and allowed there only.`:'');return (n?` DIGITS RULE: the only digits allowed anywhere on the kit are "${n}" (exactly this number, nothing added before or after). Never add any other number, digit, year or code anywhere (not on the pants, sleeves, collar, gloves or background), and never copy a number from a reference image.`:` DIGITS RULE: no number, digit, year or code may appear anywhere on the kit, and never copy a number from a reference image.`)+lg};
-/* aucun texte inventé : seuls ces mots ont le droit d'être imprimés, la consigne n'est jamais du texte à imprimer */
-const TEXTRULE=(spOn=S.gen&&S.gen.sp)=>{const W=[];if(brandOn())W.push(...brandWords());if((teamTxt()||!brandOn())&&brandTxt()&&!(teamTxt()&&!teamSpots().length))W.push(brandTxt());if(S.wantName&&S.name.trim()){W.push((S.last.trim()||S.name.trim()).toUpperCase(),first())}if(S.wantNum&&S.num.trim())W.push(S.num.trim());
-  return WMRULE()+` TEXT RULE: ${W.length?`the only words printed on the garments are ${W.map(w=>'"'+w+'"').join(', ')}${spOn?' and the sponsor logos':''}`:`no word or letter is printed on the garments${spOn?' except inside the sponsor logos':''}`}. Everything else in this request is an instruction for you, never text to print: do not write any instruction, colour name, theme name, French word or label on the kit. Small view labels on the background are fine.${W.some(w=>/[^\x00-\x7F]/.test(w))?' Keep every accent and special letter exactly as written (for example É, È, Ë, Ï, Ç, Œ): never drop or replace an accent.':''}`};
-/* « Je veux exactement cette tenue » : reproduire une tenue existante à partir de photos.
-   Décision d'Emmanuel (21/12) : jamais de contrefaçon. On retire toutes les marques, logos et signatures
-   graphiques protégées de la photo, et on rend la tenue la plus proche possible, mais légale. */
+ 'DIRECTION 1 "ICONIC": the most faithful and recognisable take on the theme. Rich all-over illustration, the most famous symbols, shapes and scenery of the theme clearly visible on the jersey, sleeves and pants.',
+ 'DIRECTION 2 "CLEAN": same colours, but a minimal premium racing layout: large flat colour blocks, a few razor-sharp diagonal lines, a lot of calm surface, only one or two refined motifs of the theme. It differs from the others by its restraint, never by other colours.',
+ 'DIRECTION 3 "EXTREME": same colours, pushed to the maximum: one gigantic theme illustration wrapping the whole jersey front and back and running onto the pants, violent contrast, torn shapes, splashes, speed effects and deep shadows. It differs by its scale and energy, never by other colours.'];
+/* variantes d'une tenue aimée */
+const VARK=[
+ 'VARIATION A: same style and same motifs as the favourite, with a new composition.',
+ 'VARIATION B: same style as the favourite, calmer and more refined, larger solid areas.',
+ 'VARIATION C: same style as the favourite, bolder: larger illustration, more speed and contrast.'];
+let keepVar=false;
+const safeFr=t=>String(t||'').replace(/["«»]/g,'').trim();
 const COPYLOGO=()=>' NO COUNTERFEIT: remove every logo, brand mark, brand name, manufacturer name, sponsor badge, word, name and number visible in the photos, and every distinctive graphic that identifies a brand (brand icons, mascots, signature emblems): continue the kit\'s own colours and pattern where they were. Keep everything else as close as possible: colours, colour blocks, stripes, shapes and generic patterns. The parent adds their own name, number and sponsor logos later.';
-const P_COPY=()=>`The first attached image shows ONLY the presentation format and quality to follow; do not copy its colours, motifs, names, numbers or logos.${brandOn()?` The second attached image is the brand logo, black on white: it is ${LOGO_DESC()}. Print it on the kit exactly as drawn, once, in one solid contrasting colour; its white background is not part of it.`:''} The ${brandOn()?'attached images after the logo':'other attached images'} are photos or files of an EXISTING motocross kit that the parent wants reproduced EXACTLY.
-Recreate this same kit as a design board: ${BOARD()}
-FIDELITY IS THE ONLY GOAL: same base colours and exact shades, same colour blocks at the same places, same stripes, shapes, patterns and graphic motifs on the jersey front, back, sleeves, collar, cuffs, pants and gloves. Do not reinterpret, modernise, simplify or add anything. If a part is not visible in the photos, continue the same design logically and discreetly.${S.copyNote.trim()?` Parent's remark in French (instruction only, never text to print): ${S.copyNote.trim().replace(/["«»]/g,'')}.`:''}${COPYLOGO()}
-${LETTERS()}${NUMRULE()}${TEXTRULE()} Absolutely no real clothing or motocross brand logos (no Alpinestars, Fox, Troy Lee, Shift or similar marks).`;
+const P_COPY=()=>`${BOARD()} The other attached images are photos or files of an EXISTING motocross kit that the parent wants reproduced.
+Paint this same kit onto the template. ${GEOM}
+FIDELITY IS THE ONLY GOAL: same base colours and exact shades, same colour blocks at the same places, same stripes, shapes, patterns and graphic motifs on the jersey front, back, sleeves, collar, cuffs, pants and gloves. Do not reinterpret, modernise, simplify or add anything. If a part is not visible in the photos, continue the same design logically and discreetly.${S.copyNote.trim()?` Parent's remark in French (instruction only, never text to print): ${safeFr(S.copyNote)}.`:''}${COPYLOGO()}
+${NOTEXT}
+${NOFAKE}`;
 const P={
-  props:(i)=>`The first attached image shows ONLY the presentation format and quality to follow; do not copy their colours, motifs, names, numbers or logos.${brandOn()?` The second attached image is the brand logo, black on white: it is ${LOGO_DESC()}. Print it on the kit exactly as drawn (same letters, same stacked layout, same proportions, same italic heavy style), never redrawn in another typeface, and recoloured in one solid contrasting colour; its white background is not part of it.`:''}${S.photos.length?` The ${brandOn()?'attached images after the logo':keepImg?'next attached images':'other attached images'} are the parent's inspiration: use them for theme, colours and motifs.`:''}${keepImg?` The LAST attached image is the parent's current favourite design: keep only what the brief says to keep from it, and fix what they rejected.`:''}
-Create a NEW custom youth motocross kit design board: ${BOARD()}
-THEME (most important, it must dominate the graphics on every panel, clearly recognisable at first glance): "${theme()}".${S.brief?`
+  props:i=>`${BOARD()}
+Paint a NEW custom youth motocross kit design onto this template. ${GEOM}${S.photos.length?` The next ${Math.min(3,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
+THEME, described by the parent in French (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement"), obey it literally in every direction.${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
-${LETTERS()}
-No other logos or sponsor badges.${NUMRULE()}${TEXTRULE()} Absolutely no real clothing or motocross brand logos (no Alpinestars, Fox, Troy Lee, Shift or similar marks). Spell every text exactly as written, letter by letter.
-${(S.brief?VARB:VAR)[i]}`,
-  retouch:(r,cols,n)=>`Edit the motocross kit design board in image 1. Keep exactly the same 4 views, layout, texts and overall concept.${cols.length?` Recolour the kit so its main colours are ${cols.map(c=>(ALLCOLS.find(k=>k[0]===c)||[c,'',c])[2]).join(', ')}.`:''}${n?` Images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design.`:''}${r?` Also apply this change, described by the parent in French (it is an instruction to follow, never text to print): ${r.replace(/["«»]/g,'')}.`:''} Keep everything else identical, with the same clean, sharp, realistic render quality as a first design (no added artefacts or extra text). No real brand logos.${NUMRULE()}${TEXTRULE()}`,
-  txt:()=>{const col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
-    return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS(1)} Each of these texts appears only at the places listed, once per place.
-Image 2 is a typography sheet with 3 labelled lines. ${sameFont()?'All 3 lines use ONE single typeface: use exactly this typeface for every name and every number on the kit, identical on the front and on the back.':'Copy each typeface exactly for its own text: line "FIRST NAME" for every first name, line "LAST NAME" for the name on the jersey back, line "NUMBER" for every number. Do not mix the typefaces.'} Every occurrence of the same text must look identical wherever it appears (front, back, sleeves, hip, gloves): same typeface, same style, same colour. Redraw any old lettering of the name or number in this typeface and remove it from places not listed above. Colour ${col}${S.outline?', with a contrasting outline':''}. ${teamTxt()?'The team name keeps its own lettering style: do not apply the sheet typefaces to it.':''} Spell everything exactly as written, letter by letter.${NUMRULE()}${TEXTRULE()}`},
-  sp:sp=>`Edit the motocross kit design board in image 1. Add exactly ${sp.length} sponsor logo${sp.length>1?'s':''} as printed graphics. Every logo below is mandatory: none may be left out, merged with another or replaced by text.
-${sp.map((x,i)=>`- logo ${i+1} = image ${i+2}: ${spWhere(x.spot)}`).join('\n')}
-Reproduce each logo faithfully from its own image and add no word around it (the file names are not text to print): same shapes, colours, text and proportions (never stretch, recolour, simplify or redraw it).${brandOn()?` BRAND LOGO: the sponsors take priority over the brand. ${LOGO_DESC()} (image ${sp.length+2}) must stay on the kit exactly once, ${brandWhere(true)}: if it is currently at a sponsor's place, remove it from there and print it at its new place, the same logo, in one solid contrasting colour; never cover it, never drop it, never repeat it.`:''} A logo on a plain background can be printed as a neat patch. Each logo is printed exactly ONCE, only at its own place: never repeat a logo as a pattern or a row, never mirror it onto the other sleeve, the other side or another panel (a sleeve or a chest seen in two views is the same single print). If two logos share an area, make them smaller and stack them. Keep everything else identical: design, colours, name, number${teamTxt()?', team name':''}.${NUMRULE(true)}${TEXTRULE(true)}`,
-  spFix:sp=>`Edit the motocross kit design board in image 1. Some sponsor logos are missing or at the wrong place. Fix only these ${sp.length} logo${sp.length>1?'s':''}: first remove every copy of each of them from the kit (continue the kit's own design there), then print each exactly ONCE at its place:
-${sp.map((x,i)=>`- logo ${i+1} = image ${i+2}: ${spWhere(x.spot)}`).join('\n')}
-Reproduce each logo faithfully from its own image (same shapes, colours, text and proportions) and add no word around it. Keep the MAAX brand logo${brandOn()?' '+brandWhere(true):''} and every other logo, the design, colours, name, number${teamTxt()?', team name':''} exactly as they are.${NUMRULE(true)}${TEXTRULE(true)}`,
+${COLRULE()}
+${(keepVar?VARK:VAR)[i]}
+${QUALITY} ${CALM}
+${NOTEXT}
+${NOFAKE}`,
+  retouch:(r,cols,n)=>`Edit the motocross kit design in image 1. ${GEOM}
+Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${cols.length?` recolour the kit so its main colours are ${cols.map(colName).join(', ')};`:''}${n?` images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design;`:''}${r?` apply this change, described by the parent in French (an instruction, never text to print): ${safeFr(r)}.`:''}
+Same clean, sharp, realistic render quality.
+${NOTEXT}
+${NOFAKE}`,
+  mixcol:()=>`Image 1 and image 2 are two versions of a motocross kit on the same template. Recolour image 1 with the exact colour palette of image 2. Every motif, illustration, shape, outline and position of image 1 stays identical: only the colours change. ${GEOM}
+${NOTEXT}`,
+  clean:()=>`Image 1 is a motocross kit design. Image 2 is the blank template of the same kit. Repaint the design of image 1 onto the template of image 2, but remove every text, name, number, logo, badge, flag and view label: continue the kit's own colours and graphics where they were. Keep all colours, motifs and illustrations. ${GEOM}
+${NOTEXT}
+${NOFAKE}`,
+  fix:why=>`Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${why}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics. ${GEOM}
+${COLRULE()}
+${NOTEXT}
+${NOFAKE}`,
   kid:(n,fix,shot=0)=>`Image 1 is the design board of the EXACT motocross kit this person must wear (flat views of the jersey front, jersey back, pants front and pants back). Images 2 to ${n+1} are photos of the person.
 Create a photorealistic picture of the exact person shown in images 2 to ${n+1}. Keep them exactly as they are: same face, same apparent age, same body build, height proportions, hair and skin tone. Never make them look younger or childlike: if the person is an adult, they stay an adult with adult proportions; if it is a child, they stay that child.
 THE KIT IS THE MOST IMPORTANT PART: they wear exactly the kit of image 1, copied faithfully, not a new or similar design: same base colour and colour placement, same graphic motifs and illustrations at the same places, same wordmark, same name and same number in the same typeface and colours, same pants and gloves. Do not invent or change any graphics, colours or texts. The kit is tailored to their own body size.
 ${KIDSHOTS[shot]} Natural, realistic photo.${fix?` A previous attempt was rejected because the kit did not match image 1 (${fix}). Fix this: the kit must match image 1.`:''}`};
-async function genCopy(){S.demoImgs=false;const refs=STYLE_REFS.concat(brandOn()?[C.BRAND_LOGO]:[]).concat(S.photos.slice(0,4));let img,last;
+/* contrôle avant affichage : texte, chiffre, marque ou couleur non demandés. Un seul défaut = une seule correction ciblée */
+async function inspect(img,colours){try{const r=await HKGen.ask({prompt:`You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background.
+TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag?
+LOGO: is there any clothing brand mark, sponsor badge, club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine.
+${colours?`COLOUR: the request was: ${safeFr(colours)}. Does the fabric use an important colour that contradicts colours explicitly named in this request? If the request names no colour, answer OK.`:'COLOUR: answer OK.'}
+Reply with exactly 3 lines: "TEXT: OK" or "TEXT: BAD, what and where"; "LOGO: OK" or "LOGO: BAD, what and where"; "COLOUR: OK" or "COLOUR: BAD, which colour and where". Report only clear defects.`,images:[img]});
+  return [...r.matchAll(/(TEXT|LOGO|COLOU?R)\W*BAD\W*([^\n]*)/gi)].map(m=>m[1].toLowerCase()+' defect: '+m[2].slice(0,160)).join('; ')}catch(e){return ''}}
+const colAsk=()=>lockCols().length?'only these colours: '+lockCols().map(colName).join(', '):S.brief?S.brief+'. '+theme():theme();
+async function checked(img,colours){const why=await inspect(img,colours);if(!why)return img;console.info('Contrôle du studio :',why);
+  try{return await HKGen.generate({prompt:P.fix(why),images:[img]})}catch(e){return img}}
+async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,4));let img,last;
   for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
-  if(!img)throw last;S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Ta tenue reproduite');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;
-  S.lettered=!!((!S.wantName||S.name.trim())&&(!S.wantNum||S.num.trim()));S.gen.txt=S.lettered;S.img.txt=null;S.quizSkip=true}
+  if(!img)throw last;img=await checked(img);S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Ta tenue reproduite');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;S.quizSkip=true}
 async function genProps(real){S.copied=false;
-  S.demoImgs=false;const refs=STYLE_REFS.concat(brandOn()?[C.BRAND_LOGO]:[]).concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
-  /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause) */
-  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));return await HKGen.generate({prompt:P.props(i),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}throw last};
+  S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
+  /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause), puis contrôlée */
+  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));return await checked(await HKGen.generate({prompt:P.props(i),images:refs}),colAsk())}catch(e){last=e;if(HKGen.final(e))break}}throw last};
   const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));
   const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);
-  S.nGen=(S.nGen||0)+1;useCredit();S.img.props.forEach((im,i)=>addGal(im,'Proposition '+propName(i)));S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice];S.lettered=!!((!S.wantName||S.name.trim())&&(!S.wantNum||S.num.trim()));S.gen.txt=S.lettered;S.img.txt=null}
+  S.nGen=(S.nGen||0)+1;useCredit();S.img.props.forEach((im,i)=>addGal(im,'Proposition '+propName(i)));S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice]}
+/* « ajoute ma team en bas du dos », « déplace le numéro » : ce n'est pas du dessin, on règle les calques sans toucher à la tenue */
+const LAYASK=/num[ée]ro|pr[ée]nom|\bnom\b|surnom|team|[ée]quipe|logo|sponsor|texte|[ée]cri[srt]|lettr|chiffre|drapeau|maax/i;
+async function splitAsk(r){const words=[S.name,S.last,S.nick,S.num,S.brand].map(x=>String(x||'').trim()).filter(x=>x.length>1);
+  if(!LAYASK.test(r)&&!words.some(w=>r.toLowerCase().includes(w.toLowerCase())))return{design:r,ops:[]};
+  const now=ELS.map(([k,l])=>`${k} (${l}) = "${elText(S,k)}" at ${JSON.stringify(S.pos[k])}`).join('; '),Z=[...new Set(Object.values(EL_ZONES).flat())];
+  try{const t=await HKGen.ask({prompt:`A parent edits a motocross kit. Texts and numbers are separate layers, the drawing is an image. Split the parent's request (French) into layer operations and drawing changes.
+Layers now: ${now}. Allowed places: ${JSON.stringify(Z)}.
+Request: "${safeFr(r)}"
+Reply with JSON only: {"ops":[{"el":"first|last|nick|num|team","text":"new text, or null if unchanged","add":["places to add"],"remove":["places to remove"]}],"logo":true if the request concerns a sponsor logo or the MAAX logo else false,"design":"the part of the request about the drawing, colours or motifs, in French, or empty"}. Moving = remove the old place and add the new one. Only do what is asked.`});
+    const j=JSON.parse((t.match(/\{[\s\S]*\}/)||['{}'])[0]);
+    const ops=(j.ops||[]).filter(o=>S.pos[o.el]).map(o=>({el:o.el,text:typeof o.text==='string'&&o.text.trim()?o.text.trim():null,add:(o.add||[]).filter(z=>EL_ZONES[o.el].includes(z)),remove:(o.remove||[]).filter(z=>S.pos[o.el].includes(z))}));
+    return{design:String(j.design||'').trim(),ops,logo:!!j.logo}}catch(e){return{design:r,ops:[]}}}
+const FIELD={first:'name',last:'last',nick:'nick',num:'num',team:'brand'};
+async function doRetouch(r,cols,rp){const a=r?await splitAsk(r):{design:'',ops:[]};
+  for(const o of a.ops){if(o.text)S[FIELD[o.el]]=o.el==='num'?o.text.replace(/\D/g,'').slice(0,3):o.text.slice(0,18);o.remove.forEach(z=>{S.pos[o.el]=S.pos[o.el].filter(x=>x!==z);delete S.adj[o.el+'|'+z]});o.add.forEach(z=>S.pos[o.el].includes(z)||S.pos[o.el].push(z));if(o.add.length||o.text)S.sty[o.el]=Object.assign(styOf(S,o.el),{off:false})}
+  const draw=a.design||cols.length||rp.length;
+  if(!draw&&!a.ops.length){toast(a.logo?'Les logos se règlent à l’étape Sponsors':'Précise ce que tu veux changer');return}
+  if(draw){const im=await checked(await HKGen.generate({prompt:P.retouch(a.design,cols,rp.length),images:[S.img.base].concat(rp)}),a.design+' '+cols.map(colName).join(', '));S.nGen=(S.nGen||0)+1;useCredit();pushVer(im,'Retouche');
+    S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.rCols=[]}
+  S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.gen.kid=false;
+  toast(draw?'Retouche appliquée':'C’est posé, le dessin n’a pas bougé')}
 const KIDSHOTS=[
  'Scene: standing proudly next to a dirt bike sized for them in a motocross paddock, holding a helmet, golden-hour light, the jersey front and pants clearly visible, face visible.',
  'Scene: seen from BEHIND in a three-quarter back view, walking to their dirt bike in the paddock, helmet ON, the jersey back with the name and number large and clearly readable, the pants back visible, golden-hour light.',
  'Scene: riding the dirt bike on a motocross track, helmet and goggles ON, dynamic action shot in a berm with dirt roost flying, the kit graphics, wordmark and number clearly visible on the rider, sharp focus, sports-photography style.'];
 /* projection : toujours la tenue validée (image 1), contrôlée après rendu, relancée une fois si elle ne correspond pas */
-/* logos sponsors : on repart toujours de la tenue lettrée + des fichiers d'origine, puis on vérifie que chaque logo est bien là.
-   Logo manquant : 1 relance ciblée (seulement les manquants), puis pose directe du fichier d'origine sur l'image. */
-async function checkSp(img,sp){try{const r=await HKGen.ask({prompt:`Image 1 is a motocross kit design board (jersey front top-left, jersey back top-right, pants front bottom-left, pants back bottom-right). Images 2 to ${sp.length+1} are sponsor logos (logo 1 = image 2, and so on). Expected places:
-${sp.map((x,i)=>`- logo ${i+1}: ${spWhere(x.spot)}`).join('\n')}
-For each logo, check the kit in image 1. Reply with exactly ${sp.length} lines, one per logo: "1: OK" if it is printed once at its expected place (a sleeve or chest seen in two views counts once), "1: WRONG" if it is printed at another place or repeated on several places, "1: MISSING" if it is not printed at all.`,images:[img].concat(sp.map(x=>x.src))});
-  const m=[...r.matchAll(/(\d+)\s*[:.)-]\s*(OK|WRONG|MISSING)/gi)];if(!m.length)return{bad:[],miss:[]};
-  const bad=m.filter(x=>!/OK/i.test(x[2])).map(x=>sp[+x[1]-1]).filter(Boolean),miss=m.filter(x=>/MISSING/i.test(x[2])).map(x=>sp[+x[1]-1]).filter(Boolean);return{bad,miss}}catch(e){return{bad:[],miss:[]}}}
-async function boxOf(img,spot){try{const r=await HKGen.ask({prompt:`Image 1 is a motocross kit design board with 4 flat views (jersey front top-left, jersey back top-right, pants front bottom-left, pants back bottom-right). Give the bounding box of this free area where a sponsor logo should be printed: ${spWhere(spot)}. Avoid the name and the number. Reply only with JSON [ymin, xmin, ymax, xmax], values normalised from 0 to 1000.`,images:[img]});
-  const n=(r.match(/-?\d+(\.\d+)?/g)||[]).slice(0,4).map(Number);return n.length===4&&n[2]>n[0]&&n[3]>n[1]?n:null}catch(e){return null}}
-const loadIm=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
-async function overlaySp(img,miss){const base=await loadIm(img),c=document.createElement('canvas');c.width=base.naturalWidth;c.height=base.naturalHeight;const x=c.getContext('2d');x.drawImage(base,0,0);let n=0;
-  for(const sp of miss){const b=await boxOf(img,sp.spot);if(!b)continue;let lg;try{lg=await loadIm(sp.src)}catch(e){continue}
-    const bx=b[1]/1000*c.width,by=b[0]/1000*c.height,bw=(b[3]-b[1])/1000*c.width,bh=(b[2]-b[0])/1000*c.height,rot=bh>1.6*bw&&lg.naturalWidth>lg.naturalHeight;
-    const W=rot?bh:bw,H=rot?bw:bh,k=Math.min(W*.85/lg.naturalWidth,H*.85/lg.naturalHeight),w=lg.naturalWidth*k,h=lg.naturalHeight*k;
-    x.save();x.translate(bx+bw/2,by+bh/2);if(rot)x.rotate(-Math.PI/2);x.drawImage(lg,-w/2,-h/2,w,h);x.restore();n++}
-  return n?c.toDataURL('image/jpeg',.9):img}
-async function placeSponsors(){const sp=sponsorsAll();let img=await HKGen.generate({prompt:P.sp(sp),images:[curImg(2)].concat(sp.map(x=>x.src)).concat(brandOn()?[C.BRAND_LOGO]:[])});
-  let ck=await checkSp(img,sp);
-  if(ck.bad.length){try{img=await HKGen.generate({prompt:P.spFix(ck.bad),images:[img].concat(ck.bad.map(x=>x.src))});ck=await checkSp(img,sp)}catch(e){}}
-  if(ck.miss.length)img=await overlaySp(img,ck.miss);
-  return img}
 const KIDCHECK='Image 1 is a motocross kit design board. Image 2 is a photo of a person wearing a motocross kit. Is the kit worn in image 2 the same design as image 1 (same main colours and their placement, same graphic motifs, same wordmark, name and number)? Small differences of perspective are fine. Reply with exactly one line: MATCH, or MISMATCH: followed by the main differences in a few English words.';
 async function checkKid(kit,img){try{const r=await HKGen.ask({prompt:KIDCHECK,images:[kit,img]});return /^\W*MISMATCH/i.test(r)?(r.replace(/^\W*MISMATCH\W*/i,'').slice(0,200)||'different design'):null}catch(e){return null}}
 /* progression affichée pendant la projection : une ligne par photo, avec coche */
@@ -554,18 +496,6 @@ async function genKid(kit){kProg={st:KIDSHOTS.map(()=>'wait'),img:KIDSHOTS.map((
   await new Promise(z=>setTimeout(z,700));/* on laisse voir les 3 coches */
   const ok=r.filter(x=>x.status==='fulfilled').map(x=>x.value);if(!ok.length)throw r[0].reason;
   S.img.kids=ok.map(x=>x.img);S.kidCheck=ok.map(x=>x.st);if(ok.length<3)toast(ok.length+' photo'+(ok.length>1?'s':'')+' sur 3');return S.img.kids[0]}
-/* échantillon typographique envoyé à l'IA comme référence */
-async function typoSample(){const fs=fontsOf(S),c=document.createElement('canvas');c.width=1024;c.height=768;const x=c.getContext('2d');
-  await Promise.all(FEL.map(([k])=>document.fonts.load(`${fs[k].fs} ${fs[k].fw} 100px ${fs[k].ff}`).catch(()=>{})));
-  x.fillStyle=S.color==='#0b0b0d'?'#9a9aa5':'#26262e';x.fillRect(0,0,1024,768);x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
-  const draw=(f,t,y,sz)=>{x.font=`${f.fs} ${f.fw} ${sz}px ${f.ff}`;while(x.measureText(t).width>960&&sz>20){sz-=4;x.font=`${f.fs} ${f.fw} ${sz}px ${f.ff}`}
-    if(S.outline){x.lineWidth=sz/9;x.strokeStyle=S.color==='#0b0b0d'?'#fff':'#0b0b0d';x.strokeText(t,512,y)}x.fillStyle=S.color;x.fillText(t,512,y)};
-  const lab=(t,y)=>{x.font='bold 22px Arial';x.fillStyle='#8a8a96';x.fillText(t,512,y)};
-  const lastN=(S.last.trim()||S.name.trim()).toUpperCase();
-  if(S.wantName){lab('FIRST NAME',40);draw(fs.first,S.name.trim(),160,110);lab('LAST NAME',215);draw(fs.last,lastN,330,110)}
-  if(S.wantNum){lab('NUMBER',395);draw(fs.num,S.num,650,250)}
-  return c.toDataURL('image/png')}
-
 const studioOn=()=>$('#v-studio').classList.contains('on');
 document.addEventListener('click',e=>{
   if(!studioOn())return;
@@ -574,18 +504,15 @@ document.addEventListener('click',e=>{
   if(t.id==='backBtn'){if(S.step>0)go(S.step-1);return}
   if(t.id==='rsGo'){$('#resume').innerHTML='';return}
   if(t.id==='rsNew'||t.id==='newBtn'){if(t.id==='newBtn'&&hasDraft()&&!confirm('Commencer une nouvelle tenue ? La tenue en cours sera effacée (tes commandes passées restent dans « Mes commandes »).'))return;$('#resume').innerHTML='';newKit();return}
-  const ch=t.closest('.chips');if(ch&&ch.dataset.key&&t.dataset.v){const k=ch.dataset.key,v=t.dataset.v;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):S[k].concat(v);if(k!=='themes')S.gen.txt=false;save();renderStudio();return}
+  const ch=t.closest('.chips');if(ch&&ch.dataset.key&&t.dataset.v){const k=ch.dataset.key,v=t.dataset.v;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):S[k].concat(v);save();renderStudio();return}
   if(t.dataset.quick){S.retouch=(S.retouch.trim()?S.retouch.trim()+'. ':'')+t.dataset.quick;save();renderStudio();return}
   if(t.dataset.sw){const L=propList(),k=L.indexOf(S.choice)+(+t.dataset.sw);if(L[k]!==undefined)swipeTo(L[k],true);return}
   if(t.dataset.p){const i=+t.dataset.p;if($('#swipe')){swipeTo(i,true)}else{selectProp(i);renderStudio()}return}
-  if(t.dataset.ftab){fTab=t.dataset.ftab;renderStudio();return}
-  if(t.dataset.fmode!==undefined){S.fontSame=t.dataset.fmode==='1';if(S.fontSame){const v=S.fonts[fTab];S.fonts={first:v,last:v,num:v};toast('Même police partout')}S.gen.txt=false;save();renderStudio();return}
-  if(t.dataset.font&&S.fontSame){const v=t.dataset.font;S.fonts={first:v,last:v,num:v};S.gen.txt=false;save();renderStudio();return}
-  if(t.dataset.font){S.fonts[fTab]=t.dataset.font;S.gen.txt=false;save();renderStudio();return}
-  if(t.id==='fSame'){const v=S.fonts[fTab];S.fonts={first:v,last:v,num:v};S.gen.txt=false;save();renderStudio();toast('Même police partout');return}
-  if(t.dataset.color){S.color=t.dataset.color;S.gen.txt=false;save();renderStudio();return}
+  const allF=v=>FEL.forEach(([k])=>S.fonts[k]=v);
+  if(t.dataset.fmode!==undefined){S.fontSame=t.dataset.fmode==='1';if(S.fontSame){allF(S.fonts[fTab]);toast('Même police partout')}S.gen.kid=false;save();renderStudio();return}
+  if(t.dataset.font){if(S.fontSame)allF(t.dataset.font);else S.fonts[fTab]=t.dataset.font;S.gen.kid=false;save();const y=$('#fgrid').scrollTop;renderStudio();$('#fgrid').scrollTop=y;return}
   if(t.id==='qzGo'){qz={i:0,a:{},qs:quizQs()};S.fb=null;renderQuiz();return}
-  if(t.id==='fbYes'){S.fb=null;S.quizSkip=true;save();renderQuiz();toast('Top ! Tu peux encore l’affiner, ou passer au lettrage');return}
+  if(t.id==='fbYes'){S.fb=null;S.quizSkip=true;save();renderQuiz();toast('Top ! Tu peux encore l’affiner, ou passer à la personnalisation');return}
   if(t.id==='fbAlmost'){S.fb='almost';fbFix=[];save();renderQuiz();return}
   if(t.id==='fbNo'){const A=Object.assign({},S.qa||{});delete A.like;delete A.dislike;qz={i:0,a:A,qs:quizQs()};S.fb=null;renderQuiz();return}
   if(t.id==='fbClose'){S.fb=null;save();renderQuiz();return}
@@ -600,35 +527,32 @@ document.addEventListener('click',e=>{
   if(t.dataset.qc!==undefined&&qz){const A=qz.a.cols||[],v=t.dataset.qc;qz.a.cols=A.includes(v)?A.filter(x=>x!==v):A.concat(v).slice(-3);renderQuiz();return}
   if(t.id==='qzDone'){if(!credit())return;const i=$('#qzIdea');if(i)qz.a.idea=i.value.trim();S.qa=qz.a;S.brief=briefOf(qz.a);if(qz.a.idea&&!S.text.trim())S.text=qz.a.idea;if(qz.a.cols&&qz.a.cols.length)S.rCols=[];
     const lk=(qz.a.like||[]).filter(x=>x!=='Rien du tout');keepImg=lk.length&&S.img.base?S.img.base:null;qz=null;S.quizSkip=true;S.retouches=[];save();
-    runGen(MS.prop,async real=>{try{await genProps(real)}finally{keepImg=null}S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1);S.fb='ask'});return}
-  if(t.dataset.ver!==undefined){const k=+t.dataset.ver,V=S.vers[S.choice]||[];if(!V[k])return;S.vcur[S.choice]=k;S.img.base=V[k];S.img.props[S.choice]=V[k];S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save();renderStudio();toast(k?'Retour à la version '+(k+1):'Retour à la version originale');return}
+    runGen(MS.prop,async real=>{try{await genProps(real)}finally{keepImg=null}S.gen.prop=true;S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1);S.fb='ask'});return}
+  if(t.dataset.ver!==undefined){const k=+t.dataset.ver,V=S.vers[S.choice]||[];if(!V[k])return;S.vcur[S.choice]=k;S.img.base=V[k];S.img.props[S.choice]=V[k];S.gen.kid=false;save();renderStudio();toast(k?'Retour à la version '+(k+1):'Retour à la version originale');return}
   if(t.dataset.kc){const v=t.dataset.kc;S.rCols=S.rCols.includes(v)?S.rCols.filter(x=>x!==v):S.rCols.concat(v).slice(-3);save();renderStudio();return}
   if(t.dataset.rmr!==undefined){S.rPhotos.splice(+t.dataset.rmr,1);save();renderStudio();return}
   if(t.dataset.rmi!==undefined){if(t.dataset.rmi==='d')S.demoInspo=false;else S.photos.splice(+t.dataset.rmi,1);save();renderStudio();return}
   if(t.dataset.rmk!==undefined){kids.splice(+t.dataset.rmk,1);renderStudio();return}
-  if(t.dataset.rms!==undefined){const i=+t.dataset.rms,nd=S.demoSp?DEMO_SP.length:0;if(i<nd){S.demoSp=false;S.sponsors=DEMO_SP.filter((_,j)=>j!==i).map(x=>Object.assign({},x)).concat(S.sponsors)}else S.sponsors.splice(i-nd,1);S.gen.sp=false;save();renderStudio();return}
+  if(t.dataset.rms!==undefined){const x=S.sponsors.splice(+t.dataset.rms,1)[0];if(x)Object.keys(S.adj).forEach(k=>k.startsWith('sp:'+x.id+'|')&&delete S.adj[k]);S.gen.kid=false;save();renderStudio();return}
   if(t.id==='useHint'){S.size=S.pSize=sizeFor(S.height);S.glove=gloveFor(S.size);save();renderStudio();return}
   if(t.id==='sibAdd'){if(S.sibs.length>=5)return;S.sibs.push({name:'',num:'',size:S.size});save();renderStudio();setTimeout(()=>{const n=$$('[data-sib="name"]').pop();if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'})}},30);return}
   if(t.dataset.sibrm!==undefined){S.sibs.splice(+t.dataset.sibrm,1);save();renderStudio();return}
   if(t.id==='giftApply'){const c=(($('#giftCode')||{}).value||'').trim().toUpperCase();S.gift=c;save();if(!c){renderStudio();return}const v=window.HKGift?HKGift.value(c):0;toast(v?`Carte cadeau de ${eur(v)} appliquée`:'Code de carte cadeau inconnu');if(!v)S.gift='';save();renderStudio();return}
   if(t.dataset.cmode!==undefined){S.copy=t.dataset.cmode==='1';qz=null;save();renderStudio();return}
-  if(t.id==='doCopy'){if(!credit())return;if(!S.photos.length){toast('Ajoute une photo ou un fichier de la tenue');return}runGen(MS.copy,async real=>{await genCopy();S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
-  if(t.id==='doProp'){if(!credit())return;if(!S.photos.length&&!S.text.trim()&&!S.themes.length){toast('Ajoute une photo, écris une idée ou touche un thème');$('#inText').focus();return}runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
-  if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoute une photo, une couleur ou dis ce qu’il faut changer');return}if(!credit())return;runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.nGen=(S.nGen||0)+1;const prev=S.img.base;S.img.base=await HKGen.generate({prompt:P.retouch(r,cols,rp.length),images:[S.img.base].concat(rp)});useCredit();addGal(S.img.base,'Retouche');S.img.props[S.choice]=S.img.base;const V=S.vers[S.choice]=(S.vers[S.choice]&&S.vers[S.choice].length?S.vers[S.choice]:[prev]);V.push(S.img.base);if(V.length>8)V.splice(1,1);S.vcur[S.choice]=V.length-1}S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.rCols=[];S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.img.txt=null;S.gen.sp=false;S.gen.kid=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
-  if(t.id==='doTxt'){if(S.wantName&&!S.name.trim()){$('#name').focus();toast('Indique le prénom');return}if(S.wantNum&&!S.num.trim()){$('#num').focus();toast('Indique le numéro');return}runGen(MS.txt,async real=>{S.img.txt=real&&!S.demoImgs?await HKGen.generate({prompt:P.txt(),images:[S.img.base,await typoSample()]}):'img/number.jpg';S.gen.txt=true;S.gen.sp=false;S.gen.kid=false});return}
-  if(t.id==='doSp'){if(!S.spSign.trim()){toast('Signe la déclaration avec ton nom');$('#spSign').focus();return}if(!S.spRights){toast('Coche la déclaration des sponsors');$('#spRights').focus();return}runGen(MS.sp,async real=>{S.img.sp=real&&!S.demoImgs?await placeSponsors():'img/final.jpg';S.gen.sp=true;S.gen.kid=false});return}
-  if(t.id==='doKid'){if(!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}runGen(MS.kid,async real=>{const kit=curImg(3);S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'img/kid.jpg';S.img.kidKit=kit;S.gen.kid=true});return}
+  if(t.id==='doCopy'){if(!credit())return;if(!S.photos.length){toast('Ajoute une photo ou un fichier de la tenue');return}runGen(MS.copy,async real=>{await genCopy();S.gen.prop=true;S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
+  if(t.id==='doProp'){if(!credit())return;if(!S.photos.length&&!S.text.trim()&&!S.themes.length){toast('Ajoute une photo, écris une idée ou touche un thème');$('#inText').focus();return}runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
+  if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoute une photo, une couleur ou dis ce qu’il faut changer');return}if(!credit())return;runGen(MS.ret,async()=>doRetouch(r,cols,rp));return}
+  if(t.id==='doKid'){if(!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}runGen(MS.kid,async real=>{const kit=await LAY.ready();S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'img/kid.jpg';S.img.kidKit=kit;S.img.kidKey=LAY.key();S.gen.kid=true});return}
   if(t.id==='toPay'){if(!S.pieces.length){toast('Choisis au moins une pièce');return}const sbx=S.sibs.findIndex(x=>!x.name.trim());if(sbx>=0){toast(`Indique le prénom pour la tenue ${sbx+2}`);$$('[data-sib="name"]')[sbx].focus();return}go(6);return}
   if(t.id==='pay')pay();
 });
-const refreshPreview=()=>{const j=$('#jprev');if(j)j.innerHTML=jerseyBack();$$('#fgrid .fnt span').forEach(s=>s.textContent=elTxt(S,fTab).slice(0,fTab==='num'?3:9));$$('.ftab').forEach(b=>b.querySelector('span').textContent=elTxt(S,b.dataset.ftab).slice(0,10));const b=$('#doTxt');if(b){b.textContent='Appliquer sur la tenue';b.classList.remove('g')}const n=$$('[data-go="3"]').find(x=>!x.closest('.prog'));if(n&&needTxt())n.disabled=true};
+const refreshPreview=()=>$$('#fgrid .fnt span').forEach(x=>x.textContent=elTxt(S,fTab).slice(0,fTab==='num'?3:9));
 document.addEventListener('input',e=>{if(!studioOn())return;const t=e.target,id=t.id;
   if(id==='inText')S.text=t.value;if(id==='copyNote')S.copyNote=t.value;if(id==='retouch')S.retouch=t.value;
-  if(id==='name'){S.name=t.value;S.gen.txt=false;refreshPreview()}
-  if(id==='last'){S.last=t.value;S.gen.txt=false;refreshPreview()}
-  if(id==='brand'){const had=!!S.brand.trim();S.brand=t.value;S.gen.txt=false;
-    if(S.step===2){if(had!==!!S.brand.trim()){save();renderStudio();const b=$('#brand');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}return}const tt=$('#teamTxt');if(tt)tt.textContent=S.brand.trim().toUpperCase();refreshPreview()}}
-  if(id==='num'){t.value=t.value.replace(/\D/g,'');S.num=t.value;S.gen.txt=false;refreshPreview()}
+  if(id==='name'){S.name=t.value;refreshPreview()}
+  if(id==='last'){S.last=t.value;refreshPreview()}
+  if(id==='brand'){S.brand=t.value;refreshPreview()}
+  if(id==='num'){t.value=t.value.replace(/\D/g,'');S.num=t.value;refreshPreview()}
   if(id==='height')S.height=t.value;
   if(t.dataset.sib==='name')S.sibs[+t.dataset.i].name=t.value;if(t.dataset.sib==='num'){t.value=t.value.replace(/\D/g,'');S.sibs[+t.dataset.i].num=t.value}
   if(t.dataset.meas)S.meas[t.dataset.meas]=t.value;
@@ -638,8 +562,6 @@ document.addEventListener('input',e=>{if(!studioOn())return;const t=e.target,id=
   save()});
 document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target;
   if(t.dataset.pc){S.pieces=t.checked?S.pieces.concat(t.dataset.pc):S.pieces.filter(x=>x!==t.dataset.pc);S.pieces.sort((a,b)=>PIECES.findIndex(p=>p[0]===a)-PIECES.findIndex(p=>p[0]===b));save();renderStudio()}
-  if(t.dataset.spot!==undefined){const i=+t.dataset.spot;if(S.demoSp){S.demoSp=false;S.sponsors=DEMO_SP.map(x=>Object.assign({},x)).concat(S.sponsors)}S.sponsors[i].spot=t.value;S.gen.sp=false;save();renderStudio()}
-  if(t.id==='wantName'||t.id==='wantNum'||t.id==='outline'){S[t.id]=t.checked;S.gen.txt=false;save();renderStudio()}
   if(t.id==='size'){S.size=t.value;S.glove=gloveFor(t.value);save();renderStudio()}
   if(t.id==='pSize'){S.pSize=t.value;save()}
   if(t.dataset.sib==='size'){S.sibs[+t.dataset.i].size=t.value;save()}
@@ -665,7 +587,8 @@ for(const ev of ['dragover','dragleave','drop'])document.addEventListener(ev,e=>
 function readImg(file,max,png){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);let tr=false;try{const d=x.getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=16)if(d[i]<250){tr=true;break}}catch(e){}res({src:png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.8),tr})};im.src=fr.result};fr.readAsDataURL(file)})}
 async function addRPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.rPhotos.length>=4){toast('4 photos maximum par retouche');break}try{S.rPhotos.push((await readImg(f,800,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}save();renderStudio()}
 async function addPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.photos.length>=8){toast('8 photos maximum');break}try{S.photos.push((await readImg(f,800,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}save();renderStudio()}
-async function addLogos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const r=await readImg(f,400,true);S.sponsors.push({name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,24),src:r.src,ok:r.tr||f.type==='image/svg+xml',spot:SPOTS[Math.min(sponsorsAll().length,SPOTS.length-1)]})}catch(e){toast('Impossible de lire '+f.name)}}S.gen.sp=false;save();renderStudio()}
+/* le fichier du parent est gardé tel quel (réduit seulement au-delà de 1200 px), avec son identifiant et ses emplacements */
+async function addLogos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const r=await readImg(f,1200,true),used=new Set(LAY.wanted(S).filter(x=>x.sp).map(x=>x.z)),z=SPOTS.find(q=>!used.has(q)),id=newId();S.sponsors.push({id,name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,24),src:r.src,ok:r.tr,spots:z?[z]:[],k:1});S.sel='sp:'+id;S.selZ=null}catch(e){toast('Impossible de lire '+f.name)}}S.gen.kid=false;save();renderStudio()}
 async function addKids(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(kids.length>=3){toast('3 photos suffisent');break}try{kids.push((await readImg(f,500,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}renderStudio()}
 
 /* ---------- paiement ---------- */
@@ -691,18 +614,14 @@ const spOf=c=>(c.demoSp?DEMO_SP:[]).concat(c.sponsors||[]);
 const revLeft=o=>C.MAX_BAT_REVISIONS-o.rev;
 
 /* fiche atelier (pièces, textes exacts, logos), sans les coordonnées : sert au mail et à la commande Shopify */
-function orderSheet(c){const F3=fontsOf(c),col=(COLORS.find(x=>x[1]===c.color)||['?'])[0],sp=spOf(c),L=[];
+function orderSheet(c){const sp=spOf(c),L=[];
   L.push(`PIÈCES ET TAILLES`);c.pieces.forEach(k=>L.push(`- ${piece(k)[1]} : ${k==='gants'?c.glove:k==='pantalon'?(c.pSize||c.size):c.size}`));if(c.height)L.push(`  (enfant de ${c.height} cm)`);
   const ms=c.meas||{},mt=[['chest','tour de poitrine'],['waist','tour de taille'],['inseam','entrejambe']].filter(([k])=>ms[k]).map(([k,l])=>`${l} ${ms[k]} cm`);if(mt.length)L.push(`  Mensurations données par le parent : ${mt.join(', ')}. Merci de vérifier la taille.`);
   if(c.express&&EXP)L.push(`  EXPRESS payé : ${EXP.days} jours plus tôt.`);
   sibsOf(c).forEach((x,i)=>L.push(`- Tenue ${i+2}, même design : prénom « ${x.name.trim().toUpperCase()} », numéro ${x.num||'—'}, taille ${x.size} (mêmes pièces)`));
   L.push(``,`TEXTES EXACTS (respecter l'orthographe)`);
-  L.push(c.wantName?`- Prénom : « ${c.name.trim().toUpperCase()} » · ${c.namePos.join(', ')}`:'- Prénom : aucun');
-  L.push(c.wantNum?`- Numéro : « ${c.num} » · ${c.numPos.join(', ')}`:'- Numéro : aucun');
-  if((c.brand||'').trim()&&Array.isArray(c.teamPos)){const tp=teamSpots(c);L.push(`- Nom de team : « ${c.brand.trim().toUpperCase()} » · ${tp.length?tp.join(', '):'aucun emplacement (ne pas l’imprimer)'}`)}
-  FEL.forEach(([k,l])=>L.push(`- Police ${l.toLowerCase()} : ${F3[k].fam}${F3[k].fw!==400?' '+F3[k].fw:''}${F3[k].fs==='italic'?' italique':''} (Google Fonts, gratuite : fonts.google.com/specimen/${F3[k].fam.replace(/ /g,'+')})`));
-  L.push(`- Couleur du lettrage : ${col} ${c.color}${c.outline?' · avec contour':''}`);
-  L.push(``,`LOGOS SPONSORS (fichiers séparés en PJ)`);if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1} : ${s.name} · ${s.spot||'Poitrine'}${s.ok?'':' · fond opaque, à détourer'}`));L.push(c.spSign?`  Autorisation des sponsors déclarée et signée par ${c.spSign.trim()}${c.spAt?' le '+fmt(c.spAt):''}.`:'  Autorisation des sponsors cochée (exemple de démo).')}else L.push('- aucun');
+  L.push(...laySheet(c));
+  L.push(``,`LOGOS SPONSORS (fichiers séparés en PJ)`);if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1} : ${s.name} · ${spotsOf(s).join(', ')||'pas encore placé'}${s.ok?'':' · fond opaque, à détourer'}`));L.push(c.spSign?`  Autorisation des sponsors déclarée et signée par ${c.spSign.trim()}${c.spAt?' le '+fmt(c.spAt):''}.`:'  Autorisation des sponsors cochée (exemple de démo).')}else L.push('- aucun');
   return L}
 /* le mail envoyé automatiquement à l'atelier */
 function orderMail(o){const c=o.cfg,a=c.addr,first=(c.name||'').trim()||'pilote',sp=spOf(c),t=total(c);
@@ -723,11 +642,11 @@ const mailHTML=(m,open)=>`<details class="mailv"${open?' open':''}><summary><spa
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const pre=b.closest('.mailv').querySelector('pre'),sub=b.closest('.mailv').querySelector('.mh b').textContent;
   const txt='Objet : '+sub+'\n\n'+pre.textContent;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Mail copié'),()=>toast('Copie impossible sur ce navigateur'))});
 
-function seed(){const t=Date.now()-36e5*30,cfg=Object.assign(clone(DEF),{name:'Noah',num:'24',demoSp:true,text:'Miami néon',gen:{prop:true,txt:true,sp:true},addr:{first:'Camille',last:'Leroy',line:'12 rue des Pilotes',zip:'77000',city:'Melun',country:'FR',phone:''},mail:'parent@exemple.fr',spRights:true,height:'140'});
+function seed(){const t=Date.now()-36e5*30,cfg=Object.assign(clone(DEF),{name:'Noah',num:'24',pos:clone(POS_DEF),fonts:{first:'racing',num:'racing'},wantName:true,wantNum:true,demoSp:true,text:'Miami néon',gen:{prop:true,txt:true,sp:true},addr:{first:'Camille',last:'Leroy',line:'12 rue des Pilotes',zip:'77000',city:'Melun',country:'FR',phone:''},mail:'parent@exemple.fr',spRights:true,height:'140'});
   const o={id:C.ORDER_PREFIX+'1'.padStart(C.ORDER_DIGITS,'0'),demo:true,created:t,step:3,v:1,rev:0,cfg,log:[]};
   o.log=[{w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)}.`},{w:'sys',t:t+6e4,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)},{w:'at',t:t+36e5*4,m:'Bien reçu, on prépare le BAT.'},{w:'at',t:t+36e5*26,m:'BAT V1 en PDF en pièce jointe. Merci de vérifier l’orthographe du prénom et les logos.'}];return o}
 if(!orders||!orders.length){orders=[seed()];saveO()}
-async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).gen;if(cfg.genDed){const cr=Object.assign({used:0,paid:0},store.get('hk1_cred',{}));cr.deducted=(cr.deducted||0)+cfg.genDed;store.set('hk1_cred',cr)}cfg.photos=[];cfg.propLabel=propName(S.choice);const fin=curImg(3);let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
+async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).gen;if(cfg.genDed){const cr=Object.assign({used:0,paid:0},store.get('hk1_cred',{}));cr.deducted=(cr.deducted||0)+cfg.genDed;store.set('hk1_cred',cr)}cfg.photos=[];cfg.propLabel=propName(S.choice);const fin=await LAY.ready();let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
   o.log.push({w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)} (simulé).`});
   o.log.push({w:'sys',t,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)});
   orders.unshift(o);saveO();sel=o.id;
