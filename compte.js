@@ -96,8 +96,8 @@ function signin(){
 const why=e=>e.code?`<p class="note">Le problème vient de chez nous, pas de toi. Code : ${esc(e.code)}</p>`:'<p class="note">Vérifie ton réseau, puis réessaie.</p>';
 function broken(e){box.innerHTML=`<h1>Mon compte</h1><p class="sub">Ton compte ne s’affiche pas pour l’instant.</p>${why(e)}<button type="button" class="btn" id="again">Réessayer</button><button type="button" class="lk" id="out">Me déconnecter</button>`}
 
-const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,bat_client:2,bat_valide:3,fabrication:3,expediee:4,recue:4,envoyee_client:5,livree:6};
-const NAMES=['Commande payée','Maquette finale en préparation','Maquette finale à valider','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
+const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,design:1,bat_client:2,echantillon:3,ech_client:3,ech_correction:3,bat_valide:4,fabrication:4,expediee:5,recue:5,envoyee_client:6,livree:7,probleme:7};
+const NAMES=['Commande payée','Maquette finale en préparation','Maquette finale à valider','Couleurs à approuver','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
 const day=t=>t>0?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'',web=u=>/^https:\/\//.test(u||'')?u:'';
 /* clés posées par checkout.js, en français ou en anglais selon le site utilisé pour commander */
 const REF=/^_?R[ée]f[ée]rence$/,FIRST=/^(Prénom|First name)$/,NUM=/^(Numéro|Number)$/,PIC=/^_?Design$/;
@@ -112,16 +112,16 @@ function order(o){
   const names=[...new Set(lines.map(l=>[val(l.customAttributes,FIRST),val(l.customAttributes,NUM)&&'#'+val(l.customAttributes,NUM)].filter(Boolean).join(' ')).filter(Boolean))];
   const url=web(inLines(o,PIC)||(s&&s.design?C.SHOPIFY.DESIGN_URL+'/'+s.design:'')),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
   /* sans réponse de l'atelier, on s'en tient à ce que Shopify sait */
-  const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Annulée':s?s.label||NAMES[step]:kit?NAMES[step]:'Payée';
+  const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?6:0,label=dead?'Annulée':s?s.label||NAMES[step]:kit?NAMES[step]:'Payée';
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=+new Date(o.processedAt||NaN),D=C.DELAYS;
-  const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=6)&&max>Date.now()?`<p class="note">Réception estimée entre le ${day(eta+D.totalMin*864e5)} et le ${day(max)}.</p>`:'';
+  const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=7)&&max>Date.now()?`<p class="note">Réception estimée entre le ${day(eta+D.totalMin*864e5)} et le ${day(max)}.</p>`:'';
   /* sa page de commande : maquette en grand, validation, correction, suivi */
-  const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',photo=s&&web(s.photo);
-  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].name:'Commande'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
-  ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
+  const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',teinte=page&&s.status==='ech_client',photo=s&&web(s.photo);
+  return `<section class="od${bat||teinte?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].name:'Commande'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
+  ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===7?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
   <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Le détail de l’avancement est indisponible pour l’instant. Ta commande est bien enregistrée.</p>':''}
-  ${photo&&page&&step>=2?`<a class="mq" href="${esc(page)}"><img src="${esc(photo)}" alt="Ta maquette finale" loading="lazy" referrerpolicy="no-referrer"></a>`:''}
-  ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(page)}">Voir et valider ma maquette finale</a>`:page?`<a class="btn g full" href="${esc(page)}">Suivre ma commande</a>`:''}
+  ${photo&&page&&step>=2?`<a class="mq" href="${esc(page)}"><img src="${esc(photo)}" alt="${teinte?'Photo de l’échantillon imprimé':'Ta maquette finale'}" loading="lazy" referrerpolicy="no-referrer"></a>`:''}
+  ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(page)}">Voir et valider ma maquette finale</a>`:teinte?`<p>Regarde la photo de l’échantillon imprimé, puis approuve les couleurs ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(page)}">Voir et approuver mes couleurs</a>`:page?`<a class="btn g full" href="${esc(page)}">Suivre ma commande</a>`:''}
   ${track?`<p>Suivi du colis : ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Suivi du colis : <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Détail de la commande</a>`:''}</section>`}
 function paint(){
