@@ -1,10 +1,10 @@
 /* Fabriqué par i18n/build.js à partir du site français : ne pas modifier ici. */
-/* Les 50 marques les plus présentes autour du motocross, et de quoi les reconnaître dans un nom de logo.
+/* Les marques les plus présentes autour du motocross (et Liberty Rider), et de quoi les reconnaître dans un nom de logo.
    Fichier identique dans holeshot-studio/atelier/src/marques.js : modifier les deux ensemble.
    Noms en texte seulement. Les logos sont dans le dépôt privé de l'outil de suivi (atelier/src/logos), jamais ici : MAAX n'a de licence d'aucune de ces marques.
    [identifiant, nom, famille, autres écritures, mot courant ?]. « Mot courant » : le nom existe aussi ailleurs (Garage Scott…), on demande au lieu d'affirmer. */
 (root=>{
-const F={moto:'Manufacturer',boisson:'Drinks',huile:'Oil and care',pneu:'Tires',pot:'Exhaust',piece:'Parts and accessories',tenue:'Rider gear'};
+const F={moto:'Manufacturer',boisson:'Drinks',huile:'Oil and care',pneu:'Tires',pot:'Exhaust',piece:'Parts and accessories',tenue:'Rider gear',app:'Rider safety'};
 const L=[
 ['ktm','KTM','moto',['ktm factory','ready to race']],['yamaha','Yamaha','moto',['yamalube','blu cru']],['honda','Honda','moto',['hrc','honda racing']],['kawasaki','Kawasaki','moto',['kawa','krt']],
 ['husqvarna','Husqvarna','moto',['husky']],['gasgas','GASGAS','moto',['gas gas']],['suzuki','Suzuki','moto',[]],['ducati','Ducati','moto',['ducati corse']],
@@ -16,7 +16,8 @@ const L=[
 ['renthal','Renthal','piece',[]],['twinair','Twin Air','piece',['twinair']],['wp','WP Suspension','piece',['wp'],1],['polisport','Polisport','piece',[]],['athena','Athena','piece',['get athena'],1],
 ['fox','Fox Racing','tenue',['fox','fox head'],1],['alpinestars','Alpinestars','tenue',['alpinestar','astars']],['thor','Thor','tenue',['thor mx'],1],['fly','Fly Racing','tenue',['fly'],1],['tld','Troy Lee Designs','tenue',['tld','troy lee']],
 ['leatt','Leatt','tenue',[]],['oneal','O’Neal','tenue',['oneal','o neal'],1],['scott','Scott Sports','tenue',['scott'],1],['oakley','Oakley','tenue',[]],['100','100%','tenue',['100 percent','ride 100'],1],
-['kenny','Kenny Racing','tenue',['kenny'],1],['shot','Shot Race Gear','tenue',['shot','shot racing'],1],['acerbis','Acerbis','tenue',[]],['airoh','Airoh','tenue',[]],['bell','Bell Helmets','tenue',['bell'],1]
+['kenny','Kenny Racing','tenue',['kenny'],1],['shot','Shot Race Gear','tenue',['shot','shot racing'],1],['acerbis','Acerbis','tenue',[]],['airoh','Airoh','tenue',[]],['bell','Bell Helmets','tenue',['bell'],1],
+['libertyrider','Liberty Rider','app',['libertyrider','liberty'],1]
 ].map(([id,nom,fam,alias,mot])=>({id,nom,fam,famille:F[fam],alias,mot:!!mot,rival:fam==='tenue'}));/* rival : vend aussi des tenues ou des protections, accord écrit de la marque elle-même exigé */
 const plat=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9%]+/g,' ').trim();
 const noms=m=>[m.nom,...m.alias].map(plat);
