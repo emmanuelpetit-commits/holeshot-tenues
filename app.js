@@ -130,6 +130,8 @@ const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
 let kids=[];/* photos de l'enfant : jamais enregistrées */
 let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;if(!S.vers||typeof S.vers!=='object')S.vers={};if(!S.vcur||typeof S.vcur!=='object')S.vcur={};if(!Array.isArray(S.rPhotos))S.rPhotos=[];if(!Array.isArray(S.rCols))S.rCols=[];if(!Array.isArray(S.teamPos))S.teamPos=clone(DEF.teamPos);let fTab='first';{const d=store.get('hk1_draft',null);/* anciens brouillons : la taille était remplie d'office, on la redemande */if(d&&d.vSize===undefined){if(d.height&&!tooTall(d.height)){S.pSize=d.pSize||d.size;S.vSize=d.size}else S.size=S.pSize=S.vSize=S.glove=''}}if(!Array.isArray(S.cols))S.cols=[];if(!Array.isArray(S.sibs))S.sibs=[];if(S.sib&&S.sib.on&&!S.sibs.length){S.sibs=[{name:S.sib.name,num:S.sib.num,size:S.sib.size}];S.sib.on=false}['sib','inv','addr','gen','img','fonts','meas','man'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
+/* brouillon commencé quand un pays aujourd'hui fermé était proposé */
+if(!C.SHIPPING[S.addr.country])S.addr.country=Object.keys(C.SHIPPING)[0];
 const lite=()=>Object.assign({},S,{photos:[],rPhotos:[],vers:{},vcur:{},img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
 if(S.demoImgs||S.demoInspo){S.demoImgs=false;S.demoInspo=false;S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0}
 /* les images (propositions, versions, photos) vont dans IndexedDB : localStorage est trop petit sur iPhone */
@@ -391,7 +393,7 @@ ${shop?'':`    <div class="box"><b>Adresse de livraison</b>
       <div class="two"><label class="f">Prénom <input type="text" id="a_first" autocomplete="given-name" value="${esc(a.first)}"></label><label class="f">Nom <input type="text" id="a_last" autocomplete="family-name" value="${esc(a.last)}"></label></div>
       <label class="f">Adresse <input type="text" id="a_line" autocomplete="street-address" value="${esc(a.line)}"></label>
       <div class="two"><label class="f">Code postal <input type="text" id="a_zip" inputmode="numeric" autocomplete="postal-code" value="${esc(a.zip)}"></label><label class="f">Ville <input type="text" id="a_city" autocomplete="address-level2" value="${esc(a.city)}"></label></div>
-      <p class="note" style="margin:0">Pays : ${esc(C.SHIPPING[a.country][0])} (à changer dans le récapitulatif).</p>
+      <p class="note" style="margin:0">Pays : ${esc(C.SHIPPING[a.country][0])}${Object.keys(C.SHIPPING).length>1?' (à changer dans le récapitulatif)':''}.</p>
       <div class="two"><label class="f">E-mail (pour recevoir le BAT) <input type="email" id="mail" autocomplete="email" value="${esc(S.mail)}"></label><label class="f">Téléphone (livreur, facultatif) <input type="tel" id="a_phone" autocomplete="tel" value="${esc(a.phone)}"></label></div></div>
     <div class="box"><label class="sib"><input type="checkbox" id="invOn"${S.inv.on?' checked':''}> <span><b>Facture au nom d'une entreprise ou d'un club</b><br><small>Par exemple un sponsor qui offre la tenue.</small></span></label>${S.inv.on?`<div class="two"><label class="f">Raison sociale <input type="text" id="invRs" maxlength="60" value="${esc(S.inv.rs)}"></label><label class="f">N° de TVA (facultatif) <input type="text" id="invTva" maxlength="20" value="${esc(S.inv.tva)}"></label></div>`:''}
       <div class="giftrow"><label class="f">Carte cadeau (facultatif) <input type="text" id="giftCode" maxlength="20" value="${esc(S.gift)}" placeholder="ex. MAAX-ABCD-1234" autocomplete="off" autocapitalize="characters"></label><button type="button" class="btn g sm nx" id="giftApply">Appliquer</button></div></div>
@@ -788,7 +790,7 @@ function orderMail(o){const c=o.cfg,a=c.addr,first=(c.name||'').trim()||'pilote'
   L.push(`Bonjour,`,``,`Voici une nouvelle commande, à fabriquer et expédier à l'unité.`,`Merci de nous répondre à ce mail avec le BAT en PDF, en gardant le numéro ${o.id} dans l'objet.`,``);
   L.push(`— COMMANDE ${o.id} —`,`Date : ${fmt(o.created)}`,`Design : proposition « ${c.propLabel||PROPS[c.choice].name} »${c.retouches&&c.retouches.length?' + retouches : '+c.retouches.join(' / '):''}`,``);
   L.push(...orderSheet(c));
-  L.push(``,`LIVRAISON (envoi individuel)`,`${a.first} ${a.last}`,a.line,`${a.zip} ${a.city}`,C.SHIPPING[a.country][0]);if(a.phone)L.push(`Tél. ${a.phone}`);
+  L.push(``,`LIVRAISON (envoi individuel)`,`${a.first} ${a.last}`,a.line,`${a.zip} ${a.city}`,(C.SHIPPING[a.country]||[a.country])[0]);if(a.phone)L.push(`Tél. ${a.phone}`);
   if(c.race)L.push(``,`Course prévue le ${fmtDay(c.race)} : merci d'envoyer le BAT au plus vite.`);
   L.push(``,`Pièces jointes : ${att.length} fichiers (visuels HD face, dos, manches, logos, fiche récap).`,``,`Merci !`,`${C.SITE||C.BRAND}`);
   return{from:C.SHOP_EMAIL,to:C.SUPPLIER_EMAIL,subject:`[${o.id}] Nouvelle commande · ${first}${c.wantNum?' #'+c.num:''} · taille ${c.size}`,body:L.join('\n'),att,total:t.tot}}
