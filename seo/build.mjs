@@ -159,7 +159,9 @@ put(/(<ol id="steps">)[\s\S]*?(<\/ol>)/, steps.map(s => `<li><b>${s[0]}</b><p>${
 const foot = {comment: 'creer-sa-tenue', prix: 'prix-et-delais', tailles: 'guide-des-tailles', clubs: 'clubs'};
 h = h.replace(/<footer>[\s\S]*?<\/footer>/, f => {
   for (const [k, v] of Object.entries(foot)) f = f.replace(`href="#${k}"`, `href="/${v}/"`);
-  return f.includes('/debuter-motocross-enfant/') ? f : f.replace('<a href="#faq">', '<a href="/debuter-motocross-enfant/">Débuter en motocross</a><a href="#faq">');
+  for (const [k, t] of [['maillot-motocross-personnalise', 'Maillot personnalisé'], ['idees-tenue-motocross', 'Idées de tenues'], ['debuter-motocross-enfant', 'Débuter en motocross']])
+    if (!f.includes(`/${k}/`)) f = f.replace(/(<a href="\/debuter-motocross-enfant\/">|<a href="#faq">)/, `<a href="/${k}/">${t}</a>$1`);
+  return f;
 });
 writeFileSync(file('index.html'), h);
 

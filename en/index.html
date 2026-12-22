@@ -22,7 +22,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://maaxracing.com/#maax","name":"MAAX","alternateName":["MAAX Racing","maaxracing.com"],"url":"https://maaxracing.com/","logo":"https://maaxracing.com/img/logo-maax-carre.png"},{"@type":"WebSite","@id":"https://maaxracing.com/#site","url":"https://maaxracing.com/","name":"MAAX","alternateName":"MAAX Racing","publisher":{"@id":"https://maaxracing.com/#maax"},"inLanguage":"en"}]}</script>
 <!-- seo:fin -->
 </head>
-<body>
+<body class="home">
+<!-- L'accueil est affiché dès le HTML, sans attendre app.js : sinon toute la page saute au chargement. Même liste que route() dans app.js. -->
+<script>if(/^#(studio|suivi|atelier|merci|clubs|cgv|mentions|contact|cadeau)\b/.test(location.hash))document.body.className='autre'</script>
 <header>
   <div class="wrap">
     <a class="logo" href="#accueil" aria-label="MAAXRACING.COM, home"><img src="../img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="58"></a>
@@ -38,7 +40,7 @@
   </div>
 </header>
 
-<main class="view" id="v-accueil">
+<main class="view on" id="v-accueil">
   <div class="m-sc" id="scene"><section class="m-hero">
     <picture><source media="(max-aspect-ratio:4/5)" srcset="../img/mx/film/p-00.webp"><img class="m-ly" src="../img/mx/film/l-00.webp" fetchpriority="high" alt="A young rider comes up behind the jump at dusk, in gear covered in lava graphics" width="1280" height="720"></picture>
     <canvas class="m-ly" id="film" aria-hidden="true"></canvas><div class="m-fondu" id="fondu"></div>
@@ -71,7 +73,7 @@
   </section>
 
   <section class="band alt" id="coeur">
-    <div class="wrap"><h2>No idea yet? Pick a theme.</h2><p class="m-p">Tap a set and the studio draws you 3 new versions of it. Then add your name, your number and your colors.</p></div>
+    <div class="wrap"><h2>No idea yet? Pick a theme.</h2><p class="m-p">Tap a set and the studio draws you 3 new versions of it. Then add your name, your number and your colors. <a href="/en/motocross-gear-ideas/">See every idea full size</a>.</p></div>
     <div class="cdc" id="cdc"></div>
   </section>
 
@@ -124,6 +126,8 @@
     <div class="wrap">
       <h2>What parents ask us</h2>
       <div class="faq">
+        <details><summary>Where can I get custom motocross gear made?</summary><p>For a name on a jersey you already own, try a local print shop. For a full set built around your kid's idea (jersey, pants and gloves), create it here: you design it in the studio and we have it made. More in <a href="/en/custom-motocross-gear/">how custom gear works</a>.</p></details>
+        <details><summary>How much does it cost, and how long does it take?</summary><p>The full custom set is <b class="pxPack">€139</b>, with name, number and logos. Allow <span class="dWeeks">3 weeks to 1 month</span> from order to delivery. All the details are in <a href="#prix">prices and timing</a>.</p></details>
         <details><summary>I don't have a design idea. Is that a problem?</summary><p>Not at all. Just pick two or three themes (colors, video game, flag…): the studio gives you 3 designs and you tweak the one you like.</p></details>
         <details><summary>Do I need an account?</summary><p>No. You create your gear and order without an account or a password. The total with shipping and the delivery date are shown before you pay. Order updates come by email.</p></details>
         <details><summary>I already have a set I love. Can you make the same one?</summary><p>Yes: in the studio, tap "I already have a set" and send a photo or your club's file. We match it as closely as we can, with your name, your number and your own sponsors. No counterfeits: brands and logos in the photo are removed.</p></details>
@@ -208,7 +212,7 @@
 <footer>
   <div class="wrap">
     <div><a class="logo" href="#accueil" aria-label="MAAXRACING.COM, home"><img src="../img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="58"></a><small>Demo site. Prices, delivery times and orders are not real, and no payment is taken. Delivery is planned in France first; US and UK orders are not open yet.</small></div>
-    <div><a href="#studio">Create your gear</a><a href="/en/custom-motocross-gear/">How it works</a><a href="#prix">Pricing</a><a href="/en/youth-motocross-gear-size-chart/">Size guide</a><a href="/en/motocross-gear-ideas/">Gear design ideas</a><a href="#faq">FAQ</a></div>
+    <div><a href="#studio">Create your gear</a><a href="/en/custom-motocross-gear/">How it works</a><a href="#prix">Pricing</a><a href="/en/youth-motocross-gear-size-chart/">Size guide</a><a href="/en/custom-motocross-jersey/">Custom jersey</a><a href="/en/motocross-gear-ideas/">Gear design ideas</a><a href="#faq">FAQ</a></div>
     <div><a href="#suivi">My orders</a><a href="#atelier">Workshop mailbox (demo)</a><a href="#confiance">Delivery and guarantees</a><a href="#clubs">Clubs and teams</a></div>
     <div><a href="#cadeau">Gift card</a><a href="#contact">Contact</a><a href="#cgv">Terms of sale</a><a href="#mentions">Legal and privacy</a><a href="../" data-lang="fr" hreflang="fr" lang="fr">Français</a><a href="./" data-lang="en" aria-current="true" hreflang="en" lang="en">English</a><div class="pills" aria-label="Payment methods" id="footPay"></div></div>
   </div>
