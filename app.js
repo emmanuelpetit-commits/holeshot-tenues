@@ -416,7 +416,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.datase
 function renderQuiz(){const b=$('#quizBox');if(b)b.innerHTML=quizHTML();const cp=$('#stepBox .comp');if(cp)cp.classList.toggle('dim',!!qz);const q=$('#quizBox .quiz');if(q&&qz)q.scrollIntoView({behavior:'smooth',block:'nearest'})}
 const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
 function newKit(){qz=null;genErr=null;modOn=false;fbFix=[];const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
-function progHTML(){$('#progT').innerHTML=`<b>Étape ${S.step+1} sur ${STEPN.length}<em> · ${STEPN[S.step]}</em></b><span>${hasDraft()?'✓ Enregistré automatiquement':''}</span>`;
+function progHTML(){$('#progT').innerHTML=`<b>Étape ${S.step+1} sur ${STEPN.length}<em> · ${STEPN[S.step]}</em></b><span>${hasDraft()?'✓ Enregistré<i> automatiquement</i>':''}</span>`;
   $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''} ${i===S.step?'aria-current="step"':''} aria-label="Étape ${i+1} : ${n}${i<S.step?', terminée':''}"><span>${i<S.step?'✓ ':''}${n}</span></button>`).join('')}
 function renderStudio(){
   /* page rechargée : les images reviennent dans un instant, on n'affiche surtout pas d'exemple à la place */

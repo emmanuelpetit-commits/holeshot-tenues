@@ -791,3 +791,4 @@ input[type=text],input[type=number],input[type=email],input[type=tel],input[type
 nav a:hover,nav a.on{box-shadow:inset 0 -2px 0 var(--r)}nav a.btn,nav a.btn:hover{box-shadow:none}
 @media(max-width:760px){nav a{font-size:14px}nav a.btn{font-size:14px;margin-left:4px;padding:4px 14px}}
 @media(max-width:760px){.obar .btn{font-size:14px;padding:6px 14px}.obar b{white-space:nowrap}}
+#progT i{font-style:normal}@media(max-width:760px){#progT i{display:none}}
