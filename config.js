@@ -15,8 +15,9 @@ window.HK_CONFIG = {
   ORDER_DIGITS: 4,
   MAX_BAT_REVISIONS: 2,              // allers-retours de modification inclus
 
-  /* délais en jours */
-  DELAYS: { bat: 3, fabMin: 6, fabMax: 9, shipMin: 6, shipMax: 9 },
+  /* délais en jours. bat, fab, ship : étapes, annoncées par l'atelier.
+     totalMin à totalMax : de la commande à la réception, BAT et corrections compris. C'est ce que le client voit (totalTxt) et ce qui calcule les dates. */
+  DELAYS: { bat: 3, fabMin: 6, fabMax: 9, shipMin: 6, shipMax: 9, totalMin: 21, totalMax: 30, totalTxt: '3 semaines à 1 mois' },
 
   /* pièces : [clé, libellé, prix €, dans le pack] */
   PIECES: [
@@ -106,7 +107,7 @@ window.HK_CONFIG = {
     address: '',        // adresse du siège
     director: '',       // directeur de la publication (nom)
     mediator: '',       // médiateur de la consommation : nom + site (obligatoire pour vendre aux particuliers)
-    updated: '21/12/2026'
+    updated: '22/12/2026'
   },
   /* Mesures de l'atelier par taille, en cm. null = colonne masquée tant que l'atelier ne les a pas fournies. */
   SIZE_MEASURES: {
