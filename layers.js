@@ -301,7 +301,7 @@ function overlay(L){const st=$('#stageImg');if(!st)return;if(L)shown=L;let o=$('
   const ab=$('#layAdv');if(ab&&S.step===2)ab.innerHTML=advice();
   const el=selEl(),on=el?listOf(el):[],busyZ=new Set(shown.map(x=>x.z)),can=el&&(/^sp:/.test(el)||elOn(S,el));
   o.innerHTML=(can?zonesOf(el).filter(z=>!on.includes(z)).map(z=>zBoxes(z).map(b=>`<button type="button" class="lz${busyZ.has(z)?' oc':''}" data-lz="${esc(z)}" style="${boxCss(...b)}" aria-label="Ajouter : ${esc(z)}" title="${esc(z)}">+</button>`).join('')).join(''):'')
-    +shown.filter(x=>x.k!=='flag'&&x.k!=='maax').map(x=>`<div class="li${x.el===el?' on':''}${S.selZ===x.z&&x.el===el?' cur':''}" data-li="${esc(x.el)}" data-z="${esc(x.z)}" data-bi="${x.bi}" style="${boxCss(x.cx,x.cy,x.w,x.h,x.rot)}"></div>`).join('')}
+    +shown.filter(x=>x.k!=='flag'&&x.k!=='maax').map(x=>`<div class="li${isSp()!==(x.k==='sp')?' no':''}${x.el===el?' on':''}${S.selZ===x.z&&x.el===el?' cur':''}" data-li="${esc(x.el)}" data-z="${esc(x.z)}" data-bi="${x.bi}" style="${boxCss(x.cx,x.cy,x.w,x.h,x.rot)}"></div>`).join('')}
 /* glisser : seul l'élément touché bouge */
 let dr=null;
 const adjOf=(el,z)=>S.adj[el+'|'+z]=Object.assign({u:0,v:0,k:1,r:0},S.adj[el+'|'+z]);
