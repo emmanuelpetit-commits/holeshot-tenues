@@ -16,19 +16,19 @@ function crop(x,im,v,bx,by,bw,bh){const sw=im.width*v[2],sH=im.height*v[3],k=Mat
 /* image finie, textes et logos compris (layers.js les pose en différé) */
 const full=async i=>{if(typeof LAY!=='undefined'){const r=await LAY.paint(i);if(r)return r.url}return i===S.choice?curImg(3)||S.img.base:pImg(i)};
 async function draw(){const [,W,H]=FMT[sh.fmt],c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  try{await document.fonts.load('italic 900 80px "Barlow Condensed"')}catch(e){}
-  x.fillStyle='#0b0b0d';x.fillRect(0,0,W,H);x.fillStyle='#e3001b';x.fillRect(0,0,W,12);
+  try{await document.fonts.load('800 expanded 60px Archivo')}catch(e){}
+  x.fillStyle='#15110d';x.fillRect(0,0,W,H);x.fillStyle='#ff7a26';x.fillRect(0,0,W,12);
   /* les stories Instagram cachent le haut et le bas : on garde ces zones vides */
   const top=sh.fmt==='story'?250:70,bot=sh.fmt==='story'?300:60,foot=110,T={kit:'Ma tenue sur mesure',vote:'Laquelle je choisis ?',worn:'Ma prochaine tenue'}[sh.what];
-  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';x.font='italic 900 84px "Barlow Condensed",Arial';x.fillText(T.toUpperCase(),W/2,top+70);
+  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';x.font='800 expanded 58px Archivo,Arial';x.fillText(T,W/2,top+70);
   const y=top+110,h=H-y-bot-foot;
   if(sh.what==='vote'){const L=propList(),ims=await Promise.all(L.map(async i=>load(await full(i)))),n=L.length,col=H/W>1.3?1:n,row=n/col,cw=(W-60)/col,ch=h/row;
-    ims.forEach((im,i)=>{const bx=30+(i%col)*cw,by=y+Math.floor(i/col)*ch;x.fillStyle='#16161b';x.fillRect(bx+6,by+6,cw-12,ch-12);
+    ims.forEach((im,i)=>{const bx=30+(i%col)*cw,by=y+Math.floor(i/col)*ch;x.fillStyle='#1f1914';x.fillRect(bx+6,by+6,cw-12,ch-12);
       col===1?crop(x,im,[0,0,1,.5],bx+100,by+12,cw-116,ch-24):crop(x,im,[0,0,.5,1],bx+10,by+96,cw-20,ch-106);
-      x.fillStyle='#e3001b';x.beginPath();x.arc(bx+(col===1?54:cw/2),by+(col===1?ch/2:50),36,0,7);x.fill();x.fillStyle='#fff';x.font='italic 900 52px "Barlow Condensed",Arial';x.fillText(String(i+1),bx+(col===1?51:cw/2-3),by+(col===1?ch/2:50)+18)})}
+      x.fillStyle='#ff7a26';x.beginPath();x.arc(bx+(col===1?54:cw/2),by+(col===1?ch/2:50),36,0,7);x.fill();x.fillStyle='#15110d';x.font='800 44px Archivo,Arial';x.fillText(String(i+1),bx+(col===1?51:cw/2-3),by+(col===1?ch/2:50)+18)})}
   else{const im=await load(sh.what==='worn'?S.img.kids[sh.k]:await full(S.choice));fit(x,im,sh.what==='worn'?0:20,y,sh.what==='worn'?W:W-40,h,sh.what==='worn')}
   const ly=H-bot-foot+22;try{const l=await load('img/logo-maaxracing-blanc.svg'),lh=70,lw=lh*997/470;x.drawImage(l,W/2-lw-14,ly,lw,lh)}catch(e){}
-  x.textAlign='left';x.fillStyle='#cfcfd6';x.font='600 34px Barlow,Arial';x.fillText((C.SITE||'').toLowerCase(),W/2+10,ly+47);
+  x.textAlign='left';x.fillStyle='#d8cdbf';x.font='600 32px Archivo,Arial';x.fillText((C.SITE||'').toLowerCase(),W/2+10,ly+47);
   return new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
 const m=document.createElement('div');m.id='shModal';m.className='gmodal';document.body.appendChild(m);
 const file=()=>new File([sh.blob],`maax-${sh.what==='vote'?'avis':'tenue'}-${sh.fmt}.jpg`,{type:'image/jpeg'});

@@ -88,7 +88,7 @@ window.HKGift={value:c=>{c=String(c||'').trim().toUpperCase();if(!c)return 0;con
   use:c=>{const all=gifts(),g=all.find(x=>x.code===String(c).trim().toUpperCase());if(g){g.used=Date.now();store.set(GKEY,all)}}};
 const G=C.GIFT||{min:20,max:500};
 function renderGift(done){const v=$('#giftBox');if(!v)return;
-  if(done){const g=done;v.innerHTML=`<div class="giftc"><span class="lbl">Carte cadeau</span><b class="d" style="font-size:46px">${eur(g.amount)}</b><div><b>Pour ${esc(g.to)}</b><small style="display:block;color:#cfcfd6">De la part de ${esc(g.from)}${g.msg?' · « '+esc(g.msg)+' »':''}</small></div><div class="gcode">${esc(g.code)}</div></div>
+  if(done){const g=done;v.innerHTML=`<div class="giftc"><span class="lbl">Carte cadeau</span><b class="d" style="font-size:46px">${eur(g.amount)}</b><div><b>Pour ${esc(g.to)}</b><small style="display:block;color:#d8cdbf">De la part de ${esc(g.from)}${g.msg?' · « '+esc(g.msg)+' »':''}</small></div><div class="gcode">${esc(g.code)}</div></div>
     <div class="box"><b>C’est envoyé&nbsp;!</b><p style="margin:0">${esc(g.to)} reçoit la carte par e-mail à <b>${esc(g.mail)}</b>${g.when?' le '+day(g.when):''}, avec le code et le lien pour créer sa tenue. Valable 1 an, sur toute la boutique, sans compte.</p>
     <p class="note" style="margin:0">Démo : aucun paiement ni mail réel. Le code ne fonctionne que sur cet appareil tant que la boutique n’est pas ouverte.</p><div class="nav2"><button type="button" class="btn g sm nx" id="gAgain">Offrir une autre carte</button><a class="btn sm" href="#studio">Créer une tenue</a></div></div>`;return}
   v.innerHTML=`<form class="box" id="giftForm" novalidate><b class="d" style="font-size:26px">Offre une tenue sur mesure</b>
