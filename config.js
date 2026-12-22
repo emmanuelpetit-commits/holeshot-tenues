@@ -50,11 +50,13 @@ window.HK_CONFIG = {
      la clé Google côté serveur. Vide = clé saisie dans « Réglages IA » sur
      l'appareil, ou à défaut visuels de démonstration pré-générés. */
   AI_PROXY_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev',
-  AI_MODELS: ['gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
-  // Contrôles en texte seul (tenue fidèle, logos en place). Jamais le 2.1 : il renvoie une image, facturée, même quand on demande du texte.
+  // Moteur du site d'abord (Nano Banana 3 : environ 0,035 € l'image), puis les secours s'il est indisponible.
+  // Retour à l'ancien moteur (environ 0,06 € l'image) : retirer 'gemini-nano-banana-3' de cette ligne.
+  AI_MODELS: ['gemini-nano-banana-3', 'gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
+  // Contrôles en texte seul (tenue fidèle, logos en place). Jamais un moteur « nano-banana » : le 2.1 renvoie une image, facturée, même quand on demande du texte.
   AI_CHECK_MODELS: ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
-  // Moteurs à comparer avant de changer celui du site : adresse du site + ?moteur=2.1
-  AI_MODELS_TRY: { '2.1': 'gemini-nano-banana-2.1' }, // environ 45 % moins cher par image
+  // Autre moteur sur un seul appareil, pour comparer : adresse du site + ?moteur=ancien ou ?moteur=2.1
+  AI_MODELS_TRY: { 'ancien': 'gemini-3.1-flash-image-preview', '2.1': 'gemini-nano-banana-2.1' },
 
   // Images offertes à chaque personne avant le paywall (environ 2 €). Toutes comptent : propositions, retouches,
   // relances, lettrage, sponsors, photos pilote. Même valeur que FREE_IMAGES dans worker/wrangler.jsonc : c'est le
