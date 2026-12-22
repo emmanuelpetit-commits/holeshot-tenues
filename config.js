@@ -65,10 +65,11 @@ window.HK_CONFIG = {
      Un prix changé ici doit l'être aussi dans Shopify : en cas d'écart, le studio refuse d'ouvrir le paiement.
      Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
   SHOPIFY: {
+    OPEN: false,         // true = ventes ouvertes. false = commande simulée pour tout le monde, sauf avec ?paiement=1 dans l'adresse (essai)
     DOMAIN: 'gjffpc-6i.myshopify.com',
     API_VERSION: '2026-10',
     PUBLIC_TOKEN: 'ebc66053a02f25d33276a9ec18369623',    // jeton PUBLIC du canal Headless (jamais le privé) : nécessaire tant que la boutique a un mot de passe
-    DESIGN_URL: '',      // serveur qui garde le design pour l'atelier, voir worker/README.md
+    DESIGN_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev/design',      // serveur qui garde le design pour l'atelier, voir worker/README.md
     PRODUCT: 'tenue-maax-sur-mesure',
     EXTRA_PRODUCT: 'tenue-maax-en-plus',
     BAT_PRODUCT: 'bat-maax'
