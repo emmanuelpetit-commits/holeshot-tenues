@@ -6,5 +6,9 @@
   "kv_namespaces": [{ "binding": "DESIGNS" }],
   "vars": {
     "ALLOWED_ORIGINS": "https://maaxracing.com,https://www.maaxracing.com,https://emmanuelpetit-commits.github.io"
+  },
+  // Copie d'essai créée par Cloudflare pour chaque pull request : sans rangement de designs ni clé Gemini.
+  "previews": {
+    "vars": { "ALLOWED_ORIGINS": "https://emmanuelpetit-commits.github.io" }
   }
 }
