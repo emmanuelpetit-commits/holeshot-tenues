@@ -28,6 +28,7 @@ const effect=l=>{const has=x=>l.some(v=>(find(v)||[])[3]===x),m=has('metal'),f=h
 const chipAttr=(k,l,c)=>`data-kc="${esc(c[0])}" data-ck="${k}" aria-pressed="${l.includes(c[0])}"`;
 function picker(k){const l=listOf(k),F=favs(),e=effect(l);
   return `<div class="cpick"><div class="croles">${ROLES.map((r,i)=>l[i]?`<button type="button" class="crole on" data-kc="${esc(l[i])}" data-ck="${k}" aria-label="Retirer ${esc(name(l[i]))}"><i style="--c:${hex(l[i])}"></i><span><small>${r}</small>${esc(name(l[i]))}</span><em>✕</em></button>`:`<div class="crole"><i></i><span><small>${r}</small>${i===l.length?'à choisir':'—'}</span></div>`).join('')}</div>
+  ${l.length?l.length<3?adviceHTML(l,advise(l,{pour:'tenue'}),c=>`data-kc="${esc(c.name)}" data-ck="${k}"`):'':'<p class="note cadv0">Choisis ta première couleur : on te conseille celles qui vont avec.</p>'}
   <div class="swatches kc">${KCOLS.map(c=>`<button type="button" class="sw${l.includes(c[0])?' on':''}" ${chipAttr(k,l,c)} style="--c:${c[1]}" aria-label="${esc(c[0])}" title="${esc(c[0])}"></button>`).join('')}</div>
   <div class="ctools"><label class="cfree"><input type="color" data-cfree="${k}" value="#e3001b" aria-label="Choisir une couleur libre"><span>Autre couleur</span></label>
     <label class="chex"><input type="text" data-chex="${k}" maxlength="7" placeholder="#A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code couleur HEX"><button type="button" data-chexok="${k}">OK</button></label>
@@ -35,6 +36,58 @@ function picker(k){const l=listOf(k),F=favs(),e=effect(l);
   <details class="fold" data-d="moto-${k}"${dOpen('moto-'+k)}><summary>Couleurs de moto</summary><div class="motoc">${MOTOCOLS.map(c=>`<button type="button" class="mcolx${l.includes(c[0])?' on':''}" ${chipAttr(k,l,c)}><i style="--c:${c[1]}"></i>${esc(c[0])}</button>`).join('')}</div></details>
   ${l.length>1||F.length?`<div class="cfavs">${F.map((f,i)=>`<span class="cfav"><button type="button" data-cfav="${i}" data-ck="${k}" aria-label="Utiliser la palette ${esc(f.map(name).join(', '))}">${f.map(v=>`<i style="--c:${hex(v)}"></i>`).join('')}</button><button type="button" class="cdel" data-cfdel="${i}" aria-label="Supprimer cette palette">✕</button></span>`).join('')}${l.length>1?`<button type="button" class="lnk" data-cfsave="${k}">Garder cette palette</button>`:''}</div>`:''}
   ${e?`<p class="note cwarn">${e} à confirmer par l’atelier : sur le tissu, la teinte peut être différente de l’écran. Tu la valides sur ta maquette.</p>`:''}</div>`}
+
+/* ---------- couleurs conseillées : roue des couleurs + contrôle de lisibilité ----------
+   advise(fond, {pour:'texte'|'tenue', n}) -> [{name, hex, out, must, why, score}], la meilleure d'abord.
+   fond : une couleur ou une liste (couleurs de la zone, la plus présente d'abord), en « #RRGGBB » ou en nom de la palette.
+   out : couleur de contour conseillée ; must : sans ce contour, le texte se lit mal de loin.
+   Jamais de couleur à effet (fluo, métal) dans les conseils : elles restent au choix du client. */
+const INK='#0b0b0d',PAPER='#ffffff',LISIBLE=3.9,VIVES=['Rouge','Jaune','Bleu électrique','Orange','Vert vif','Bleu ciel','Violet','Bleu marine','Bordeaux'];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum=h=>rgb(h).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const far=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
+const chroma=h=>{const v=rgb(h);return(Math.max(...v)-Math.min(...v))/255};
+const neutral=h=>chroma(h)<.23;
+/* angle sur la roue des peintres (rouge/vert, orange/bleu, jaune/violet face à face), pas sur celle des écrans */
+const WHEEL=[[0,0],[30,60],[60,120],[120,180],[240,240],[280,300],[360,360]];
+function angle(h){const[r,g,b]=rgb(h),M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(!d)return 0;
+  const a=((M===r?(g-b)/d:M===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360,i=WHEEL.findIndex((w,j)=>j&&a<=w[0]),p=WHEEL[i-1],q=WHEEL[i];
+  return p[1]+(a-p[0])/(q[0]-p[0])*(q[1]-p[1])}
+/* écart signé entre deux angles, de -180 à 180 */
+const gap=(a,b)=>((b-a+540)%360)-180;
+/* le texte se lit s'il tranche sur le fond, ou si son contour tranche à la fois sur le fond et sur lui */
+const legible=(fill,out,bg)=>Math.min(...bg.map(b=>Math.max(contrast(fill,b),Math.min(contrast(fill,out),contrast(out,b)))));
+const outlineFor=(fill,bg)=>[INK,PAPER].map(o=>[o,legible(fill,o,bg)+contrast(fill,o)/100]).sort((a,z)=>z[1]-a[1])[0][0];
+/* nom courant d'une couleur, même libre : « orange », « bleu marine » */
+const near=v=>HK_PALETTE.map(c=>[c[0],far(c[1],hex(v))]).sort((a,z)=>a[1]-z[1])[0][0].toLowerCase();
+function advise(fond,o={}){const bg=[].concat(fond||[]).map(hex);if(!bg.length)return[];
+  const text=o.pour!=='tenue',base=bg.find(h=>!neutral(h)),A=base&&angle(base);
+  const all=HK_PALETTE.filter(c=>!c[3]&&bg.every((b,i)=>far(c[1],b)>60||text&&i&&neutral(b))).map(([name,h])=>{const out=outlineFor(h,bg);return{name,hex:h,out,must:bg.some(b=>contrast(h,b)<3),score:legible(h,out,bg),g:gap(A||0,angle(h))}})
+    /* un texte plus foncé que son fond, ou d'une teinte proche, doit trancher par lui-même : le contour ne suffit pas de loin */
+    .filter(c=>!text||c.score>=LISIBLE&&(neutral(c.hex)&&bg.length>1||contrast(c.hex,bg[0])>=(lum(c.hex)<lum(bg[0])?3:2)));
+  const direct=h=>Math.min(...bg.map(b=>contrast(h,b)));
+  const take=[],add=(c,why)=>{if(c&&take.every(t=>far(t.hex,c.hex)>60))take.push(Object.assign({},c,{why}))};
+  const best=(l,f)=>l.slice().sort((a,z)=>f(z)-f(a))[0],col=all.filter(c=>!neutral(c.hex));
+  const neu=all.filter(c=>c.name==='Noir'||c.name==='Blanc').sort((a,z)=>direct(z.hex)-direct(a.hex)||z.score-a.score);
+  if(text)add(neu[0],'Se lit de loin');
+  if(base){
+    /* en face sur la roue (inutile pour une tenue qui a déjà deux vraies couleurs). Pour un texte, il faut aussi une vraie différence clair/foncé : orange et bleu vifs « vibrent » */
+    if(text||bg.filter(h=>!neutral(h)).length<2)add(best(col.filter(c=>Math.abs(c.g)>=140&&(!text||contrast(c.hex,base)>=2.5)),c=>Math.abs(c.g)/30+(text?Math.min(c.score,8):chroma(c.hex)*2)),'Contraste fort');
+    if(!text)add(neu[0],'Va avec tout');
+    for(const s of[1,-1])add(best(col.filter(c=>c.g*s>=18&&c.g*s<=(text?105:70)),c=>chroma(c.hex)*4+(text?Math.min(contrast(c.hex,base),5)*2:0)-Math.abs(c.g*s-40)/20),'Couleur voisine');
+  }else{if(!text)add(neu[0],'Va avec tout');VIVES.map(n=>all.find(c=>c.name===n)).filter(c=>c&&contrast(c.hex,bg[0])>=2.2).slice(0,3).forEach(c=>add(c,'Couleur vive'))}
+  add(neu[1],text?'Se lit de loin':'Va avec tout');
+  return take.slice(0,o.n||4).map(({name,hex,out,must,why,score})=>({name,hex,out,must,why,score:Math.round(score*10)/10}))}
+/* la même présentation partout. attr(conseil) = attributs du bouton ; texte : montre la couleur avec son contour */
+function adviceHTML(fond,list,attr,texte){if(!list.length)return'';const L=[].concat(fond),main=L[0];
+  return `<div class="cadv"><b>Conseillé avec ton ${esc([...new Set(L.slice(0,2).map(near))].join(' et ton '))}</b><div>${list.map(c=>`<button type="button" ${attr(c)}>${texte?`<i class="t" style="background:${hex(main)};color:${c.hex};-webkit-text-stroke:4px ${c.out}">12</i>`:`<i style="background:${c.hex}"></i>`}<span>${esc(c.name)}<small>${c.why}</small></span></button>`).join('')}</div></div>`}
+/* couleurs d'une zone de l'image (canvas ou adresse). box = [x, y, largeur, hauteur], de 0 à 1 */
+async function zone(src,box){const im=typeof src==='string'?await loadIm(src):src,W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,[a,b,w,h]=box||[0,0,1,1],c=document.createElement('canvas');c.width=c.height=48;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,a*W,b*H,w*W,h*H,0,0,48,48);const d=x.getImageData(0,0,48,48).data,G=[];
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;let g=G.find(g=>Math.hypot(g.r/g.n-d[i],g.g/g.n-d[i+1],g.b/g.n-d[i+2])<60);if(!g)G.push(g={r:0,g:0,b:0,n:0});g.r+=d[i];g.g+=d[i+1];g.b+=d[i+2];g.n++}
+  const T=G.reduce((a,g)=>a+g.n,0);
+  return G.sort((a,z)=>z.n-a.n).filter((g,i)=>!i||g.n/T>.12).slice(0,3).map(g=>toHex([g.r,g.g,g.b].map(v=>Math.round(v/g.n))))}
 
 /* ---------- couleurs dominantes d'une image (inspiration ou logo) ---------- */
 async function dominant(src,n=5){const im=await loadIm(src),c=document.createElement('canvas');c.width=c.height=72;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,72,72);
@@ -78,6 +131,6 @@ document.addEventListener('click',e=>{if(e.target.id==='pipModal'){closePip();re
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.cfree;if(k&&!listOf(k).includes(e.target.value))toggle(k,e.target.value)});
 document.addEventListener('keydown',e=>{const k=e.target.dataset&&e.target.dataset.chex;if(k&&e.key==='Enter'){e.preventDefault();$(`[data-chexok="${k}"]`).click()}
   if(e.key==='Escape'&&$('#pipModal'))closePip()});
-return{picker,en,hex,name,dominant}
+return{picker,en,hex,name,dominant,advise,adviceHTML,zone,contrast,near}
 })();
 window.colEN=HKColors.en;
