@@ -6,17 +6,23 @@
   "kv_namespaces": [{ "binding": "DESIGNS" }],
   "vars": {
     "ALLOWED_ORIGINS": "https://maaxracing.com,https://www.maaxracing.com,https://emmanuelpetit-commits.github.io",
-    // Garde-fou de la facture : images par jour, au total et par visiteur (environ 0,06 € l'image)
-    "DAY_MAX_IMAGES": "400",
-    "VISITOR_DAY_MAX_IMAGES": "80"
+    // Paywall, par personne : 33 images offertes (environ 2 €), toutes les images comptent. "on" pour l'activer,
+    // en même temps que PAYWALL_OFF: false dans config.js du site.
+    "PAYWALL": "off",
+    "FREE_IMAGES": "33",
+    // Sécurité contre les robots, jamais montrée au client : images par jour, au total et par adresse internet
+    "DAY_MAX_IMAGES": "1000",
+    "VISITOR_DAY_MAX_IMAGES": "200"
   },
-  // Compteur du jour (voir limits.js), inclus dans l'offre gratuite de Cloudflare
+  // Compteurs (voir limits.js), inclus dans l'offre gratuite de Cloudflare
   "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }],
   // Aperçus de branche (PR) : Cloudflare refuse de les construire sans ce bloc
   "previews": {
     "vars": {
       "ALLOWED_ORIGINS": "https://emmanuelpetit-commits.github.io",
+      "PAYWALL": "on",
+      "FREE_IMAGES": "3",
       "DAY_MAX_IMAGES": "20",
       "VISITOR_DAY_MAX_IMAGES": "20"
     },

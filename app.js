@@ -216,7 +216,7 @@ async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);
   const iv=setInterval(()=>{t+=100;if(kProg){const n=kProg.st.length,d=kProg.st.filter(x=>x==='done'||x==='fail').length;b.style.width=Math.max(4,Math.min(98,(d+kProg.st.filter(x=>x==='check'||x==='retry').length*.6)/n*100+(t/1000)))+'%';if(t%1000===0){const c=$('#kTime');if(c)c.textContent=Math.round(t/1000)+' s'}return}
     b.style.width=(real?Math.min(95,100*(1-Math.exp(-t/T))):Math.min(100,t/T*100))+'%';$('#genS').textContent=msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,t/T)*msgs.length))]},100);
   if(innerWidth<900)$('#v-studio .stage').scrollIntoView({behavior:'smooth',block:'start'});
-  try{if(!real)await new Promise(r=>setTimeout(r,T));await job(real)}catch(e){console.warn(e);toast(HKGen.explain(e))}
+  try{if(!real)await new Promise(r=>setTimeout(r,T));await job(real)}catch(e){console.warn(e);if(e&&e.code==='PAYWALL')openPay();else toast(HKGen.explain(e))}
   finally{clearInterval(iv);kProg=null;g.classList.remove('on');$('#v-studio .studio').classList.remove('busy');b.style.width='0';busy=false;save();renderStudio()}}
 const spPending=()=>sponsorsAll().length&&S.spRights&&!S.gen.sp&&S.gen.prop&&HKGen.isReal()&&!S.demoImgs;
 const go=n=>{if(n>3&&sponsorsAll().length&&!S.gen.sp)n=3;const auto=n===3&&S.step!==3&&spPending();S.step=n;S.max=Math.max(S.max,n);save();renderStudio();scrollTo({top:0,behavior:'smooth'});if(auto)setTimeout(()=>{const b=$('#doSp');if(b&&!b.disabled){toast('On replace tes logos sur ta tenue modifiée');b.click()}},300)};
@@ -374,18 +374,23 @@ document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#galClos
 
 /* ---------- compteur de générations et paywall ---------- */
 const PAYOFF=!!C.PAYWALL_OFF&&!new URLSearchParams(location.search).get('free');
-const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);return q>0?q:(C.GEN_FREE||10)})();
-const cred=()=>Object.assign({used:0,paid:0},store.get('hk1_cred',{}));
-const credLeft=()=>{const c=cred();return FREE+c.paid-c.used};
-const useCredit=()=>{const c=cred();c.used++;store.set('hk1_cred',c);credBadge()};
-function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='Générations illimitées';b.classList.remove('low');return}const l=credLeft(),c=cred();b.textContent=c.paid?`${Math.max(0,l)} générations restantes`:`${Math.max(0,l)} / ${FREE} générations offertes`;b.classList.toggle('low',l<=3)}
-function credit(){if(!HKGen.isReal()||PAYOFF)return true;if(credLeft()>0)return true;
+const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);return q>0?q:(C.FREE_IMAGES||33)})();
+/* crédit en images : used = dessinées ; paid = achat simulé ; real = packs payés, selon le studio */
+const cred=()=>Object.assign({used:0,paid:0,real:0},store.get('hk1_cred',{}));
+const credLeft=()=>{const c=cred();return FREE+Math.max(c.paid,c.real)-c.used};
+HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=used;c.real=paid}store.set('hk1_cred',c);credBadge()};
+const useCredit=()=>credBadge(); /* chaque image est déjà comptée par HKGen.onImage */
+function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='Générations illimitées';b.classList.remove('low');return}const l=Math.max(0,Math.ceil(credLeft()/3));b.textContent=`Encore ${l} création${l>1?'s':''}`;b.classList.toggle('low',l<=2)}
+function credit(){if(!HKGen.isReal()||PAYOFF||credLeft()>0)return true;openPay();return false}
+const realPack=()=>!!(window.HKCheckout&&HKCheckout.buyPack);
+function openPay(){
   let m=$('#payModal');if(!m){m=document.createElement('div');m.id='payModal';m.className='gmodal';document.body.appendChild(m)}
-  m.innerHTML=`<div class="gbox pw" role="dialog" aria-modal="true" aria-label="Continuer à créer"><b class="pwt">Déjà ${cred().used} créations, tu es lancé !</b><p>Tes ${FREE} générations offertes sont utilisées. Continue avec <b>${C.GEN_PACK||10} générations de plus</b> pour <b>${eur(C.GEN_PACK_PRICE||5)}</b>, ou choisis une de tes créations dans ta galerie.</p><p class="ok" style="margin:0">Les ${eur(C.GEN_PACK_PRICE||5)} sont déduits de ta commande si tu commandes ta tenue.</p>
-    <button type="button" class="btn full" id="payGen">Continuer · ${eur(C.GEN_PACK_PRICE||5)}</button><button type="button" class="btn g full" id="payGal">Choisir dans ma galerie</button><button type="button" class="lnk" id="payClose">Plus tard</button><p class="note" style="margin:0">Démo : paiement simulé.</p></div>`;
-  m.classList.add('on');return false}
+  m.innerHTML=`<div class="gbox pw" role="dialog" aria-modal="true" aria-label="Continuer à créer"><b class="pwt">Déjà ${cred().used} créations, tu es lancé !</b><p>Tes créations offertes sont utilisées. Continue avec <b>${C.GEN_PACK||10} générations de plus</b> pour <b>${eur(C.GEN_PACK_PRICE||5)}</b>, ou choisis une de tes créations dans ta galerie.</p><p class="ok" style="margin:0">Les ${eur(C.GEN_PACK_PRICE||5)} sont déduits de ta commande si tu commandes ta tenue.</p>
+    <button type="button" class="btn full" id="payGen">Continuer · ${eur(C.GEN_PACK_PRICE||5)}</button><button type="button" class="btn g full" id="payGal">Choisir dans ma galerie</button><button type="button" class="lnk" id="payClose">Plus tard</button>${realPack()?'':'<p class="note" style="margin:0">Démo : paiement simulé.</p>'}</div>`;
+  m.classList.add('on')}
 document.addEventListener('click',e=>{const t=e.target.closest('#payGen,#payGal,#payClose');if(!t)return;const m=$('#payModal');m.classList.remove('on');
-  if(t.id==='payGen'){const c=cred();c.paid+=C.GEN_PACK||10;c.packs=(c.packs||0)+1;store.set('hk1_cred',c);credBadge();toast(`${C.GEN_PACK||10} générations ajoutées`)}
+  if(t.id==='payGen'&&realPack())Promise.resolve(HKCheckout.buyPack()).catch(e=>{console.warn(e);toast('Le paiement n’a pas pu s’ouvrir : réessaie dans un instant')});
+  else if(t.id==='payGen'){const c=cred();c.paid+=C.GEN_PACK_IMAGES||30;c.packs=(c.packs||0)+1;store.set('hk1_cred',c);credBadge();toast(`${C.GEN_PACK||10} générations ajoutées`)}
   if(t.id==='payGal')openGal()});
 
 let resumeAsked=false;
@@ -619,7 +624,7 @@ document.addEventListener('click',e=>{
   if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoute une photo, une couleur ou dis ce qu’il faut changer');return}if(!credit())return;runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.nGen=(S.nGen||0)+1;const prev=S.img.base;S.img.base=await HKGen.generate({prompt:P.retouch(r,cols,rp.length),images:[S.img.base].concat(rp)});useCredit();addGal(S.img.base,'Retouche');S.img.props[S.choice]=S.img.base;const V=S.vers[S.choice]=(S.vers[S.choice]&&S.vers[S.choice].length?S.vers[S.choice]:[prev]);V.push(S.img.base);if(V.length>8)V.splice(1,1);S.vcur[S.choice]=V.length-1}S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.rCols=[];S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.img.txt=null;S.gen.sp=false;S.gen.kid=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
   if(t.id==='doTxt'){if(S.wantName&&!S.name.trim()){$('#name').focus();toast('Indique le prénom');return}if(S.wantNum&&!S.num.trim()){$('#num').focus();toast('Indique le numéro');return}runGen(MS.txt,async real=>{S.img.txt=real&&!S.demoImgs?await HKGen.generate({prompt:P.txt(),images:[S.img.base,await typoSample()]}):'img/number.jpg';S.gen.txt=true;S.gen.sp=false;S.gen.kid=false});return}
   if(t.id==='doSp'){if(!S.spSign.trim()){toast('Signe la déclaration avec ton nom');$('#spSign').focus();return}if(!S.spRights){toast('Coche la déclaration des sponsors');$('#spRights').focus();return}runGen(MS.sp,async real=>{S.img.sp=real&&!S.demoImgs?await placeSponsors():'img/final.jpg';S.gen.sp=true;S.gen.kid=false});return}
-  if(t.id==='doKid'){if(!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}runGen(MS.kid,async real=>{const kit=curImg(3);S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'img/kid.jpg';S.img.kidKit=kit;S.gen.kid=true});return}
+  if(t.id==='doKid'){if(!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}if(!credit())return;runGen(MS.kid,async real=>{const kit=curImg(3);S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'img/kid.jpg';S.img.kidKit=kit;S.gen.kid=true});return}
   if(t.id==='toPay'){if(!S.pieces.length){toast('Choisis au moins une pièce');return}const sbx=S.sibs.findIndex(x=>!x.name.trim());if(sbx>=0){toast(`Indique le prénom pour la tenue ${sbx+2}`);$$('[data-sib="name"]')[sbx].focus();return}go(6);return}
   if(t.id==='pay')pay();
 });

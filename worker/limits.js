@@ -1,12 +1,35 @@
-/* Garde-fou de la facture Google : compte les images dessinées chaque jour (heure UTC), au total et par visiteur.
-   Un visiteur = une adresse IP, jamais enregistrée en clair : seule une empreinte avec un sel tiré au hasard
+/* Deux compteurs, dans le même Durable Object :
+   1. le crédit d'une personne (paywall) : images dessinées par jeton, voir spend() ;
+   2. la sécurité contre les robots : images par jour (heure UTC), au total et par adresse, voir take().
+   Pour la sécurité, une adresse IP n'est jamais enregistrée en clair : seule une empreinte avec un sel tiré au hasard
    chaque jour est gardée, et tout est effacé au premier appel du lendemain.
-   Les plafonds se règlent dans wrangler.jsonc : DAY_MAX_IMAGES et VISITOR_DAY_MAX_IMAGES. */
+   Tout se règle dans wrangler.jsonc. */
 import { DurableObject } from 'cloudflare:workers';
 
 export const IMAGE = 1, TEXT = 0.05; // un contrôle en texte coûte bien moins de 5 % d'une image
 
+/* Au-delà du crédit, de quoi finir ce qui est commencé (3 propositions, lettrage, sponsors, photos) sans couper une
+   commande en route. Le site, lui, montre le paywall dès que le crédit est à zéro. */
+const GRACE = 12, KEEP_DAYS = 180;
+
 export class Meter extends DurableObject {
+  /* crédit d'une personne ; budget null = paywall coupé : on compte sans bloquer → { ok, used } */
+  spend(units, budget) {
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const used = await this.ctx.storage.get('used') || 0;
+      if (budget != null && used >= budget + GRACE) return { ok: false, used };
+      await this.ctx.storage.put('used', used + units);
+      await this.ctx.storage.setAlarm(Date.now() + KEEP_DAYS * 86400e3);
+      return { ok: true, used: used + units };
+    });
+  }
+  refund(units) {
+    return this.ctx.blockConcurrencyWhile(async () => this.ctx.storage.put('used', Math.max(0, (await this.ctx.storage.get('used') || 0) - units)));
+  }
+  async used() { return await this.ctx.storage.get('used') || 0; }
+  /* personne inactive depuis KEEP_DAYS jours : son compteur est effacé */
+  async alarm() { await this.ctx.storage.deleteAll(); }
+
   async today() {
     const day = new Date().toISOString().slice(0, 10), kv = this.ctx.storage;
     if (await kv.get('day') !== day) {
@@ -47,6 +70,13 @@ export function visitor(req) {
   const [head, tail] = ip.split('::'), a = head ? head.split(':') : [], b = tail ? tail.split(':') : [];
   const full = tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
   return full.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':');
+}
+
+/* jeton au hasard, un par appareil, envoyé par le site (gen.js) ; les packs payés sont rangés dans KV sous pack:<jeton> */
+export const tokenOf = v => /^[0-9a-f]{32}$/.test(v || '') ? v : null;
+export async function paidImages(env, token) {
+  const p = token && env.DESIGNS && await env.DESIGNS.get('pack:' + token, 'json').catch(e => { console.error('pack', e); return null; });
+  return Math.max(0, +(p && p.images) || 0);
 }
 
 const MAX_PARTS = 24, MAX_TEXT = 40000;
