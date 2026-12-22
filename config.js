@@ -9,7 +9,7 @@ window.HK_CONFIG = {
   BRAND_WORDS: ['MAAX', 'RACING.COM'], // mots du logo imprimé sur les tenues
   BRAND_LOGO: 'img/logo-maaxracing-print.png', // logo 3 « Empilé » posé sur chaque tenue
   BRAND_SIGN: ['col', 'nuque'],      // petites signatures fixes sur tous les maillots, une ou plusieurs places : 'col' (sous le col, devant), 'nuque' (dos, sous le drapeau) ou 'bas' (bas du maillot, devant)
-  SHOP_EMAIL: 'commandes@maaxracing.demo',      // expéditeur des mails de commande
+  SHOP_EMAIL: 'emmanuel.p@maaxracing.com',      // adresse donnée au client pour écrire au sujet de sa commande
   SUPPLIER_NAME: 'BittenX Sports',
   SUPPLIER_EMAIL: 'atelier@exemple.com',      // ← adresse dédiée de l'atelier (à remplacer)
   ORDER_PREFIX: 'MAAX-',             // numéros de commande : MAAX-0001, MAAX-0002…
@@ -112,13 +112,13 @@ window.HK_CONFIG = {
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],
 
   /* Contact affiché sur le site. Vide = non affiché (le formulaire de contact reste disponible). */
-  CONTACT: { email: '', phone: '', whatsapp: '' },
+  CONTACT: { email: 'emmanuel.p@maaxracing.com', phone: '', whatsapp: '' },
   /* Société qui vend. Affichée seulement dans les mentions légales et les CGV (obligatoire) : ne pas remettre l'adresse ailleurs.
-     Vide = « à compléter ». Source : registre officiel, 22/12/2026. */
+     Vide = « à compléter ». Source : registre officiel, capital donné par le gérant, 22/12/2026. */
   LEGAL: {
     company: 'KAIROS',  // raison sociale
     form: 'SARL',       // forme juridique
-    capital: '',        // capital social, ex. 1 000 € (obligatoire)
+    capital: '1 €',     // capital social (obligatoire)
     rcs: 'RCS Paris 101 424 646',
     vat: 'FR82101424646',  // n° de TVA intracommunautaire
     address: '196 B rue Raymond Losserand, 75014 Paris',  // siège
