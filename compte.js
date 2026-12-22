@@ -8,7 +8,7 @@ const C=window.HK_CONFIG,A=C.ACCOUNT||{},box=document.getElementById('compte');
 const AUTH=`https://shopify.com/authentication/${A.SHOP_ID}`,API=`https://shopify.com/${A.SHOP_ID}/account/customer/api/${C.SHOPIFY.API_VERSION}/graphql`,BACK=location.origin+location.pathname;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const mem={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{sessionStorage.setItem(k,JSON.stringify(v))},del:k=>sessionStorage.removeItem(k)};
-const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter';
+const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter',CMD='mx_commande';
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rnd=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
 class Out extends Error{}                       // plus connecté : on repropose la connexion
@@ -44,7 +44,7 @@ async function access(){
   flight=flight||token({grant_type:'refresh_token',refresh_token:s.r}).then(t=>keep(t,s)).finally(()=>{flight=null});
   await flight;return mem.get(KEY).a}
 function logout(){
-  const s=mem.get(KEY);[KEY,PEND,NEWS].forEach(mem.del);
+  const s=mem.get(KEY);[KEY,PEND,NEWS,CMD].forEach(mem.del);
   if(!s||!s.id){signin();return}
   const u=new URL(AUTH+'/logout');u.searchParams.set('id_token_hint',s.id);u.searchParams.set('post_logout_redirect_uri',BACK);location.assign(u)}
 
@@ -68,7 +68,7 @@ let me=null,steps=null,busy=false,msg='',asked=false;
 const flash=()=>{const m=msg;msg='';return m?`<p class="ko" role="alert">${esc(m)}</p>`:''};
 function signin(){
   me=null;
-  box.innerHTML=`<h1>Mon compte</h1>${flash()}<p class="sub">Retrouve tes commandes et suis chaque étape, de la maquette finale à la livraison.</p>
+  box.innerHTML=`<h1>Mon compte</h1>${flash()}<p class="sub">${mem.get(CMD)?`Connecte-toi avec l’e-mail utilisé pour la commande ${esc(mem.get(CMD))}.`:'Retrouve tes commandes et suis chaque étape, de la maquette finale à la livraison.'}</p>
   <div class="box"><p>Tu entres ton e-mail, tu reçois un code, c’est tout. Pas de mot de passe. Ton compte se crée à la première connexion.</p>
   <label class="ck"><input type="checkbox" id="news"><span>Je veux aussi recevoir la newsletter : nouveautés et offres. <small class="note">Facultatif, désinscription à tout moment.</small></span></label>
   <button type="button" class="btn full" id="go">Me connecter</button>
@@ -91,10 +91,12 @@ function order(o){
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=Date.parse(o.processedAt),D=C.DELAYS;
   const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=6)&&max>Date.now()?`<p class="note">Réception estimée entre le ${day(eta+D.totalMin*864e5)} et le ${day(max)}.</p>`:'';
   const bat=s&&s.status==='bat_client'&&!dead&&web(s.bat);
-  return `<section class="od${bat?' me':''}"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].title:'Commande'))}</h2><p class="note">${esc([ref||o.name,day(eta),Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].join(' · '))}</p></div></div>
+  /* une fois validée, la maquette reste accessible, jusqu'après la livraison */
+  const seen=!bat&&s&&!dead&&step>=2&&web(s.page);
+  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].title:'Commande'))}</h2><p class="note">${esc([ref||o.name,day(eta),Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].join(' · '))}</p></div></div>
   ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
-  <p class="etat">${esc(label)}</p>${kit&&!steps&&!dead?'<p class="note">Le détail de l’avancement est indisponible pour l’instant. Ta commande est bien enregistrée.</p>':''}
-  ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(bat)}">Voir ma maquette finale</a>`:''}
+  <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Le détail de l’avancement est indisponible pour l’instant. Ta commande est bien enregistrée.</p>':''}
+  ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(bat)}">Voir ma maquette finale</a>`:seen?`<a class="btn g full" href="${esc(seen)}">Revoir ma maquette finale</a>`:''}
   ${track?`<p>Suivi du colis : ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Suivi du colis : <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Détail de la commande</a>`:''}</section>`}
 function paint(){
@@ -114,7 +116,11 @@ async function start(q){
     if(mem.get(NEWS)){mem.del(NEWS);try{await setNews(true)}catch(e){console.warn('Newsletter',e);msg='L’inscription à la newsletter n’a pas marché. Coche la case ci-dessous pour réessayer.'}}
     steps=null;if(A.STATUS_URL&&me.orders.nodes.length)try{steps=(await atelier()).orders}catch(e){console.warn('Avancement',e)}
     if(!A.STATUS_URL)steps={};
+    /* venu de la page de sa maquette : on l'amène sur cette commande, si elle est bien à lui */
+    const want=mem.get(CMD);mem.del(CMD);
+    if(want&&!me.orders.nodes.some(o=>val(o.customAttributes,'Référence')===want))msg=`La commande ${want} n’est pas liée à cet e-mail. Déconnecte-toi, puis reconnecte-toi avec l’adresse utilisée pour la commander.`;
     paint();
+    const at=want&&[...box.querySelectorAll('.od')].find(x=>x.dataset.ref===want);if(at){at.scrollIntoView({block:'start'});at.focus({preventScroll:true})}
   }catch(e){fail(e)}}
 function fail(e){console.warn('Compte',e);
   if(e instanceof Out){mem.del(KEY);msg='Ta connexion n’a pas abouti ou s’est terminée. Reconnecte-toi.';signin()}else if(me){msg='Ça n’a pas marché. Vérifie ton réseau et réessaie.';paint()}else broken()}
@@ -129,5 +135,7 @@ box.addEventListener('change',e=>{if(e.target.id==='sub'){const on=e.target.chec
 addEventListener('pageshow',e=>{if(e.persisted)start()});        // retour arrière depuis Shopify ou la maquette
 
 if(!A.CLIENT_ID)box.innerHTML='<h1>Mon compte</h1><p class="sub">Les comptes ouvrent bientôt.</p><a class="btn full" href="./#studio">Créer une tenue</a>';
-else{const q=new URLSearchParams(location.search);start(q.has('state')&&(q.has('code')||q.has('error'))?q:null)}
+else{const q=new URLSearchParams(location.search),c=q.get('commande');
+  if(/^MAAX-[A-Z0-9]{4,12}$/.test(c||'')){mem.set(CMD,c);history.replaceState(null,'',BACK)}
+  start(q.has('state')&&(q.has('code')||q.has('error'))?q:null)}
 })();
