@@ -21,8 +21,8 @@ export default {
     };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const { pathname } = new URL(req.url);
-    if (req.method === 'GET' && pathname.startsWith('/design/')) return readDesign(pathname, env);
     if (/^\/vote(\/|$)/.test(pathname)) return voteRoutes(req, env, cors, ok);
+    if (req.method === 'GET' && pathname.startsWith('/design/')) return readDesign(pathname, env);
     if (req.method !== 'POST' || !ok) return new Response('Forbidden', { status: 403, headers: cors });
 
     if (pathname === '/design') return saveDesign(req, env, cors);

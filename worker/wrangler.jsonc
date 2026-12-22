@@ -10,7 +10,16 @@
     "DAY_MAX_IMAGES": "400",
     "VISITOR_DAY_MAX_IMAGES": "80"
   },
-  // Compteur du jour (voir limits.js), inclus dans l'offre gratuite de Cloudflare
+  // METER : compteur du jour (limits.js). VOTES : liens de vote, rangés en Europe (vote.js). Inclus dans l'offre gratuite de Cloudflare
   "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }, { "name": "VOTES", "class_name": "Vote" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }, { "tag": "v2", "new_sqlite_classes": ["Vote"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }, { "tag": "v2", "new_sqlite_classes": ["Vote"] }],
+  // Aperçus de branche (PR) : Cloudflare refuse de les construire sans ce bloc
+  "previews": {
+    "vars": {
+      "ALLOWED_ORIGINS": "https://emmanuelpetit-commits.github.io",
+      "DAY_MAX_IMAGES": "20",
+      "VISITOR_DAY_MAX_IMAGES": "20"
+    },
+    "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }, { "name": "VOTES", "class_name": "Vote" }] }
+  }
 }
