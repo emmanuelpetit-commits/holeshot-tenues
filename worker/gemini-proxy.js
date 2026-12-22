@@ -3,7 +3,9 @@
 import { saveDesign, readDesign } from './designs.js';
 import { orderPaid } from './packs.js';
 import { IMAGE, TEXT, visitor, cleanPayload, tokenOf, paidImages } from './limits.js';
+import { voteRoutes } from './vote.js';
 export { Meter } from './limits.js';
+export { Vote } from './vote.js';
 
 const ALLOWED_MODELS = ['gemini-nano-banana-2.1', 'gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
 
@@ -21,6 +23,7 @@ export default {
     };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const { pathname } = new URL(req.url);
+    if (/^\/vote(\/|$)/.test(pathname)) return voteRoutes(req, env, cors, ok);
     if (req.method === 'GET' && pathname.startsWith('/design/')) return readDesign(pathname, env);
     if (req.method === 'POST' && pathname === '/shopify/paid') return orderPaid(req, env);   // appelé par Shopify : pas d'origine, mais une signature
     const solde = req.method === 'GET' && ok && /^\/solde\/([0-9a-f]{32})$/.exec(pathname);

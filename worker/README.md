@@ -32,3 +32,7 @@ Contre les robots, `DAY_MAX_IMAGES` et `VISITOR_DAY_MAX_IMAGES` limitent les ima
 2. Copier la clé de signature affichée sous les webhooks dans Cloudflare → **Settings → Variables and Secrets** du Worker : `SHOPIFY_WEBHOOK_SECRET` (type *Secret*).
 
 Sans ce secret, la route répond 503 et ne crédite rien.
+
+## Liens de vote
+
+`vote.js` garde 2 ou 3 images de tenues derrière un lien impossible à deviner, dans l'Union européenne (Durable Objects, `jurisdiction('eu')`), et compte les votes. Aucun nom, e-mail ni adresse IP n'est enregistré avec le vote. Le lien et ses images s'effacent seuls après 30 jours, ou dès que le parent le demande. Dans `config.js` du site : `VOTE_URL` = l'adresse du Worker suivie de `/vote`. Tant que `VOTE_URL` est vide, le site n'envoie rien.

@@ -9,14 +9,17 @@ let tT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on')
 const slug=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 /* ---------- données ---------- */
-const PIECES=C.PIECES,piece=k=>PIECES.find(p=>p[0]===k);
+const PLUS=(C.PIECES_PLUS||[]).filter(p=>p[3]&&p[2]>0),PIECES=C.PIECES.concat(PLUS.map(p=>[p[0],p[1],p[2],false])),piece=k=>PIECES.find(p=>p[0]===k);
 const PACK=PIECES.filter(p=>p[3]).map(p=>p[0]);
 const packFull=PIECES.filter(p=>p[3]).reduce((a,p)=>a+p[2],0);
 const SIZES=['4 ans','6 ans','8 ans','10 ans','12 ans','14 ans','16 ans'];
 const SIZE_CM=[[0,110,'4 ans'],[110,122,'6 ans'],[122,134,'8 ans'],[134,146,'10 ans'],[146,158,'12 ans'],[158,166,'14 ans'],[166,177,'16 ans']];
 const sizeFor=cm=>{cm=+cm;if(!cm)return null;const r=SIZE_CM.find(x=>cm>=x[0]&&cm<x[1]);return r?r[2]:null};
+/* au-delà de la plus grande taille : tenue adulte, pas encore proposée */
+const MAX_CM=SIZE_CM[SIZE_CM.length-1][1]-1,MIN_CM=90;
+const tooTall=h=>+h>MAX_CM,tooSmall=h=>h!==''&&+h<MIN_CM;
 const GLOVES=['3XS (4-5 ans)','2XS (6-7 ans)','XS (8-9 ans)','S (10-11 ans)','M (12-13 ans)','L (14-16 ans)'];
-const gloveFor=s=>GLOVES[Math.max(0,Math.min(5,SIZES.indexOf(s)))];
+const gloveFor=s=>!s?'':GLOVES[Math.max(0,Math.min(5,SIZES.indexOf(s)))];
 const D=C.DELAYS;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmtDay=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long'});
@@ -24,11 +27,11 @@ const fmt=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hou
 /* UNE seule source pour tous les délais du site : C.DELAYS (+ C.EXPRESS si l'atelier le garantit) */
 const EXP=C.EXPRESS&&C.EXPRESS.days>0?C.EXPRESS:null;
 const exDays=ex=>ex&&EXP?EXP.days:0;
-const etaMin=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+2,D.bat+D.fabMin+D.shipMin-exDays(ex)));
-const etaMax=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+3,D.bat+1+D.fabMax+D.shipMax-exDays(ex)));
+const etaMin=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+2,D.totalMin-exDays(ex)));
+const etaMax=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+3,D.totalMax-exDays(ex)));
 const etaTxt=(from,ex)=>`entre le ${fmtDay(etaMin(from,ex))} et le ${fmtDay(etaMax(from,ex))}`;
 const batTxt=()=>`sous ${D.bat*24} h`;
-const weeksTxt=()=>{const a=Math.floor((D.bat+D.fabMin+D.shipMin)/7),b=Math.round((D.bat+1+D.fabMax+D.shipMax)/7);return a===b?`${a} semaines`:`${a} à ${b} semaines`};
+const weeksTxt=()=>D.totalTxt;
 
 const PROPS=[{img:'img/prop1.jpg',name:'Miami néon',bg:['#ff3ea5','#18d2ff'],base:'#16161c'},{img:'img/prop2.jpg',name:'Stars & stripes',bg:['#0b2a6b','#d0102b'],base:'#0b2a6b'},{img:'img/prop3.jpg',name:'Camo rouge',bg:['#8f0d14','#1b1b1b'],base:'#3a0a0e'}];
 const THEMES=['Jeu vidéo','Film','Super-héros','Espace','USA','Camo','Drapeau français','Flammes','Damier','Fluo','Noir et or'];
@@ -43,8 +46,8 @@ const FONTS=[F('racing','Racing','Racing','Barlow Condensed',900,'italic'),F('sp
   F('graff','Graffiti','Graffiti','Sedgwick Ave Display')];
 const FCATS=[...new Set(FONTS.map(f=>f.cat))];
 const FEL=[['first','Prénom'],['last','Nom'],['num','Numéro']];
-const COLORS=[['Blanc','#ffffff'],['Noir','#0b0b0d'],['Rouge','#e3001b'],['Jaune fluo','#e8ff2a'],['Cyan','#18d2ff'],['Rose néon','#ff3ea5'],['Or','#d4a72c']];
-const KCOLS=[['Noir','#0b0b0d','black'],['Blanc','#ffffff','white'],['Rouge','#e3001b','red'],['Bleu','#1f3cff','royal blue'],['Bleu ciel','#18d2ff','sky blue'],['Jaune fluo','#e8ff2a','fluo yellow'],['Vert fluo','#39ff6a','fluo green'],['Orange','#ff7a00','orange'],['Rose','#ff3ea5','hot pink'],['Violet','#7b2cff','purple'],['Or','#d4a72c','gold'],['Gris','#8a8a96','grey']];
+const KCOLS=window.HK_PALETTE;/* palette complète : couleurs.js */
+const COLORS=KCOLS.map(c=>[c[0],c[1]]);
 /* couleurs nommées façon moto (repère parlant pour les parents) ; le studio reçoit la teinte, jamais le nom de la marque */
 const MOTOCOLS=[['Rouge Honda','#cc0000','deep racing red (#CC0000)'],['Orange KTM','#ff6600','bright racing orange (#FF6600)'],['Vert Kawasaki','#66cc00','lime racing green (#66CC00)'],['Bleu Yamaha','#0033a0','deep racing blue (#0033A0)'],['Jaune Suzuki','#ffd200','racing yellow (#FFD200)'],['Rouge GasGas','#d4001a','bright red (#D4001A)'],['Bleu Husqvarna','#00205b','navy blue (#00205B)'],['Blanc Husqvarna','#f4f4f4','clean white (#F4F4F4)'],['Bleu Sherco','#1d4ea8','medium blue (#1D4EA8)'],['Rouge Beta','#e30613','signal red (#E30613)'],['Jaune Husqvarna','#ffcd00','golden yellow (#FFCD00)'],['Noir mat','#1a1a1a','matte black (#1A1A1A)']];
 const ALLCOLS=KCOLS.concat(MOTOCOLS);
@@ -54,7 +57,7 @@ const QUIZ=[
  {k:'base',q:'Plutôt une tenue… (plusieurs possibles)',o:['Foncée','Claire','Très colorée'],multi:true},
  {k:'cols',q:'Tes 3 couleurs ?',cols:true},
  {k:'mot',q:'Des motifs ? (plusieurs possibles)',o:['Flammes','Camo','Damier','Rayures','Éclairs','Étoiles','Graffiti','Aucun motif'],multi:true},
- {k:'idea',q:'Dis-moi ton idée en une phrase',text:true}];
+ {k:'idea',q:'Décris ton idée en une phrase',text:true}];
 /* parent exigeant : quand une tenue est déjà affichée, on commence par ce qu'il garde et ce qui ne va pas */
 const QFIX=[
  {k:'like',q:'Dans la tenue affichée, qu’est-ce que tu gardes ? (plusieurs possibles)',o:['Les couleurs','Les motifs','Le style général','La disposition','Rien du tout'],multi:true,none:'Rien du tout'},
@@ -72,13 +75,13 @@ function briefOf(a){const L=[];const lk=(a.like||[]).filter(x=>QEN.like[x]),dl=(
   if(lk.length)L.push('KEEP from the parent’s current favourite design (last attached image): '+lk.map(x=>QEN.like[x]).join(', '));
   if(dl.length)L.push('the parent REJECTED the previous design because of: '+dl.map(x=>QEN.dislike[x]).join('; ')+'. Fix these points clearly, the difference must be visible at first glance');const arr=v=>[].concat(v||[]);const W=arr(a.who).map(x=>QEN.who[x]).filter(Boolean),M=arr(a.mood).map(x=>QEN.mood[x]).filter(Boolean),B=arr(a.base).map(x=>QEN.base[x]).filter(Boolean);
   if(W.length)L.push('for '+W.join(' / '));if(M.length)L.push('mood: '+M.join(' + '));if(B.length)L.push(B.join(' mixed with '));
-  if(a.cols&&a.cols.length)L.push('main colours: '+a.cols.map(c=>(ALLCOLS.find(k=>k[0]===c)||[c,'',c])[2]).join(', '));if(a.mot&&a.mot.length)L.push('motifs: '+(a.mot.includes('Aucun motif')?'none, clean blocks':a.mot.join(', ')));if(a.idea)L.push('idea described by the parent in French (instruction only, never text to print): '+a.idea.replace(/["«»]/g,''));return L.join('; ')}
+  if(a.cols&&a.cols.length)L.push('main colours: '+a.cols.map(c=>colEN(c)).join(', '));if(a.mot&&a.mot.length)L.push('motifs: '+(a.mot.includes('Aucun motif')?'none, clean blocks':a.mot.join(', ')));if(a.idea)L.push('idea described by the parent in French (instruction only, never text to print): '+a.idea.replace(/["«»]/g,''));return L.join('; ')}
 function quizHTML(){if(!qz){
-    if(S.step===1&&S.fb==='ask')return `<div class="quiz ask"><b>Alors, on se rapproche ?</b><p>Dis-moi franchement, je corrige.</p><div class="qbtns"><button type="button" class="btn sm" id="fbYes">J’adore</button><button type="button" class="btn g sm" id="fbAlmost">Presque</button><button type="button" class="btn g sm" id="fbNo">Toujours pas</button></div></div>`;
-    if(S.step===1&&S.fb==='almost')return `<div class="quiz"><div class="qtop"><span>On y est presque</span><button type="button" class="lnk" id="fbClose">Fermer</button></div><b>Qu’est-ce qui coince encore ?</b><div class="chips">${QFIXTXT[0].o.map(o=>`<button type="button" class="chip${fbFix.includes(o)?' on':''}" data-fbf="${esc(o)}">${esc(o)}</button>`).join('')}</div><textarea id="fbTxt" rows="2" placeholder="ex. Le rouge trop foncé, et je veux le logo plus gros sur la poitrine"></textarea><p class="note" style="margin:0">Je corrige la tenue affichée, sans tout recommencer.</p><div class="qbtns"><button type="button" class="btn sm" id="fbFixGo">Corriger cette tenue</button></div></div>`;
-    if(S.nGen>=(C.GUIDE_AT||3)&&!S.quizSkip&&S.step===1)return `<div class="quiz ask"><b>On voit que tu es exigeant !</b><p>Dis-moi ce qui te plaît et ce qui ne va pas : quelques petites questions, 1 minute, et je relance 3 tenues sur mesure.</p><div class="qbtns"><button type="button" class="btn sm" id="qzGo">C’est parti</button><button type="button" class="btn g sm" id="qzSkip">Passer</button></div></div>`;
-    if(S.step===1&&S.gen.prop)return `<button type="button" class="guide" id="qzGo"><b>Pas encore ça ?</b> Dis-moi ce qui ne va pas, je te guide</button>`;
-    if(S.step===0)return `<button type="button" class="guide" id="qzGo"><b>Pas d’idée ?</b> Réponds à 6 petites questions, je te guide</button>`;
+    if(S.step===1&&S.fb==='ask')return `<div class="quiz ask"><b>Alors, on se rapproche ?</b><p>Dis-le franchement, on corrige.</p><div class="qbtns"><button type="button" class="btn sm" id="fbYes">J’adore</button><button type="button" class="btn g sm" id="fbAlmost">Presque</button><button type="button" class="btn g sm" id="fbNo">Toujours pas</button></div></div>`;
+    if(S.step===1&&S.fb==='almost')return `<div class="quiz"><div class="qtop"><span>On y est presque</span><button type="button" class="lnk" id="fbClose">Fermer</button></div><b>Qu’est-ce qui coince encore ?</b><div class="chips">${QFIXTXT[0].o.map(o=>`<button type="button" class="chip${fbFix.includes(o)?' on':''}" data-fbf="${esc(o)}">${esc(o)}</button>`).join('')}</div><textarea id="fbTxt" rows="2" placeholder="ex. Le rouge trop foncé, et je veux le logo plus gros sur la poitrine"></textarea><p class="note" style="margin:0">On corrige la tenue affichée, sans tout recommencer.</p><div class="qbtns"><button type="button" class="btn sm" id="fbFixGo">Corriger cette tenue</button></div></div>`;
+    if(S.nGen>=(C.GUIDE_AT||3)&&!S.quizSkip&&S.step===1)return `<div class="quiz ask"><b>Envie d’aller encore plus loin ?</b><p>Précise tes envies en quelques questions, 1 minute : on crée ensemble 3 nouvelles versions.</p><div class="qbtns"><button type="button" class="btn sm" id="qzGo">C’est parti</button><button type="button" class="btn g sm" id="qzSkip">Passer</button></div></div>`;
+    if(S.step===1&&S.gen.prop)return `<button type="button" class="guide" id="qzGo"><b>Pas encore ça ?</b> Dis-nous ce que tu veux changer, on te guide</button>`;
+    if(S.step===0)return `<button type="button" class="guide" id="qzGo"><b>Pas d’idée ?</b> 6 petites questions et on te guide</button>`;
     return ''}
   const QS=qz.qs,Q=QS[qz.i],a=qz.a[Q.k];
   let body='';
@@ -87,12 +90,12 @@ function quizHTML(){if(!qz){
   else body=`<div class="chips">${Q.o.map(o=>`<button type="button" class="chip${(Q.multi?(a||[]).includes(o):a===o)?' on':''}" data-qo="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   const last=qz.i===QS.length-1;
   return `<div class="quiz"><div class="qtop"><span>Question ${qz.i+1} sur ${QS.length}</span><button type="button" class="lnk" id="qzClose">Fermer</button></div><div class="qbar"><i style="width:${(qz.i+1)/QS.length*100}%"></i></div><b>${Q.q}</b>${body}
-    <div class="qbtns">${qz.i?'<button type="button" class="btn g sm" id="qzPrev">Retour</button>':''}${last?'<button type="button" class="btn sm" id="qzDone">Générer 3 nouvelles tenues</button>':([].concat(a||[]).length?'<button type="button" class="btn sm" id="qzNext">Suivant</button>':'<button type="button" class="btn g sm" id="qzNext">Passer cette question</button>')}</div></div>`}
+    <div class="qbtns">${qz.i?'<button type="button" class="btn g sm" id="qzPrev">Retour</button>':''}${last?'<button type="button" class="btn sm" id="qzDone">Créer 3 nouvelles tenues</button>':([].concat(a||[]).length?'<button type="button" class="btn sm" id="qzNext">Suivant</button>':'<button type="button" class="btn g sm" id="qzNext">Passer cette question</button>')}</div></div>`}
 const FLAGS=[['FR','France'],['BE','Belgique'],['CH','Suisse'],['LU','Luxembourg'],['','Pas de drapeau']];
 const FLAG_EN={FR:'French',BE:'Belgian',CH:'Swiss',LU:'Luxembourg'};
 const STYLE_REFS=['img/ref-board-1.jpg'];
 const SPOTS=['Poitrine','Manche gauche','Manche droite','Haut du dos','Cuisse (pantalon)','Gants'];
-const STEPN=['Inspiration','Propositions','Lettrage','Sponsors','Mon pilote','Tailles','Commande'];
+const STEPN=['Inspiration','Design','Personnalisation','Sponsors','Tenue portée','Tailles','Livraison'];
 
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 const DEMO_SP=[
@@ -108,28 +111,25 @@ const CHAIN=[['img/inspo.jpg','Ton inspiration','Une capture de jeu, une photo, 
   ['img/final.jpg','+ Sponsors','Les logos du club, posés au propre.',''],
   ['img/kid.jpg','Projection','Ton pilote, déjà dans ta tenue (option).',''],
   ['img/bat.jpg','Le BAT atelier','Les panneaux à plat, prêts à imprimer. Tu valides.','wide'],
-  ['img/hero.jpg','Sur la piste','Et le pilote roule comme un pro.','']];
-$('#chain').innerHTML=CHAIN.map((c,i)=>`<figure class="${c[3]}"><span class="n">${String(i+1).padStart(2,'0')}</span><img src="${c[0]}" alt="${esc(c[1])}" loading="lazy"><figcaption><b>${c[1]}</b><span>${c[2]}</span></figcaption></figure>`).join('');
+  ['img/hero.jpg','Sur la piste','Et tu roules comme un pro.','']];
+$('#chain').innerHTML=CHAIN.map((c,i)=>`<figure class="${c[3]}"><span class="n">${String(i+1).padStart(2,'0')}</span><img src="${c[0].replace('.jpg','.webp')}" alt="${esc(c[1])}" loading="lazy" decoding="async"><figcaption><b>${c[1]}</b><span>${c[2]}</span></figcaption></figure>`).join('');
 const sc=d=>{const el=$('#chain');el.scrollBy({left:d*(el.firstElementChild.offsetWidth+18),behavior:'smooth'})};
 $('#cPrev').addEventListener('click',()=>sc(-1));$('#cNext').addEventListener('click',()=>sc(1));
-const STEPS=[['Inspirations','Photos, captures de jeu, thèmes : dis-nous ce qui te plaît.','Toi'],
-  ['3 propositions','3 tenues complètes dessinées pour toi. Tu choisis, tu retouches autant que tu veux.','Studio'],
-  ['Prénom, numéro, police','Aperçu en direct, 20 polices, 7 couleurs. Puis les logos de tes sponsors.','Toi + studio'],
-  ['Tailles et commande','Taille conseillée pour chaque pièce. Sans compte : total livraison comprise et date de réception affichés avant de payer.','Toi'],
-  ['BAT '+batTxt(),`L’atelier reçoit tout automatiquement et te renvoie le BAT. Tu valides, ou ${C.MAX_BAT_REVISIONS} corrections incluses.`,'Atelier + toi'],
-  ['Fabrication et livraison',`Fabrication ${D.fabMin} à ${D.fabMax} jours, livraison ${D.shipMin} à ${D.shipMax} jours, suivi à chaque étape.`,'Atelier']];
+const STEPS=[['Imagine','Une photo, une capture de jeu ou quelques mots. Le studio te dessine 3 tenues complètes, tu choisis celle qui te plaît.','Gratuit, sans compte'],
+  ['Personnalise','Prénom, numéro, 20 polices, couleurs, logos de tes sponsors. Tu vois ta tenue portée avant de commander.','Tu gardes la main'],
+  ['Valide et reçois',`L’atelier t’envoie la maquette à valider avant fabrication (BAT) ${batTxt()}, ${C.MAX_BAT_REVISIONS} corrections incluses. Ensuite : fabrication ${D.fabMin} à ${D.fabMax} jours, livraison ${D.shipMin} à ${D.shipMax} jours.`,'Rien n’est fabriqué sans ton accord']];
 $('#steps').innerHTML=STEPS.map((s,i)=>`<div class="step"><i>${String(i+1).padStart(2,'0')}</i><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></div>`).join('');
 $$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));
 $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join('');
 
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
-  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',fonts:{first:'kaushan',last:'racing',num:'racing'},fontSame:false,color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],teamPos:['Devant du maillot'],
-  sponsors:[],demoSp:false,spRights:false,kidConsent:false,pieces:['maillot','pantalon','gants'],size:'10 ans',pSize:'10 ans',glove:GLOVES[3],height:'',meas:{chest:'',waist:'',inseam:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
+  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',fonts:{first:'kaushan',last:'racing',num:'racing'},fontSame:false,color:'#ffffff',outline:true,namePos:['Dos du maillot','Arrière du pantalon'],numPos:['Dos','Devant','Hanche'],teamPos:['Devant du maillot'],
+  sponsors:[],demoSp:false,spRights:false,kidConsent:false,tryMode:'man',man:{who:'Garçon',age:'8 ans',build:'Moyenne',skin:'Claire',hair:'Bruns'},pieces:['maillot','pantalon','gants'],size:'',pSize:'',vSize:'',glove:'',height:'',meas:{chest:'',waist:'',inseam:'',arm:'',hand:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},sibs:[],inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
 let kids=[];/* photos de l'enfant : jamais enregistrées */
-let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;if(!S.vers||typeof S.vers!=='object')S.vers={};if(!S.vcur||typeof S.vcur!=='object')S.vcur={};if(!Array.isArray(S.rPhotos))S.rPhotos=[];if(!Array.isArray(S.rCols))S.rCols=[];if(!Array.isArray(S.teamPos))S.teamPos=clone(DEF.teamPos);let fTab='first';if(!S.pSize)S.pSize=S.size;if(!Array.isArray(S.sibs))S.sibs=[];if(S.sib&&S.sib.on&&!S.sibs.length){S.sibs=[{name:S.sib.name,num:S.sib.num,size:S.sib.size}];S.sib.on=false}['sib','inv','addr','gen','img','fonts','meas'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
+let S=Object.assign(clone(DEF),store.get('hk1_draft',{}));if(S.font&&!(store.get('hk1_draft',{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;if(!S.vers||typeof S.vers!=='object')S.vers={};if(!S.vcur||typeof S.vcur!=='object')S.vcur={};if(!Array.isArray(S.rPhotos))S.rPhotos=[];if(!Array.isArray(S.rCols))S.rCols=[];if(!Array.isArray(S.teamPos))S.teamPos=clone(DEF.teamPos);let fTab='first';{const d=store.get('hk1_draft',null);/* anciens brouillons : la taille était remplie d'office, on la redemande */if(d&&d.vSize===undefined){if(d.height&&!tooTall(d.height)){S.pSize=d.pSize||d.size;S.vSize=d.size}else S.size=S.pSize=S.vSize=S.glove=''}}if(!Array.isArray(S.cols))S.cols=[];if(!Array.isArray(S.sibs))S.sibs=[];if(S.sib&&S.sib.on&&!S.sibs.length){S.sibs=[{name:S.sib.name,num:S.sib.num,size:S.sib.size}];S.sib.on=false}['sib','inv','addr','gen','img','fonts','meas','man'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
 /* brouillon commencé quand un pays aujourd'hui fermé était proposé */
 if(!C.SHIPPING[S.addr.country])S.addr.country=Object.keys(C.SHIPPING)[0];
 const lite=()=>Object.assign({},S,{photos:[],rPhotos:[],vers:{},vcur:{},img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
@@ -139,17 +139,21 @@ const DDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=inde
   return{put:v=>open().then(d=>new Promise(ok=>{const t=d.transaction('d','readwrite');t.objectStore('d').put(v,'cur');t.oncomplete=ok;t.onerror=ok})).catch(()=>{}),
     get:()=>open().then(d=>new Promise(ok=>{const r=d.transaction('d','readonly').objectStore('d').get('cur');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})).catch(()=>null)}})();
 let heavyT;const heavy=()=>({photos:S.photos,rPhotos:S.rPhotos,img:S.img,vers:S.vers,vcur:S.vcur,sponsors:S.sponsors});
-const save=()=>{store.set('hk1_draft',lite())||store.set('hk1_draft',Object.assign(lite(),{sponsors:[]}));clearTimeout(heavyT);heavyT=setTimeout(()=>DDB.put(heavy()),150)};
+const save=()=>{store.set('hk1_draft',lite())||store.set('hk1_draft',Object.assign(lite(),{sponsors:[]}));clearTimeout(heavyT);heavyT=setTimeout(()=>{if(imgReady)DDB.put(heavy())},150)};/* jamais avant d'avoir relu les images, sinon on les écraserait */
 let imgReady=false;/* images du brouillon relues depuis IndexedDB ? */
-DDB.get().then(h=>{imgReady=true;if(!h){if(studioOn())renderStudio();return}let ch=false;
+DDB.get().then(h=>{imgReady=true;if(!h)return;
   const emptyImg=!S.img.base&&!(S.img.props||[]).some(Boolean);
-  if(emptyImg&&h.img&&(h.img.base||(h.img.props||[]).some(Boolean))){S.img=Object.assign(clone(DEF.img),h.img);ch=true}
-  if(h.vers&&!Object.keys(S.vers).length){S.vers=h.vers;S.vcur=h.vcur||{};ch=true}
-  if(h.photos&&!S.photos.length&&h.photos.length){S.photos=h.photos;ch=true}
-  if(h.rPhotos&&!S.rPhotos.length&&h.rPhotos.length){S.rPhotos=h.rPhotos;ch=true}
-  if(h.sponsors&&h.sponsors.length>S.sponsors.length){S.sponsors=h.sponsors;ch=true}
-  if(S.gen.prop&&!S.img.base){S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0;ch=true}
-  if(ch&&$('#v-studio').classList.contains('on'))renderStudio()}).then(()=>{if(S.gen.prop&&!S.img.base){S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0;save();if($('#v-studio').classList.contains('on'))renderStudio()}});
+  if(emptyImg&&h.img&&(h.img.base||(h.img.props||[]).some(Boolean))){S.img=Object.assign(clone(DEF.img),h.img)}
+  if(h.vers&&!Object.keys(S.vers).length){S.vers=h.vers;S.vcur=h.vcur||{}}
+  if(h.photos&&!S.photos.length&&h.photos.length){S.photos=h.photos}
+  if(h.rPhotos&&!S.rPhotos.length&&h.rPhotos.length){S.rPhotos=h.rPhotos}
+  if(h.sponsors&&h.sponsors.length>S.sponsors.length){S.sponsors=h.sponsors}
+  }).then(async()=>{
+  /* images introuvables (stockage vidé par le téléphone) : on repart de la dernière création de la galerie, sinon de l'étape 1, textes gardés */
+  if(S.gen.prop&&!S.img.base){const g=((await GDB.all())||[]).pop();S.img=clone(DEF.img);S.vers={};S.vcur={};
+    if(g){S.choice=0;S.img.props=[g.img,null,null];S.img.base=g.img;S.vers={0:[g.img]};S.vcur={0:0};S.gen={prop:true};S.step=Math.min(S.step,1);S.max=1;toast('On a retrouvé ta dernière tenue')}
+    else{S.gen={};S.step=0;S.max=0}save()}
+  if(studioOn())renderStudio()});
 const sponsorsAll=()=>(S.demoSp?DEMO_SP:[]).concat(S.sponsors);
 const fontOf=id=>FONTS.find(f=>f.id===id)||FONTS[0];
 const fontsOf=c=>{const o=c.fonts||{first:c.font,last:c.font,num:c.font};return{first:fontOf(o.first),last:fontOf(o.last),num:fontOf(o.num)}};
@@ -188,21 +192,23 @@ function stageFor(st){
     const add=(big)=>`<label class="drop stadd${big?' big':''}" data-kind="in"><span class="plus">+</span><b>${big?'Ajouter une inspiration':'Ajouter'}</b>${big?'<small>Capture de jeu vidéo, pilote préféré, dessin… Touche ou dépose.</small>':''}<input type="file" id="inFile2" accept="image/*" multiple></label>`;
     return ph.length?{html:`<div class="col">${ph.map(p=>`<img src="${p}" alt="Inspiration">`).join('')}${ph.length<4?add(false):''}</div>`,cap:'Tes inspirations',badge:ph.length+' image'+(ph.length>1?'s':'')}
       :{html:add(true),cap:'Tes inspirations',badge:'0 image',short:true}}
-  if(st===1&&S.gen.prop){const L=propList();if(L.length>1)return{html:`<div class="swipe" id="swipe" tabindex="0" aria-label="Propositions : glisse pour changer">${L.map(i=>`<div class="sl" data-i="${i}"><img src="${S.img.props[i]||PROPS[i].img}" alt="Proposition ${propName(i)}" draggable="false"></div>`).join('')}</div>
+  if(st===1&&S.gen.prop){const L=propList();if(L.length>1)return{html:`<div class="swipe" id="swipe" tabindex="0" aria-label="Propositions : glisse pour changer">${L.map(i=>`<div class="sl" data-i="${i}"><img src="${pImg(i)}" alt="Proposition ${propName(i)}" draggable="false" data-lay="${i}"></div>`).join('')}</div>
       <button type="button" class="sw-ar l" data-sw="-1" aria-label="Proposition précédente">‹</button><button type="button" class="sw-ar r" data-sw="1" aria-label="Proposition suivante">›</button>
       <div class="dots">${L.map(i=>`<i class="${i===S.choice?'on':''}"></i>`).join('')}</div>`,cap:'Proposition '+propName(S.choice),badge:(L.indexOf(S.choice)+1)+' / '+L.length,swipe:true}}
   if(st===4&&S.gen.kid&&S.img.kid){const K=(S.img.kids&&S.img.kids.length?S.img.kids:[S.img.kid]);return{html:`<div class="swipe" id="kswipe" tabindex="0" aria-label="Photos de ton pilote : glisse pour changer">${K.map((im,n)=>`<div class="sl"><img src="${im}" alt="Projection ${n+1} : ton pilote portant ta tenue" draggable="false" style="object-fit:cover"></div>`).join('')}</div><img class="kidkit" src="${S.img.kidKit||curImg(3)}" alt="La tenue utilisée">${K.length>1?`<button type="button" class="sw-ar k l" data-ksw="-1" aria-label="Photo précédente">‹</button><button type="button" class="sw-ar k r" data-ksw="1" aria-label="Photo suivante">›</button><div class="dots" id="kdots">${K.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}`,cap:KCAP[0],badge:K.length>1?'1 / '+K.length:badgeTxt(),kswipe:true};}
   const img=S.gen.prop&&curImg(st);
   if(!img)return{html:'<p class="empty-st">Lance la génération pour voir tes propositions.</p>',cap:'Proposition',badge:'—'};
-  const cap=(st>=3&&S.gen.sp)?'Tenue finale':(st>=2&&S.gen.txt)?'Avec prénom et numéro':'Proposition « '+propName(S.choice)+' »';
+  const cap=(st>=3&&S.gen.sp)?'Tenue finale':(st>=2&&S.gen.txt)?'Ta tenue personnalisée':'Proposition « '+propName(S.choice)+' »';
   return{html:`<img src="${img}" alt="${esc(cap)}">`,cap,badge:badgeTxt()};
 }
 const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Ton design':'Exemple';
 const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:S.copied?'Ta tenue reproduite':['Iconique','Épurée','Extrême'][i];
 const propList=()=>[0,1,2].filter(i=>S.demoImgs||!HKGen.isReal()||!S.img.props.length||S.img.props[i]);
+/* image d'une proposition, avec ses textes et logos quand ils sont posés en calques (layers.js) */
+const pImg=i=>typeof layImg==='function'&&S.img.props[i]?layImg(i):(S.img.props[i]||PROPS[i].img);
 function selectProp(i){if(i===S.choice)return;S.choice=i;S.img.base=S.img.props[i]||PROPS[i].img;S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save()}
 function syncSwipe(){const L=propList(),k=L.indexOf(S.choice);$$('#stageImg .dots i').forEach((d,j)=>d.classList.toggle('on',j===k));$('#stageCap').textContent='Proposition '+propName(S.choice);$('#stageBadge').textContent=(k+1)+' / '+L.length;
-  $$('#stepBox .prop').forEach(b=>{const on=+b.dataset.p===S.choice;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+  $$('#stepBox .prop').forEach(b=>{const on=+b.dataset.p===S.choice;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});if(window.HKViewer)HKViewer.paint()}
 function swipeTo(i,smooth){const w=$('#swipe');if(!w)return;const k=propList().indexOf(i);if(k<0)return;w.scrollTo({left:k*w.clientWidth,behavior:smooth?'smooth':'auto'})}
 const KCAP=['Ton pilote au paddock','Ton pilote de dos, casque sur la tête','Ton pilote en piste'];
 let kswT;document.addEventListener('scroll',e=>{const w=e.target;if(!w||w.id!=='kswipe')return;clearTimeout(kswT);kswT=setTimeout(()=>{const n=$$('#kswipe .sl').length,k=Math.round(w.scrollLeft/w.clientWidth);$$('#kdots i').forEach((d,j)=>d.classList.toggle('on',j===k));$$('#kthumbs button').forEach((d,j)=>d.classList.toggle('on',j===k));const c=$('#stageCap'),b=$('#stageBadge');if(c)c.textContent=KCAP[k]||KCAP[0];if(b&&n>1)b.textContent=(k+1)+' / '+n},60)},true);
@@ -210,16 +216,31 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ksw],[data
 let swT;document.addEventListener('scroll',e=>{const w=e.target;if(!w||w.id!=='swipe')return;clearTimeout(swT);swT=setTimeout(()=>{const L=propList(),k=Math.max(0,Math.min(L.length-1,Math.round(w.scrollLeft/w.clientWidth)));if(L[k]!==S.choice){selectProp(L[k]);syncSwipe()}},90)},true);
 document.addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.id==='swipe'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();const L=propList(),k=L.indexOf(S.choice)+(e.key==='ArrowRight'?1:-1);if(L[k]!==undefined)swipeTo(L[k],true)}});
 function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('swp',!!(s.swipe||s.kswipe));if(s.swipe)requestAnimationFrame(()=>swipeTo(S.choice,false));$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge}
-let busy=false;
-async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}busy=true;const g=$('#gen'),b=$('#genB');g.classList.add('on');$('#v-studio .studio').classList.add('busy');$$('#stepBox .btn').forEach(x=>{x.disabled=true;if(x.id&&/^do/.test(x.id))x.innerHTML='<span class="spin"></span> Le studio dessine…'});let t=0;const real=HKGen.isReal();const T=real?16000:2800;
-  $('#genT').innerHTML=real?'Le studio dessine…<small style="display:block;font:500 15px Barlow,Arial;text-transform:none;color:#9a9aa5;margin-top:4px">Environ 20 à 40 secondes</small>':'Le studio dessine…';
-  const iv=setInterval(()=>{t+=100;if(kProg){const n=kProg.st.length,d=kProg.st.filter(x=>x==='done'||x==='fail').length;b.style.width=Math.max(4,Math.min(98,(d+kProg.st.filter(x=>x==='check'||x==='retry').length*.6)/n*100+(t/1000)))+'%';if(t%1000===0){const c=$('#kTime');if(c)c.textContent=Math.round(t/1000)+' s'}return}
-    b.style.width=(real?Math.min(95,100*(1-Math.exp(-t/T))):Math.min(100,t/T*100))+'%';$('#genS').textContent=msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,t/T)*msgs.length))]},100);
-  if(innerWidth<900)$('#v-studio .stage').scrollIntoView({behavior:'smooth',block:'start'});
-  try{if(!real)await new Promise(r=>setTimeout(r,T));await job(real)}catch(e){console.warn(e);if(e&&e.code==='PAYWALL')openPay();else toast(HKGen.explain(e))}
-  finally{clearInterval(iv);kProg=null;g.classList.remove('on');$('#v-studio .studio').classList.remove('busy');b.style.width='0';busy=false;save();renderStudio()}}
+let busy=false,genErr=null,lastBtn='';
+/* durée annoncée : la moyenne des dernières générations sur cet appareil, sinon une valeur de départ */
+const EST={prop:30,copy:30,ret:25,txt:25,sp:35,kid:35};
+const estOf=k=>{const l=(store.get('hk1_dur',{})||{})[k]||[];return l.length?Math.max(10,Math.round(l.reduce((x,y)=>x+y,0)/l.length/5)*5):EST[k]||30};
+const estSave=(k,s)=>{const d=store.get('hk1_dur',{})||{};d[k]=[s].concat(d[k]||[]).slice(0,5);store.set('hk1_dur',d)};
+async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}
+  busy=true;genErr=null;HKGen.begin();const btn=lastBtn;lastBtn='';
+  const kind=Object.keys(MS).find(k=>MS[k]===msgs)||'prop',est=estOf(kind),t0=Date.now(),g=$('#gen'),b=$('#genB'),bar=b.parentNode;
+  g.classList.add('on');$('#v-studio .studio').classList.add('busy');document.documentElement.classList.add('glock');
+  $$('#stepBox .btn').forEach(x=>{x.disabled=true;if(x.id&&/^do/.test(x.id))x.innerHTML='<span class="spin"></span> Le studio dessine…'});
+  $('#genT').textContent='Le studio dessine…';$('#genGal').hidden=!galN;$('#genE').textContent=`En général, environ ${est} secondes`;
+  let last='';
+  const iv=setInterval(()=>{const s=(Date.now()-t0)/1000,r=s/est,late=r>1.6;bar.classList.toggle('ind',late&&!kProg);
+    if(late)$('#genE').textContent='Un peu plus long que d’habitude, on continue. Tout est gardé.';
+    if(kProg){const n=kProg.st.length,d=kProg.st.filter(x=>x==='done'||x==='fail').length;b.style.width=Math.max(4,Math.min(100,(d+kProg.st.filter(x=>x==='check'||x==='retry').length*.6)/n*100))+'%';const c=$('#kTime');if(c)c.textContent=Math.round(s)+' s';return}
+    const n=kind==='prop'?Math.min(3,HKGen.done()):0;
+    b.style.width=Math.max(n/3*100,90*(1-Math.exp(-1.7*r)))+'%';
+    const m=n?`${n} proposition${n>1?'s':''} sur 3 prête${n>1?'s':''}`:msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,r)*msgs.length))];if(m!==last)$('#genS').textContent=last=m},200);
+  try{await job(true);estSave(kind,(Date.now()-t0)/1000)}
+  catch(e){if(e&&e.code==='PAYWALL'){openPay();return}const stop=e&&e.name==='AbortError';if(!stop)console.warn(e);genErr={stop,msg:stop?'Génération arrêtée.':HKGen.explain(e),retry:()=>{const x=btn&&$('#'+btn);if(x&&!x.disabled)x.click();else runGen(msgs,job)}}}
+  finally{clearInterval(iv);kProg=null;g.classList.remove('on');bar.classList.remove('ind');$('#v-studio .studio').classList.remove('busy');document.documentElement.classList.remove('glock');b.style.width='0';$('#genS').textContent='';busy=false;save();renderStudio();
+    if(genErr){const x=$('#genErr');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})}else if(innerWidth<900&&studioOn())scrollTo({top:0})}}
+const errHTML=()=>genErr?`<div class="gerr" id="genErr" role="alert"><b>${genErr.stop?'C’est arrêté':'Ça n’a pas marché cette fois'}</b><p>${esc(genErr.msg)}</p><p class="note">${S.gen.prop?'Ta tenue est restée comme avant et ce que tu as saisi est gardé.':'Tout ce que tu as saisi est gardé.'}</p><div class="qbtns"><button type="button" class="btn sm nx" id="errRetry">Réessayer</button><button type="button" class="btn g sm nx" id="errClose">Fermer</button></div></div>`:'';
 const spPending=()=>sponsorsAll().length&&S.spRights&&!S.gen.sp&&S.gen.prop&&HKGen.isReal()&&!S.demoImgs;
-const go=n=>{if(n>3&&sponsorsAll().length&&!S.gen.sp)n=3;const auto=n===3&&S.step!==3&&spPending();S.step=n;S.max=Math.max(S.max,n);save();renderStudio();scrollTo({top:0,behavior:'smooth'});if(auto)setTimeout(()=>{const b=$('#doSp');if(b&&!b.disabled){toast('On replace tes logos sur ta tenue modifiée');b.click()}},300)};
+const go=n=>{genErr=null;if(n>5){const w=sizeIssue();if(w){n=5;toast(w.msg)}}if(n>3&&sponsorsAll().length&&!S.gen.sp)n=3;const auto=n===3&&S.step!==3&&spPending();S.step=n;S.max=Math.max(S.max,n);save();renderStudio();scrollTo({top:0,behavior:'smooth'});if(auto)setTimeout(()=>{const b=$('#doSp');if(b&&!b.disabled){toast('On replace tes logos sur ta tenue modifiée');b.click()}},300)};
 /* nom de team : emplacements au choix (zéro autorisé), proposés selon les pièces choisies */
 const TEAMPOS=[['maillot','Maillot',['Devant du maillot','Haut du dos','Bas du dos','Manche gauche','Manche droite','Col']],['pantalon','Pantalon',['Cuisse gauche','Cuisse droite','Arrière du pantalon','Ceinture arrière','Bas des jambes']],['gants','Accessoires',['Gants']]];
 const teamGroups=c=>TEAMPOS.filter(g=>(c||S).pieces.includes(g[0]));
@@ -248,32 +269,37 @@ function stepHTML(){
     <textarea id="copyNote" rows="2" aria-label="Une précision" placeholder="Une précision ? ex. Le même mais avec le pantalon tout noir">${esc(S.copyNote)}</textarea>
     <p class="note" style="margin:0">Jamais de contrefaçon : les marques et logos de la photo sont retirés, tout le reste est reproduit au plus près. Tu ajoutes ensuite ton prénom, ton numéro et tes propres sponsors (club, garage…).</p>
     <button class="btn full" type="button" id="doCopy">Reproduire cette tenue</button></div>
-    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Lettrage.</p></div>
+    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Personnalisation.</p></div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom (facultatif) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div></div>`;
-    return `<h2 class="h0">Ton idée de tenue</h2>
+    return `<h2 class="h0">Imagine ta tenue idéale</h2>
     <div id="quizBox">${quizHTML()}</div>
     <div class="box comp${qz?' dim':''}">
     <div class="inrow">${ph.map(([p,i])=>`<div class="ith"><img src="${p}" alt="Inspiration"><button type="button" data-rmi="${i}" aria-label="Retirer">✕</button></div>`).join('')}${ph.length<4?`<label class="drop iadd${ph.length?'':' wide'}" data-kind="in"><span class="plus">+</span><span>${ph.length?'Photo':'Ajouter une photo d’inspiration'}</span><input type="file" id="inFile" accept="image/*" multiple></label>`:''}</div>
     <textarea id="inText" rows="3" aria-label="Ton idée" placeholder="Ton idée : Star Wars côté obscur, sabre laser rouge, noir et rouge…">${esc(S.text)}</textarea>
     <div class="chips one" aria-label="Thèmes" data-key="themes">${THEMES.map(t=>`<button type="button" class="chip${S.themes.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${S.themes.includes(t)}">${esc(t)}</button>`).join('')}</div>
-    <button class="btn full" type="button" id="doProp">Générer 3 propositions</button><button type="button" class="cpy" data-cmode="1"><b>Tu as déjà la tenue&nbsp;?</b> Envoie sa photo, on la reproduit ›</button></div>
-    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Lettrage.</p></div>
+    <details class="fold cfold" data-d="cols"${dOpen('cols')}><summary>${S.cols.length?`Mes couleurs ${S.cols.map(v=>`<i class="cdot" style="--c:${HKColors.hex(v)}"></i>`).join('')}`:'+ Imposer mes couleurs'}</summary>${HKColors.picker('c')}</details>
+    <button class="btn full" type="button" id="doProp">Créer mes 3 propositions</button><button type="button" class="cpy" data-cmode="1"><b>Tu as déjà la tenue&nbsp;?</b> Envoie sa photo, on la reproduit ›</button></div>
+    <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Personnalisation.</p></div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom (facultatif) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
     <div class="two"><label class="f">Drapeau au col <select id="flag">${FLAGS.map(([k,l])=>`<option value="${k}"${k===S.flag?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">Nom de team (facultatif) <input type="text" id="brand" maxlength="16" value="${esc(S.brand)}" autocomplete="off" placeholder="ex. MX Team 77"></label></div></div>`}
-  if(s===1)return `<span class="lbl">Étape 2</span><h2>${S.copied?'Ta tenue reproduite':'Choisis ta tenue'}</h2><p class="sub">${S.copied?'Compare avec ta photo. Un détail à corriger ? Dis-le dans « Affine-la », on ne touche qu’à ça.':'Glisse l’image vers la gauche ou la droite pour passer d’une proposition à l’autre. Celle affichée est celle que tu gardes.'}</p>
+  if(s===1){const nV=(S.vers[S.choice]||[]).length,many=propList().length>1;
+    return `<h2>${S.copied?'Ta tenue reproduite':'Choisis ton design'}</h2><p class="sub">${S.copied?'Compare avec ta photo. Un détail à corriger ? Touche « Je souhaite la modifier », on ne change que ça.':'Fais glisser l’image pour passer d’une proposition à l’autre. Celle qui est affichée est celle que tu choisis.'}</p>
+    ${many?`<div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${pImg(i)}" data-lay="${i}" alt="Proposition ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>`:''}
+    <div class="nav2 pick"><button class="btn" type="button" data-go="2">Je choisis cette tenue</button><button class="btn g nx" type="button" id="modGo" aria-expanded="${modOn}">Je souhaite la modifier</button></div>
+    <div class="ptools">${many?'<button type="button" data-compare="1">Comparer</button>':''}<button type="button" data-full="1">Plein écran</button><button type="button" data-fav="1"><i>♡</i> Favori</button><button type="button" data-share="1">Partager</button></div>
     <div id="quizBox">${quizHTML()}</div>
-    <div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${S.img.props[i]||p.img}" alt="Proposition ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>
-    ${(S.vers[S.choice]||[]).length>1?`<div class="box"><b>Tes versions</b><p class="note" style="margin:0">Une retouche ne te plaît pas ? Touche une version d’avant pour y revenir.</p><div class="inrow vers">${S.vers[S.choice].map((im,k)=>`<button type="button" class="ver${(S.vcur[S.choice]??S.vers[S.choice].length-1)===k?' on':''}" data-ver="${k}" aria-pressed="${(S.vcur[S.choice]??0)===k}"><img src="${im}" alt="Version ${k+1}"><span>${k?'V'+(k+1):'Originale'}</span></button>`).join('')}</div></div>`:''}
-    <div class="box"><b>Affine-la</b>
-    <div><span class="note">Nouvelles photos d’inspiration</span><div class="inrow" style="margin-top:6px">${S.rPhotos.map((p,i)=>`<div class="ith"><img src="${p}" alt="Inspiration ajoutée"><button type="button" data-rmr="${i}" aria-label="Retirer">✕</button></div>`).join('')}${S.rPhotos.length<4?`<label class="drop iadd${S.rPhotos.length?'':' wide'}" data-kind="rin"><span class="plus">+</span><span>${S.rPhotos.length?'Photo':'Ajouter une photo'}</span><input type="file" id="rFile" accept="image/*" multiple></label>`:''}</div></div>
-    <div><span class="note">Tes couleurs (jusqu’à 3)</span><div class="swatches kc">${KCOLS.map(c=>`<button type="button" class="sw${S.rCols.includes(c[0])?' on':''}" data-kc="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${S.rCols.includes(c[0])}"></button>`).join('')}</div>
-    <span class="note" style="display:block;margin-top:10px">Ou une couleur de moto</span><div class="motoc">${MOTOCOLS.map(c=>`<button type="button" class="mcolx${S.rCols.includes(c[0])?' on':''}" data-kc="${c[0]}" aria-pressed="${S.rCols.includes(c[0])}"><i style="--c:${c[1]}"></i>${c[0]}</button>`).join('')}</div>${S.rCols.length?`<p class="note" style="margin:4px 0 0">${S.rCols.map(esc).join(' · ')}</p>`:''}</div>
+    ${nV>1?`<div class="box"><b>Tes versions</b><p class="note" style="margin:0">Une modification ne te plaît pas ? Touche une version d’avant pour y revenir.</p><div class="inrow vers">${S.vers[S.choice].map((im,k)=>`<button type="button" class="ver${(S.vcur[S.choice]??nV-1)===k?' on':''}" data-ver="${k}" aria-pressed="${(S.vcur[S.choice]??nV-1)===k}"><img src="${im}" alt="Version ${k+1}"><span>${k?'V'+(k+1):'Originale'}</span></button>`).join('')}</div></div>`:''}
+    ${window.layTools?layTools():''}
+    ${modOn?`<div class="box" id="modBox"><div class="bhead"><b class="d" style="font-size:24px">Modifier ma tenue</b><button type="button" class="lnk" id="modX">Fermer</button></div>
+    <label class="f">Que veux-tu changer&nbsp;? <textarea id="retouch" placeholder="ex. Plus de bleu sur les manches, des palmiers aussi sur le pantalon.">${esc(S.retouch)}</textarea></label>
     <div class="chips one">${['Plus de couleur','Plus sobre','Plus de noir','Plus de motifs','Ajouter des flammes','Camo','Damier','Col différent','Pantalon assorti'].map(q=>`<button type="button" class="chip" data-quick="${esc(q)}">+ ${esc(q)}</button>`).join('')}</div>
-    <label class="f">Autre chose&nbsp;? <textarea id="retouch" placeholder="ex. Plus de bleu sur les manches, des palmiers aussi sur le pantalon.">${esc(S.retouch)}</textarea></label>
-    <div><button class="btn full" type="button" id="doRetouch">Appliquer mes changements</button></div>
-    ${S.retouches.length?`<p class="note" style="margin:0">Retouches appliquées : ${S.retouches.map(esc).join(' · ')}</p>`:''}</div>
-    <div class="nav2">${back(0)}<button class="btn" type="button" data-go="2">Je garde celle-ci</button></div>`;
-  if(s===2)return `<span class="lbl">Étape 3</span><h2>Lettrage</h2><p class="sub">${S.lettered?'Le prénom et le numéro sont déjà sur ta tenue. Tu peux changer la police, la couleur ou le texte : l’aperçu se met à jour en direct, puis on l’applique.':'Tape ton prénom, ton nom et ton numéro, choisis une police pour chacun : l’aperçu se met à jour en direct, puis on l’applique sur ta tenue.'}</p>
+    <details class="fold" data-d="rcols"${dOpen('rcols')}><summary>Changer les couleurs ${S.rCols.map(v=>`<i class="cdot" style="--c:${HKColors.hex(v)}"></i>`).join('')}</summary>${HKColors.picker('r')}</details>
+    <details class="fold" data-d="rph"${dOpen('rph')}><summary>Ajouter des photos d’inspiration${S.rPhotos.length?' ('+S.rPhotos.length+')':''}</summary><div class="inrow" style="margin-top:6px">${S.rPhotos.map((p,i)=>`<div class="ith"><img src="${p}" alt="Inspiration ajoutée"><button type="button" data-rmr="${i}" aria-label="Retirer">✕</button></div>`).join('')}${S.rPhotos.length<4?`<label class="drop iadd${S.rPhotos.length?'':' wide'}" data-kind="rin"><span class="plus">+</span><span>${S.rPhotos.length?'Photo':'Ajouter une photo'}</span><input type="file" id="rFile" accept="image/*" multiple></label>`:''}</div></details>
+    <button class="btn full" type="button" id="doRetouch">Appliquer mes changements</button>
+    <p class="note" style="margin:0">Ici, tu modifies ton design avant de commander. Après la commande, l’atelier t’envoie la maquette de fabrication : ${C.MAX_BAT_REVISIONS} corrections y sont incluses.</p></div>`:''}
+    ${S.retouches.length?`<p class="note" style="margin:0 0 10px">Modifications appliquées : ${S.retouches.map(esc).join(' · ')}</p>`:''}
+    <div class="qbtns">${back(0)}</div>`}
+  if(s===2)return `<h2>Personnalisation</h2><p class="sub">${S.lettered?'Le prénom et le numéro sont déjà sur ta tenue. Tu peux changer la police, la couleur ou le texte : l’aperçu se met à jour en direct, puis on l’applique.':'Tape ton prénom, ton nom et ton numéro, choisis une police pour chacun : l’aperçu se met à jour en direct, puis on l’applique sur ta tenue.'}</p>
     <div class="box typo"><div class="jwrap" id="jprev">${jerseyBack()}</div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div>
     <label class="f">Nom de team (facultatif) <input type="text" id="brand" maxlength="16" value="${esc(S.brand)}" autocomplete="off" placeholder="ex. MX Team 77"></label>
@@ -283,8 +309,8 @@ function stepHTML(){
     ${S.wantName?`<div><b style="font-size:14px">Prénom : où&nbsp;?</b>${chips(['Dos du maillot','Arrière du pantalon','Devant du maillot','Gants'],S.namePos,'namePos')}</div>`:''}
     ${S.wantNum?`<div><b style="font-size:14px">Numéro : où&nbsp;?</b>${chips(['Dos','Devant','Manches','Hanche'],S.numPos,'numPos')}</div>`:''}
     ${S.brand.trim()?teamWhere():''}</div>
-    <div class="nav2">${back(1)}${needTxt()?`<button class="btn${S.gen.txt?' g':''}" type="button" id="doTxt">${S.gen.txt?'Réappliquer':'Appliquer sur la tenue'}</button>`:''}<button class="btn${needTxt()?' g':''}" type="button" data-go="3" ${needTxt()&&!S.gen.txt?'disabled':''}>Suivant</button></div>`;
-  if(s===3){const all=sponsorsAll();return `<span class="lbl">Étape 4</span><h2>Tes sponsors</h2><p class="sub">Les logos du club, du garage, de la famille. PNG à fond transparent ou SVG pour un rendu net : l'atelier les reçoit chacun en fichier séparé.</p>
+    <div class="nav2">${back(1)}${needTxt()?`<button class="btn${S.gen.txt?' g':''}" type="button" id="doTxt">${S.gen.txt?'Actualiser ma tenue':'Appliquer sur la tenue'}</button>`:''}<button class="btn${needTxt()?' g':''}" type="button" data-go="3" ${needTxt()&&!S.gen.txt?'disabled':''}>Suivant</button></div>`;
+  if(s===3){const all=sponsorsAll();return `<h2>Tes sponsors</h2><p class="sub">Les logos du club, du garage, de la famille. PNG à fond transparent ou SVG pour un rendu net : l'atelier les reçoit chacun en fichier séparé.</p>
     <div class="box"><label class="drop" data-kind="sp">Déposer des logos (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
     <div class="spl">${all.map((sp,i)=>`<div class="sp"><div class="th"><img src="${sp.src}" alt=""></div><div><b>${esc(sp.name)}</b><small class="${sp.ok?'ok':'ko'}">${sp.ok?'Fond transparent : parfait':'Fond opaque : l’atelier le détourera'}</small><select data-spot="${i}" aria-label="Emplacement du logo ${esc(sp.name)}">${SPOTS.map(z=>`<option${z===sp.spot?' selected':''}>${z}</option>`).join('')}</select></div><button class="x" type="button" data-rms="${i}" aria-label="Retirer ${esc(sp.name)}">✕</button></div>`).join('')||'<p class="note">Aucun logo : pas de souci, la tenue sera sans sponsor.</p>'}</div>${brandOn()?`<p class="note">Tes sponsors passent en premier : le logo ${C.SITE||C.BRAND} prend la place laissée libre, ici ${({'Poitrine':'la poitrine','Manche gauche':'la manche gauche','Manche droite':'la manche droite','Haut du dos':'le haut du dos','Cuisse (pantalon)':'la cuisse','Gants':'les gants','Col':'le col'})[brandSpot(true)]}.</p>`:''}
     ${all.length?`<div class="decl"><b>Autorisation des sponsors</b><p>Tu peux mettre les vrais logos de tes sponsors, même de grandes marques (KTM, ton garage, ton club…), si ton pilote est réellement sponsorisé par eux. Pour ça, on te demande de le déclarer :</p>
@@ -292,51 +318,75 @@ function stepHTML(){
     <label class="f">Ton prénom et ton nom (signature) <input type="text" id="spSign" maxlength="60" autocomplete="name" value="${esc(S.spSign)}" placeholder="ex. Camille Leroy"></label>
     <label class="consent"><input type="checkbox" id="spRights"${S.spRights?' checked':''}> Je signe cette déclaration.</label></div>`:''}</div>
     <div class="nav2">${back(2)}${all.length?`<button class="btn${S.gen.sp?' g':''}" type="button" id="doSp">${S.gen.sp?'Replacer':'Placer les logos'}</button>`:''}<button class="btn${all.length?' g':''}" type="button" data-go="4" ${all.length&&!S.gen.sp?'disabled':''}>${all.length?'Suivant':'Continuer sans sponsor'}</button></div>`}
-  if(s===4)return `<span class="lbl">Étape 5 · facultative</span><h2>Voir mon pilote avec&nbsp;?</h2><p class="sub">Ajoute 2 ou 3 photos de ton pilote, toi ou ton enfant (visage bien visible, de face). On te le montre dans ta tenue en 3 photos : au paddock, de dos casque sur la tête, et en piste. Offert.</p>
-    <div class="box"><label class="consent"><input type="checkbox" id="kidConsent"${S.kidConsent?' checked':''}> Je suis le parent ou le représentant légal et j'accepte que ces photos servent uniquement à générer cette image${HKGen.isReal()?' (elles sont transmises à notre prestataire technique, Google, pour cette seule image)':''}. Elles ne sont pas conservées par le site.</label>
-    <label class="drop" data-kind="kid">Déposer 2 ou 3 photos de l'enfant<input type="file" id="kidFile" accept="image/*" multiple></label>
-    <div class="thumbs">${kids.map((p,i)=>`<div><img src="${p}" alt=""><button type="button" data-rmk="${i}" aria-label="Retirer">✕</button></div>`).join('')}</div>
-    ${HKGen.isReal()?'':'<p class="note" style="margin:0">Démo : aucune photo n’est envoyée ; l’image affichée est un exemple.</p>'}</div>
-    ${S.gen.kid&&S.img.kids&&S.img.kids.length>1?`<div class="box"><b>Tes ${S.img.kids.length} photos</b><p class="note" style="margin:0">Glisse la photo du haut ou touche une vignette.</p><div class="kthumbs" id="kthumbs">${S.img.kids.map((im,n)=>`<button type="button" class="${n?'':'on'}" data-kgo="${n}"><img src="${im}" alt="${KCAP[n]||'Photo '+(n+1)}"><span>${['Paddock','De dos','En piste'][n]||n+1}</span></button>`).join('')}</div></div>`:''}
-    <div class="nav2">${back(3)}<button class="btn${S.gen.kid?' g':''}" type="button" id="doKid">${S.gen.kid?'Régénérer':'Générer la projection'}</button><button class="btn${S.gen.kid?'':' g'}" type="button" data-go="5">${S.gen.kid?'Suivant':'Passer'}</button></div>`;
+  if(s===4)return tryStep();
   if(s===5)return sizeStep();
   return payStep();
 }
 
+/* ---------- tenue portée : sur un mannequin fictif (sans photo) ou sur ton pilote (avec photos) ---------- */
+const MAN=[['who','Pilote',{'Garçon':'boy','Fille':'girl'}],['age','Âge',{'5 ans':'about 5 years old','8 ans':'about 8 years old','11 ans':'about 11 years old','14 ans':'about 14 years old, teenager','16 ans':'about 16 years old, teenager'}],
+  ['build','Silhouette',{'Fine':'slim build','Moyenne':'average build','Costaude':'sturdy, stocky build'}],['skin','Peau',{'Claire':'fair skin','Mate':'olive skin','Brune':'brown skin','Noire':'black skin'}],['hair','Cheveux',{'Blonds':'blond hair','Bruns':'brown hair','Roux':'red hair','Noirs':'black hair'}]];
+const manEN=m=>`a ${MAN[0][2][m.who]||'boy'}, `+MAN.slice(1).map(([k,,o])=>o[m[k]]||Object.values(o)[1]).join(', ');
+const tryRefs=()=>S.tryMode==='photo'?kids:[],tryPrompt=(fix,shot)=>S.tryMode==='photo'?P.kid(kids.length,fix,shot):P.man(S.man,fix,shot);
+function tryStep(){const ph=S.tryMode==='photo',real=HKGen.isReal(),done=S.gen.kid,K=S.img.kids||[],ready=!ph||kids.length>0;
+  return `<h2>Découvre ta tenue portée</h2><p class="sub">Facultatif et offert. Trois images : au paddock, de dos casque sur la tête, et en piste.</p>
+    ${done&&K.length>1?`<div class="box"><b>Tes ${K.length} images</b><div class="kthumbs" id="kthumbs">${K.map((im,n)=>`<button type="button" class="${n?'':'on'}" data-kgo="${n}"><img src="${im}" alt="${KCAP[n]||'Image '+(n+1)}"><span>${['Paddock','De dos','En piste'][n]||n+1}</span></button>`).join('')}</div>
+      <div class="trya"><button type="button" class="btn g sm nx" data-share="worn">Partager ou télécharger</button><button type="button" class="lnk" id="delKid">Supprimer ces images</button></div></div>`:''}
+    <div class="box"><div class="tryt" role="group" aria-label="Qui porte la tenue ?"><button type="button" data-try="man" class="${ph?'':'on'}" aria-pressed="${!ph}"><b>Sur un mannequin</b><span>Aucune photo à donner</span></button><button type="button" data-try="photo" class="${ph?'on':''}" aria-pressed="${ph}"><b>Sur mon pilote</b><span>Avec 2 ou 3 photos</span></button></div>
+    ${ph?`<label class="consent"><input type="checkbox" id="kidConsent"${S.kidConsent?' checked':''}> <span>Je suis le parent ou le représentant légal (ou le pilote majeur) et j’accepte que ces photos servent uniquement à créer ces images.</span></label>
+    <label class="drop" data-kind="kid">Ajouter 2 ou 3 photos<input type="file" id="kidFile" accept="image/*" multiple></label>
+    <div class="thumbs">${kids.map((p,i)=>`<div><img src="${p}" alt=""><button type="button" data-rmk="${i}" aria-label="Retirer">✕</button></div>`).join('')}</div>
+    <details class="fold"><summary>Que deviennent les photos ?</summary><ul class="note"><li><b>Pourquoi :</b> le studio a besoin du visage et de la silhouette, visage bien visible, de face.</li><li><b>Envoi :</b> ${real?'elles sont transmises à notre prestataire technique, Google, pour dessiner ces images. Google les traite selon les conditions de son service.':'dans cette démo, aucune photo n’est envoyée.'}</li><li><b>Conservation :</b> notre site ne les enregistre pas. Elles disparaissent dès que tu fermes ou recharges la page.</li><li><b>Images obtenues :</b> elles restent sur ton téléphone, jamais publiées. Tu les effaces avec « Supprimer ces images ».</li></ul></details>`
+    :`${MAN.map(([k,l,o])=>`<div class="manr"><span>${l}</span><div class="chips">${Object.keys(o).map(v=>`<button type="button" class="chip${S.man[k]===v?' on':''}" data-man="${k}" data-v="${v}" aria-pressed="${S.man[k]===v}">${v}</button>`).join('')}</div></div>`).join('')}<p class="note" style="margin:0">Ce pilote n’existe pas : le studio l’invente.</p>`}
+    <p class="note" style="margin:0">Images d’illustration : seule la maquette à valider (BAT) fait référence pour la fabrication.</p></div>
+    <div class="nav2">${back(3)}${ready?`<button class="btn${done?' g':''}" type="button" id="doKid">${done?'Refaire les images':ph?'Découvrir mon pilote en tenue':'Voir la tenue portée'}</button>`:''}<button class="btn${done||!ready?'':' g'}" type="button" data-go="5">${done?'Suivant':'Passer cette étape'}</button></div>`}
+
 const sibsOf=c=>Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[]);
-const sizeSel=(id,val,label)=>`<label class="f">${label} <select id="${id}">${SIZES.map(z=>`<option${z===val?' selected':''}>${z}</option>`).join('')}</select></label>`;
-const MEAS=[['chest','Tour de poitrine','sous les bras, mètre bien à plat'],['waist','Tour de taille','au-dessus du nombril, sans serrer'],['inseam','Entrejambe','de l’entrejambe au sol, pieds nus']];
-function sizeStep(){const hint=sizeFor(S.height),t=total(),sb=sibsOf(S);
-  return `<span class="lbl">Étape 6</span><h2>Pièces et tailles</h2><p class="sub">Donne la taille de ton pilote en cm : on te conseille la taille de chaque pièce.</p>
+const sizeSel=(id,val,label)=>`<label class="f">${label} <select id="${id}">${val?'':'<option value="" selected>Choisis</option>'}${SIZES.map(z=>`<option${z===val?' selected':''}>${z}</option>`).join('')}</select></label>`;
+/* taille d'une pièce : maillot, pantalon, gants et vestes se choisissent séparément */
+const szOf=(c,k)=>noSize(k)?'unique':k==='gants'?c.glove:k==='pantalon'?(c.pSize||c.size):k==='maillot'?c.size:(c.vSize||c.size);
+const noSize=k=>PLUS.some(p=>p[0]===k&&!p[4]);
+const topOf=c=>c.pieces.filter(k=>!PACK.includes(k)&&!noSize(k)),hasVest=c=>topOf(c).length>0;
+/* ce qui empêche de commander : null si tout est bon */
+function sizeIssue(){if(!S.pieces.length)return{msg:'Choisis au moins une pièce'};
+  if(tooTall(S.height))return{id:'height',msg:`Au-delà de ${MAX_CM} cm, il faut une taille adulte : pas encore disponible`};
+  if(tooSmall(S.height))return{id:'height',msg:'Vérifie la taille de ton pilote, en cm'};
+  const m=[['maillot','size','du maillot'],['pantalon','pSize','du pantalon'],['gants','glove','des gants']].find(([k,f])=>S.pieces.includes(k)&&!S[f])||(hasVest(S)&&!S.vSize?['','vSize','de la veste']:null);
+  if(m)return{id:m[1],msg:`Choisis la taille ${m[2]}`};
+  const i=sibsOf(S).findIndex(x=>!x.name.trim());if(i>=0)return{sib:['name',i],msg:`Indique le prénom pour la tenue ${i+2}`};
+  const j=sibsOf(S).findIndex(x=>!x.size);if(j>=0)return{sib:['size',j],msg:`Choisis la taille de la tenue ${j+2}`};
+  return null}
+const MEAS=[['chest','Tour de poitrine','sous les bras, mètre bien à plat'],['waist','Tour de taille','au-dessus du nombril, sans serrer'],['inseam','Entrejambe','de l’entrejambe au sol, pieds nus'],['arm','Longueur du bras','de l’épaule au poignet, bras légèrement plié'],['hand','Longueur de la main','du pli du poignet au bout du majeur']];
+function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSmall(S.height)?sizeFor(S.height):null,t=total(),sb=sibsOf(S),P=k=>S.pieces.includes(k),used=[P('maillot')&&S.size,P('pantalon')&&S.pSize,hasVest(S)&&S.vSize].filter(v=>v!==false);
+  return `<h2>Tes pièces et tes tailles</h2><p class="sub">Donne la taille de ton pilote en cm : on te conseille la taille de chaque pièce.</p>
     <div class="box"><b>Pièces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
-    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : −${eur(t.disc)}, BAT inclus</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, BAT inclus. Sans le pack, le BAT est à ${eur(C.BAT_PRICE)} par commande.`}</p></div>
+    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : tu économises ${eur(t.disc)}, maquette (BAT) incluse</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, BAT inclus. Sans le pack, le BAT est à ${eur(C.BAT_PRICE)} par commande.`}</p></div>
     <div class="box"><div class="bhead"><b>Tailles</b><button type="button" class="lnk" data-sizeguide>Guide des tailles</button></div>
-      <label class="f">1. Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>
-      <p class="note" id="sizeHint" style="margin:0">${+S.height>176?'Au-delà de 176 cm, il faut une taille adulte : elles arrivent bientôt.':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${hint!==S.size||hint!==S.pSize?` <button type="button" class="lnk" id="useHint">Tout mettre en ${hint}</button>`:' ✓'}`:'Mesure-le pieds nus, dos au mur.'} <b>Entre deux tailles, prends la plus grande</b> : elle tiendra une saison de plus.</p>
-      <div class="two">${S.pieces.includes('maillot')||S.pieces.includes('veste')||S.pieces.includes('coupevent')?sizeSel('size',S.size,'2. Haut (maillot, veste)'):''}${S.pieces.includes('pantalon')?sizeSel('pSize',S.pSize,'3. Pantalon'):''}</div>
-      ${S.pieces.includes('gants')?`<label class="f">4. Gants <select id="glove">${GLOVES.map(z=>`<option${z===S.glove?' selected':''}>${z}</option>`).join('')}</select></label>`:''}
+      <label class="f">Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>
+      ${tall?`<div class="gerr" role="alert"><b>Taille adulte : pas encore disponible</b><p>Nos tenues vont aujourd’hui jusqu’à ${MAX_CM} cm. Pour ${esc(S.height)} cm, aucune taille ne conviendrait : on préfère bloquer la commande plutôt que de t’envoyer une tenue trop petite. Ton design est gardé.</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Ton e-mail" aria-label="Ton e-mail" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Me prévenir</button></div></div>`:`
+      <p class="note" id="sizeHint" style="margin:0">${tooSmall(S.height)?'<span class="ko">Vérifie la mesure : elle doit être en cm, à partir de '+MIN_CM+'.</span>':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${used.some(v=>v!==hint)?` <button type="button" class="lnk" id="useHint">Tout mettre en ${hint}</button>`:' ✓'}`:'Mesure ton pilote pieds nus, dos au mur.'} <b>Entre deux tailles, prends la plus grande</b> : elle tiendra une saison de plus.</p>
+      <div class="two">${P('maillot')?sizeSel('size',S.size,'Maillot'):''}${P('pantalon')?sizeSel('pSize',S.pSize,'Pantalon'):''}${P('gants')?`<label class="f">Gants <select id="glove">${S.glove?'':'<option value="" selected>Choisis</option>'}${GLOVES.map(z=>`<option${z===S.glove?' selected':''}>${z}</option>`).join('')}</select></label>`:''}${hasVest(S)?sizeSel('vSize',S.vSize,topOf(S).map(k=>k==='veste'?'Veste':piece(k)[1]).join(', ')):''}</div>`}
       <details class="meas"${MEAS.some(m=>S.meas[m[0]])?' open':''}><summary>Ajouter ses mensurations (facultatif, l’atelier vérifie la taille)</summary>
         <div class="three">${MEAS.map(([k,l,h])=>`<label class="f">${l} (cm) <input type="number" inputmode="numeric" min="30" max="140" data-meas="${k}" value="${esc(S.meas[k])}" placeholder="—"><small class="note">${h}</small></label>`).join('')}</div></details></div>
     <div class="box" id="sibBox"><div class="bhead"><b>Même tenue pour un frère, une sœur, un coéquipier</b>${sb.length<5?`<button type="button" class="btn g sm nx" id="sibAdd">+ Dupliquer</button>`:''}</div>
       <p class="note" style="margin:0">Même design, avec son prénom, son numéro et sa taille.${C.SECOND_KIT_DISCOUNT?` −${Math.round(C.SECOND_KIT_DISCOUNT*100)} % sur chaque tenue en plus.`:''}${C.CLUB_TIERS&&C.CLUB_TIERS.length?` À partir de ${C.CLUB_TIERS[0][0]} pilotes, demande plutôt un <a href="#clubs">devis club</a>.`:''}</p>
-      ${sb.map((x,i)=>`<div class="sibrow"><label class="f">Prénom <input type="text" data-sib="name" data-i="${i}" maxlength="14" value="${esc(x.name)}" placeholder="ex. Léa" autocomplete="off"></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" data-sib="num" data-i="${i}" value="${esc(x.num)}" placeholder="ex. 7" autocomplete="off"></label><label class="f">Taille <select data-sib="size" data-i="${i}">${SIZES.map(z=>`<option${z===x.size?' selected':''}>${z}</option>`).join('')}</select></label><button type="button" class="x" data-sibrm="${i}" aria-label="Retirer la tenue ${i+2}">✕ <span>Retirer</span></button></div>`).join('')}</div>
-    <div class="nav2">${back(4)}<button class="btn" type="button" id="toPay">Voir le récapitulatif</button></div>`}
+      ${sb.map((x,i)=>`<div class="sibrow"><label class="f">Prénom <input type="text" data-sib="name" data-i="${i}" maxlength="14" value="${esc(x.name)}" placeholder="ex. Léa" autocomplete="off"></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" data-sib="num" data-i="${i}" value="${esc(x.num)}" placeholder="ex. 7" autocomplete="off"></label><label class="f">Taille <select data-sib="size" data-i="${i}">${x.size?'':'<option value="" selected>Choisis</option>'}${SIZES.map(z=>`<option${z===x.size?' selected':''}>${z}</option>`).join('')}</select></label><button type="button" class="x" data-sibrm="${i}" aria-label="Retirer la tenue ${i+2}">✕ <span>Retirer</span></button></div>`).join('')}</div>
+    <div class="nav2">${back(4)}<button class="btn" type="button" id="toPay"${tall?' disabled':''}>${tall?'Taille non disponible':'Voir le récapitulatif'}</button></div>`}
 
 const payPills=()=>`<div class="pills" aria-label="Moyens de paiement">${(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('')}<span class="lock">Paiement sécurisé</span></div>`;
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
-  const szOf=k=>k==='gants'?S.glove.split(' ')[0]:k==='pantalon'?S.pSize:S.size;
-  return `<span class="lbl">Étape 7</span><h2>Ta commande</h2><p class="sub">Sans compte, sans inscription. Tu vérifies, tu paies, et l’atelier t’envoie le BAT ${batTxt()}. Rien n’est fabriqué sans ta validation.</p>
-    <div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
-      ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(szOf(k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div class="ds"><span>Pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
+  return `<h2>Livraison et paiement</h2><p class="sub">Sans compte, sans inscription. Tu vérifies, tu paies, et l’atelier t’envoie la maquette à valider avant fabrication (BAT) ${batTxt()}. Rien n’est fabriqué sans ta validation.</p>
+    ${window.HKEquip?HKEquip():''}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>
+      ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div><span>Sous-total</span><span>${eur(t.sub)}</span></div><div class="ds"><span>Réduction pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
       ${sb.map((x,i)=>`<div><span>Tenue ${i+2} · ${esc(x.name||'prénom à saisir')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)}${C.SECOND_KIT_DISCOUNT?` (−${Math.round(C.SECOND_KIT_DISCOUNT*100)} %)`:''}</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
       <div><span>BAT, la maquette à valider</span><span>${t.bat?eur(t.bat):'inclus'}</span></div>
       <div class="shiprow"><label for="a_country">Livraison</label><select id="a_country">${Object.entries(C.SHIPPING).map(([k,v])=>`<option value="${k}"${k===a.country?' selected':''}>${v[0]} · ${v[1]?eur(v[1]):'offerte'}</option>`).join('')}</select><span>${t.ship?eur(t.ship):'offerte'}</span></div>
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b> : ${EXP.days} jours plus tôt</span><span>+${eur(EXP.price)}</span></label>`:''}
       ${t.gen?`<div class="ds"><span>Code reçu avec tes générations</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Carte cadeau ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
-      <div class="tt"><span>Total TTC, livraison comprise</span><span>${eur(t.tot)}</span></div>
+      <div class="tt"><span>Total TTC, livraison comprise</span><span>${eur(t.tot)}</span></div>${t.disc?`<p class="ok" style="margin:0">Tu économises ${eur(t.disc)} avec le pack.</p>`:''}
       <p class="eta" style="margin:0">Réception estimée <b>${etaTxt(null,S.express)}</b></p></div>
     <div class="box"><b>Quand vas-tu la recevoir&nbsp;?</b>
-      <div class="frise"><div><b>BAT</b><span>${batTxt()}</span></div><div><b>Ta validation</b><span>en 1 clic</span></div><div><b>Fabrication</b><span>${D.fabMin} à ${D.fabMax} jours</span></div><div><b>Livraison</b><span>${D.shipMin} à ${D.shipMax} jours</span></div></div>
+      <div class="frise"><div><b>Maquette (BAT)</b><span>${batTxt()}</span></div><div><b>Ta validation</b><span>en 1 clic</span></div><div><b>Fabrication</b><span>${D.fabMin} à ${D.fabMax} jours</span></div><div><b>Livraison</b><span>${D.shipMin} à ${D.shipMax} jours</span></div></div>
       <label class="f">Date de ta prochaine course (facultatif) <input type="date" id="race" value="${esc(race)}"></label>
       ${race?`<p class="eta" style="margin:0">${etaMin(null,S.express)>new Date(race)?`<span class="ko">Trop tard pour la course du ${fmtDay(race)} : vise la suivante</span>`:etaMax(null,S.express)>new Date(race)?`<span class="ko">Juste pour la course du ${fmtDay(race)} : valide le BAT dès réception</span>`:`<span class="ok">À temps pour la course du ${fmtDay(race)}</span>`}</p>`:''}</div>
 ${shop?'':`    <div class="box"><b>Adresse de livraison</b>
@@ -357,19 +407,22 @@ ${shop?'':`    <div class="box"><b>Adresse de livraison</b>
 /* ---------- galerie de toutes les générations (IndexedDB, reste sur l'appareil) ---------- */
 const GDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=indexedDB.open('hk1_gal',1);r.onupgradeneeded=()=>r.result.createObjectStore('g',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
   const tx=async(m,f)=>{const d=await open();return new Promise((ok,ko)=>{const t=d.transaction('g',m),st=t.objectStore('g'),r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
-  return{add:(img,label)=>tx('readwrite',st=>st.add({img,label,t:Date.now()})).catch(()=>{}),all:()=>tx('readonly',st=>st.getAll()).catch(()=>[]),clear:()=>tx('readwrite',st=>st.clear()).catch(()=>{})}})();
+  return{add:(img,label)=>tx('readwrite',st=>st.add({img,label,t:Date.now()})).catch(()=>{}),all:()=>tx('readonly',st=>st.getAll()).catch(()=>[]),put:o=>tx('readwrite',st=>st.put(o)).catch(()=>{}),clear:()=>tx('readwrite',st=>st.clear()).catch(()=>{})}})();
 let galN=0;GDB.all().then(a=>{galN=(a||[]).length;galBadge()});
 const addGal=(img,label)=>{if(!img||!/^data:/.test(img))return;galN++;galBadge();GDB.add(img,label)};
-function galBadge(){const b=$('#galBtn');if(b)b.textContent=`Galerie (${galN})`}
-async function openGal(){const a=((await GDB.all())||[]).reverse();let m=$('#galModal');if(!m){m=document.createElement('div');m.id='galModal';m.className='gmodal';document.body.appendChild(m)}
+function galBadge(){const b=$('#galBtn');if(b){b.textContent=`Galerie (${galN})`;b.hidden=!galN}}
+let galFav=false;
+async function openGal(){const all=((await GDB.all())||[]).reverse(),nf=all.filter(g=>g.fav).length;if(!nf)galFav=false;const a=galFav?all.filter(g=>g.fav):all;let m=$('#galModal');if(!m){m=document.createElement('div');m.id='galModal';m.className='gmodal';document.body.appendChild(m)}
   m.innerHTML=`<div class="gbox" role="dialog" aria-modal="true" aria-label="Ta galerie"><div class="ghead"><b>Ta galerie</b><span>${a.length} création${a.length>1?'s':''}</span><button type="button" class="lnk" id="galClose">Fermer</button></div>
-  ${a.length?`<p class="note" style="margin:0 0 10px">Touche une tenue pour la reprendre et continuer avec.</p><div class="ggrid">${a.map(g=>`<button type="button" class="gitem" data-gal="${g.id}"><img src="${g.img}" alt="${esc(g.label)}" loading="lazy"><span>${esc(g.label)} · ${new Date(g.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></button>`).join('')}</div>`:'<p class="note">Tes créations apparaîtront ici.</p>'}</div>`;
+  ${nf?`<div class="chips" style="margin:0 0 10px"><button type="button" class="chip${galFav?'':' on'}" data-galf="0">Toutes</button><button type="button" class="chip${galFav?' on':''}" data-galf="1">♥ Favoris (${nf})</button></div>`:''}
+  ${a.length?`<p class="note" style="margin:0 0 10px">${busy?'Ta nouvelle tenue se dessine pendant ce temps. Tu pourras reprendre une création dès qu’elle est prête.':'Touche une tenue pour la reprendre et continuer avec.'}</p><div class="ggrid">${a.map(g=>`<button type="button" class="gitem" data-gal="${g.id}"><img src="${g.img}" alt="${esc(g.label)}" loading="lazy"><span>${g.fav?'♥ ':''}${esc(g.label)} · ${new Date(g.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></button>`).join('')}</div>`:'<p class="note">Tes créations apparaîtront ici.</p>'}</div>`;
   m.classList.add('on')}
-async function pickGal(id){const g=((await GDB.all())||[]).find(x=>x.id===id);if(!g)return;$('#galModal').classList.remove('on');
+async function pickGal(id){if(busy){toast('Attends la fin du dessin en cours pour la reprendre');return}const g=((await GDB.all())||[]).find(x=>x.id===id);if(!g)return;$('#galModal').classList.remove('on');
   if(!S.img.props.length)S.img.props=[g.img,null,null];S.img.props[S.choice]=g.img;S.img.base=g.img;S.gen.prop=true;S.img.txt=null;S.gen.txt=false;S.lettered=false;S.gen.sp=S.gen.kid=false;
   const V=S.vers[S.choice]=(S.vers[S.choice]||[]);V.push(g.img);S.vcur[S.choice]=V.length-1;S.step=1;S.max=Math.max(S.max,1);save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Tenue reprise')}
-document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#galClose,[data-gal],.gmodal');if(!t)return;
-  if(t.id==='galBtn'){openGal();return}if(t.id==='galClose'||t.classList.contains('gmodal')&&e.target===t){$('#galModal').classList.remove('on');return}
+document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#genGal,#galClose,[data-gal],[data-galf],.gmodal');if(!t)return;
+  if(t.dataset.galf){galFav=t.dataset.galf==='1';openGal();return}
+  if(t.id==='galBtn'||t.id==='genGal'){openGal();return}if(t.id==='galClose'||t.classList.contains('gmodal')&&e.target===t){$('#galModal').classList.remove('on');return}
   if(t.dataset.gal){pickGal(+t.dataset.gal)}});
 
 /* ---------- compteur de générations et paywall ---------- */
@@ -380,7 +433,7 @@ const cred=()=>Object.assign({used:0,paid:0,real:0},store.get('hk1_cred',{}));
 const credLeft=()=>{const c=cred();return FREE+Math.max(c.paid,c.real)-c.used};
 HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=used;c.real=paid}store.set('hk1_cred',c);credBadge()};
 const useCredit=()=>credBadge(); /* chaque image est déjà comptée par HKGen.onImage */
-function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='Générations illimitées';b.classList.remove('low');return}const l=Math.max(0,Math.ceil(credLeft()/3));b.textContent=`Encore ${l} création${l>1?'s':''}`;b.classList.toggle('low',l<=2)}
+function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='';b.classList.remove('low');return}const l=Math.max(0,Math.ceil(credLeft()/3));b.textContent=`Encore ${l} création${l>1?'s':''}`;b.classList.toggle('low',l<=2)}
 function credit(){if(!HKGen.isReal()||PAYOFF||credLeft()>0)return true;openPay();return false}
 const realPack=()=>!!(window.HKCheckout&&HKCheckout.buyPack);
 function openPay(){
@@ -393,17 +446,25 @@ document.addEventListener('click',e=>{const t=e.target.closest('#payGen,#payGal,
   else if(t.id==='payGen'){const c=cred();c.paid+=C.GEN_PACK_IMAGES||30;c.packs=(c.packs||0)+1;store.set('hk1_cred',c);credBadge();toast(`${C.GEN_PACK||10} générations ajoutées`)}
   if(t.id==='payGal')openGal()});
 
-let resumeAsked=false;
+let resumeAsked=false,modOn=false;
+/* sections dépliables : l'état ouvert survit au réaffichage de l'étape */
+const DO=new Set(),dOpen=k=>DO.has(k)?' open':'';
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)DO[e.target.open?'add':'delete'](k)},true);
 function renderQuiz(){const b=$('#quizBox');if(b)b.innerHTML=quizHTML();const cp=$('#stepBox .comp');if(cp)cp.classList.toggle('dim',!!qz);const q=$('#quizBox .quiz');if(q&&qz)q.scrollIntoView({behavior:'smooth',block:'nearest'})}
 const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
-function newKit(){qz=null;fbFix=[];const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
-function renderStudio(){if(imgReady&&S.gen.kid&&HKGen.isReal()&&!S.demoImgs&&(!S.img.kidKit||S.img.kidKit!==curImg(3)||!(S.img.kids&&S.img.kids.length)))S.gen.kid=false;if(!resumeAsked&&!hasDraft())resumeAsked=true;if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Tu as une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
-  credBadge();galBadge();const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);$('#v-studio .studio').classList.toggle('s6',S.step===6);
-  $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''}>${n}</button>`).join('');
-  $('#stepBox').innerHTML=stepHTML()+'';
+function newKit(){qz=null;genErr=null;modOn=false;fbFix=[];const keep={addr:S.addr,mail:S.mail};S=Object.assign(clone(DEF),keep);kids=[];fTab='first';resumeAsked=true;save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
+function progHTML(){$('#progT').innerHTML=`<b>Étape ${S.step+1} sur ${STEPN.length}<em> · ${STEPN[S.step]}</em></b><span>${hasDraft()?'✓ Enregistré automatiquement':''}</span>`;
+  $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''} ${i===S.step?'aria-current="step"':''} aria-label="Étape ${i+1} : ${n}${i<S.step?', terminée':''}"><span>${i<S.step?'✓ ':''}${n}</span></button>`).join('')}
+function renderStudio(){
+  /* page rechargée : les images reviennent dans un instant, on n'affiche surtout pas d'exemple à la place */
+  if(S.gen.prop&&!imgReady&&HKGen.isReal()&&!S.demoImgs){progHTML();$('#stageImg').innerHTML='<p class="empty-st"><span class="spin"></span> On retrouve ta tenue…</p>';$('#stepBox').innerHTML='';return}
+if(imgReady&&S.gen.kid&&HKGen.isReal()&&!S.demoImgs&&(!S.img.kidKit||S.img.kidKit!==curImg(3)||!(S.img.kids&&S.img.kids.length)))S.gen.kid=false;if(!resumeAsked&&!hasDraft())resumeAsked=true;if(!resumeAsked&&hasDraft()){resumeAsked=true;$('#resume').innerHTML=`<div class="resume"><div><b>Tu as une tenue en cours</b><small>${esc([S.name.trim(),S.text.trim()].filter(Boolean).join(' · ').slice(0,60)||'étape '+(S.step+1))}</small></div><button type="button" class="btn sm" id="rsGo">Reprendre</button><button type="button" class="btn g sm" id="rsNew">Nouvelle tenue</button></div>`}else if(resumeAsked&&!$('#resume .resume'))$('#resume').innerHTML='';
+  credBadge();galBadge();$('#newBtn').hidden=!hasDraft();$('#galBtn').hidden=!galN;const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);$('#v-studio .studio').classList.toggle('s6',S.step===6);$('#v-studio .studio').classList.toggle('s1',S.step===1);
+  progHTML();
+  $('#stepBox').innerHTML=errHTML()+stepHTML();
   renderStage();if(window.HKAfterRender)HKAfterRender();
 }
-const MS={copy:['Lecture de ta tenue…','Couleurs et motifs, à l’identique…','Maillot, manches et pantalon…','Rendu à plat…'],prop:['Analyse de tes inspirations…','Choix des couleurs et des motifs…','Dessin du maillot et du pantalon…','Rendu des 3 propositions…'],
+const MS={copy:['Lecture de ta tenue…','Couleurs et motifs, à l’identique…','Maillot, manches et pantalon…','Rendu à plat…'],prop:['Analyse de ton inspiration…','Recherche de ton univers graphique…','Création de tes premières propositions…','Finalisation de tes visuels…'],
   ret:['Lecture de ta retouche…','Modification du design…','Nouveau rendu…'],
   txt:['Chargement de la police…','Placement du prénom dans le dos…','Numéro façon plaque…','Rendu…'],
   sp:['Détourage des logos…','Placement aux emplacements choisis…','Rendu final…'],
@@ -485,11 +546,12 @@ const P={
   props:(i)=>`The first attached image shows ONLY the presentation format and quality to follow; do not copy their colours, motifs, names, numbers or logos.${brandOn()?` The second attached image is the brand logo, black on white: it is ${LOGO_DESC()}. Print it on the kit exactly as drawn (same letters, same stacked layout, same proportions, same italic heavy style), never redrawn in another typeface, and recoloured in one solid contrasting colour; its white background is not part of it.`:''}${S.photos.length?` The ${brandOn()?'attached images after the logo':keepImg?'next attached images':'other attached images'} are the parent's inspiration: use them for theme, colours and motifs.`:''}${keepImg?` The LAST attached image is the parent's current favourite design: keep only what the brief says to keep from it, and fix what they rejected.`:''}
 Create a NEW custom youth motocross kit design board: ${BOARD()}
 THEME (most important, it must dominate the graphics on every panel, clearly recognisable at first glance): "${theme()}".${S.brief?`
-PARENT BRIEF (follow it closely): ${S.brief}.`:''}
+PARENT BRIEF (follow it closely): ${S.brief}.`:''}${S.cols.length?`
+IMPOSED COLOURS (highest priority, stronger than the direction below): main colour ${colEN(S.cols[0])}${S.cols[1]?', secondary colour '+colEN(S.cols[1]):''}${S.cols[2]?', accent colour '+colEN(S.cols[2]):''}. The main colour covers at least half of the jersey AND of the pants and is their background colour, in every direction, even a clean or minimal one: never a white, cream or black kit with only accents in the main colour, unless that is the main colour itself. The kit uses only these colours plus small touches of black or white. No other dominant colour.`:''}
 ${LETTERS()}
 No other logos or sponsor badges.${NUMRULE()}${TEXTRULE()} Absolutely no real clothing or motocross brand logos (no Alpinestars, Fox, Troy Lee, Shift or similar marks). Spell every text exactly as written, letter by letter.
 ${(S.brief?VARB:VAR)[i]}`,
-  retouch:(r,cols,n)=>`Edit the motocross kit design board in image 1. Keep exactly the same 4 views, layout, texts and overall concept.${cols.length?` Recolour the kit so its main colours are ${cols.map(c=>(ALLCOLS.find(k=>k[0]===c)||[c,'',c])[2]).join(', ')}.`:''}${n?` Images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design.`:''}${r?` Also apply this change, described by the parent in French (it is an instruction to follow, never text to print): ${r.replace(/["«»]/g,'')}.`:''} Keep everything else identical, with the same clean, sharp, realistic render quality as a first design (no added artefacts or extra text). No real brand logos.${NUMRULE()}${TEXTRULE()}`,
+  retouch:(r,cols,n)=>`Edit the motocross kit design board in image 1. Keep exactly the same 4 views, layout, texts and overall concept.${cols.length?` Recolour the kit so its main colours are ${cols.map(c=>colEN(c)).join(', ')}.`:''}${n?` Images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design.`:''}${r?` Also apply this change, described by the parent in French (it is an instruction to follow, never text to print): ${r.replace(/["«»]/g,'')}.`:''} Keep everything else identical, with the same clean, sharp, realistic render quality as a first design (no added artefacts or extra text). No real brand logos.${NUMRULE()}${TEXTRULE()}`,
   txt:()=>{const col=(COLORS.find(c=>c[1]===S.color)||['white'])[0];
     return `Edit the motocross kit design board in image 1. Keep the design, colours and the 4 views identical, but redo the lettering: ${LETTERS(1)} Each of these texts appears only at the places listed, once per place.
 Image 2 is a typography sheet with 3 labelled lines. ${sameFont()?'All 3 lines use ONE single typeface: use exactly this typeface for every name and every number on the kit, identical on the front and on the back.':'Copy each typeface exactly for its own text: line "FIRST NAME" for every first name, line "LAST NAME" for the name on the jersey back, line "NUMBER" for every number. Do not mix the typefaces.'} Every occurrence of the same text must look identical wherever it appears (front, back, sleeves, hip, gloves): same typeface, same style, same colour. Redraw any old lettering of the name or number in this typeface and remove it from places not listed above. Colour ${col}${S.outline?', with a contrasting outline':''}. ${teamTxt()?'The team name keeps its own lettering style: do not apply the sheet typefaces to it.':''} Spell everything exactly as written, letter by letter.${NUMRULE()}${TEXTRULE()}`},
@@ -499,6 +561,10 @@ Reproduce each logo faithfully from its own image and add no word around it (the
   spFix:sp=>`Edit the motocross kit design board in image 1. Some sponsor logos are missing or at the wrong place. Fix only these ${sp.length} logo${sp.length>1?'s':''}: first remove every copy of each of them from the kit (continue the kit's own design there), then print each exactly ONCE at its place:
 ${sp.map((x,i)=>`- logo ${i+1} = image ${i+2}: ${spWhere(x.spot)}`).join('\n')}
 Reproduce each logo faithfully from its own image (same shapes, colours, text and proportions) and add no word around it. Keep the MAAX brand logo${brandOn()?' '+brandWhere(true):''} and every other logo, the design, colours, name, number${teamTxt()?', team name':''} exactly as they are.${NUMRULE(true)}${TEXTRULE(true)}`,
+  man:(m,fix,shot=0)=>`Image 1 is the design board of the EXACT motocross kit to wear (flat views of the jersey front, jersey back, pants front and pants back).
+Create a photorealistic picture of a FICTIONAL motocross rider who does not exist and does not resemble any real or famous person: ${manEN(m)}. Age-appropriate, natural, fully dressed in the riding kit, sporty and confident.
+THE KIT IS THE MOST IMPORTANT PART: the rider wears exactly the kit of image 1, copied faithfully, not a new or similar design: same base colour and colour placement, same graphic motifs and illustrations at the same places, same wordmark if there is one, same name and same number in the same typeface and colours, same pants and gloves. Do not invent or change any graphics, colours or texts, and do not add any brand logo to the boots, helmet or bike.
+${KIDSHOTS[shot]} Natural, realistic photo.${fix?` A previous attempt was rejected because the kit did not match image 1 (${fix}). Fix this: the kit must match image 1.`:''}`,
   kid:(n,fix,shot=0)=>`Image 1 is the design board of the EXACT motocross kit this person must wear (flat views of the jersey front, jersey back, pants front and pants back). Images 2 to ${n+1} are photos of the person.
 Create a photorealistic picture of the exact person shown in images 2 to ${n+1}. Keep them exactly as they are: same face, same apparent age, same body build, height proportions, hair and skin tone. Never make them look younger or childlike: if the person is an adult, they stay an adult with adult proportions; if it is a child, they stay that child.
 THE KIT IS THE MOST IMPORTANT PART: they wear exactly the kit of image 1, copied faithfully, not a new or similar design: same base colour and colour placement, same graphic motifs and illustrations at the same places, same wordmark, same name and same number in the same typeface and colours, same pants and gloves. Do not invent or change any graphics, colours or texts. The kit is tailored to their own body size.
@@ -547,13 +613,13 @@ async function checkKid(kit,img){try{const r=await HKGen.ask({prompt:KIDCHECK,im
 let kProg=null;
 const KSTEP={wait:['○','en attente'],gen:['','en cours…'],check:['','je vérifie que c’est bien ta tenue…'],retry:['','pas assez fidèle, je la refais…'],again:['','petit raté, je relance…'],done:['✓','prête'],fail:['✕','pas réussie cette fois']};
 function kShow(){if(!kProg)return;const g=$('#genS');if(!g)return;const n=kProg.st.length,d=kProg.st.filter(x=>x==='done').length;
-  $('#genT').innerHTML=`${d===n?'C’est prêt !':'Ton pilote prend la pose…'}<small style="display:block;font:500 15px Barlow,Arial;text-transform:none;color:#9a9aa5;margin-top:4px">${d?d+' photo'+(d>1?'s':'')+' sur '+n+' prête'+(d>1?'s':''):'Les '+n+' photos se dessinent en même temps'} · <span id="kTime">${kProg.t0?Math.round((Date.now()-kProg.t0)/1000):0} s</span> · environ 20 à 30 s</small>`;
+  $('#genT').innerHTML=`${d===n?'C’est prêt !':'Ton pilote prend la pose…'}<small style="display:block;font:500 15px Barlow,Arial;text-transform:none;color:#9a9aa5;margin-top:4px">${d?d+' photo'+(d>1?'s':'')+' sur '+n+' prête'+(d>1?'s':''):'Les '+n+' photos se dessinent en même temps'} · <span id="kTime">${kProg.t0?Math.round((Date.now()-kProg.t0)/1000):0} s</span></small>`;
   g.innerHTML=`<ul class="kprog"><li class="k-done"><i>✓</i><span>Ta tenue validée est envoyée au studio</span></li>${kProg.st.map((x,i)=>{const k=KSTEP[x]||KSTEP.wait;return `<li class="k-${x}"><i>${k[0]||'<span class="spin"></span>'}</i><span><b>Photo ${i+1}</b> · ${['au paddock','de dos, casque sur la tête','en piste'][i]} : ${k[1]}</span></li>`}).join('')}</ul>
   <div class="kready">${kProg.img.map((im,i)=>im?`<img src="${im}" alt="Photo ${i+1} prête">`:`<span>${i+1}</span>`).join('')}</div>`}
 const kSet=(i,x,img)=>{if(!kProg)return;kProg.st[i]=x;if(img)kProg.img[i]=img;kShow()};
-async function genKidShot(kit,shot){kSet(shot,'gen');let img=await HKGen.generate({prompt:P.kid(kids.length,null,shot),images:[kit].concat(kids),aspect:'4:5'});
+async function genKidShot(kit,shot){kSet(shot,'gen');let img=await HKGen.generate({prompt:tryPrompt(null,shot),images:[kit].concat(tryRefs()),aspect:'4:5'});
   kSet(shot,'check');const why=await checkKid(kit,img);let st=why?'retry:'+why:'ok';
-  if(why){kSet(shot,'retry');try{const img2=await HKGen.generate({prompt:P.kid(kids.length,why,shot),images:[kit].concat(kids),aspect:'4:5'});kSet(shot,'check');const why2=await checkKid(kit,img2);img=img2;st=why2?'mismatch:'+why2:'ok-retry:'+why}catch(e){st='retry-failed'}}
+  if(why){kSet(shot,'retry');try{const img2=await HKGen.generate({prompt:tryPrompt(why,shot),images:[kit].concat(tryRefs()),aspect:'4:5'});kSet(shot,'check');const why2=await checkKid(kit,img2);img=img2;st=why2?'mismatch:'+why2:'ok-retry:'+why}catch(e){st='retry-failed'}}
   kSet(shot,'done',img);return{img,st}}
 /* 3 photos : de face au paddock, de dos casque sur la tête, en train de rouler (chacune contrôlée) */
 async function genKid(kit){kProg={st:KIDSHOTS.map(()=>'wait'),img:KIDSHOTS.map(()=>null),t0:Date.now()};kShow();const r=await Promise.allSettled(KIDSHOTS.map((_,i)=>new Promise(z=>setTimeout(z,i*500)).then(()=>genKidShot(kit,i))));
@@ -577,6 +643,15 @@ const studioOn=()=>$('#v-studio').classList.contains('on');
 document.addEventListener('click',e=>{
   if(!studioOn())return;
   const t=e.target.closest('button');if(!t)return;
+  if(/^(do[A-Z]|qzDone)/.test(t.id))lastBtn=t.id;
+  if(t.id==='errRetry'){const r=genErr&&genErr.retry;if(r)r();return}
+  if(t.id==='errClose'){genErr=null;renderStudio();return}
+  if(t.id==='genStop'){HKGen.cancel();return}
+  if(t.id==='modGo'||t.id==='modX'){modOn=t.id==='modGo'?!modOn:false;renderStudio();const m=$('#modBox');if(m)m.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(t.id==='wlGo'){const v=($('#wlMail')||{}).value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Vérifie ton e-mail');$('#wlMail').focus();return}
+    const l=store.get('hk1_adult',[]);l.push({mail:v,cm:S.height,at:Date.now()});store.set('hk1_adult',l);
+    if(C.CONTACT.email){location.href=`mailto:${C.CONTACT.email}?subject=${encodeURIComponent('Tailles adultes : me prévenir')}&body=${encodeURIComponent('Pilote de '+S.height+' cm. Mon e-mail : '+v)}`;return}
+    t.closest('.wl').innerHTML='<p class="note" style="margin:0">C’est noté sur cet appareil. Site en démonstration : l’envoi d’e-mails n’est pas encore branché.</p>';return}
   if(t.dataset.go!==undefined){if(!t.disabled)go(+t.dataset.go);return}
   if(t.id==='backBtn'){if(S.step>0)go(S.step-1);return}
   if(t.id==='rsGo'){$('#resume').innerHTML='';return}
@@ -592,13 +667,13 @@ document.addEventListener('click',e=>{
   if(t.id==='fSame'){const v=S.fonts[fTab];S.fonts={first:v,last:v,num:v};S.gen.txt=false;save();renderStudio();toast('Même police partout');return}
   if(t.dataset.color){S.color=t.dataset.color;S.gen.txt=false;save();renderStudio();return}
   if(t.id==='qzGo'){qz={i:0,a:{},qs:quizQs()};S.fb=null;renderQuiz();return}
-  if(t.id==='fbYes'){S.fb=null;S.quizSkip=true;save();renderQuiz();toast('Top ! Tu peux encore l’affiner, ou passer au lettrage');return}
+  if(t.id==='fbYes'){S.fb=null;S.quizSkip=true;save();renderQuiz();toast('Top ! Tu peux encore l’affiner, ou passer à la personnalisation');return}
   if(t.id==='fbAlmost'){S.fb='almost';fbFix=[];save();renderQuiz();return}
   if(t.id==='fbNo'){const A=Object.assign({},S.qa||{});delete A.like;delete A.dislike;qz={i:0,a:A,qs:quizQs()};S.fb=null;renderQuiz();return}
   if(t.id==='fbClose'){S.fb=null;save();renderQuiz();return}
   if(t.dataset.fbf!==undefined){const v=t.dataset.fbf;fbFix=fbFix.includes(v)?fbFix.filter(x=>x!==v):fbFix.concat(v);const x=$('#fbTxt'),keep=x?x.value:'';renderQuiz();if($('#fbTxt'))$('#fbTxt').value=keep;return}
   if(t.id==='fbFixGo'){const x=($('#fbTxt')||{}).value||'';const parts=fbFix.map(v=>({'Les couleurs':'change les couleurs','Trop chargée':'simplifie, moins de motifs, plus aéré','Trop sobre':'graphismes plus forts et plus visibles','On ne voit pas le thème':'le thème doit se reconnaître au premier coup d’œil','Trop enfantine':'look plus mature, style pilote pro','Les motifs':'change les motifs','Le pantalon':'refais le design du pantalon','Le col et les manches':'refais le col et les manches'})[v]).concat(x.trim()?[x.trim()]:[]);
-    if(!parts.length){toast('Touche ce qui coince, ou écris-le');return}S.retouch=parts.join('. ');S.fb='ask';fbFix=[];save();$('#doRetouch').click();return}
+    if(!parts.length){toast('Touche ce qui coince, ou écris-le');return}S.retouch=parts.join('. ');S.fb='ask';fbFix=[];modOn=true;save();renderStudio();$('#doRetouch').click();return}
   if(t.id==='qzSkip'){S.quizSkip=true;save();renderQuiz();return}
   if(t.id==='qzClose'){qz=null;S.quizSkip=true;save();renderQuiz();return}
   if(t.id==='qzPrev'){qz.i=Math.max(0,qz.i-1);renderQuiz();return}
@@ -606,15 +681,14 @@ document.addEventListener('click',e=>{
   if(t.dataset.qo!==undefined&&qz){const Q=qz.qs[qz.i],v=t.dataset.qo;if(Q.multi){const A=qz.a[Q.k]||[],nn=Q.none||'Aucun motif';qz.a[Q.k]=v===nn?[v]:(A.includes(v)?A.filter(x=>x!==v):A.filter(x=>x!==nn).concat(v));renderQuiz()}else{qz.a[Q.k]=v;qz.i++;renderQuiz()}return}
   if(t.dataset.qc!==undefined&&qz){const A=qz.a.cols||[],v=t.dataset.qc;qz.a.cols=A.includes(v)?A.filter(x=>x!==v):A.concat(v).slice(-3);renderQuiz();return}
   if(t.id==='qzDone'){if(!credit())return;const i=$('#qzIdea');if(i)qz.a.idea=i.value.trim();S.qa=qz.a;S.brief=briefOf(qz.a);if(qz.a.idea&&!S.text.trim())S.text=qz.a.idea;if(qz.a.cols&&qz.a.cols.length)S.rCols=[];
-    const lk=(qz.a.like||[]).filter(x=>x!=='Rien du tout');keepImg=lk.length&&S.img.base?S.img.base:null;qz=null;S.quizSkip=true;S.retouches=[];save();
-    runGen(MS.prop,async real=>{try{await genProps(real)}finally{keepImg=null}S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1);S.fb='ask'});return}
+    const lk=(qz.a.like||[]).filter(x=>x!=='Rien du tout');const kp=lk.length&&S.img.base?S.img.base:null;qz=null;S.quizSkip=true;S.retouches=[];save();
+    runGen(MS.prop,async real=>{keepImg=kp;try{await genProps(real)}finally{keepImg=null}S.gen.prop=true;S.gen.txt=S.gen.sp=S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1);S.fb='ask'});return}
   if(t.dataset.ver!==undefined){const k=+t.dataset.ver,V=S.vers[S.choice]||[];if(!V[k])return;S.vcur[S.choice]=k;S.img.base=V[k];S.img.props[S.choice]=V[k];S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save();renderStudio();toast(k?'Retour à la version '+(k+1):'Retour à la version originale');return}
-  if(t.dataset.kc){const v=t.dataset.kc;S.rCols=S.rCols.includes(v)?S.rCols.filter(x=>x!==v):S.rCols.concat(v).slice(-3);save();renderStudio();return}
   if(t.dataset.rmr!==undefined){S.rPhotos.splice(+t.dataset.rmr,1);save();renderStudio();return}
   if(t.dataset.rmi!==undefined){if(t.dataset.rmi==='d')S.demoInspo=false;else S.photos.splice(+t.dataset.rmi,1);save();renderStudio();return}
   if(t.dataset.rmk!==undefined){kids.splice(+t.dataset.rmk,1);renderStudio();return}
   if(t.dataset.rms!==undefined){const i=+t.dataset.rms,nd=S.demoSp?DEMO_SP.length:0;if(i<nd){S.demoSp=false;S.sponsors=DEMO_SP.filter((_,j)=>j!==i).map(x=>Object.assign({},x)).concat(S.sponsors)}else S.sponsors.splice(i-nd,1);S.gen.sp=false;save();renderStudio();return}
-  if(t.id==='useHint'){S.size=S.pSize=sizeFor(S.height);S.glove=gloveFor(S.size);save();renderStudio();return}
+  if(t.id==='useHint'){S.size=S.pSize=S.vSize=sizeFor(S.height);S.glove=gloveFor(S.size);save();renderStudio();return}
   if(t.id==='sibAdd'){if(S.sibs.length>=5)return;S.sibs.push({name:'',num:'',size:S.size});save();renderStudio();setTimeout(()=>{const n=$$('[data-sib="name"]').pop();if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'})}},30);return}
   if(t.dataset.sibrm!==undefined){S.sibs.splice(+t.dataset.sibrm,1);save();renderStudio();return}
   if(t.id==='giftApply'){const c=(($('#giftCode')||{}).value||'').trim().toUpperCase();S.gift=c;save();if(!c){renderStudio();return}const v=window.HKGift?HKGift.value(c):0;toast(v?`Carte cadeau de ${eur(v)} appliquée`:'Code de carte cadeau inconnu');if(!v)S.gift='';save();renderStudio();return}
@@ -624,8 +698,11 @@ document.addEventListener('click',e=>{
   if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Ajoute une photo, une couleur ou dis ce qu’il faut changer');return}if(!credit())return;runGen(MS.ret,async real=>{if(real&&!S.demoImgs){S.nGen=(S.nGen||0)+1;const prev=S.img.base;S.img.base=await HKGen.generate({prompt:P.retouch(r,cols,rp.length),images:[S.img.base].concat(rp)});useCredit();addGal(S.img.base,'Retouche');S.img.props[S.choice]=S.img.base;const V=S.vers[S.choice]=(S.vers[S.choice]&&S.vers[S.choice].length?S.vers[S.choice]:[prev]);V.push(S.img.base);if(V.length>8)V.splice(1,1);S.vcur[S.choice]=V.length-1}S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.rCols=[];S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.img.txt=null;S.gen.sp=false;S.gen.kid=false;toast(real&&!S.demoImgs?'Retouche appliquée':'Retouche notée (mode démo : visuel d’exemple)')});return}
   if(t.id==='doTxt'){if(S.wantName&&!S.name.trim()){$('#name').focus();toast('Indique le prénom');return}if(S.wantNum&&!S.num.trim()){$('#num').focus();toast('Indique le numéro');return}runGen(MS.txt,async real=>{S.img.txt=real&&!S.demoImgs?await HKGen.generate({prompt:P.txt(),images:[S.img.base,await typoSample()]}):'img/number.jpg';S.gen.txt=true;S.gen.sp=false;S.gen.kid=false});return}
   if(t.id==='doSp'){if(!S.spSign.trim()){toast('Signe la déclaration avec ton nom');$('#spSign').focus();return}if(!S.spRights){toast('Coche la déclaration des sponsors');$('#spRights').focus();return}runGen(MS.sp,async real=>{S.img.sp=real&&!S.demoImgs?await placeSponsors():'img/final.jpg';S.gen.sp=true;S.gen.kid=false});return}
-  if(t.id==='doKid'){if(!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}if(!credit())return;runGen(MS.kid,async real=>{const kit=curImg(3);S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'img/kid.jpg';S.img.kidKit=kit;S.gen.kid=true});return}
-  if(t.id==='toPay'){if(!S.pieces.length){toast('Choisis au moins une pièce');return}const sbx=S.sibs.findIndex(x=>!x.name.trim());if(sbx>=0){toast(`Indique le prénom pour la tenue ${sbx+2}`);$$('[data-sib="name"]')[sbx].focus();return}go(6);return}
+  if(t.dataset.try){S.tryMode=t.dataset.try;save();renderStudio();return}
+  if(t.dataset.man){S.man[t.dataset.man]=t.dataset.v;save();renderStudio();return}
+  if(t.id==='delKid'){kids=[];S.img.kid=null;S.img.kids=[];S.img.kidKit=null;S.gen.kid=false;save();renderStudio();toast('Photos supprimées de cet appareil');return}
+  if(t.id==='doKid'){const ph=S.tryMode==='photo';if(ph&&!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(ph&&HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}if(!credit())return;runGen(MS.kid,async real=>{const kit=curImg(3);S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'img/kid.jpg';S.img.kidKit=kit;S.img.kidMode=S.tryMode;S.gen.kid=true});return}
+  if(t.id==='toPay'){const w=sizeIssue();if(w){toast(w.msg);const f=w.id?$('#'+w.id):w.sib?$$(`[data-sib="${w.sib[0]}"]`)[w.sib[1]]:null;if(f){f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true})}return}go(6);return}
   if(t.id==='pay')pay();
 });
 const refreshPreview=()=>{const j=$('#jprev');if(j)j.innerHTML=jerseyBack();$$('#fgrid .fnt span').forEach(s=>s.textContent=elTxt(S,fTab).slice(0,fTab==='num'?3:9));$$('.ftab').forEach(b=>b.querySelector('span').textContent=elTxt(S,b.dataset.ftab).slice(0,10));const b=$('#doTxt');if(b){b.textContent='Appliquer sur la tenue';b.classList.remove('g')}const n=$$('[data-go="3"]').find(x=>!x.closest('.prog'));if(n&&needTxt())n.disabled=true};
@@ -647,13 +724,13 @@ document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target;
   if(t.dataset.pc){S.pieces=t.checked?S.pieces.concat(t.dataset.pc):S.pieces.filter(x=>x!==t.dataset.pc);S.pieces.sort((a,b)=>PIECES.findIndex(p=>p[0]===a)-PIECES.findIndex(p=>p[0]===b));save();renderStudio()}
   if(t.dataset.spot!==undefined){const i=+t.dataset.spot;if(S.demoSp){S.demoSp=false;S.sponsors=DEMO_SP.map(x=>Object.assign({},x)).concat(S.sponsors)}S.sponsors[i].spot=t.value;S.gen.sp=false;save();renderStudio()}
   if(t.id==='wantName'||t.id==='wantNum'||t.id==='outline'){S[t.id]=t.checked;S.gen.txt=false;save();renderStudio()}
-  if(t.id==='size'){S.size=t.value;S.glove=gloveFor(t.value);save();renderStudio()}
-  if(t.id==='pSize'){S.pSize=t.value;save()}
+  if(t.id==='size'){S.size=t.value;if(!S.pSize)S.pSize=t.value;if(!S.vSize)S.vSize=t.value;S.glove=gloveFor(t.value);save();renderStudio()}
+  if(t.id==='pSize'||t.id==='vSize'){S[t.id]=t.value;save();renderStudio()}
   if(t.dataset.sib==='size'){S.sibs[+t.dataset.i].size=t.value;save()}
   if(t.id==='express'){S.express=t.checked;save();renderStudio()}
   if(t.id==='glove'){S.glove=t.value;save()}
   if(t.id==='flag'){S.flag=t.value;save()}
-  if(t.id==='height'){const h=sizeFor(S.height);if(h){S.size=S.pSize=h;S.glove=gloveFor(h)}save();renderStudio()}
+  if(t.id==='height'){const h=tooSmall(S.height)?null:sizeFor(S.height);/* hors tailles enfant : on retire toute taille choisie avant */if(h||S.height!==''){S.size=S.pSize=S.vSize=h||'';S.glove=gloveFor(h)}save();renderStudio()}
   if(t.id==='spRights'){S.spRights=t.checked;S.spAt=t.checked?Date.now():0;save()}
   if(t.id==='kidConsent'){S.kidConsent=t.checked;save()}
   if(t.id==='sibOn'){S.sib.on=t.checked;save();renderStudio();if(t.checked)setTimeout(()=>{const n=$('#sibName');n&&n.focus()},30)}
@@ -699,8 +776,8 @@ const revLeft=o=>C.MAX_BAT_REVISIONS-o.rev;
 
 /* fiche atelier (pièces, textes exacts, logos), sans les coordonnées : sert au mail et à la commande Shopify */
 function orderSheet(c){const F3=fontsOf(c),col=(COLORS.find(x=>x[1]===c.color)||['?'])[0],sp=spOf(c),L=[];
-  L.push(`PIÈCES ET TAILLES`);c.pieces.forEach(k=>L.push(`- ${piece(k)[1]} : ${k==='gants'?c.glove:k==='pantalon'?(c.pSize||c.size):c.size}`));if(c.height)L.push(`  (enfant de ${c.height} cm)`);
-  const ms=c.meas||{},mt=[['chest','tour de poitrine'],['waist','tour de taille'],['inseam','entrejambe']].filter(([k])=>ms[k]).map(([k,l])=>`${l} ${ms[k]} cm`);if(mt.length)L.push(`  Mensurations données par le parent : ${mt.join(', ')}. Merci de vérifier la taille.`);
+  L.push(`PIÈCES ET TAILLES`);c.pieces.forEach(k=>L.push(`- ${piece(k)[1]} : ${szOf(c,k)}`));if(c.height)L.push(`  (enfant de ${c.height} cm)`);
+  const ms=c.meas||{},mt=[['chest','tour de poitrine'],['waist','tour de taille'],['inseam','entrejambe'],['arm','longueur du bras'],['hand','longueur de la main']].filter(([k])=>ms[k]).map(([k,l])=>`${l} ${ms[k]} cm`);if(mt.length)L.push(`  Mensurations données par le parent : ${mt.join(', ')}. Merci de vérifier la taille.`);
   if(c.express&&EXP)L.push(`  EXPRESS payé : ${EXP.days} jours plus tôt.`);
   sibsOf(c).forEach((x,i)=>L.push(`- Tenue ${i+2}, même design : prénom « ${x.name.trim().toUpperCase()} », numéro ${x.num||'—'}, taille ${x.size} (mêmes pièces)`));
   L.push(``,`TEXTES EXACTS (respecter l'orthographe)`);
@@ -708,7 +785,7 @@ function orderSheet(c){const F3=fontsOf(c),col=(COLORS.find(x=>x[1]===c.color)||
   L.push(c.wantNum?`- Numéro : « ${c.num} » · ${c.numPos.join(', ')}`:'- Numéro : aucun');
   if((c.brand||'').trim()&&Array.isArray(c.teamPos)){const tp=teamSpots(c);L.push(`- Nom de team : « ${c.brand.trim().toUpperCase()} » · ${tp.length?tp.join(', '):'aucun emplacement (ne pas l’imprimer)'}`)}
   FEL.forEach(([k,l])=>L.push(`- Police ${l.toLowerCase()} : ${F3[k].fam}${F3[k].fw!==400?' '+F3[k].fw:''}${F3[k].fs==='italic'?' italique':''} (Google Fonts, gratuite : fonts.google.com/specimen/${F3[k].fam.replace(/ /g,'+')})`));
-  L.push(`- Couleur du lettrage : ${col} ${c.color}${c.outline?' · avec contour':''}`);
+  L.push(`- Couleur des textes : ${col} ${c.color}${c.outline?' · avec contour':''}`);
   L.push(``,`LOGOS SPONSORS (fichiers séparés en PJ)`);if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1} : ${s.name} · ${s.spot||'Poitrine'}${s.ok?'':' · fond opaque, à détourer'}`));L.push(c.spSign?`  Autorisation des sponsors déclarée et signée par ${c.spSign.trim()}${c.spAt?' le '+fmt(c.spAt):''}.`:'  Autorisation des sponsors cochée (exemple de démo).')}else L.push('- aucun');
   return L}
 /* le mail envoyé automatiquement à l'atelier */
@@ -730,7 +807,7 @@ const mailHTML=(m,open)=>`<details class="mailv"${open?' open':''}><summary><spa
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const pre=b.closest('.mailv').querySelector('pre'),sub=b.closest('.mailv').querySelector('.mh b').textContent;
   const txt='Objet : '+sub+'\n\n'+pre.textContent;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Mail copié'),()=>toast('Copie impossible sur ce navigateur'))});
 
-function seed(){const t=Date.now()-36e5*30,cfg=Object.assign(clone(DEF),{name:'Noah',num:'24',demoSp:true,text:'Miami néon',gen:{prop:true,txt:true,sp:true},addr:{first:'Camille',last:'Leroy',line:'12 rue des Pilotes',zip:'77000',city:'Melun',country:'FR',phone:''},mail:'parent@exemple.fr',spRights:true,height:'140'});
+function seed(){const t=Date.now()-36e5*30,cfg=Object.assign(clone(DEF),{size:'10 ans',pSize:'10 ans',vSize:'10 ans',glove:GLOVES[3],name:'Noah',num:'24',demoSp:true,text:'Miami néon',gen:{prop:true,txt:true,sp:true},addr:{first:'Camille',last:'Leroy',line:'12 rue des Pilotes',zip:'77000',city:'Melun',country:'FR',phone:''},mail:'parent@exemple.fr',spRights:true,height:'140'});
   const o={id:C.ORDER_PREFIX+'1'.padStart(C.ORDER_DIGITS,'0'),demo:true,created:t,step:3,v:1,rev:0,cfg,log:[]};
   o.log=[{w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)}.`},{w:'sys',t:t+6e4,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)},{w:'at',t:t+36e5*4,m:'Bien reçu, on prépare le BAT.'},{w:'at',t:t+36e5*26,m:'BAT V1 en PDF en pièce jointe. Merci de vérifier l’orthographe du prénom et les logos.'}];return o}
 if(!orders||!orders.length){orders=[seed()];saveO()}
@@ -759,8 +836,8 @@ function renderOrders(){
   $('#olist').innerHTML=orders.map(o=>`<button type="button" class="oi${o.id===sel?' on':''}" data-o="${o.id}"><img src="${thumbOf(o.cfg)}" alt=""><div><b>${esc(o.cfg.wantName?o.cfg.name:'Sans prénom')} ${o.cfg.wantNum?'#'+esc(o.cfg.num):''}</b><small>${o.id}${o.demo?' (exemple)':''} · ${OST[o.step]}</small></div></button>`).join('');
   const o=orders.find(x=>x.id===sel),c=o.cfg;let body='';
   if(o.step<3)body=`<h3>${o.step===2?'L’atelier prépare ton BAT':'Envoi à l’atelier…'}</h3><p class="eta" style="margin:0">BAT promis ${batTxt()} · réception estimée <b>${etaTxt(o.created,c.express)}</b></p><p style="color:#cfcfd6">L'atelier a reçu par mail la commande ${o.id} : les visuels HD (face, dos, manches), chaque logo en fichier séparé et la fiche récap. Il prépare les panneaux pour l'impression et te renvoie le BAT en PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
-  else if(o.step===3)body=`<h3>Ton BAT V${o.v} est arrivé</h3><p class="note" style="margin:0">Reçu de l’atelier en PDF · <a href="img/bat.jpg" target="_blank" rel="noopener">Ouvrir le PDF</a> (démo : image)</p><img class="batimg" src="img/bat.jpg" alt="BAT : panneaux de la tenue à plat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="La tenue validée dans le studio"><figcaption class="note">Ta tenue dans le studio</figcaption></figure><p class="note">Démo : le BAT affiché est un exemple. En vrai, c’est le PDF envoyé par l’atelier pour ta tenue.</p></div>
-    <div class="two"><div class="chk"><b>À vérifier</b><ul><li>Prénom : <b>${c.wantName?esc(c.name.trim().toUpperCase()):'aucun'}</b></li><li>Numéro : <b>${c.wantNum?esc(c.num):'aucun'}</b></li><li>Polices : ${esc(fontsTxt(c))}</li><li>Taille : <b>${esc(c.size)}</b>${c.pieces.includes('pantalon')?' · pantalon <b>'+esc(c.pSize||c.size)+'</b>':''}${c.pieces.includes('gants')?' · gants '+esc(c.glove.split(' ')[0]):''}</li>${sibsOf(c).map((x,i)=>`<li>Tenue ${i+2} : <b>${esc(x.name.trim().toUpperCase())}</b> #${esc(x.num||'—')} · ${esc(x.size)}</li>`).join('')}<li>${spOf(c).length} logo${spOf(c).length>1?'s':''} sponsor${spOf(c).length>1?'s':''}</li></ul></div>
+  else if(o.step===3)body=`<h3>Ta maquette à valider est arrivée (BAT V${o.v})</h3><p class="note" style="margin:0">Reçu de l’atelier en PDF · <a href="img/bat.jpg" target="_blank" rel="noopener">Ouvrir le PDF</a> (démo : image)</p><img class="batimg" src="img/bat.jpg" alt="BAT : panneaux de la tenue à plat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="La tenue validée dans le studio"><figcaption class="note">Ta tenue dans le studio</figcaption></figure><p class="note">Démo : le BAT affiché est un exemple. En vrai, c’est le PDF envoyé par l’atelier pour ta tenue.</p></div>
+    <div class="two"><div class="chk"><b>À vérifier</b><ul><li>Prénom : <b>${c.wantName?esc(c.name.trim().toUpperCase()):'aucun'}</b></li><li>Numéro : <b>${c.wantNum?esc(c.num):'aucun'}</b></li><li>Polices : ${esc(fontsTxt(c))}</li><li>Taille : <b>${esc(c.size)}</b>${c.pieces.includes('pantalon')?' · pantalon <b>'+esc(c.pSize||c.size)+'</b>':''}${hasVest(c)?' · veste <b>'+esc(c.vSize||c.size)+'</b>':''}${c.pieces.includes('gants')?' · gants '+esc(c.glove.split(' ')[0]):''}</li>${sibsOf(c).map((x,i)=>`<li>Tenue ${i+2} : <b>${esc(x.name.trim().toUpperCase())}</b> #${esc(x.num||'—')} · ${esc(x.size)}</li>`).join('')}<li>${spOf(c).length} logo${spOf(c).length>1?'s':''} sponsor${spOf(c).length>1?'s':''}</li></ul></div>
     <div><button class="btn" type="button" id="ok">Je valide le BAT</button>
     ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Demander une correction <textarea id="req" placeholder="ex. Le logo Turbo Garage un peu plus grand."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Envoyer la correction</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`${C.MAX_BAT_REVISIONS} corrections incluses`:`Il te reste ${revLeft(o)} correction${revLeft(o)>1?'s':''}`}.</p>`
       :`<p class="note" style="margin-top:14px">Tu as utilisé tes ${C.MAX_BAT_REVISIONS} corrections incluses. Si le BAT ne te convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] BAT')}">écris-nous</a> : on trouve une solution ou on te rembourse.</p>`}</div></div>`;
@@ -800,7 +877,7 @@ if(new URLSearchParams(location.search).get('guide')){S.quizSkip=false;qz={i:0,a
 route();
 
 /* ---------- réglages IA ---------- */
-function aiBadge(){const m=HKGen.mode(),b=$('#aiBtn');if(!b)return;b.textContent=m==='demo'?'Réglages':'Studio en direct';b.classList.toggle('on',m!=='demo')}
+function aiBadge(){const m=HKGen.mode(),b=$('#aiBtn');if(!b)return;b.hidden=m==='proxy';/* réglage technique : inutile aux clients */b.textContent=m==='demo'?'Réglages':'Studio en direct';b.classList.toggle('on',m!=='demo')}
 function openAI(off){const m=$('#aiModal');$('#aiT').textContent=off?'Le studio n’est pas encore branché sur ce site':'Réglages du studio';$('#aiKey').value=HKGen.getKey();$('#aiState').textContent=HKGen.mode()==='proxy'?'Le site utilise le serveur configuré dans config.js : rien à saisir ici.':HKGen.getKey()?'Une clé est enregistrée sur cet appareil.':'Aucune clé : le studio montre des visuels d’exemple.';m.classList.add('on');setTimeout(()=>$('#aiKey').focus(),40)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-aiset],#aiBtn');if(t){e.preventDefault();openAI()}});
 $('#aiModal').addEventListener('click',e=>{if(e.target.id==='aiModal'||e.target.id==='aiClose')$('#aiModal').classList.remove('on')});
