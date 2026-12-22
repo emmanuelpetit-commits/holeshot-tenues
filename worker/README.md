@@ -21,3 +21,7 @@ Pour de vrais clients, la clé ne doit jamais être dans le navigateur : ce peti
 ## Designs des commandes
 
 `designs.js` garde le visuel, les logos et la fiche atelier d'une commande (Cloudflare KV, `DESIGNS`, effacés après 180 jours) et renvoie un lien, que le site attache à la commande Shopify. Dans `config.js` du site : `SHOPIFY.DESIGN_URL` = l'adresse du Worker suivie de `/design`.
+
+## Liens de vote
+
+`vote.js` garde 2 ou 3 images de tenues derrière un lien impossible à deviner, dans l'Union européenne (Durable Objects, `jurisdiction('eu')`), et compte les votes. Aucun nom, e-mail ni adresse IP n'est enregistré avec le vote. Le lien et ses images s'effacent seuls après 30 jours, ou dès que le parent le demande. Dans `config.js` du site : `VOTE_URL` = l'adresse du Worker suivie de `/vote`. Tant que `VOTE_URL` est vide, le site n'envoie rien.
