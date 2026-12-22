@@ -462,13 +462,14 @@ const CALM='LAYOUT RULE (applies to every direction, even the wildest): on the j
 /* « aucun autre motif » : la consigne du parent passe avant la direction artistique */
 const ONLYASK=/aucun autre|rien d.autre|pas d.autre|\bno other\b|nothing else/i;
 const NOFAKE='NO COUNTERFEIT: no clothing or motocross brand mark (no star, fox head, stylised A or similar icon), no official club crest, team, film or game logo, nor the figures and scenes shown on a crest (not even redrawn), and no recognisable character, face, building, hat, vehicle, weapon or signature object of a franchise (no famous castle, no winged ball): evoke the theme with original symbols, scenery, patterns and colours.';
-/* règle d'Emmanuel (22/12) : une tenue déjà dessinée ne perd plus aucun élément. On replace, on réduit, on ne supprime pas.
+/* règle d'Emmanuel (22/12) : on replace. Un sujet principal (main) reste toujours ; un motif répété (n>1) peut perdre des exemplaires, pas disparaître ;
+   un petit détail peut partir s'il manque de la place.
    La consigne NOFAKE sert à dessiner ; en retouche elle ferait effacer des motifs déjà choisis par le parent. */
 const EDITFAKE='Add no brand mark, crest, film or game logo that is not in image 1. Every illustration already drawn in image 1 was chosen by the parent and stays.';
 const keepList=L=>L&&L.length?`
-REARRANGE, NEVER REMOVE. The parent chose this kit for the illustrated elements below. Every one of them MUST be clearly visible in the result, complete and recognisable, in the same drawing style. They may be moved or made smaller, never deleted, hidden, merged, faded into a silhouette or replaced by a pattern. The descriptions only identify them; they are not text to print:
-${L.map((x,i)=>`${i+1}. ${x.what} (now: ${x.where})`).join('\n')}
-Count them before you finish: ${L.length} element${L.length>1?'s':''}.`:'';
+REARRANGE, DO NOT ERASE. The parent chose this kit for the illustrated elements below. The descriptions only identify them; they are not text to print:
+${L.map((x,i)=>`${i+1}. ${x.main?'[MAIN] ':x.n>1?`[REPEATED, about ${x.n}] `:''}${x.what} (now: ${x.where})`).join('\n')}
+${L.some(x=>x.main)?'Every [MAIN] element MUST be clearly visible in the result, complete, recognisable and prominent, in the same drawing style: moved or made smaller if needed, never deleted, hidden, merged, faded into a silhouette or replaced by a pattern. ':''}${L.some(x=>!x.main&&x.n>1)?'A [REPEATED] element must still be there, but if room is short a few copies are enough: drop some copies before shrinking a main element too much. ':''}Keep the other elements wherever they fit.`:'';
 const lostNote=L=>L&&L.length?` A previous attempt was rejected because it lost: ${L.map(x=>x.what).join('; ')}. Draw ${L.length>1?'these':'this one'} big enough to be obvious.`:'';
 /* S.cols : couleurs verrouillées, dans l'ordre principale, secondaire, complémentaire */
 const colName=v=>typeof colEN==='function'?colEN(v):(ALLCOLS.find(k=>k[0]===v)||[v,'',v])[2];
@@ -515,14 +516,14 @@ ${NOTEXT}`,
 ${NOTEXT}
 ${NOFAKE}`,
   /* une seule image : montrer une tenue aux places effacées faisait recopier les trous */
-  adapt:(L,lost,at)=>`Edit the motocross kit design in image 1. This is a MOVE operation, never a delete operation. ${GEOM}${keepList(L)}${lostNote(lost)}
-Room is needed for texts and logos added later by another tool: ${at.join('; ')}. In those places only plain fabric in the background colour of that garment remains. Any illustration standing there is scaled down and relocated to the free fabric beside, above or below it on the same garment view; shrink and rearrange its neighbours slightly so that all of them fit side by side, complete, without overlapping.
+  adapt:(L,lost,at)=>`Edit the motocross kit design in image 1. This is a MOVE operation, not a delete operation. ${GEOM}${keepList(L)}${lostNote(lost)}
+Room is needed for texts and logos added later by another tool: ${at.join('; ')}. In those places only plain fabric in the background colour of that garment remains. Any illustration standing there is scaled down and relocated to the free fabric beside, above or below it on the same garment view; shrink and rearrange its neighbours slightly so that they fit side by side, complete, without overlapping.
 The background flows around the plain places with organic lines and speed marks: never a hole, a rectangle, an oval, a frame or a patch. Do not add any new illustration. Do not touch the sleeves, the pants or the gloves.
 ${NOTEXT}
 ${EDITFAKE}`,
   /* le code a déjà glissé le dessin sous les textes, en l'aplatissant : il reste à lui rendre ses proportions */
   unsquash:(L,lost)=>`Image 1 is a motocross kit design. On the jersey FRONT, the illustration was moved down by a simple tool that flattened it vertically. Image 2 shows the original illustration with its true proportions. ${GEOM}
-Redraw only the illustration of the jersey front of image 1 with the natural proportions seen in image 2: each subject becomes narrower and smaller, never taller. Nothing rises higher than in image 1: the plain chest above stays exactly as it is. Subjects stay in the same order from left to right, all complete; the scenery and background pattern simply continue in the space freed between them.${keepList(L)}${lostNote(lost)}
+Redraw only the illustration of the jersey front of image 1 with the natural proportions seen in image 2: each subject becomes narrower and smaller, never taller. Nothing rises higher than in image 1: the plain chest above stays exactly as it is. Subjects stay in the same order from left to right, complete; the scenery and background pattern simply continue in the space freed between them.${keepList(L)}${lostNote(lost)}
 Everything else is identical to image 1: sleeves, back, pants, gloves, colours, drawing style.
 ${NOTEXT}
 ${EDITFAKE}`,
@@ -551,10 +552,10 @@ const colAsk=()=>lockCols().length?'only these colours: '+lockCols().map(colName
 const VIEWS={jf:'jersey front',jb:'jersey back',p:'pants and gloves'},motifMemo=new Map();
 const motifs=async(img,V=Object.keys(VIEWS))=>(await Promise.all(V.map(v=>motifsOf(img,v)))).flat();
 async function motifsOf(src,v){const k=v+src.length+src.slice(-80);if(motifMemo.has(k))return motifMemo.get(k);const img=await LAY.crop(src,v);let last;
-  for(let n=0;n<2;n++)try{const t=await HKGen.ask({prompt:`Image 1 shows the ${VIEWS[v]} of a motocross kit design. ${S.copied?'':`The client asked for (in ${PLANG}): "${safeFr(theme())}". Look first for each of these subjects, even partly hidden, then for the others. `}List every distinct illustrated element a person would notice and miss if it disappeared: animals, characters, faces, vehicles, spaceships, planets, buildings, plants, weapons, objects, symbols. One entry per element: two ships are two entries. If the same small element is repeated many times, one entry for the group. Do NOT list texts, plain colour blocks, stripes, splashes, sparks, stars, dots, laser or light trails, clouds, waves, small debris, textures or background patterns, nor details that belong to a bigger element. List only what you are sure to see. Fictional ships, machines and creatures count: describe their shape, do not name them. Biggest first, 8 at most.
-Reply with JSON only: [{"what":"short visual description, with shape and colour","where":"position"}]. Reply [] only if there is nothing but pattern and colour.`,images:[img]});
+  for(let n=0;n<2;n++)try{const t=await HKGen.ask({prompt:`Image 1 shows the ${VIEWS[v]} of a motocross kit design. ${S.copied?'':`The client asked for (in ${PLANG}): "${safeFr(theme())}". Look first for each of these subjects, even partly hidden, then for the others. `}List every distinct illustrated element a person would notice and miss if it disappeared: animals, characters, faces, vehicles, spaceships, planets, buildings, plants, weapons, objects, symbols. One entry per KIND of element: several similar ships are one entry with their number in "count"; a different ship, bigger or of another shape, is its own entry. "main" is true for what the kit is about: the hero or central subject, a large one-of-a-kind subject, or the single drawing of something the client named. "main" is false for repeated elements, small secondary details and scenery. Do NOT list texts, plain colour blocks, stripes, splashes, sparks, stars, dots, laser or light trails, clouds, waves, small debris, textures or background patterns, nor details that belong to a bigger element. List only what you are sure to see. Fictional ships, machines and creatures count: describe their shape, do not name them. Biggest first, 8 at most.
+Reply with JSON only: [{"what":"short visual description, with shape and colour","where":"position","count":1,"main":true}]. Reply [] only if there is nothing but pattern and colour.`,images:[img]});
     const m=t.match(/\[[\s\S]*\]/);if(!m)throw new Error('Liste illisible');
-    const L=JSON.parse(m[0]).filter(x=>x&&x.what).slice(0,8).map(x=>({v,what:safeFr(x.what).slice(0,120),where:VIEWS[v]+', '+safeFr(x.where).slice(0,60)}));if(!L.length&&!n)continue;/* liste vide : on redemande une fois */motifMemo.set(k,L);return L}catch(e){last=e;if(HKGen.final(e))throw e}
+    const L=JSON.parse(m[0]).filter(x=>x&&x.what).slice(0,8).map(x=>({v,n:Math.max(1,parseInt(x.count)||1),main:x.main===true||x.main==='true',what:safeFr(x.what).slice(0,120),where:VIEWS[v]+', '+safeFr(x.where).slice(0,60)}));if(!L.length&&!n)continue;/* liste vide : on redemande une fois */motifMemo.set(k,L);return L}catch(e){last=e;if(HKGen.final(e))throw e}
   if(last)throw last;return[]}
 /* ce que le parent demande lui-même d'enlever ou de remplacer sort de la liste */
 async function toKeep(L,ask){if(!L.length||!ask)return L;
@@ -567,29 +568,31 @@ Which elements does the request explicitly ask to remove, or to replace by somet
 async function lostIn(img,old,L,ask){const one=(await Promise.all(Object.keys(VIEWS).map(async v=>{const l=L.filter(x=>x.v===v),a=await lostOf(img,old,l,ask,v);if(!a.length)return a;
     const b=await lostOf(img,old,l,ask,v);return a.filter(x=>b.includes(x)||x.other&&b.some(y=>y.other))})));return one.flat()}
 async function lostOf(img,old,L,ask,v){if(!L.length)return[];const pair=[await LAY.crop(old,v),await LAY.crop(img,v)];let last;
-  for(let n=0;n<2;n++)try{const t=await HKGen.ask({prompt:`Image 1 is the ${VIEWS[v]} of a motocross kit design BEFORE an edit, image 2 is the same kit AFTER it. The edit may move, shrink, turn or recolour the illustrated elements, but must not lose any. For each element below, look for it over the whole of image 1, then over the whole of image 2.
-${L.map((x,i)=>`${i+1}. ${x.what} (before: ${x.where})`).join('\n')}
-AFTER is YES if it is still there and recognisable in image 2, even smaller, elsewhere, turned or in another colour. AFTER is NO if it is gone, replaced by a pattern, or cut so much that it is no longer recognisable. If several similar elements are listed, image 2 must show as many.${ask?` The request behind the edit was: "${safeFr(ask)}". What this request asks to remove or replace is not a loss: never report it.`:''}
-Reply with ${L.length} lines in this form: "3: BEFORE YES, AFTER NO". Then one last line: "OTHER: NONE", or "OTHER: " followed by any other animal, character, face, vehicle, ship, building or object clearly drawn in image 1 and absent from image 2.`,images:pair});
+  for(let n=0;n<2;n++)try{const t=await HKGen.ask({prompt:`Image 1 is the ${VIEWS[v]} of a motocross kit design BEFORE an edit, image 2 is the same kit AFTER it. The edit may move, shrink, turn or recolour the illustrated elements, and may show fewer copies of a repeated one, but must not make a kind of element disappear. For each element below, look for it over the whole of image 1, then over the whole of image 2.
+${L.map((x,i)=>`${i+1}. ${x.what} (before: ${x.n>1?x.n+' copies, ':''}${x.where})`).join('\n')}
+AFTER is YES if it is still there and recognisable in image 2, even smaller, elsewhere, turned or in another colour. For an element with several copies, one recognisable copy left is enough: never compare numbers. AFTER is NO if it is gone, replaced by a pattern, or cut so much that it is no longer recognisable. Do not mistake one kind for another: a big unique ship is not replaced by a small fighter.${ask?` The request behind the edit was: "${safeFr(ask)}". What this request asks to remove or replace is not a loss: never report it.`:''}
+Reply with ${L.length} lines in this form: "3: BEFORE YES, AFTER NO". Then one last line: "OTHER: NONE", or "OTHER: " followed by any other large, one-of-a-kind subject clearly drawn in image 1 (animal, character, vehicle, ship, building) of which nothing remains in image 2. Ignore small details and missing copies.`,images:pair});
     const R=[...t.matchAll(/(\d+)\W+BEFORE\W+(YES|NO)\W+AFTER\W+(YES|NO)\b/gi)];if(new Set(R.map(m=>m[1])).size<L.length)throw new Error('Contrôle incomplet');
     const o=(t.match(/OTHER\W+([^\n]*)/i)||[])[1]||'',X=/^\W*(none|no\b|n\/a|$)/i.test(o)?[]:[{v,other:1,what:safeFr(o).slice(0,120),where:VIEWS[v]}];
     return X.concat(L.filter((x,i)=>R.some(m=>+m[1]===i+1&&/yes/i.test(m[2])&&/no/i.test(m[3]))))}catch(e){last=e;if(HKGen.final(e))throw e}
   throw last}
+/* pertes qui comptent : un sujet principal, un motif répété disparu en entier, ou plus de la moitié de ce qui était dessiné */
+const grave=(lost,L)=>lost.length*2>L.length?lost:lost.filter(x=>x.main||x.other||x.n>1);
 /* tenue neuve : une seule correction, refaite si elle a fait disparaître un élément */
 async function checked(img,colours){const why=await inspect(img,colours);if(!why)return img;console.info('Contrôle du studio :',why);
   let best=null,L=[],lost=[];try{L=await motifs(img)}catch(e){if(e.name==='AbortError')throw e}
-  for(let k=0;k<2;k++)try{const im=await HKGen.generate({prompt:P.fix(why,colours,L,lost),images:[img]});lost=await lostIn(im,img,L,'remove this defect: '+why).catch(e=>{if(e.name==='AbortError')throw e;return[]});
+  for(let k=0;k<2;k++)try{const im=await HKGen.generate({prompt:P.fix(why,colours,L,lost),images:[img]});lost=grave(await lostIn(im,img,L,'remove this defect: '+why).catch(e=>{if(e.name==='AbortError')throw e;return[]}),L);
     if(!best||lost.length<best.n)best={im,n:lost.length};if(!lost.length)break;console.info('Éléments perdus :',lost.map(x=>x.what).join('; '))}catch(e){if(e.name==='AbortError')throw e;break}
   return best&&!(best.n&&/^colou?r defect[^;]*$/.test(why))?best.im:img}
-/* tenue déjà choisie : le résultat n'est montré que si tout ce qui était dessiné y est encore. Sinon la tenue reste comme avant.
+/* tenue déjà choisie : le résultat n'est montré que si l'essentiel de ce qui était dessiné y est encore (grave). Sinon la tenue reste comme avant.
    draw(liste, perdus) dessine un essai ; ok(image) = résultat utile ; note(image) = défaut toléré, à réduire */
-const KEPT='Le nouveau dessin aurait abîmé ta tenue. Je l’ai donc laissée comme avant, avec tous ses éléments.';
+const KEPT='Le nouveau dessin aurait abîmé ta tenue. Je l’ai donc laissée comme avant.';
 /* le contrôle voit parfois un défaut qui n'existe pas : en retouche, il doit le voir deux fois */
 const inspect2=async(im,c,old)=>await inspect(im,c,old)&&inspect(im,c,old);
 async function safeEdit(old,ask,draw,{ok=()=>true,note=()=>0,colours,tries=3,views}={}){const L=await toKeep(await motifs(old,views),ask);let lost=[],best=null;
   for(let k=0;k<tries;k++){let im;try{im=await draw(L,lost);let why=await inspect2(im,colours,old);
       if(why){console.info('Contrôle du studio :',why);im=await HKGen.generate({prompt:P.fix(why,colours,L),images:[im]});why=await inspect2(im,colours,old);if(/text|logo/.test(why))continue}
-      lost=await lostIn(im,old,L,ask);if(!lost.length&&!await ok(im)){console.info('Contrôle du studio : pas mieux');continue}}catch(e){if(best&&e.name!=='AbortError')break;if(HKGen.final(e)||k===tries-1)throw e;continue}
+      lost=grave(await lostIn(im,old,L,ask),L);if(!lost.length&&!await ok(im)){console.info('Contrôle du studio : pas mieux');continue}}catch(e){if(best&&e.name!=='AbortError')break;if(HKGen.final(e)||k===tries-1)throw e;continue}
     if(lost.length){console.info('Éléments perdus :',lost.map(x=>x.what).join('; '));continue}
     const n=await note(im);if(!best||n<best.n)best={im,n};if(!n)break}
   if(best)return best.im;
@@ -604,7 +607,7 @@ async function genAdapt(){const c=layConf(),old=S.img.base,see=async im=>LAY.com
   /* autres places du maillot : le studio déplace, seuls les panneaux concernés changent */
   const left=o0.over.filter(x=>AT[x.z]);if(left.length){const base=cur,P1=[...new Set(left.map(x=>AT[x.z][0]))],at=[...new Set(left.map(x=>AT[x.z][1]))];if(P1.includes('jf'))at.push(AT['Devant du maillot'][1]);
     try{cur=await safeEdit(old,'',async(L,lost)=>LAY.onlyPanels(base,await HKGen.generate({prompt:P.adapt(L,lost,at),images:[base]}),P1),{views:P1,ok:async im=>{const r=await see(im);return r.over.filter(x=>AT[x.z]).length<left.length&&r.sq>.8},note:async im=>(await see(im)).over.length})}catch(e){if(e.name==='AbortError'||!e.user&&cur===old)throw e;err=e}}
-  if(cur===old){err=err||new Error('Rien à gagner');err.user='Je n’ai pas trouvé mieux sans perdre un morceau de ton dessin. J’ai donc gardé ta tenue comme avant : essaie un texte plus petit, ou une autre place.';throw err}
+  if(cur===old){err=err||new Error('Rien à gagner');err.user='Je n’ai pas trouvé mieux sans perdre un élément important de ton dessin. J’ai donc gardé ta tenue comme avant : essaie un texte plus petit, ou une autre place.';throw err}
   return cur}
 const genMixCol=im=>safeEdit(S.img.base,'',(L,lost)=>HKGen.generate({prompt:P.mixcol(L,lost),images:[S.img.base,im]}));
 async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,4));let img,last;
