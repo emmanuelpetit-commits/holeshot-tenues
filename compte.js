@@ -80,12 +80,14 @@ function broken(){box.innerHTML=`<h1>Mon compte</h1><p class="sub">Tes commandes
 const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,bat_client:2,bat_valide:3,fabrication:3,expediee:4,recue:4,envoyee_client:5,livree:6};
 const NAMES=['Commande payée','Maquette finale en préparation','Maquette finale à valider','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
 const day=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),web=u=>/^https:\/\//.test(u||'')?u:'';
-const val=(l,k)=>(l.find(a=>a.key===k)||{}).value||'';
+/* clés posées par checkout.js, en français ou en anglais selon le site utilisé pour commander */
+const REF=/^R[ée]f[ée]rence$/,FIRST=/^(Prénom|First name)$/,NUM=/^(Numéro|Number)$/,PIC=/^Design$/;
+const val=(l,k)=>(l.find(a=>k.test(a.key))||{}).value||'';
 /* « Référence » et « Design » sont posés par checkout.js sur une commande de tenue, jamais sur un pack de générations */
 function order(o){
-  const s=steps&&steps[o.id.split('/').pop()],lines=o.lineItems.nodes,ref=val(o.customAttributes,'Référence'),kit=!!ref,dead=o.cancelledAt||(s&&s.status==='annulee');
-  const names=[...new Set(lines.map(l=>[val(l.customAttributes,'Prénom'),val(l.customAttributes,'Numéro')&&'#'+val(l.customAttributes,'Numéro')].filter(Boolean).join(' ')).filter(Boolean))];
-  const url=web(val(o.customAttributes,'Design')),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
+  const s=steps&&steps[o.id.split('/').pop()],lines=o.lineItems.nodes,ref=val(o.customAttributes,REF),kit=!!ref,dead=o.cancelledAt||(s&&s.status==='annulee');
+  const names=[...new Set(lines.map(l=>[val(l.customAttributes,FIRST),val(l.customAttributes,NUM)&&'#'+val(l.customAttributes,NUM)].filter(Boolean).join(' ')).filter(Boolean))];
+  const url=web(val(o.customAttributes,PIC)),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
   /* sans réponse de l'atelier, on s'en tient à ce que Shopify sait */
   const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Annulée':s?s.label||NAMES[step]:kit?NAMES[step]:'Payée';
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=Date.parse(o.processedAt),D=C.DELAYS;
@@ -118,7 +120,7 @@ async function start(q){
     if(!A.STATUS_URL)steps={};
     /* venu de la page de sa maquette : on l'amène sur cette commande, si elle est bien à lui */
     const want=mem.get(CMD);mem.del(CMD);
-    if(want&&!me.orders.nodes.some(o=>val(o.customAttributes,'Référence')===want))msg=`La commande ${want} n’est pas liée à cet e-mail. Déconnecte-toi, puis reconnecte-toi avec l’adresse utilisée pour la commander.`;
+    if(want&&!me.orders.nodes.some(o=>val(o.customAttributes,REF)===want))msg=`La commande ${want} n’est pas liée à cet e-mail. Déconnecte-toi, puis reconnecte-toi avec l’adresse utilisée pour la commander.`;
     paint();
     const at=want&&[...box.querySelectorAll('.od')].find(x=>x.dataset.ref===want);if(at){at.scrollIntoView({block:'start'});at.focus({preventScroll:true})}
   }catch(e){fail(e)}}

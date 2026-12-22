@@ -102,6 +102,8 @@ const K=${JSON.stringify(Object.fromEntries(sizeKeys))},m=window.HK_CONFIG.SIZE_
 `}
 
 const HEAD='Fabriqué par i18n/build.js à partir du site français : ne pas modifier ici.';
+/* page française → page anglaise équivalente, ou ancre de l'accueil quand elle n'existe pas en anglais */
+const LIENS={'creer-sa-tenue':'/en/custom-motocross-gear/','flocage-ou-sublimation':'/en/custom-motocross-gear/','guide-des-tailles':'/en/youth-motocross-gear-size-chart/','maillot-motocross-personnalise':'/en/custom-motocross-jersey/','idees-tenue-motocross':'/en/motocross-gear-ideas/','prix-et-delais':'#prix',clubs:'#clubs'};
 function page(f){let s=fs.readFileSync(path.join(ROOT,f),'utf8');
   /* on met de côté scripts, styles et commentaires */
   const box=[];const hold=x=>{box.push(x);return '\u0000'+(box.length-1)+'\u0000'};
@@ -118,7 +120,7 @@ function page(f){let s=fs.readFileSync(path.join(ROOT,f),'utf8');
     .replace(/(<link rel="canonical" href="https:\/\/[^/"]+\/)/,'$1en/')
     .replace(/(<meta property="og:url" content="https:\/\/[^/"]+\/)/,'$1en/')
     /* pages de contenu, en français seulement pour l'instant : l'accueil anglais garde ses ancres */
-    .replace('href="/creer-sa-tenue/"','href="/en/custom-motocross-gear/"').replace('href="/prix-et-delais/"','href="#prix"').replace('href="/guide-des-tailles/"','href="/en/youth-motocross-gear-size-chart/"').replace('href="/clubs/"','href="#clubs"').replace(/<a href="\/debuter-motocross-enfant\/">[^<]*<\/a>/,'<a href="/en/motocross-gear-ideas/">Gear design ideas</a>')
+    .replace(/<a href="\/debuter-motocross-enfant\/">[^<]*<\/a>/,'').replace(/href="\/([a-z-]+)\/"/g,(m,k)=>LIENS[k]?`href="${LIENS[k]}"`:m)
     .replace(/(\d+(?:,\d+)?)(?: |\u00a0|&nbsp;)€/g,(m,n)=>'€'+n.replace(',','.'))
     /* sélecteur : la langue en cours et l'autre échangent leur rôle */
     .replace(/<a ([^>]*)data-lang="(fr|en)"([^>]*)>/g,(m,a,l,b)=>{const at=(a+b).replace(/\s*aria-current="true"/,'').replace(/\s*href="[^"]*"/,'');const p=f==='index.html'?'':f;

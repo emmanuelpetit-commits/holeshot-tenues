@@ -806,7 +806,7 @@ $('#atList').addEventListener('click',e=>{const b=e.target.closest('[data-bat],[
 /* ---------- routage ---------- */
 function route(){const h=(location.hash||'#accueil').slice(1),[v,arg]=h.split('/');
   const known=['studio','suivi','atelier','merci','clubs','cgv','mentions','contact','cadeau'];const view=known.includes(v)?v:'accueil';
-  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+view));
+  document.body.classList.remove('autre');$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+view));
   $$('nav a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===view));
   if(view==='studio')renderStudio();if(view==='suivi')renderOrders();if(view==='atelier')renderAtelier();if(view==='cgv'||view==='mentions')$('#v-legal').classList.add('on');if(view==='merci')renderMerci(arg);
   if(view!=='accueil')scrollTo(0,0);else if(h&&h!=='accueil'){const t=document.getElementById(h);t&&t.scrollIntoView()}}
