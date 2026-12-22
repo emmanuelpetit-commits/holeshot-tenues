@@ -25,6 +25,11 @@ Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et
 ## Configuration
 Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUPPLIER_EMAIL`), préfixe des numéros de commande, nombre de corrections, délais, prix des pièces, remises, frais de port.
 
+## Pages pour Google et les IA (`seo/`)
+Cinq pages en vrai HTML (`/creer-sa-tenue/`, `/guide-des-tailles/`, `/prix-et-delais/`, `/clubs/`, `/debuter-motocross-enfant/`), `sitemap.xml` et `robots.txt`. Les textes sont dans `seo/pages.mjs`, le modèle dans `seo/build.mjs`.
+Après un changement de prix, de délai, de tailles ou de texte : `node seo/build.mjs`. Le script met aussi à jour, dans `index.html`, le titre, l'aperçu de partage et le contenu écrit d'habitude par le JavaScript.
+Tant que `SHOPIFY.OPEN` vaut false, les pages disent que les commandes ouvrent bientôt et aucune offre n'est déclarée aux moteurs. Aucun avis ni note dans les données structurées sans vrais avis.
+
 ## Vrai générateur IA
 Le générateur (`gen.js`, Google Gemini) ne peint que le **dessin** de la tenue, sans aucun texte, sur un gabarit vierge fixe (`img/template-blank.jpg`). Il sert aussi à la projection de l'enfant dans sa tenue.
 
