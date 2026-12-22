@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), PORT = 8799, U = `http://localhost:${PORT}`, SECRET = 'cle-shopify', dir = mkdtempSync(join(tmpdir(), 'maax-')), CONF = join(root, 'test/.local.jsonc');
-const OWNER = 'manu@test.fr', SHOP = 'atelier.test@gmail.com', BOX = 'commandes@maax.test', PDF = Buffer.from('%PDF-1.4\n' + 'x'.repeat(50000) + '\n%%EOF');
+const OWNER = 'manu@test.fr', SHOP = 'atelier@fabrique.test', BOX = 'commandes@maax.test', PDF = Buffer.from('%PDF-1.4\n' + 'x'.repeat(50000) + '\n%%EOF');
 let dev, out = '', cookie = '';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const r = await f(); if (r) return r; if (Date.now() - t > ms) throw new Error('délai dépassé : ' + f + '\n' + out.slice(-3000)); await sleep(150); } };
