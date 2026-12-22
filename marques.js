@@ -1,6 +1,6 @@
 /* Les 50 marques les plus présentes autour du motocross, et de quoi les reconnaître dans un nom de logo.
    Fichier identique dans holeshot-studio/atelier/src/marques.js : modifier les deux ensemble.
-   Noms en texte seulement, aucun logo : MAAX n'a de licence d'aucune de ces marques.
+   Noms en texte seulement. Les logos sont dans le dépôt privé de l'outil de suivi (atelier/src/logos), jamais ici : MAAX n'a de licence d'aucune de ces marques.
    [identifiant, nom, famille, autres écritures, mot courant ?]. « Mot courant » : le nom existe aussi ailleurs (Garage Scott…), on demande au lieu d'affirmer. */
 (root=>{
 const F={moto:'Constructeur',boisson:'Boisson',huile:'Huile et entretien',pneu:'Pneus',pot:'Échappement',piece:'Pièces et accessoires',tenue:'Équipement du pilote'};
