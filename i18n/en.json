@@ -205,7 +205,11 @@
   "the centre of the jersey back",
   "Rien à gagner",
   "Contrôle du studio : pas mieux",
-  "Every [MAIN] element MUST be clearly visible in the result, complete, recognisable and prominent, in the same drawing style: moved or made smaller if needed, never deleted, hidden, merged, faded into a silhouette or replaced by a pattern."
+  "Every [MAIN] element MUST be clearly visible in the result, complete, recognisable and prominent, in the same drawing style: moved or made smaller if needed, never deleted, hidden, merged, faded into a silhouette or replaced by a pattern.",
+  "Edit the motocross kit design in image 1. ${0} Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${1}${2}${3}${4}${5} ${6}Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality. ${7} ${8}${9}",
+  "The rider's ${0} sleeve or leg is the one on the ${1}-HAND SIDE of the garment as seen in the image, in the front view (${2}).",
+  "towards the middle of the board",
+  "towards the outer left edge of the board"
  ],
  "files": {
   "checkout.js": {

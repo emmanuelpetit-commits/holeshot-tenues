@@ -118,6 +118,16 @@ async function brandArt(col){if(brandC[col])return brandC[col];const i=await loa
   /* fin liseré opposé : lisible même sur un dessin chargé */
   const o=cv(k.width+24,k.height+24),y=o.getContext('2d'),e=cv(k.width,k.height),z=e.getContext('2d');z.fillStyle=col==='white'?'#0b0b0d':'#ffffff';z.fillRect(0,0,e.width,e.height);z.globalCompositeOperation='destination-in';z.drawImage(k,0,0);
   for(let a=0;a<16;a++)y.drawImage(e,12+10*Math.cos(a*Math.PI/8),12+10*Math.sin(a*Math.PI/8));y.drawImage(k,12,12);return brandC[col]={c:o,w:o.width,h:o.height}}
+/* logo d'un sponsor : le fichier n'est jamais modifié. Si une partie se confond avec le tissu, un contour blanc ou noir l'en détache, comme un autocollant */
+const spArts=new Map();
+async function sponsorArt(art,bg){const w=art.w,h=art.h,s=Math.min(1,900/Math.max(w,h)),W=Math.max(1,Math.round(w*s)),H=Math.max(1,Math.round(h*s)),key=(art.c.src||'').length+(art.c.src||'').slice(-60)+bg.join();
+  if(spArts.has(key))return spArts.get(key);let o=art;
+  try{const t=cv(64),y=t.getContext('2d',{willReadFrequently:true});y.drawImage(art.c,0,0,64,64);const d=y.getImageData(0,0,64,64).data,P=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>150)P.push('#'+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,'0')).join(''));
+    const share=f=>P.filter(f).length/P.length,K=HKColors.contrast;
+    if(P.length&&P.length<64*64*.97&&share(p=>bg.some(b=>K(p,b)<1.8))>.12){const[col]=['#ffffff','#0b0b0d'].map(c=>[c,share(p=>K(p,c)>=2.2)+Math.min(K(c,bg[0]),8)/100]).sort((a,z)=>z[1]-a[1])[0];
+      const R=Math.max(2,Math.round(Math.min(W,H)*.06)),e=cv(W,H),z=e.getContext('2d');z.drawImage(art.c,0,0,W,H);z.globalCompositeOperation='source-in';z.fillStyle=col;z.fillRect(0,0,W,H);
+      const k=cv(W+R*2,H+R*2),x=k.getContext('2d');for(let a=0;a<24;a++)x.drawImage(e,R+R*Math.cos(a*Math.PI/12),R+R*Math.sin(a*Math.PI/12));x.drawImage(art.c,R,R,W,H);o={c:k,w:k.width,h:k.height,gx:k.width/W,gy:k.height/H,ring:col}}}catch(e){}
+  spArts.set(key,o);if(spArts.size>40)spArts.delete(spArts.keys().next().value);return o}
 const flagArt=async f=>{const i=await load(HKFlags.src(f));return{c:i,w:i.naturalWidth,h:i.naturalHeight}};
 
 /* ---------- qui va où ---------- */
@@ -163,6 +173,7 @@ async function items(c,bgAt){const L=wanted(c),brand=brandItems(c);
   /* textes du devant : un seul fond mesuré pour tout le bloc, donc une seule couleur automatique */
   const bloc=it=>{if(it.z!=='Devant du maillot')return it;const T=out.filter(x=>x.z===it.z&&EL_ZONES[x.k]&&x.k!=='sp'),x0=Math.min(...T.map(x=>x.cx-x.w/2)),x1=Math.max(...T.map(x=>x.cx+x.w/2)),y0=Math.min(...T.map(x=>x.cy-x.h/2)),y1=Math.max(...T.map(x=>x.cy+x.h/2));return{rot:0,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}};
   if(bgAt)for(const it of out)if(EL_ZONES[it.k]&&it.k!=='sp'){it.bg=await bgAt(bloc(it));if(styOf(c,it.el).auto){const a=HKColors.advise(it.bg,{pour:'texte'}).find(x=>/^(Noir|Blanc|Black|White)$/.test(x.name));if(a){it.col={color:a.hex,ocol:a.out};it.art=await textArt(c,it.el,it.col)}}}
+  if(bgAt)for(const it of out)if(it.k==='sp'){const a=await sponsorArt(it.art,await bgAt(it));if(a.gx){it.art=a;it.w*=a.gx;it.h*=a.gy}}
   /* ordre d'impression : les logos des sponsors toujours au-dessus */
   const Z={maax:0,sp:2};out.sort((a,b)=>(Z[a.k]??1)-(Z[b.k]??1));
   if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Col',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0})}
