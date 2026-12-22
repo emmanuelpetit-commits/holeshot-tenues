@@ -827,7 +827,7 @@ function orderSheet(c){const sp=spOf(c),L=[];
   L.push(``,`TEXTES EXACTS (respecter l'orthographe)`);
   L.push(...laySheet(c));
   L.push(...HKVeste.sheet(c));
-  L.push(``,`LOGOS SPONSORS (fichiers séparés en PJ)`);if(sp.length)L.push('  Imprimer le contour ou le fond visible autour des logos sur la maquette.');if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1} : ${s.name} · ${spotsOf(s).join(', ')||'pas encore placé'}${s.ok?'':' · fond opaque, à détourer'}`));L.push(c.spSign?`  Autorisation des sponsors déclarée et signée par ${c.spSign.trim()}${c.spAt?' le '+fmt(c.spAt):''}.`:'  Autorisation des sponsors cochée (exemple de démo).')}else L.push('- aucun');
+  L.push(``,`LOGOS SPONSORS (fichiers séparés en PJ)`);if(sp.length)L.push('  Imprimer le contour ou le fond visible autour des logos sur la maquette.');if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1} : ${s.name} · ${spotsOf(s).join(', ')||'pas encore placé'}${HKPreuves.couleur(s)}${s.ok?'':' · fond opaque, à détourer'}`));L.push(c.spSign?`  Autorisation des sponsors déclarée et signée par ${c.spSign.trim()}${c.spAt?' le '+fmt(c.spAt):''}.`:'  Autorisation des sponsors cochée (exemple de démo).')}else L.push('- aucun');
   L.push(...HKPreuves.fiche(c));
   return L}
 /* le mail envoyé automatiquement à l'atelier */
