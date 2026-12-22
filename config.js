@@ -52,8 +52,9 @@ window.HK_CONFIG = {
   /* Clubs et teams : remise par nombre de tenues (valeurs de démo, à valider avec l'atelier) */
   CLUB_TIERS: [[5, 0.10], [10, 0.15], [20, 0.20]],
   CLUB_REPLY_H: 48,      // délai de réponse annoncé à un club, en heures
-  /* Frais de port par pays : [libellé, prix €]. Valeurs de démo, à valider avec l'atelier. */
-  SHIPPING: { FR: ['France', 0], BE: ['Belgique', 9.9], LU: ['Luxembourg', 9.9], CH: ['Suisse', 14.9] },
+  /* Pays livrés et frais de port : [libellé, prix €]. Lancement en France seule (22/12). Pour ajouter un pays,
+     activer aussi son marché dans Shopify, au même prix : sinon le paiement ne s'ouvre pas. */
+  SHIPPING: { FR: ['France', 0] },
   /* Livraison express : null = pas proposée (aucun délai express garanti par l'atelier pour l'instant).
      Exemple quand l'atelier le garantit : { days: 5, price: 30 } = 5 jours gagnés pour 30 €. */
   EXPRESS: null,
