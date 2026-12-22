@@ -129,7 +129,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='ctForm')return;e.preven
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('ctMail'))){toast('Check your email address');$('#ctMail').focus();return}
   if(!v('ctMsg')){toast('Type your message');$('#ctMsg').focus();return}
   if(CT.email){location.href=`mailto:${CT.email}?subject=${encodeURIComponent((v('ctOrder')?'['+v('ctOrder')+'] ':'')+'Question from '+v('ctWho'))}&body=${encodeURIComponent(v('ctMsg')+'\n\n'+v('ctWho')+' · '+v('ctMail'))}`;return}
-  $('#ctForm').hidden=true;$('#ctDone').innerHTML=`<div class="box"><b>Thank you ${esc(v('ctWho'))}!</b><p style="margin:0">Your message is saved, we'll reply to ${esc(v('ctMail'))}.</p><p class="note" style="margin:0">Demo: the message is not really sent yet.</p></div>`});
+  $('#ctForm').hidden=true;$('#ctDone').innerHTML=`<div class="box"><b>Your message was not sent</b><p style="margin:0">Sales are not open yet, and neither is this form. Sorry ${esc(v('ctWho'))}! In the meantime, have a look at <a href="#faq">what parents ask us</a>.</p></div>`});
 
 /* ---------- 8. CGV et mentions légales (texte de travail, à faire relire) ---------- */
 const ACC=!!(C.ACCOUNT&&C.ACCOUNT.CLIENT_ID&&C.ACCOUNT.OPEN);

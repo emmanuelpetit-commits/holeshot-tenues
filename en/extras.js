@@ -75,7 +75,7 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const v=id=>($('#'+id)
   const req={club:v('clName'),count:v('clCount'),date:v('clDate'),pieces:$$('#clPieces .chip.on').map(b=>b.dataset.v),idea:v('clIdea'),at:Date.now()};
   const all=store.get('hk1_clubs',[]);all.push(req);store.set('hk1_clubs',all);
   cf.hidden=true;
-  $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Request sent</span><h3>Thank you ${esc(v('clWho'))}!</h3><p>We'll reply within ${C.CLUB_REPLY_H||48} hours at ${esc(v('clMail'))} with the quote for ${esc(req.club)} (${esc(req.count)} riders).</p><p class="note">In the meantime, you can already start the team design: its name will go big on the gear.</p><button class="btn" type="button" id="clStudio">Create the team design</button><p class="note" style="margin:0">Demo site: your request is kept on this device and no email is really sent.</p></div>`});
+  $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Not sent yet</span><h3>Thank you ${esc(v('clWho'))}!</h3><p>Team requests are not open yet: yours stays on this device and nobody has received it. Come back when sales open to send it.</p><p class="note">In the meantime, you can already start the team design: its name will go big on the gear.</p><button class="btn" type="button" id="clStudio">Create the team design</button></div>`});
 document.addEventListener('click',async e=>{if(e.target.id!=='clStudio')return;const club=($('#clName').value||'').trim(),idea=($('#clIdea').value||'').trim();
   if(!await askNew('Start the club design?','Start the club design'))return;
   if(S.gen&&S.gen.prop)newKit();

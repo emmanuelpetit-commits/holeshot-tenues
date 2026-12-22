@@ -128,7 +128,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='ctForm')return;e.preven
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('ctMail'))){toast('Vérifie ton e-mail');$('#ctMail').focus();return}
   if(!v('ctMsg')){toast('Écris ton message');$('#ctMsg').focus();return}
   if(CT.email){location.href=`mailto:${CT.email}?subject=${encodeURIComponent((v('ctOrder')?'['+v('ctOrder')+'] ':'')+'Question de '+v('ctWho'))}&body=${encodeURIComponent(v('ctMsg')+'\n\n'+v('ctWho')+' · '+v('ctMail'))}`;return}
-  $('#ctForm').hidden=true;$('#ctDone').innerHTML=`<div class="box"><b>Merci ${esc(v('ctWho'))}&nbsp;!</b><p style="margin:0">Ton message est bien noté, on te répond à ${esc(v('ctMail'))}.</p><p class="note" style="margin:0">Démo : le message n’est pas encore réellement envoyé.</p></div>`});
+  $('#ctForm').hidden=true;$('#ctDone').innerHTML=`<div class="box"><b>Ton message n’est pas parti</b><p style="margin:0">Les ventes ne sont pas encore ouvertes, et ce formulaire non plus. Désolé ${esc(v('ctWho'))} ! En attendant, regarde <a href="#faq">les questions des parents</a>.</p></div>`});
 
 /* ---------- 8. CGV et mentions légales (texte de travail, à faire relire) ---------- */
 const ACC=!!(C.ACCOUNT&&C.ACCOUNT.CLIENT_ID&&C.ACCOUNT.OPEN);

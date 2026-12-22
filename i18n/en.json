@@ -1818,6 +1818,10 @@
   "Commencer le design du club": "Start the club design",
   "Effacer ce lien ?": "Delete this link?",
   "Ses images et ses votes seront effacés aussi. Tes proches ne pourront plus l’ouvrir.": "Its images and votes will be deleted too. Your family and friends will no longer be able to open it.",
-  "Garder le lien": "Keep the link"
+  "Garder le lien": "Keep the link",
+  "Pas encore envoyée": "Not sent yet",
+  "Les demandes de club ne sont pas encore ouvertes : la tienne reste sur cet appareil, personne ne l’a reçue. Reviens à l’ouverture des ventes pour l’envoyer.": "Team requests are not open yet: yours stays on this device and nobody has received it. Come back when sales open to send it.",
+  "Ton message n’est pas parti": "Your message was not sent",
+  "Les ventes ne sont pas encore ouvertes, et ce formulaire non plus. Désolé ${0} ! En attendant, regarde": "Sales are not open yet, and neither is this form. Sorry ${0}! In the meantime, have a look at"
  }
 }

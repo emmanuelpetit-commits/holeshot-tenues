@@ -821,3 +821,4 @@ footer a[data-lang][aria-current]{display:none}
 .gmodal.ask{z-index:140}.gmodal.ask.on{place-items:center}
 /* proposition de langue : à l'accueil seulement, elle couvrait les boutons du studio */
 body:not(.home) .lgp{display:none}
+#layov .li.no{pointer-events:none}

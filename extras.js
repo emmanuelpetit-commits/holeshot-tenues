@@ -74,7 +74,7 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const v=id=>($('#'+id)
   const req={club:v('clName'),count:v('clCount'),date:v('clDate'),pieces:$$('#clPieces .chip.on').map(b=>b.dataset.v),idea:v('clIdea'),at:Date.now()};
   const all=store.get('hk1_clubs',[]);all.push(req);store.set('hk1_clubs',all);
   cf.hidden=true;
-  $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Demande envoyée</span><h3>Merci ${esc(v('clWho'))} !</h3><p>On te répond sous ${C.CLUB_REPLY_H||48} h à ${esc(v('clMail'))} avec le devis pour ${esc(req.club)} (${esc(req.count)} pilotes).</p><p class="note">En attendant, tu peux déjà lancer le design du club : son nom sera posé en grand sur la tenue.</p><button class="btn" type="button" id="clStudio">Créer le design du club</button><p class="note" style="margin:0">Site de démonstration : la demande est gardée sur cet appareil, aucun mail n'est réellement envoyé.</p></div>`});
+  $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Pas encore envoyée</span><h3>Merci ${esc(v('clWho'))} !</h3><p>Les demandes de club ne sont pas encore ouvertes : la tienne reste sur cet appareil, personne ne l’a reçue. Reviens à l’ouverture des ventes pour l’envoyer.</p><p class="note">En attendant, tu peux déjà lancer le design du club : son nom sera posé en grand sur la tenue.</p><button class="btn" type="button" id="clStudio">Créer le design du club</button></div>`});
 document.addEventListener('click',async e=>{if(e.target.id!=='clStudio')return;const club=($('#clName').value||'').trim(),idea=($('#clIdea').value||'').trim();
   if(!await askNew('Commencer le design du club ?','Commencer le design du club'))return;
   if(S.gen&&S.gen.prop)newKit();
