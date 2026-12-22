@@ -115,7 +115,7 @@ function order(o){
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=Date.parse(o.processedAt),D=C.DELAYS;
   const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=6)&&max>Date.now()?`<p class="note">Estimated delivery between ${day(eta+D.totalMin*864e5)} and ${day(max)}.</p>`:'';
   /* sa page de commande : maquette en grand, validation, correction, suivi */
-  const page=s&&!dead&&web(s.page),bat=page&&s.status==='bat_client',photo=s&&web(s.photo);
+  const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',photo=s&&web(s.photo);
   return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Your gear':lines[0]?lines[0].name:'Order'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('en-US',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
   ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
   <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Detailed progress is not available right now. Your order is safely recorded.</p>':''}
