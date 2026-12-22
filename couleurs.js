@@ -89,6 +89,7 @@ async function zone(src,box){const im=typeof src==='string'?await loadIm(src):sr
   const T=G.reduce((a,g)=>a+g.n,0);
   return G.sort((a,z)=>z.n-a.n).filter((g,i)=>!i||g.n/T>.12).slice(0,3).map(g=>toHex([g.r,g.g,g.b].map(v=>Math.round(v/g.n))))}
 
+const loadIm=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
 /* ---------- couleurs dominantes d'une image (inspiration ou logo) ---------- */
 async function dominant(src,n=5){const im=await loadIm(src),c=document.createElement('canvas');c.width=c.height=72;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,72,72);
   const d=x.getImageData(0,0,72,72).data,B={};
