@@ -72,6 +72,9 @@ window.HK_CONFIG = {
   /* Livraison express : null = pas proposée (aucun délai express garanti par l'atelier pour l'instant).
      Exemple quand l'atelier le garantit : { days: 5, price: 30 } = 5 jours gagnés pour 30 €. */
   EXPRESS: null,
+  /* Liens de vote privés (images des propositions, en Europe, effacées après 30 jours, voir worker/vote.js).
+     Adresse du Worker suivie de /vote. Vide = pas de lien, seulement l'image numérotée à envoyer. */
+  VOTE_URL: '',
   /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
      PRODUCT et EXTRA_PRODUCT : adresse (« handle ») des deux articles dans Shopify, la tenue et la tenue en plus. Leurs variantes
      sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et PACK_PRICE

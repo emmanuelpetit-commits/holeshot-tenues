@@ -40,7 +40,7 @@ function paint(){const src=sources(),ok=!!sh.blob,lock=kidPhoto()&&!sh.agree,K=S
   <div class="shg"><div class="shp" style="aspect-ratio:${FMT[sh.fmt][1]}/${FMT[sh.fmt][2]}">${sh.err?'<p class="note">Aperçu impossible : réessaie.</p>':ok?`<img src="${sh.url}" alt="Aperçu de l’image à partager">`:'<span class="spin"></span>'}</div>
   <div class="shc">${sh.what==='worn'&&K.length>1?`<div class="chips">${K.map((_,i)=>`<button type="button" class="chip${i===sh.k?' on':''}" data-shk="${i}">${['Paddock','De dos','En piste'][i]||i+1}</button>`).join('')}</div>`:''}
     <div class="chips" role="group" aria-label="Format">${Object.entries(FMT).map(([k,f])=>`<button type="button" class="chip${k===sh.fmt?' on':''}" data-shf="${k}" aria-pressed="${k===sh.fmt}">${f[0]}</button>`).join('')}</div>
-    ${sh.what==='vote'?'<p class="note">Tes proches voient les propositions numérotées et te répondent par message.</p>':''}
+    ${sh.what==='vote'?voteHTML()||'<p class="note">Tes proches voient les propositions numérotées et te répondent par message.</p>':''}
     ${kidPhoto()?`<label class="consent"><input type="checkbox" id="shAgree"${sh.agree?' checked':''}> <span>Mon pilote est reconnaissable sur cette image. J’accepte de la partager moi-même.</span></label>`:who()||S.wantNum&&S.num?'<p class="note">Le prénom et le numéro de ton pilote peuvent se lire sur l’image.</p>':''}
     ${canFile()?`<button type="button" class="btn full" data-sho="native"${dis}>Partager l’image</button><p class="note">WhatsApp, Instagram, Messenger… : choisis l’application sur ton téléphone.</p>`:''}
     <button type="button" class="btn full${canFile()?' g':''}" data-sho="dl"${dis}>Télécharger l’image</button>
@@ -50,6 +50,29 @@ async function make(){const me=sh;me.blob=null;me.err=false;if(me.url)URL.revoke
 let back=null;
 function open(what){const src=sources();if(!src.length){toast('Crée d’abord ta tenue');return}back=document.activeElement;sh={what:src.some(a=>a[0]===what)?what:src[0][0],fmt:'story',k:0,agree:false};if(sh.what==='worn'){const w=$('#kswipe');sh.k=w?Math.min(S.img.kids.length-1,Math.round(w.scrollLeft/Math.max(1,w.clientWidth))):0}m.classList.add('on');make();const c=m.querySelector('[data-shx]');if(c)c.focus()}
 function close(){if(!sh)return;if(sh.url)URL.revokeObjectURL(sh.url);sh=null;m.classList.remove('on');m.innerHTML='';if(back&&back.isConnected)back.focus({preventScroll:true})}
+/* ---------- lien de vote privé (worker/vote.js) : images seules, effacé après 30 jours ou à la demande ---------- */
+const VU=C.VOTE_URL||'';let vBusy=false,vRes={};
+const vAll=()=>store.get('hk1_votes',[]).filter(v=>v.exp>Date.now()),vSet=l=>store.set('hk1_votes',l);
+const vSig=()=>propList().map(i=>{const s=S.img.props[i]||'';return s.length+s.slice(-24)}).join('|');
+const vLink=v=>new URL('vote.html',HOME()).href+'#'+v.id;
+const vDay=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+const vTxt=()=>'Aide-moi à choisir ma prochaine tenue de motocross ! Vote ici, sans compte :';
+async function vCall(path,body){const r=await fetch(VU+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error('vote');e.code=j.error&&j.error.code;e.status=r.status;throw e}return j}
+function voteHTML(){if(!VU||!S.img.props.some(Boolean))return '';const L=vAll(),v=L.find(x=>x.sig===vSig()),o=L.filter(x=>x!==v),d=vBusy?' disabled':'';
+  const row=x=>{const r=vRes[x.id],t=r?r.reduce((a,b)=>a+b,0):0;return r?(t?`<ul class="vr">${r.map((n,i)=>`<li><span>N° ${i+1}</span><i><b style="width:${Math.round(n/t*100)}%"></b></i><span>${n} vote${n>1?'s':''}</span></li>`).join('')}</ul>`:'<p class="note">Aucun vote pour l’instant.</p>'):''};
+  return `<div class="vbox">${v?`<b>Ton lien de vote</b><input type="text" readonly value="${esc(vLink(v))}" aria-label="Lien de vote" id="vUrl">${row(v)}
+    <div class="sho"><button type="button" data-vo="wa">WhatsApp</button><button type="button" data-vo="copy">Copier le lien</button><button type="button" data-vo="see"${d}>Voir les votes</button><button type="button" data-vo="del" data-id="${v.id}"${d}>Effacer le lien</button></div><p class="note">Effacé tout seul le ${vDay(v.exp)}.</p>`
+   :`<button type="button" class="btn full" data-vo="new"${d}>${vBusy?'Création du lien…':'Créer un lien de vote'}</button><p class="note">Seules les images de tes propositions sont envoyées, sur un serveur en Europe${typeof LAY!=='undefined'?', sans prénom ni numéro':'. Si tu as déjà fait dessiner un prénom, il se lit dessus'}. Toute personne qui a le lien peut les voir. Tu l’effaces quand tu veux, sinon il disparaît après 30 jours.</p>`}
+   ${o.length?`<details class="fold"><summary>Tes autres liens actifs (${o.length})</summary>${o.map(x=>`<div class="vo"><span>Créé le ${vDay(x.at)}</span><button type="button" class="lnk" data-vo="del" data-id="${x.id}"${d}>Effacer</button></div>`).join('')}</details>`:''}</div>`}
+async function vote(o,id){const v=vAll().find(x=>x.sig===vSig());
+  if(o==='wa'){pop('https://wa.me/?text='+encodeURIComponent(vTxt()+' '+vLink(v)));return}
+  if(o==='copy'){try{await navigator.clipboard.writeText(vTxt()+' '+vLink(v));toast('Lien copié, colle-le où tu veux')}catch(e){const i=$('#vUrl');i.focus();i.select();toast('Copie le lien sélectionné')}return}
+  if(vBusy)return;if(o==='del'&&!confirm('Effacer ce lien, ses images et ses votes ?'))return;vBusy=true;paint();
+  try{if(o==='new'){const sig=vSig(),im=await Promise.all(propList().map(i=>HKGen.shrink(S.img.props[i],900,.8))),r=await vCall('',{images:im});vSet(vAll().concat({id:r.id,key:r.key,exp:r.exp,at:Date.now(),sig}));toast('Lien prêt : envoie-le à tes proches')}
+    else if(o==='see')vRes[v.id]=(await vCall('/'+v.id)).counts;
+    else if(o==='del'){const x=vAll().find(q=>q.id===id);if(x)await vCall('/'+x.id+'/delete',{key:x.key});vSet(vAll().filter(q=>q.id!==id));toast('Lien effacé, images comprises')}}
+  catch(e){if(e.code==='GONE'){vSet(vAll().filter(q=>q!==v&&q.id!==(v&&v.id)));toast('Ce lien n’existe plus')}else toast(e.code==='DAY_LIMIT'?'Trop de liens créés aujourd’hui : réessaie demain':o==='del'?'Effacement impossible pour l’instant : réessaie, le lien est encore actif':'Connexion impossible : réessaie dans un instant')}
+  vBusy=false;if(sh)paint()}
 const pop=u=>window.open(u,'_blank','noopener');
 async function out(o){const t=TXT[sh.what](),u=HOME();
   if(o==='native'){try{await navigator.share({files:[file()],text:t+' '+u})}catch(e){if(e.name!=='AbortError')toast('Partage impossible ici : télécharge l’image')}}
@@ -60,7 +83,7 @@ async function out(o){const t=TXT[sh.what](),u=HOME();
   else if(o==='sp')location.href=`mailto:?subject=${encodeURIComponent('Notre tenue de motocross'+who())}&body=${encodeURIComponent(TXT.sponsor())}`;
   else{try{await navigator.clipboard.writeText(t+' '+u);toast('Texte copié, colle-le où tu veux')}catch(e){toast('Copie impossible ici')}}}
 m.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===m){close();return}if(!t||!sh)return;const d=t.dataset;
-  if(d.shx)close();else if(d.shw){sh.what=d.shw;make()}else if(d.shf){sh.fmt=d.shf;make()}else if(d.shk){sh.k=+d.shk;make()}else if(d.sho)out(d.sho)});
+  if(d.shx)close();else if(d.shw){sh.what=d.shw;make()}else if(d.shf){sh.fmt=d.shf;make()}else if(d.shk){sh.k=+d.shk;make()}else if(d.vo)vote(d.vo,d.id);else if(d.sho)out(d.sho)});
 m.addEventListener('change',e=>{if(e.target.id==='shAgree'){sh.agree=e.target.checked;paint()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sh)close()});addEventListener('hashchange',close);
 window.HKShare={open,close};
