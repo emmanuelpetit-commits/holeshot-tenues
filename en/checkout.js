@@ -44,10 +44,12 @@ async function variantIds(){const f='{variants(first:50){nodes{id sku}}}',r=awai
 const EN=window.HK_LANG==='en';/* page de paiement et e-mails Shopify dans la langue du site */
 const Q=`mutation($input:CartInput!)${EN?' @inContext(language:EN)':''}{cartCreate(input:$input){cart{checkoutUrl cost{subtotalAmount{amount currencyCode}}} userErrors{message}}}`;
 async function start(){
+  if(S.sponsors.some(x=>x.marque||x.demande)&&!S.preuves)S.preuves=HKPreuves.neuf();
   const c=clone(S),t=total(c),ref=newRef(),sheet=orderSheet(c).join('\n');
+  await HKPreuves.avant(c);
   const ids=await variantIds(),url=await saveDesign(c,ref,sheet);
   const input={lines:lines(c,ref,url,ids),note:sheet.slice(0,4900),
-    attributes:attr({'Référence':ref,'Design':url,'Next race':c.race,'Langue':EN?'en':''}),
+    attributes:attr({'Référence':ref,'Design':url,'Next race':c.race,'Langue':EN?'en':'','_Preuves':HKPreuves.jeton(c)}),
     buyerIdentity:{countryCode:c.addr.country},
     delivery:{addresses:[{selected:true,address:{deliveryAddress:{countryCode:c.addr.country}}}]}};
   location.href=await cart(input,t.one+t.sib+t.bat)}

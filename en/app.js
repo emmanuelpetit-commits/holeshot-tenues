@@ -227,7 +227,7 @@ async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);
     if(genErr){const x=$('#genErr');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})}else if(innerWidth<900&&studioOn())scrollTo({top:0})}}
 const errHTML=()=>genErr?`<div class="gerr" id="genErr" role="alert"><b>${genErr.stop?'It\'s stopped':'That didn\'t work this time'}</b><p>${esc(genErr.msg)}</p><p class="note">${S.gen.prop?'Your gear is just as it was and everything you typed is saved.':'Everything you typed is saved.'}</p><div class="qbtns"><button type="button" class="btn sm nx" id="errRetry">Try again</button><button type="button" class="btn g sm nx" id="errClose">Close</button></div></div>`:'';
 /* les logos ne partent pas chez l'atelier sans la déclaration signée */
-const spMissing=()=>sponsorsAll().length?(!S.spSign.trim()?['#spSign','Sign the sponsor declaration with your name']:!S.spRights?['#spRights','Tick the sponsor declaration']:null):null;
+const spMissing=()=>HKPreuves.bloque()||(sponsorsAll().length?(!S.spSign.trim()?['#spSign','Sign the sponsor declaration with your name']:!S.spRights?['#spRights','Tick the sponsor declaration']:null):null);
 const go=n=>{genErr=null;const m=n>3&&spMissing();if(m)n=3;if(n>5){const w=sizeIssue();if(w){n=5;toast(w.msg)}}S.step=n;S.max=Math.max(S.max,n);save();renderStudio();if(m){toast(m[1]);setTimeout(()=>{const e=$(m[0]);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.focus({preventScroll:true})}},60);return}scrollTo({top:0,behavior:'smooth'})};
 const chips=(list,sel,key)=>`<div class="chips" data-key="${key}">${list.map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
 const back=n=>`<button class="btn g sm nx" type="button" data-go="${n}">Back</button>`;
@@ -341,7 +341,7 @@ function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSma
 const payPills=()=>`<div class="pills" aria-label="Payment methods">${(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('')}<span class="lock">Secure payment</span></div>`;
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
   return `<h2>Delivery and payment</h2><p class="sub">No account, no sign-up. You check, you pay, and you see your gear ${batTxt()}, before it's made. Nothing is made until you say yes.</p>
-    ${HKVeste.todo()}${window.HKEquip?HKEquip():''}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'No first name')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'flag '+esc(HKFlags.name(S.flag)):'no flag'}</small></div><button type="button" class="lnk" data-go="5">Edit</button></div>${HKVeste.mini()}
+    ${HKVeste.todo()}${window.HKEquip?HKEquip():''}${HKPreuves.recap()}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'No first name')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'flag '+esc(HKFlags.name(S.flag)):'no flag'}</small></div><button type="button" class="lnk" data-go="5">Edit</button></div>${HKVeste.mini()}
       ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div><span>Subtotal</span><span>${eur(t.sub)}</span></div><div class="ds"><span>Jersey + pants + gloves set discount</span><span>−${eur(t.disc)}</span></div>`:''}
       ${sb.map((x,i)=>`<div><span>Set ${i+2} · ${esc(x.name||'first name to enter')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)}${C.SECOND_KIT_DISCOUNT?` (−${Math.round(C.SECOND_KIT_DISCOUNT*100)} %)`:''}</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
       <div><span>Final proof to approve</span><span>${t.bat?eur(t.bat):'included'}</span></div>
@@ -678,7 +678,7 @@ async function genKid(kit){kProg={st:KIDSHOTS.map(()=>'wait'),img:KIDSHOTS.map((
   for(let i=0;i<r.length;i++)if(r[i].status!=='fulfilled'){kSet(i,'again');await new Promise(z=>setTimeout(z,1500));if(HKGen.final(r[i].reason)){kSet(i,'fail');continue}try{r[i]={status:'fulfilled',value:await genKidShot(kit,i)}}catch(e){kSet(i,'fail')}}
   await new Promise(z=>setTimeout(z,700));/* on laisse voir les 3 coches */
   const ok=r.filter(x=>x.status==='fulfilled').map(x=>x.value);if(!ok.length)throw r[0].reason;
-  S.img.kids=ok.map(x=>x.img);S.kidCheck=ok.map(x=>x.st);if(ok.length<3)toast(ok.length+' photo'+(ok.length>1?'s':'')+' of 3');return S.img.kids[0]}
+  S.img.kids=await Promise.all(ok.map(x=>HKPreuves.tampon(x.img)));S.kidCheck=ok.map(x=>x.st);if(ok.length<3)toast(ok.length+' photo'+(ok.length>1?'s':'')+' of 3');return S.img.kids[0]}
 const studioOn=()=>$('#v-studio').classList.contains('on');
 document.addEventListener('click',e=>{
   if(!studioOn())return;
@@ -724,7 +724,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.rmr!==undefined){S.rPhotos.splice(+t.dataset.rmr,1);save();renderStudio();return}
   if(t.dataset.rmi!==undefined){if(t.dataset.rmi==='d')S.demoInspo=false;else S.photos.splice(+t.dataset.rmi,1);save();renderStudio();return}
   if(t.dataset.rmk!==undefined){kids.splice(+t.dataset.rmk,1);renderStudio();return}
-  if(t.dataset.rms!==undefined){const x=S.sponsors.splice(+t.dataset.rms,1)[0];if(x)Object.keys(S.adj).forEach(k=>k.startsWith('sp:'+x.id+'|')&&delete S.adj[k]);S.gen.kid=false;save();renderStudio();return}
+  if(t.dataset.rms!==undefined){const x=S.sponsors.splice(+t.dataset.rms,1)[0];if(x)Object.keys(S.adj).forEach(k=>k.startsWith('sp:'+x.id+'|')&&delete S.adj[k]);if(x)HKPreuves.retirer(x);S.gen.kid=false;save();renderStudio();return}
   if(t.id==='useHint'){S.size=S.pSize=S.vSize=sizeFor(S.height);S.glove=gloveFor(S.size);save();renderStudio();return}
   if(t.id==='sibAdd'){if(S.sibs.length>=5)return;S.sibs.push({name:'',num:'',size:S.size});save();renderStudio();setTimeout(()=>{const n=$$('[data-sib="name"]').pop();if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'})}},30);return}
   if(t.dataset.sibrm!==undefined){S.sibs.splice(+t.dataset.sibrm,1);save();renderStudio();return}
@@ -781,7 +781,7 @@ function readImg(file,max,png){return new Promise((res,rej)=>{const fr=new FileR
 async function addRPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.rPhotos.length>=4){toast('4 photos at most per change');break}try{S.rPhotos.push((await readImg(f,800,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}save();renderStudio()}
 async function addPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.photos.length>=4){toast('4 photos maximum');break}try{S.photos.push((await readImg(f,800,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}save();renderStudio()}
 /* le fichier du parent est gardé (réduit au-delà de 1200 px, fond blanc retiré, « Remettre le fond » le rend), avec son identifiant et ses emplacements */
-async function addLogos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const r=await readImg(f,1200,true),used=new Set(LAY.wanted(S).filter(x=>x.sp).map(x=>x.z)),z=SPOTS.find(q=>!used.has(q)),id=newId(),cut=r.tr?null:await autoCut(r.src);S.sponsors.push(Object.assign({id,name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,24),src:cut||r.src,ok:r.tr||!!cut,spots:z?[z]:[],k:1},cut?{src0:r.src}:null));S.sel='sp:'+id;S.selZ=null}catch(e){toast('Couldn\'t read '+f.name)}}S.gen.kid=false;save();renderStudio()}
+async function addLogos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const r=await readImg(f,1200,true),used=new Set(LAY.wanted(S).filter(x=>x.sp).map(x=>x.z)),z=SPOTS.find(q=>!used.has(q)),id=newId(),cut=r.tr?null:await autoCut(r.src);S.sponsors.push(Object.assign({id,name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,24),src:cut||r.src,ok:r.tr||!!cut,spots:z?[z]:[],k:1},cut?{src0:r.src}:null));S.sel='sp:'+id;S.selZ=null;await HKPreuves.examiner(S.sponsors[S.sponsors.length-1])}catch(e){toast('Couldn\'t read '+f.name)}}S.gen.kid=false;save();renderStudio()}
 async function addKids(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(kids.length>=3){toast('3 photos are enough');break}try{kids.push((await readImg(f,500,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}renderStudio()}
 
 /* ---------- paiement ---------- */
@@ -816,6 +816,7 @@ function orderSheet(c){const sp=spOf(c),L=[];
   L.push(...laySheet(c));
   L.push(...HKVeste.sheet(c));
   L.push(``,`SPONSOR LOGOS (separate files attached)`);if(sp.length)L.push('  Print the outline or backing shown around the logos on the mockup.');if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1}: ${s.name} · ${spotsOf(s).join(', ')||'not placed yet'}${s.ok?'':' · solid background, to be cut out'}`));L.push(c.spSign?`  Sponsor permission declared and signed by ${c.spSign.trim()}${c.spAt?' on '+fmt(c.spAt):''}.`:'  Sponsor permission ticked (demo example).')}else L.push('- none');
+  L.push(...HKPreuves.fiche(c));
   return L}
 /* le mail envoyé automatiquement à l'atelier */
 function orderMail(o){const c=o.cfg,first=(c.name||'').trim()||'rider',sp=spOf(c),t=total(c);

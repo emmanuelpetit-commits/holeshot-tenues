@@ -12,7 +12,7 @@ const ROOT=path.join(__dirname,'..'),OUT='en',CHECK=process.argv.includes('--che
 const D=JSON.parse(fs.readFileSync(path.join(__dirname,'en.json'),'utf8'));
 const KEEP=new Set(D.keep),ALL=Object.assign({},D.texts,D.data);
 /* pages et scripts traduits ; config.js reste commun aux deux langues (prix, délais), voir langueConfig() */
-const PAGES=['index.html','vote.html','compte.html','commande.html'].filter(f=>fs.existsSync(path.join(ROOT,f)));
+const PAGES=['index.html','vote.html','compte.html','commande.html','preuve.html'].filter(f=>fs.existsSync(path.join(ROOT,f)));
 const SHARED=['config.js','langue.js'];
 const used=new Set(),missing=new Map();
 const PH=0xE000,phRe=/[\uE000-\uF8FF]/g;                                   // une valeur ${…} = un caractère privé
