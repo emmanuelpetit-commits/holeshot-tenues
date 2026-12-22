@@ -217,7 +217,7 @@ async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);
     b.style.width=Math.max(n/3*100,90*(1-Math.exp(-1.7*r)))+'%';
     const m=n?`${n} proposition${n>1?'s':''} sur 3 prête${n>1?'s':''}`:msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,r)*msgs.length))];if(m!==last)$('#genS').textContent=last=m},200);
   try{await job(true);estSave(kind,(Date.now()-t0)/1000)}
-  catch(e){const stop=e&&e.name==='AbortError';if(!stop)console.warn(e);genErr={stop,msg:stop?'Génération arrêtée.':HKGen.explain(e),retry:()=>{const x=btn&&$('#'+btn);if(x&&!x.disabled)x.click();else runGen(msgs,job)}}}
+  catch(e){if(e&&e.code==='PAYWALL'){openPay();return}const stop=e&&e.name==='AbortError';if(!stop)console.warn(e);genErr={stop,msg:stop?'Génération arrêtée.':HKGen.explain(e),retry:()=>{const x=btn&&$('#'+btn);if(x&&!x.disabled)x.click();else runGen(msgs,job)}}}
   finally{clearInterval(iv);kProg=null;g.classList.remove('on');bar.classList.remove('ind');$('#v-studio .studio').classList.remove('busy');document.documentElement.classList.remove('glock');b.style.width='0';$('#genS').textContent='';busy=false;save();renderStudio();
     if(genErr){const x=$('#genErr');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})}else if(innerWidth<900&&studioOn())scrollTo({top:0})}}
 const errHTML=()=>genErr?`<div class="gerr" id="genErr" role="alert"><b>${genErr.stop?'C’est arrêté':'Ça n’a pas marché cette fois'}</b><p>${esc(genErr.msg)}</p><p class="note">${S.gen.prop?'Ta tenue est restée comme avant et ce que tu as saisi est gardé.':'Tout ce que tu as saisi est gardé.'}</p><div class="qbtns"><button type="button" class="btn sm nx" id="errRetry">Réessayer</button><button type="button" class="btn g sm nx" id="errClose">Fermer</button></div></div>`:'';
@@ -342,7 +342,7 @@ function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(
       <div><span>BAT, la maquette à valider</span><span>${t.bat?eur(t.bat):'inclus'}</span></div>
       <div class="shiprow"><label for="a_country">Livraison</label><select id="a_country">${Object.entries(C.SHIPPING).map(([k,v])=>`<option value="${k}"${k===a.country?' selected':''}>${v[0]} · ${v[1]?eur(v[1]):'offerte'}</option>`).join('')}</select><span>${t.ship?eur(t.ship):'offerte'}</span></div>
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b> : ${EXP.days} jours plus tôt</span><span>+${eur(EXP.price)}</span></label>`:''}
-      ${t.gen?`<div class="ds"><span>Générations déjà payées, déduites</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Carte cadeau ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
+      ${t.gen?`<div class="ds"><span>Code reçu avec tes générations</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Carte cadeau ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
       <div class="tt"><span>Total TTC, livraison comprise</span><span>${eur(t.tot)}</span></div>${t.disc?`<p class="ok" style="margin:0">Tu économises ${eur(t.disc)} avec le pack.</p>`:''}
       <p class="eta" style="margin:0">Réception estimée <b>${etaTxt(null,S.express)}</b></p></div>
     <div class="box"><b>Quand vas-tu la recevoir&nbsp;?</b>
@@ -357,7 +357,7 @@ ${shop?'':`    <div class="box"><b>Adresse de livraison</b>
       <div class="two"><label class="f">E-mail (pour recevoir le BAT) <input type="email" id="mail" autocomplete="email" value="${esc(S.mail)}"></label><label class="f">Téléphone (livreur, facultatif) <input type="tel" id="a_phone" autocomplete="tel" value="${esc(a.phone)}"></label></div></div>
     <div class="box"><label class="sib"><input type="checkbox" id="invOn"${S.inv.on?' checked':''}> <span><b>Facture au nom d'une entreprise ou d'un club</b><br><small>Par exemple un sponsor qui offre la tenue.</small></span></label>${S.inv.on?`<div class="two"><label class="f">Raison sociale <input type="text" id="invRs" maxlength="60" value="${esc(S.inv.rs)}"></label><label class="f">N° de TVA (facultatif) <input type="text" id="invTva" maxlength="20" value="${esc(S.inv.tva)}"></label></div>`:''}
       <div class="giftrow"><label class="f">Carte cadeau (facultatif) <input type="text" id="giftCode" maxlength="20" value="${esc(S.gift)}" placeholder="ex. MAAX-ABCD-1234" autocomplete="off" autocapitalize="characters"></label><button type="button" class="btn g sm nx" id="giftApply">Appliquer</button></div></div>
-`}    <div class="box"><b>Paiement</b>${shop?`<p class="note" style="margin:0">Ton adresse, ton e-mail et ton moyen de paiement se saisissent sur la page suivante, sécurisée par Shopify. Tu as une carte cadeau ou un code&nbsp;? Tu pourras aussi le saisir là.</p>`:`<div class="paym">${[['card','Carte bancaire'],['apple','Apple Pay'],['paypal','PayPal']].map(([k,l])=>`<label class="${S.pay===k?'on':''}"><input type="radio" name="pay" value="${k}"${S.pay===k?' checked':''}> ${l}</label>`).join('')}</div>`}
+`}    <div class="box"><b>Paiement</b>${shop?`<p class="note" style="margin:0">Ton adresse, ton e-mail et ton moyen de paiement se saisissent sur la page suivante, sécurisée par Shopify. Tu as une carte cadeau ou un code&nbsp;? Tu pourras aussi le saisir là.</p>${cred().real>0?`<p class="ok" style="margin:0"><b>Pense à ton code de ${eur(C.GEN_PACK_PRICE||5)}</b>, reçu par e-mail avec tes générations : saisis-le sur la page de paiement pour le déduire.</p>`:''}`:`<div class="paym">${[['card','Carte bancaire'],['apple','Apple Pay'],['paypal','PayPal']].map(([k,l])=>`<label class="${S.pay===k?'on':''}"><input type="radio" name="pay" value="${k}"${S.pay===k?' checked':''}> ${l}</label>`).join('')}</div>`}
       ${payPills()}
       <p class="note" style="margin:0">Remboursé si le BAT ne te convient pas après les corrections. Une question&nbsp;? <a href="#contact" target="_blank" rel="noopener">Contacte-nous</a>.</p>
       <label class="consent"><input type="checkbox" id="cgv"${S.cgv?' checked':''}> <span>J'ai vérifié l'orthographe du prénom, le numéro et les tailles. J'accepte les <a href="#cgv" target="_blank" rel="noopener">conditions de vente</a> (pièce personnalisée, sans droit de rétractation).</span></label></div>
@@ -390,18 +390,23 @@ document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#genGal,
 
 /* ---------- compteur de générations et paywall ---------- */
 const PAYOFF=!!C.PAYWALL_OFF&&!new URLSearchParams(location.search).get('free');
-const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);return q>0?q:(C.GEN_FREE||10)})();
-const cred=()=>Object.assign({used:0,paid:0},store.get('hk1_cred',{}));
-const credLeft=()=>{const c=cred();return FREE+c.paid-c.used};
-const useCredit=()=>{const c=cred();c.used++;store.set('hk1_cred',c);credBadge()};
-function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='';b.classList.remove('low');return}const l=credLeft(),c=cred();b.textContent=c.paid?`${Math.max(0,l)} générations restantes`:`${Math.max(0,l)} / ${FREE} générations offertes`;b.classList.toggle('low',l<=3)}
-function credit(){if(!HKGen.isReal()||PAYOFF)return true;if(credLeft()>0)return true;
+const FREE=(()=>{const q=+(new URLSearchParams(location.search).get('free')||0);return q>0?q:(C.FREE_IMAGES||33)})();
+/* crédit en images : used = dessinées ; paid = achat simulé ; real = packs payés, selon le studio */
+const cred=()=>Object.assign({used:0,paid:0,real:0},store.get('hk1_cred',{}));
+const credLeft=()=>{const c=cred();return FREE+Math.max(c.paid,c.real)-c.used};
+HKGen.onImage=(used,paid)=>{const c=cred();if(used==null)c.used++;else{c.used=used;c.real=paid}store.set('hk1_cred',c);credBadge()};
+const useCredit=()=>credBadge(); /* chaque image est déjà comptée par HKGen.onImage */
+function credBadge(){const b=$('#credTxt');if(!b)return;b.parentNode.classList.toggle('off',PAYOFF);if(PAYOFF){b.textContent='';b.classList.remove('low');return}const l=Math.max(0,Math.ceil(credLeft()/3));b.textContent=`Encore ${l} création${l>1?'s':''}`;b.classList.toggle('low',l<=2)}
+function credit(){if(!HKGen.isReal()||PAYOFF||credLeft()>0)return true;openPay();return false}
+const realPack=()=>!!(window.HKCheckout&&HKCheckout.buyPack);
+function openPay(){
   let m=$('#payModal');if(!m){m=document.createElement('div');m.id='payModal';m.className='gmodal';document.body.appendChild(m)}
-  m.innerHTML=`<div class="gbox pw" role="dialog" aria-modal="true" aria-label="Continuer à créer"><b class="pwt">Déjà ${cred().used} créations, tu es lancé !</b><p>Tes ${FREE} générations offertes sont utilisées. Continue avec <b>${C.GEN_PACK||10} générations de plus</b> pour <b>${eur(C.GEN_PACK_PRICE||5)}</b>, ou choisis une de tes créations dans ta galerie.</p><p class="ok" style="margin:0">Les ${eur(C.GEN_PACK_PRICE||5)} sont déduits de ta commande si tu commandes ta tenue.</p>
-    <button type="button" class="btn full" id="payGen">Continuer · ${eur(C.GEN_PACK_PRICE||5)}</button><button type="button" class="btn g full" id="payGal">Choisir dans ma galerie</button><button type="button" class="lnk" id="payClose">Plus tard</button><p class="note" style="margin:0">Démo : paiement simulé.</p></div>`;
-  m.classList.add('on');return false}
+  m.innerHTML=`<div class="gbox pw" role="dialog" aria-modal="true" aria-label="Continuer à créer"><b class="pwt">Déjà ${cred().used} créations, tu es lancé !</b><p>Tes créations offertes sont utilisées. Continue avec <b>${C.GEN_PACK||10} générations de plus</b> pour <b>${eur(C.GEN_PACK_PRICE||5)}</b>, ou choisis une de tes créations dans ta galerie.</p><p class="ok" style="margin:0"><b>Ces ${eur(C.GEN_PACK_PRICE||5)} te sont rendus sur ta tenue.</b> Après le paiement, tu reçois par e-mail un code de ${eur(C.GEN_PACK_PRICE||5)} à saisir quand tu commandes.</p><p class="note" style="margin:0">Le code sert uniquement à commander une tenue, pas à racheter des générations.</p>
+    <button type="button" class="btn full" id="payGen">Continuer · ${eur(C.GEN_PACK_PRICE||5)}</button><button type="button" class="btn g full" id="payGal">Choisir dans ma galerie</button><button type="button" class="lnk" id="payClose">Plus tard</button>${realPack()?'':'<p class="note" style="margin:0">Démo : paiement simulé.</p>'}</div>`;
+  m.classList.add('on')}
 document.addEventListener('click',e=>{const t=e.target.closest('#payGen,#payGal,#payClose');if(!t)return;const m=$('#payModal');m.classList.remove('on');
-  if(t.id==='payGen'){const c=cred();c.paid+=C.GEN_PACK||10;c.packs=(c.packs||0)+1;store.set('hk1_cred',c);credBadge();toast(`${C.GEN_PACK||10} générations ajoutées`)}
+  if(t.id==='payGen'&&realPack())Promise.resolve(HKCheckout.buyPack()).catch(e=>{console.warn(e);toast('Le paiement n’a pas pu s’ouvrir : réessaie dans un instant')});
+  else if(t.id==='payGen'){const c=cred();c.paid+=C.GEN_PACK_IMAGES||30;c.packs=(c.packs||0)+1;store.set('hk1_cred',c);credBadge();toast(`${C.GEN_PACK||10} générations ajoutées`)}
   if(t.id==='payGal')openGal()});
 
 let resumeAsked=false,modOn=false;
@@ -515,7 +520,8 @@ async function checked(img,colours){const why=await inspect(img,colours);if(!why
 const layConf=()=>clone(Object.assign({},S,{img:null,vers:null,photos:null,rPhotos:null}));
 /* redessine la tenue choisie autour des textes : le code dégage les places, le studio recompose. Deux essais au plus, on garde le meilleur */
 async function genAdapt(){const c=layConf(),imgs=[await LAY.cleared(S.img.base,c),S.img.base];let best=null;
-  for(let k=0;k<2;k++){const im=await HKGen.generate({prompt:P.adapt(),images:imgs}),n=(await LAY.compose(im,c)).over.length;if(!best||n<best.n)best={im,n};if(!n)break}
+  for(let k=0;k<2;k++){let im;try{im=await HKGen.generate({prompt:P.adapt(),images:imgs})}catch(e){if(!best||e&&e.name==='AbortError')throw e;break}/* 2e essai raté : on garde le 1er */
+    const n=(await LAY.compose(im,c)).over.length;if(!best||n<best.n)best={im,n};if(!n)break}
   return checked(best.im)}
 async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,4));let img,last;
   for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
@@ -633,7 +639,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.try){S.tryMode=t.dataset.try;save();renderStudio();return}
   if(t.dataset.man){S.man[t.dataset.man]=t.dataset.v;save();renderStudio();return}
   if(t.id==='delKid'){kids=[];S.img.kid=null;S.img.kids=[];S.img.kidKit=null;S.gen.kid=false;save();renderStudio();toast('Photos supprimées de cet appareil');return}
-  if(t.id==='doKid'){const ph=S.tryMode==='photo';if(ph&&!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(ph&&HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}runGen(MS.kid,async real=>{const kit=await LAY.ready();S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'img/kid.jpg';S.img.kidKit=kit;S.img.kidMode=S.tryMode;S.img.kidKey=LAY.key();S.gen.kid=true});return}
+  if(t.id==='doKid'){const ph=S.tryMode==='photo';if(ph&&!S.kidConsent){toast('Coche l’accord parental pour continuer');$('#kidConsent').focus();return}if(ph&&HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Ajoute 2 ou 3 photos');return}if(!credit())return;runGen(MS.kid,async real=>{const kit=await LAY.ready();S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'img/kid.jpg';S.img.kidKit=kit;S.img.kidMode=S.tryMode;S.img.kidKey=LAY.key();S.gen.kid=true});return}
   if(t.id==='toPay'){const w=sizeIssue();if(w){toast(w.msg);const f=w.id?$('#'+w.id):w.sib?$$(`[data-sib="${w.sib[0]}"]`)[w.sib[1]]:null;if(f){f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true})}return}go(6);return}
   if(t.id==='pay')pay();
 });

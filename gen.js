@@ -11,6 +11,10 @@ window.HKGen=(()=>{
   const C=window.HK_CONFIG,KEY='hk1_gemini_key';
   const API='https://generativelanguage.googleapis.com/v1beta/models/';
   let goodModel=null;
+  /* jeton au hasard, un par appareil : le studio s'en sert pour compter les images de chaque personne et les packs payés */
+  const token=(()=>{let t='';try{t=localStorage.getItem('hk1_pack')||''}catch(e){}
+    if(!/^[0-9a-f]{32}$/.test(t)){t=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('hk1_pack',t)}catch(e){}}
+    return()=>t})();
   /* essai d'un autre moteur sur un seul appareil, sans toucher au site : ?moteur=2.1 */
   const TRY=(C.AI_MODELS_TRY||{})[new URLSearchParams(location.search).get('moteur')];
   const MODELS=TRY?[TRY].concat(C.AI_MODELS):C.AI_MODELS;
@@ -47,11 +51,13 @@ window.HKGen=(()=>{
     finally{clearTimeout(tm);live.delete(ctl)}}
   async function send(model,body,signal){
     const m=mode();let url,headers={'Content-Type':'application/json'};
-    if(m==='proxy'){url=C.AI_PROXY_URL;body=Object.assign({model},body)}
+    if(m==='proxy'){url=C.AI_PROXY_URL;headers['X-Maax-Pack']=token();body=Object.assign({model},body)}
     else{url=API+encodeURIComponent(model)+':generateContent';headers['x-goog-api-key']=getKey()}
     const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});
     let j=null;try{j=await r.json()}catch(e){}
     if(!r.ok){const msg=(j&&j.error&&j.error.message)||('Erreur '+r.status);const e=new Error(msg);e.status=r.status;e.code=j&&j.error&&j.error.code;throw e}
+    /* image dessinée : le compte du studio fait foi, sinon on compte ici */
+    if(HKGen.onImage&&body.generationConfig.responseModalities.includes('IMAGE')){const u=r.headers.get('X-Maax-Used');HKGen.onImage(u==null?null:+u,+r.headers.get('X-Maax-Paid')||0)}
     return j;
   }
   /* prompt + images de référence → dataURL de l'image générée */
@@ -77,26 +83,24 @@ window.HKGen=(()=>{
     if(!isReal())throw new Error('Générateur non configuré');
     const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s));
     const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT']}};
-    const models=goodModel?[goodModel].concat(MODELS.filter(m=>m!==goodModel)):MODELS;let last;
-    for(const model of models){try{const j=await call(model,body,signal);
+    let last;
+    for(const model of C.AI_CHECK_MODELS){try{const j=await call(model,body,signal);
       const ps=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
       const t=ps.map(p=>p.text).filter(Boolean).join(' ').trim();if(t)return t;throw new Error('Pas de réponse')}catch(e){last=e;if(e.name==='AbortError'||e.name==='TimeoutError')throw e}}
     throw last||new Error('Aucun modèle disponible')}
-  /* inutile d'insister : clé refusée, crédit épuisé ou plafond du jour (voir worker/limits.js) */
-  const final=e=>!!e&&(e.name==='AbortError'||e.name==='TimeoutError'||[401,402,403].includes(e.status)||/_DAY_LIMIT$/.test(e.code||'')||/prepay|billing|credit|depleted|spending cap/i.test(e.message||''));
+  /* inutile d'insister : clé refusée, crédit épuisé, paywall ou sécurité du jour (voir worker/limits.js) */
+  const final=e=>!!e&&(e.name==='AbortError'||e.name==='TimeoutError'||[401,402,403].includes(e.status)||/DAY_LIMIT$/.test(e.code||'')||/prepay|billing|credit|depleted|spending cap/i.test(e.message||''));
   /* jamais de message technique (ni anglais) affiché au client : un texte clair en français, le détail reste dans la console */
   const explain=e=>{const m=String(e&&e.message||e),st=e&&e.status;try{console.warn('Studio :',st||'',m)}catch(_){}
     if(e&&e.name==='TimeoutError')return 'Le studio met trop de temps à répondre. Réessaie dans un instant.';
     if(C.AI_PROXY_URL){
-      if(e&&e.code==='VISITOR_DAY_LIMIT')return 'Tu as beaucoup créé aujourd’hui ! Le studio te retrouve demain. Tes créations sont gardées dans ta galerie.';
-      if(e&&e.code==='TOTAL_DAY_LIMIT')return 'Le studio a fait le plein pour aujourd’hui : reviens demain. Ta tenue est bien gardée.';
-      if(st===402||/prepay|billing|credit|depleted/i.test(m))return 'Le studio fait une courte pause : réessaie dans quelques minutes. Ta tenue est bien gardée.';
-      if(st===429||/quota|rate|exhausted/i.test(m))return 'Le studio est très demandé : réessaie dans une minute. Ta tenue est bien gardée.';
+      /* crédit Google, quota ou sécurité du jour : le client voit une simple indisponibilité, sans la cause */
+      if([402,429,503].includes(st)||/prepay|billing|credit|depleted|quota|rate limit|exhausted/i.test(m))return 'Le studio n’est pas disponible pour le moment. Ta tenue est bien gardée, réessaie un peu plus tard.';
       if(/SAFETY|PROHIBITED|blocked/i.test(m))return 'Le studio n’a pas pu dessiner cette demande : reformule-la un peu et réessaie.';
       if(e&&e.name==='TypeError'||/fetch|network|Failed/i.test(m))return 'Connexion perdue : vérifie ton réseau et réessaie.';
       return 'Petit raté du studio : réessaie, ça passe en général du premier coup.'}
     if(e&&(st===400&&/api key/i.test(m)||st===401||st===403))return 'Clé refusée par Google : vérifie-la dans Réglages.';
     if(st===402||st===429)return 'Crédit ou quota Google atteint sur cette clé.';
     return 'Le dessin a échoué : '+m};
-  return{begin,cancel,done,mode,isReal,getKey,setKey,generate,ask,explain,final,shrink};
+  return{begin,cancel,done,mode,isReal,getKey,setKey,generate,ask,explain,final,shrink,token,onImage:null};
 })();

@@ -51,20 +51,24 @@ window.HK_CONFIG = {
      l'appareil, ou à défaut visuels de démonstration pré-générés. */
   AI_PROXY_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev',
   AI_MODELS: ['gemini-3.1-flash-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
+  // Contrôles en texte seul (tenue fidèle, logos en place). Jamais le 2.1 : il renvoie une image, facturée, même quand on demande du texte.
+  AI_CHECK_MODELS: ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'],
   // Moteurs à comparer avant de changer celui du site : adresse du site + ?moteur=2.1
   AI_MODELS_TRY: { '2.1': 'gemini-nano-banana-2.1' }, // environ 45 % moins cher par image
 
-  // Générations de design (3 propositions = 1, une retouche = 1) offertes avant le paywall.
-  // À tester en A/B : on peut aussi forcer la valeur avec ?free=6 dans l'adresse.
-  GEN_FREE: 10,
+  // Images offertes à chaque personne avant le paywall (environ 2 €). Toutes comptent : propositions, retouches,
+  // relances, lettrage, sponsors, photos pilote. Même valeur que FREE_IMAGES dans worker/wrangler.jsonc : c'est le
+  // studio qui tient le vrai compte. ?free=6 dans l'adresse force une autre valeur pour un test A/B.
+  FREE_IMAGES: 33,
   // Interrupteur du paywall. true = phase de test : générations illimitées, comme si
   // le pack était payé (aucun paiement, rien déduit de la commande). Remettre à false
-  // pour réactiver le paywall. Une adresse avec ?free=N le réactive aussi pour un test A/B.
+  // pour réactiver le paywall, en même temps que PAYWALL: "on" dans worker/wrangler.jsonc. Une adresse avec ?free=N le réactive aussi pour un test A/B.
   PAYWALL_OFF: true,
   // Après combien de générations on propose le guide « Envie d'aller encore plus loin ? ».
   // Jamais dès la première : c'était perçu comme négatif. Lien direct : ?guide=1
   GUIDE_AT: 3,
-  GEN_PACK: 10,          // générations débloquées par achat
+  GEN_PACK: 10,          // générations débloquées par achat, une génération = 3 propositions
+  GEN_PACK_IMAGES: 30,   // soit ce nombre d'images
   GEN_PACK_PRICE: 5,     // prix du pack en euros (paiement simulé pour l'instant)
   /* Clubs et teams : remise par nombre de tenues (valeurs de démo, à valider avec l'atelier) */
   CLUB_TIERS: [[5, 0.10], [10, 0.15], [20, 0.20]],
@@ -93,7 +97,8 @@ window.HK_CONFIG = {
     DESIGN_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev/design',      // serveur qui garde le design pour l'atelier, voir worker/README.md
     PRODUCT: 'tenue-maax-sur-mesure',
     EXTRA_PRODUCT: 'tenue-maax-en-plus',
-    BAT_PRODUCT: 'bat-maax'
+    BAT_PRODUCT: 'bat-maax',
+    PACK_PRODUCT: 'pack-10-generations-5-sur-ta-tenue'   // carte cadeau au prix GEN_PACK_PRICE : Shopify envoie le code par e-mail, valable sur une tenue
   },
   /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],
