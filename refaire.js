@@ -49,7 +49,7 @@ const infos=()=>on.kits.map((k,i)=>{const x=i?sibsOf(S)[i-1]:null;
   return{kit:k.kit,name:x?x.name.trim():S.wantName?S.name.trim():'',num:x?x.num:S.wantNum?S.num:'',sizes:Object.fromEntries(k.items.map(([w,z])=>[w,x?(w==='Gloves'?z:x.size):S[SIZE[w]]||z]))}});
 let sending=false;
 async function send(){
-  if(sending)return;if(!HKVeste.ready())return;
+  if(sending)return;if(!HKVeste.ready()||!HKPreuves.signee())return;
   if(!S.gen.prop||!S.img.base){toast('Crée d’abord ta tenue');go(0);return}
   if(!$('#rfOk').checked){toast('Coche la vérification avant d’envoyer');$('#rfOk').focus();return}
   sending=true;const b=$('#rfSend');b.disabled=true;b.textContent='Envoi…';
