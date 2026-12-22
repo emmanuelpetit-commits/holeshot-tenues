@@ -117,7 +117,7 @@ footer small{display:block;color:var(--mut);margin-top:12px;max-width:420px}
 .stage .cap b{font:italic 900 20px "Barlow Condensed";text-transform:uppercase}
 .badge{font:italic 800 13px "Barlow Condensed";text-transform:uppercase;letter-spacing:.08em;background:var(--r);padding:4px 8px}
 .badge.g{background:var(--k3);box-shadow:inset 0 0 0 1px var(--line)}
-.gen{position:absolute;inset:0;background:rgba(9,9,11,.86);display:none;place-items:center;text-align:center;padding:24px;z-index:3}
+.gen{position:absolute;inset:0;background:#09090b;display:none;place-items:center;text-align:center;padding:24px;z-index:3}
 .gen.on{display:grid}
 .gen b{display:block;font:italic 900 30px "Barlow Condensed";text-transform:uppercase;margin-bottom:6px}
 .gen span{color:#cfcfd6}
@@ -493,7 +493,7 @@ input[type=date]{color-scheme:dark}
 /* génération en cours : toujours visible */
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px}
 @keyframes spin{to{rotate:360deg}}
-@media(max-width:900px){.studio.busy .stage{display:block}.gen.on{position:fixed;inset:0;z-index:80;background:rgba(9,9,11,.92)}}
+@media(max-width:900px){.studio.busy .stage{display:block}.gen.on{position:fixed;inset:0;z-index:80;background:#09090b}}
 
 /* dictée vocale */
 .mic{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:8px;min-height:44px;padding:8px 16px;border:2px solid var(--r);background:transparent;color:#fff;font:italic 800 17px "Barlow Condensed";text-transform:uppercase;letter-spacing:.03em}
@@ -647,3 +647,62 @@ i.nb{font-style:normal}
 .cpy{background:none;border:1px dashed #3a3a44;color:#cfcfd6;min-height:44px;padding:8px 12px;font:500 14px Barlow,Arial;text-align:left}.cpy b{color:#fff}
 @media(max-width:520px){.comp .iadd.wide{height:58px;font-size:18px}.comp #inText{height:76px;min-height:0}.studio.s0 .comp{gap:10px;padding:14px}}
 @media(max-width:520px){.studio.s0 .cred.off{display:none}}
+
+/* ===== Parcours client (22/12) ===== */
+[hidden]{display:none!important}
+html.lock,html.glock{overflow:hidden}
+@media(min-width:900px){html.glock{overflow:auto}}
+/* progression */
+.progt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px;font-size:13px;color:var(--mut)}.progt b{font:italic 900 17px "Barlow Condensed";text-transform:uppercase;color:#fff}.progt span{color:#7be08a}
+#stepBox>.lbl{display:none}
+.prog button{align-content:start}
+@media(max-width:900px){.prog{margin-bottom:14px}.prog button{min-height:40px}.prog button span{display:none}.prog .cur span{display:inline;white-space:nowrap}.progt{margin-top:2px}}
+/* génération */
+.gen{overflow-y:auto}.gen>div:last-child{max-width:460px}.gen #genS{display:block;min-height:26px;font-size:17px}.gen p{margin:14px 0 0;color:#cfcfd6;font-size:15px}
+.gact{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:22px}.gact .lnk{min-height:44px;padding:0 18px}
+.gbar.ind i{width:35%!important;animation:ind 1.4s ease-in-out infinite alternate}@keyframes ind{from{margin-left:0}to{margin-left:65%}}
+.gerr{border:1px solid #ffb020;border-left:4px solid #ffb020;background:#1f1a10;padding:14px 16px;display:grid;gap:8px;margin:12px 0}.gerr p{margin:0;color:#e4e4ea}.gerr b{font:italic 900 22px/1.05 "Barlow Condensed";text-transform:uppercase}
+/* propositions */
+.nav2.pick .btn{flex:1 1 220px}
+.ptools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.ptools button{flex:1 1 auto;min-height:44px;border:1px solid #3a3a44;background:var(--k);color:#e4e4ea;font:700 14px Barlow,Arial;padding:6px 10px}.ptools i,.sttools i{font-style:normal}.ptools .on i,.sttools .on i{color:var(--r2)}
+.stage{isolation:auto}.sttools{display:flex;gap:6px;margin-left:auto}.stage .cap{padding:6px 12px 6px 16px;min-height:56px;flex-wrap:nowrap}.stage .cap .badge{white-space:nowrap}
+.vbtn{width:44px;height:44px;border:1px solid #3a3a44;background:rgba(9,9,11,.78);color:#fff;font:700 21px/1 Arial;display:grid;place-items:center;padding:0}
+.stage .img img{cursor:zoom-in}
+.fold{border:1px solid var(--line);background:var(--k)}.fold>summary{min-height:46px;padding:8px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:15px;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary:after{content:"▾";margin-left:auto;color:var(--mut)}.fold[open]>summary:after{content:"▴"}.fold>:not(summary){margin:0 14px 14px!important}
+/* couleurs */
+.cdot{width:18px;height:18px;border-radius:50%;background:var(--c);border:2px solid #55555f;flex:none}
+.cpick{display:grid;gap:12px}.croles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.crole{position:relative;display:grid;gap:4px;justify-items:start;min-height:64px;padding:8px;border:1px dashed #3a3a44;background:var(--k2);text-align:left;font-size:13px;color:#cfcfd6}.crole.on{border-style:solid;color:#fff;font-weight:700}.crole i{width:22px;height:22px;border-radius:50%;background:var(--c,transparent);border:2px solid #55555f}.crole small{display:block;font-size:11.5px;font-weight:500;color:var(--mut)}.crole em{position:absolute;top:6px;right:8px;font-style:normal;font-size:12px;color:var(--mut)}
+.ctools{display:flex;flex-wrap:wrap;gap:8px}.cfree,.cbtn,.chex{display:flex;align-items:center;gap:8px;min-height:46px;border:1px solid #3a3a44;background:var(--k2);font-weight:700;font-size:14px;padding:0 12px;cursor:pointer}.cfree input{width:28px;height:28px;padding:0;border:0;background:none}.chex{padding:0}.chex input[type=text]{width:104px;min-height:44px;border:0;background:none;padding:0 0 0 12px}.chex button{min-height:44px;border:0;background:var(--k3);padding:0 12px;font-weight:700}
+.cfavs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cfav{display:flex;border:1px solid #3a3a44}.cfav button{min-height:44px;border:0;background:var(--k2);display:flex;align-items:center;gap:3px;padding:0 8px}.cfav i{width:20px;height:20px;border-radius:50%;background:var(--c);border:1px solid #55555f}.cfav .cdel{color:var(--mut);font-size:12px}
+.cwarn{border-left:3px solid #ffb020;padding-left:10px;margin:0!important}
+.pip{display:grid;gap:10px}.pip canvas{width:100%;max-height:52vh;object-fit:contain;background:#16161b;touch-action:manipulation;cursor:crosshair}.pip canvas{height:auto;width:auto;max-width:100%;justify-self:center}.pipd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:44px}.pipb{display:flex;align-items:center;gap:10px}.pipb i{width:40px;height:40px;background:var(--c,#222);border:1px solid #55555f}.pipb .btn{margin-left:auto}
+/* plein écran et comparaison */
+.viewer{position:fixed;inset:0;z-index:95;background:#060608;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.viewer.on{display:flex}
+.vh{display:flex;align-items:center;gap:10px;padding:8px 12px}.vh b{font:italic 900 22px "Barlow Condensed";text-transform:uppercase}.vh span{flex:1;color:var(--mut)}
+.vs-w{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}.vs-w img{position:absolute;left:50%;top:50%;max-width:none;object-fit:contain;user-select:none;-webkit-user-drag:none;will-change:transform}
+.vz{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
+.vtabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}.vtabs button{flex:0 0 auto;min-height:44px;padding:6px 14px;border:1px solid #3a3a44;background:var(--k);color:#cfcfd6;font:700 14px Barlow,Arial}.vtabs .on{background:#fff;color:#09090b;border-color:#fff}
+.cmp{flex:1;min-height:0;overflow-y:auto;display:grid;gap:10px;padding:0 12px;align-content:start;width:min(1500px,100%);margin:0 auto}@media(min-width:900px){.cmp{grid-template-columns:repeat(3,minmax(0,1fr));align-content:center}}
+.cmp-i{border:2px solid var(--line);background:var(--k2)}.cmp-i.on{border-color:var(--r2)}.cmp-v{display:block;position:relative;width:100%;overflow:hidden;border:0;padding:0;background:#16161b}.cmp-v img{position:absolute;max-width:none;aspect-ratio:1}
+.cmp-b{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 6px 6px 12px}.cmp-b b{font:italic 900 19px "Barlow Condensed";text-transform:uppercase}
+/* barre fixe */
+.ob-t{border:0;background:none;text-align:left;padding:0;color:#fff;min-height:48px}.ob-t b i{font:400 15px Arial;color:var(--mut);margin-left:6px;vertical-align:3px}
+.ob-p{display:grid!important;gap:0;max-height:62vh;overflow-y:auto;padding-bottom:10px}.ob-p>div{padding:7px 0}.ob-p .tt{font-size:26px}.ob-p p{margin:4px 0 0}.ob-l{border:0!important;flex-wrap:wrap}.ob-l .lnk{min-height:44px}
+.obar.dup .btn{visibility:hidden}
+@media(max-width:900px){body.kb .obar.on{display:none}.obar.dup.on{display:none}.ob-t .wide{display:none}.ob-a{flex:0 1 auto;justify-content:flex-end}.ob-a .btn{white-space:normal;line-height:1;text-align:center}
+ /* le bouton principal est déjà dans la barre du bas : pas de doublon dans la page */
+ body.hasbar #stepBox .nav2 .btn:not(.g){display:none}body.hasbar #stepBox .nav2.pick{display:none}body.kb #stepBox .nav2 .btn:not(.g){display:inline-flex}}
+/* tailles */
+.wl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ko{color:#ffb020}
+.mesure{display:grid;gap:10px;margin-top:18px}.mes-g{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:center;background:var(--k2);border:1px solid var(--line);padding:14px}.mes-g svg{width:100%;height:auto}.mes-g ol{margin:0;padding-left:20px;display:grid;gap:8px;color:#cfcfd6;font-size:15px}.mes-g li b{color:#fff}
+@media(max-width:600px){.mes-g{grid-template-columns:1fr}.mes-g svg{max-width:250px;margin:0 auto}}
+.modal .mbox{max-height:92vh;overflow-y:auto}
+.progt em{display:none;font-style:inherit;color:var(--r2)}
+@media(max-width:900px){.progt em{display:inline}.prog .cur span{display:none}.prog button{min-height:22px}.prog{margin-bottom:8px!important}}
+@media(max-width:520px){.studio:not(.s1) .stage .cap .sttools~.badge{display:none}.stage .cap b{font-size:18px}}
+.recap div>span:last-child{white-space:nowrap}.recap .rhead>div{display:block;border:0;padding:0;flex:1}.recap .rhead small{display:block;color:var(--mut)}
+.obar .ob-p{width:100%}
+.aibar:not(:has(button:not([hidden]):not([style*="hidden"]))){display:none}
+@media(min-width:901px){.prog{grid-template-columns:repeat(7,auto)}.prog button{white-space:nowrap;letter-spacing:0;font-size:12px}}
