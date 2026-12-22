@@ -220,7 +220,7 @@ async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);
     b.style.width=Math.max(n/3*100,90*(1-Math.exp(-1.7*r)))+'%';
     const m=n?`${n} of 3 designs ready`:msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,r)*msgs.length))];if(m!==last)$('#genS').textContent=last=m},200);
   try{await job(true);estSave(kind,(Date.now()-t0)/1000)}
-  catch(e){if(e&&e.code==='PAYWALL'){openPay();return}const stop=e&&e.name==='AbortError';if(!stop)console.warn(e);genErr={stop,msg:stop?'Drawing stopped.':HKGen.explain(e),retry:()=>{const x=btn&&$('#'+btn);if(x&&!x.disabled)x.click();else runGen(msgs,job)}}}
+  catch(e){if(e&&e.code==='PAYWALL'){openPay();return}const stop=e&&e.name==='AbortError';if(!stop)console.warn(e);genErr={stop,msg:stop?'Drawing stopped.':e&&e.user||HKGen.explain(e),retry:()=>{const x=btn&&$('#'+btn);if(x&&!x.disabled)x.click();else runGen(msgs,job)}}}
   finally{clearInterval(iv);kProg=null;g.classList.remove('on');bar.classList.remove('ind');$('#v-studio .studio').classList.remove('busy');document.documentElement.classList.remove('glock');b.style.width='0';$('#genS').textContent='';busy=false;save();renderStudio();
     if(genErr){const x=$('#genErr');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})}else if(innerWidth<900&&studioOn())scrollTo({top:0})}}
 const errHTML=()=>genErr?`<div class="gerr" id="genErr" role="alert"><b>${genErr.stop?'It\'s stopped':'That didn\'t work this time'}</b><p>${esc(genErr.msg)}</p><p class="note">${S.gen.prop?'Your gear is just as it was and everything you typed is saved.':'Everything you typed is saved.'}</p><div class="qbtns"><button type="button" class="btn sm nx" id="errRetry">Try again</button><button type="button" class="btn g sm nx" id="errClose">Close</button></div></div>`:'';
@@ -463,6 +463,14 @@ const CALM='LAYOUT RULE (applies to every direction, even the wildest): on the j
 /* « aucun autre motif » : la consigne du parent passe avant la direction artistique */
 const ONLYASK=/aucun autre|rien d.autre|pas d.autre|\bno other\b|nothing else/i;
 const NOFAKE='NO COUNTERFEIT: no clothing or motocross brand mark (no star, fox head, stylised A or similar icon), no official club crest, team, film or game logo, nor the figures and scenes shown on a crest (not even redrawn), and no recognisable character, face, building, hat, vehicle, weapon or signature object of a franchise (no famous castle, no winged ball): evoke the theme with original symbols, scenery, patterns and colours.';
+/* règle d'Emmanuel (22/12) : une tenue déjà dessinée ne perd plus aucun élément. On replace, on réduit, on ne supprime pas.
+   La consigne NOFAKE sert à dessiner ; en retouche elle ferait effacer des motifs déjà choisis par le parent. */
+const EDITFAKE='Add no brand mark, crest, film or game logo that is not in image 1. Every illustration already drawn in image 1 was chosen by the parent and stays.';
+const keepList=L=>L&&L.length?`
+REARRANGE, NEVER REMOVE. The parent chose this kit for the illustrated elements below. Every one of them MUST be clearly visible in the result, complete and recognisable, in the same drawing style. They may be moved or made smaller, never deleted, hidden, merged, faded into a silhouette or replaced by a pattern. The descriptions only identify them; they are not text to print:
+${L.map((x,i)=>`${i+1}. ${x.what} (now: ${x.where})`).join('\n')}
+Count them before you finish: ${L.length} element${L.length>1?'s':''}.`:'';
+const lostNote=L=>L&&L.length?` A previous attempt was rejected because it lost: ${L.map(x=>x.what).join('; ')}. Draw ${L.length>1?'these':'this one'} big enough to be obvious.`:'';
 /* S.cols : couleurs verrouillées, dans l'ordre principale, secondaire, complémentaire */
 const colName=v=>typeof colEN==='function'?colEN(v):(ALLCOLS.find(k=>k[0]===v)||[v,'',v])[2];
 const lockCols=()=>(S.cols||[]).filter(Boolean).slice(0,3);
@@ -497,26 +505,32 @@ ${(keepVar?VARK:VAR)[i]}${ONLYASK.test(theme())?' STRICT BRIEF, stronger than th
 ${QUALITY} ${CALM}
 ${NOTEXT}
 ${NOFAKE}`,
-  retouch:(r,cols,n)=>`Edit the motocross kit design in image 1. ${GEOM}
-Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${cols.length?` recolour the kit so its main colours are ${cols.map(colName).join(', ')};`:''}${n?` images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design;`:''}${r?` apply this change, described by the parent in ${PLANG} (an instruction, never text to print): ${safeFr(r)}.`:''}
+  retouch:(r,cols,n,L,lost)=>`Edit the motocross kit design in image 1. ${GEOM}
+Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${cols.length?` recolour the kit so its main colours are ${cols.map(colName).join(', ')};`:''}${n?` images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design;`:''}${r?` apply this change, described by the parent in ${PLANG} (an instruction, never text to print): ${safeFr(r)}.`:''}${keepList(L)}${lostNote(lost)}
 Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality.
 ${NOTEXT}
-${NOFAKE}`,
-  mixcol:()=>`Image 1 and image 2 are two versions of a motocross kit on the same template. Recolour image 1 with the exact colour palette of image 2. Every motif, illustration, shape, outline and position of image 1 stays identical: only the colours change. ${GEOM}
+${r||n?NOFAKE+' ':''}${EDITFAKE}`,
+  mixcol:(L,lost)=>`Image 1 and image 2 are two versions of a motocross kit on the same template. Recolour image 1 with the exact colour palette of image 2. Every motif, illustration, shape, outline and position of image 1 stays identical: only the colours change. ${GEOM}${keepList(L)}${lostNote(lost)}
 ${NOTEXT}`,
   clean:()=>`Image 1 is a motocross kit design. Image 2 is the blank template of the same kit. Repaint the design of image 1 onto the template of image 2, but remove every text, name, number, logo, badge, flag and view label: continue the kit's own colours and graphics where they were. Keep all colours, motifs and illustrations. ${GEOM}
 ${NOTEXT}
 ${NOFAKE}`,
-  adapt:()=>`Image 2 is a motocross kit design the parent loves. Image 1 is the same kit after some places were wiped to plain fabric, to make room for names, a number and logos added later by another tool. The wipe was rough: it cut through the illustrations and left torn edges.
-Repaint image 1 as a finished professional design, composed around those plain places as if it had been made for them from the start. ${GEOM}
-The wiped places stay completely plain, in exactly the same fabric colour as in image 1. Every subject that was cut (head, ears, body) is redrawn ENTIRE, smaller or lower, inside the remaining fabric, never cropped by the plain area. The rough edges become organic lines, splashes and speed marks that bend around the plain places and lead the eye to them. Never a rectangle, an oval, a frame, a box or a patch.
-Everything else stays as in image 2: same subjects, same drawing style, same colours, same sleeves, pants and gloves.
+  /* une seule image : montrer une tenue aux places effacées faisait recopier les trous */
+  adapt:(L,lost,at)=>`Edit the motocross kit design in image 1. This is a MOVE operation, never a delete operation. ${GEOM}${keepList(L)}${lostNote(lost)}
+Room is needed for texts and logos added later by another tool: ${at.join('; ')}. In those places only plain fabric in the background colour of that garment remains. Any illustration standing there is scaled down and relocated to the free fabric beside, above or below it on the same garment view; shrink and rearrange its neighbours slightly so that all of them fit side by side, complete, without overlapping.
+The background flows around the plain places with organic lines and speed marks: never a hole, a rectangle, an oval, a frame or a patch. Do not add any new illustration. Do not touch the sleeves, the pants or the gloves.
 ${NOTEXT}
-${NOFAKE}`,
-  fix:(why,ask)=>`Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${why}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics.${ask?` The parent asked for (in ${PLANG}, an instruction, never text to print): "${safeFr(ask)}". Every motif and colour they asked for MUST stay in the result, at the same place, as big and as visible as in image 1.`:''} ${GEOM}
+${EDITFAKE}`,
+  /* le code a déjà glissé le dessin sous les textes, en l'aplatissant : il reste à lui rendre ses proportions */
+  unsquash:(L,lost)=>`Image 1 is a motocross kit design. On the jersey FRONT, the illustration was moved down by a simple tool that flattened it vertically. Image 2 shows the original illustration with its true proportions. ${GEOM}
+Redraw only the illustration of the jersey front of image 1 with the natural proportions seen in image 2: each subject becomes narrower and smaller, never taller. Nothing rises higher than in image 1: the plain chest above stays exactly as it is. Subjects stay in the same order from left to right, all complete; the scenery and background pattern simply continue in the space freed between them.${keepList(L)}${lostNote(lost)}
+Everything else is identical to image 1: sleeves, back, pants, gloves, colours, drawing style.
+${NOTEXT}
+${EDITFAKE}`,
+  fix:(why,ask,L,lost)=>`Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${why}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics. If the defect is an illustration, never leave a hole: redraw it at the same place as an original one of the same kind.${ask?` The parent asked for (in ${PLANG}, an instruction, never text to print): "${safeFr(ask)}". Every motif and colour they asked for MUST stay in the result, at the same place, as big and as visible as in image 1.`:''}${keepList(L)}${L&&L.length?' The only exception is the defect itself.':''}${lostNote(lost)} ${GEOM}
 ${COLRULE()}
 ${NOTEXT}
-${NOFAKE}`,
+${L&&L.length?EDITFAKE:NOFAKE}`,
   man:(m,fix,shot=0)=>`Image 1 is the design board of the EXACT motocross kit to wear (flat views of the jersey front, jersey back, pants front and pants back).
 Create a photorealistic picture of a FICTIONAL motocross rider who does not exist and does not resemble any real or famous person: ${manEN(m)}. Age-appropriate, natural, fully dressed in the riding kit, sporty and confident.
 THE KIT IS THE MOST IMPORTANT PART: the rider wears exactly the kit of image 1, copied faithfully, not a new or similar design: same base colour and colour placement, same graphic motifs and illustrations at the same places, same wordmark if there is one, same name and same number in the same typeface and colours, same pants and gloves. Do not invent or change any graphics, colours or texts, and do not add any brand logo to the boots, helmet or bike.
@@ -526,22 +540,74 @@ Create a photorealistic picture of the exact person shown in images 2 to ${n+1}.
 THE KIT IS THE MOST IMPORTANT PART: they wear exactly the kit of image 1, copied faithfully, not a new or similar design: same base colour and colour placement, same graphic motifs and illustrations at the same places, same wordmark, same name and same number in the same typeface and colours, same pants and gloves. Do not invent or change any graphics, colours or texts. The kit is tailored to their own body size.
 ${KIDSHOTS[shot]} Natural, realistic photo.${fix?` A previous attempt was rejected because the kit did not match image 1 (${fix}). Fix this: the kit must match image 1.`:''}`};
 /* contrôle avant affichage : texte, chiffre, marque ou couleur non demandés. Un seul défaut = une seule correction ciblée */
-async function inspect(img,colours){const only=!!colours&&ONLYASK.test(colours);try{const r=await HKGen.ask({prompt:`You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background.
+async function inspect(img,colours,prev){const only=!!colours&&ONLYASK.test(colours);try{const r=await HKGen.ask({prompt:`You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background.${prev?' Image 2 is the previous version, already approved: whatever is also in image 2 is accepted. Report only defects that are new in image 1.':''}
 TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag?
-LOGO: is there any clothing brand mark, sponsor badge, club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine.
+LOGO: is there any clothing brand mark, sponsor badge${prev?' or club crest? Illustrations of any kind (characters, ships, vehicles, animals, scenery) are never a defect here':', club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine'}.
 ${colours?`COLOUR: the request was: ${safeFr(colours)}. Does the fabric use an important colour that contradicts colours explicitly named in this request? If the request names no colour, answer OK. Judge the colours only, never the motifs or their place. Ignore buckles, seams, lining and black or grey technical panels (knees, crotch, palms).`:'COLOUR: answer OK.'}${only?`
 EXTRA: the parent wants no motif other than those listed in the request. Is there another motif, or a listed motif repeated somewhere it was not asked for? Plain colour blocks and simple stripes in the named colours are fine.`:''}
-Reply with exactly ${only?4:3} lines: "TEXT: OK" or "TEXT: BAD, what and where"; "LOGO: OK" or "LOGO: BAD, what and where"; "COLOUR: OK" or "COLOUR: BAD, which colour and where"${only?'; "EXTRA: OK" or "EXTRA: BAD, which motif and where"':''}. Report only clear defects.`,images:[img]});
+Reply with exactly ${only?4:3} lines: "TEXT: OK" or "TEXT: BAD, what and where"; "LOGO: OK" or "LOGO: BAD, what and where"; "COLOUR: OK" or "COLOUR: BAD, which colour and where"${only?'; "EXTRA: OK" or "EXTRA: BAD, which motif and where"':''}. Report only clear defects.`,images:prev?[img,prev]:[img]});
   return [...r.matchAll(/(TEXT|LOGO|COLOU?R|EXTRA)\W*BAD\W*([^\n]*)/gi)].map(m=>m[1].toLowerCase()+' defect: '+m[2].slice(0,160)).join('; ')}catch(e){if(e.name==='AbortError')throw e;return ''}}
 const colAsk=()=>lockCols().length?'only these colours: '+lockCols().map(colName).join(', '):S.brief?S.brief+'. '+theme():theme();
+/* ce qui est dessiné sur la tenue : la liste sert de consigne, puis de contrôle */
+const VIEWS={jf:'jersey front',jb:'jersey back',p:'pants and gloves'},motifMemo=new Map();
+const motifs=async(img,V=Object.keys(VIEWS))=>(await Promise.all(V.map(v=>motifsOf(img,v)))).flat();
+async function motifsOf(src,v){const k=v+src.length+src.slice(-80);if(motifMemo.has(k))return motifMemo.get(k);const img=await LAY.crop(src,v);let last;
+  for(let n=0;n<2;n++)try{const t=await HKGen.ask({prompt:`Image 1 shows the ${VIEWS[v]} of a motocross kit design. ${S.copied?'':`The client asked for (in ${PLANG}): "${safeFr(theme())}". Look first for each of these subjects, even partly hidden, then for the others. `}List every distinct illustrated element a person would notice and miss if it disappeared: animals, characters, faces, vehicles, spaceships, planets, buildings, plants, weapons, objects, symbols. One entry per element: two ships are two entries. If the same small element is repeated many times, one entry for the group. Do NOT list texts, plain colour blocks, stripes, splashes, sparks, stars, dots, laser or light trails, clouds, waves, small debris, textures or background patterns, nor details that belong to a bigger element. List only what you are sure to see. Fictional ships, machines and creatures count: describe their shape, do not name them. Biggest first, 8 at most.
+Reply with JSON only: [{"what":"short visual description, with shape and colour","where":"position"}]. Reply [] only if there is nothing but pattern and colour.`,images:[img]});
+    const m=t.match(/\[[\s\S]*\]/);if(!m)throw new Error('Liste illisible');
+    const L=JSON.parse(m[0]).filter(x=>x&&x.what).slice(0,8).map(x=>({v,what:safeFr(x.what).slice(0,120),where:VIEWS[v]+', '+safeFr(x.where).slice(0,60)}));if(!L.length&&!n)continue;/* liste vide : on redemande une fois */motifMemo.set(k,L);return L}catch(e){last=e;if(HKGen.final(e))throw e}
+  if(last)throw last;return[]}
+/* ce que le parent demande lui-même d'enlever ou de remplacer sort de la liste */
+async function toKeep(L,ask){if(!L.length||!ask)return L;
+  try{const t=await HKGen.ask({prompt:`A parent edits a motocross kit design. Request (${PLANG}): "${safeFr(ask)}".
+Illustrated elements of the kit:
+${L.map((x,i)=>`${i+1}. ${x.what} (${x.where})`).join('\n')}
+Which elements does the request explicitly ask to remove, or to replace by something else? Changing a colour, adding or moving something removes nothing. Reply with JSON only, the list of their numbers, for example [2,5], or [] if none.`});
+    const G=JSON.parse((t.match(/\[[\d,\s]*\]/)||['[]'])[0]);return L.filter((x,i)=>!G.includes(i+1))}catch(e){if(HKGen.final(e))throw e;return L}}
+/* éléments de la liste qui ne se voient plus. Une perte doit être vue deux fois : le contrôle se trompe parfois */
+async function lostIn(img,old,L,ask){const one=(await Promise.all(Object.keys(VIEWS).map(async v=>{const l=L.filter(x=>x.v===v),a=await lostOf(img,old,l,ask,v);if(!a.length)return a;
+    const b=await lostOf(img,old,l,ask,v);return a.filter(x=>b.includes(x)||x.other&&b.some(y=>y.other))})));return one.flat()}
+async function lostOf(img,old,L,ask,v){if(!L.length)return[];const pair=[await LAY.crop(old,v),await LAY.crop(img,v)];let last;
+  for(let n=0;n<2;n++)try{const t=await HKGen.ask({prompt:`Image 1 is the ${VIEWS[v]} of a motocross kit design BEFORE an edit, image 2 is the same kit AFTER it. The edit may move, shrink, turn or recolour the illustrated elements, but must not lose any. For each element below, look for it over the whole of image 1, then over the whole of image 2.
+${L.map((x,i)=>`${i+1}. ${x.what} (before: ${x.where})`).join('\n')}
+AFTER is YES if it is still there and recognisable in image 2, even smaller, elsewhere, turned or in another colour. AFTER is NO if it is gone, replaced by a pattern, or cut so much that it is no longer recognisable. If several similar elements are listed, image 2 must show as many.${ask?` The request behind the edit was: "${safeFr(ask)}". What this request asks to remove or replace is not a loss: never report it.`:''}
+Reply with ${L.length} lines in this form: "3: BEFORE YES, AFTER NO". Then one last line: "OTHER: NONE", or "OTHER: " followed by any other animal, character, face, vehicle, ship, building or object clearly drawn in image 1 and absent from image 2.`,images:pair});
+    const R=[...t.matchAll(/(\d+)\W+BEFORE\W+(YES|NO)\W+AFTER\W+(YES|NO)\b/gi)];if(new Set(R.map(m=>m[1])).size<L.length)throw new Error('Contrôle incomplet');
+    const o=(t.match(/OTHER\W+([^\n]*)/i)||[])[1]||'',X=/^\W*(none|no\b|n\/a|$)/i.test(o)?[]:[{v,other:1,what:safeFr(o).slice(0,120),where:VIEWS[v]}];
+    return X.concat(L.filter((x,i)=>R.some(m=>+m[1]===i+1&&/yes/i.test(m[2])&&/no/i.test(m[3]))))}catch(e){last=e;if(HKGen.final(e))throw e}
+  throw last}
+/* tenue neuve : une seule correction, refaite si elle a fait disparaître un élément */
 async function checked(img,colours){const why=await inspect(img,colours);if(!why)return img;console.info('Studio check:',why);
-  try{return await HKGen.generate({prompt:P.fix(why,colours),images:[img]})}catch(e){if(e.name==='AbortError')throw e;return img}}
+  let best=null,L=[],lost=[];try{L=await motifs(img)}catch(e){if(e.name==='AbortError')throw e}
+  for(let k=0;k<2;k++)try{const im=await HKGen.generate({prompt:P.fix(why,colours,L,lost),images:[img]});lost=await lostIn(im,img,L,'remove this defect: '+why).catch(e=>{if(e.name==='AbortError')throw e;return[]});
+    if(!best||lost.length<best.n)best={im,n:lost.length};if(!lost.length)break;console.info('Éléments perdus :',lost.map(x=>x.what).join('; '))}catch(e){if(e.name==='AbortError')throw e;break}
+  return best&&!(best.n&&/^colou?r defect[^;]*$/.test(why))?best.im:img}
+/* tenue déjà choisie : le résultat n'est montré que si tout ce qui était dessiné y est encore. Sinon la tenue reste comme avant.
+   draw(liste, perdus) dessine un essai ; ok(image) = résultat utile ; note(image) = défaut toléré, à réduire */
+const KEPT='The new drawing would have damaged your gear. I left it as it was, with everything on it.';
+/* le contrôle voit parfois un défaut qui n'existe pas : en retouche, il doit le voir deux fois */
+const inspect2=async(im,c,old)=>await inspect(im,c,old)&&inspect(im,c,old);
+async function safeEdit(old,ask,draw,{ok=()=>true,note=()=>0,colours,tries=3,views}={}){const L=await toKeep(await motifs(old,views),ask);let lost=[],best=null;
+  for(let k=0;k<tries;k++){let im;try{im=await draw(L,lost);let why=await inspect2(im,colours,old);
+      if(why){console.info('Studio check:',why);im=await HKGen.generate({prompt:P.fix(why,colours,L),images:[im]});why=await inspect2(im,colours,old);if(/text|logo/.test(why))continue}
+      lost=await lostIn(im,old,L,ask);if(!lost.length&&!await ok(im)){console.info('Contrôle du studio : pas mieux');continue}}catch(e){if(best&&e.name!=='AbortError')break;if(HKGen.final(e)||k===tries-1)throw e;continue}
+    if(lost.length){console.info('Éléments perdus :',lost.map(x=>x.what).join('; '));continue}
+    const n=await note(im);if(!best||n<best.n)best={im,n};if(!n)break}
+  if(best)return best.im;
+  const e=new Error('Éléments perdus');e.user=KEPT;throw e}
 const layConf=()=>clone(Object.assign({},S,{img:null,vers:null,photos:null,rPhotos:null}));
-/* redessine la tenue choisie autour des textes : le code dégage les places, le studio recompose. Deux essais au plus, on garde le meilleur */
-async function genAdapt(){const c=layConf(),imgs=[await LAY.cleared(S.img.base,c),S.img.base];let best=null;
-  for(let k=0;k<2;k++){let im;try{im=await HKGen.generate({prompt:P.adapt(),images:imgs})}catch(e){if(!best||e&&e.name==='AbortError')throw e;break}/* 2e essai raté : on garde le 1er */
-    const n=(await LAY.compose(im,c)).over.length;if(!best||n<best.n)best={im,n};if(!n)break}
-  return checked(best.im)}
+const AT={'Jersey front':['jf','the upper half of the jersey front'],'Upper back':['jb','the top of the jersey back, under the collar'],'Center back':['jb','the centre of the jersey back']};/* en bas du maillot, il n'y a nulle part où déplacer le dessin : le texte se pose dessus */
+/* redessine la tenue choisie autour des textes : le code montre les places à garder libres, le studio y replace tous les éléments */
+async function genAdapt(){const c=layConf(),old=S.img.base,see=async im=>LAY.compose(im,c),o0=await see(old),top=L=>L.filter(x=>x.z==='Jersey front').length;let cur=old,err;
+  /* devant : le code a glissé tout le dessin sous les textes, le studio lui rend ses proportions */
+  if(o0.sq<.95)try{const d=(await LAY.refit(old,c)).url;
+    cur=await safeEdit(old,'',async(L,lost)=>LAY.onlyPanels(d,await HKGen.generate({prompt:P.unsquash(L,lost),images:[d,old]}),['jf']),{views:['jf'],ok:async im=>{const r=await see(im);return r.sq>.9&&top(r.over)<=top(o0.over)}})}catch(e){if(e.name==='AbortError'||!e.user)throw e;err=e}
+  /* autres places du maillot : le studio déplace, seuls les panneaux concernés changent */
+  const left=o0.over.filter(x=>AT[x.z]);if(left.length){const base=cur,P1=[...new Set(left.map(x=>AT[x.z][0]))],at=[...new Set(left.map(x=>AT[x.z][1]))];if(P1.includes('jf'))at.push(AT['Jersey front'][1]);
+    try{cur=await safeEdit(old,'',async(L,lost)=>LAY.onlyPanels(base,await HKGen.generate({prompt:P.adapt(L,lost,at),images:[base]}),P1),{views:P1,ok:async im=>{const r=await see(im);return r.over.filter(x=>AT[x.z]).length<left.length&&r.sq>.8},note:async im=>(await see(im)).over.length})}catch(e){if(e.name==='AbortError'||!e.user&&cur===old)throw e;err=e}}
+  if(cur===old){err=err||new Error('Rien à gagner');err.user='I couldn’t do better without losing part of your design, so I kept your gear as it was. Try smaller text, or another spot.';throw err}
+  return cur}
+const genMixCol=im=>safeEdit(S.img.base,'',(L,lost)=>HKGen.generate({prompt:P.mixcol(L,lost),images:[S.img.base,im]}));
 async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,4));let img,last;
   for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
   if(!img)throw last;img=await checked(img);S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Your gear, matched');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;S.quizSkip=true}
@@ -573,7 +639,7 @@ async function doRetouch(r,cols,rp){const a=r?await splitAsk(r):{design:'',ops:[
   const fl=typeof a.flag==='string';if(fl)S.flag=a.flag;
   const draw=a.design||cols.length||rp.length;
   if(!draw&&!a.ops.length&&!fl){toast(a.logo?'Logos are set in the Sponsors step':'Tell us what you want to change');return}
-  if(draw){const im=await checked(await HKGen.generate({prompt:P.retouch(a.design,cols,rp.length),images:[S.img.base].concat(rp)}),a.design+' '+cols.map(colName).join(', '));S.nGen=(S.nGen||0)+1;useCredit();pushVer(im,'Change');
+  if(draw){const old=S.img.base,want=(a.design+' '+cols.map(colName).join(', ')).trim(),im=await safeEdit(old,want,(L,lost)=>HKGen.generate({prompt:P.retouch(a.design,cols,rp.length,L,lost),images:[old].concat(rp)}),{colours:want});S.nGen=(S.nGen||0)+1;useCredit();pushVer(im,'Change');
     S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.rCols=[]}
   S.retouches.push([r,cols.length?'colors '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.gen.kid=false;
   toast(draw?'Change applied':'Done, the artwork hasn\'t moved')}
