@@ -63,3 +63,13 @@ Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code
 
 ## Fichiers
 `index.html` (pages), `style.css`, `config.js` (réglages), `gen.js` (générateur), `layers.js` (textes et logos posés sur la tenue), `worker/` (relais IA pour la production), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).
+
+## Version anglaise (`/en/`)
+
+Le français reste la source : on écrit dans `index.html`, `app.js`, `shop.js`… Le dossier `en/` est fabriqué, ne pas le modifier à la main.
+
+1. Change un texte français.
+2. `node i18n/build.js` : s'il manque une traduction, la liste s'affiche. Ajoute la phrase dans `i18n/en.json` (`texts` : à traduire ; `keep` et `data` : à laisser tel quel ; `files` : traduction propre à un fichier), puis relance.
+3. `node seo/build.mjs` remet le sitemap à jour.
+
+`node i18n/build.js --check` sort en erreur si un texte n'est pas traduit ou si `en/` est en retard. Les prix et délais viennent toujours de `config.js`, commun aux deux langues. Le choix de langue est dans `langue.js`.
