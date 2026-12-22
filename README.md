@@ -39,7 +39,7 @@ Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code
 - Logo du site : petite signature aux mêmes endroits sur tous les maillots (`BRAND_SIGN` dans config.js : une ou plusieurs places parmi col, nuque et bas ; aujourd'hui col et nuque), en grand seulement si la poitrine n'a ni team ni sponsor. Un petit logo est toujours à l'arrière du pantalon, où rien d'autre n'est permis (`NOZONE`).
 - Un seul numéro au plus sur le devant du maillot (`oneFront`), quel que soit le réglage.
 - Sans choix du client, les textes sont noirs ou blancs selon la tenue. `HKColors.advise` propose 2 à 4 couleurs lisibles.
-- « Adapter le design autour de mes textes » (`genAdapt`) redonne ses proportions au dessin resserré. Toute retouche passe par `safeEdit` : liste des éléments par vue, contrôle avant/après, 3 essais au plus, sinon la tenue reste comme avant.
+- « Adapter le design autour de mes textes » (`genAdapt`) redonne ses proportions au dessin resserré. Toute retouche passe par `safeEdit` : liste des éléments par vue, contrôle avant/après (un sujet principal ne disparaît jamais, un motif répété peut perdre des exemplaires), 3 essais au plus, sinon la tenue reste comme avant.
 - `EL_ZONES` : emplacements (repère 1024 × 1024 du gabarit). Changer le gabarit impose de refaire ces coordonnées et `img/template-mask.png`.
 - Drapeau au col : `drapeaux.js` (243 pays et territoires, recherche sans accents) et `img/drapeaux/` (tirés de Noto Color Emoji, licence SIL OFL 1.1).
 - Après chaque dessin, un contrôle cherche texte, logo ou couleur non demandés, et corrige une fois au plus.
