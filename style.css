@@ -726,15 +726,17 @@ html.lock,html.glock{overflow:hidden}
 .m-p{font-size:18px;color:#d8cdbf;max-width:560px;margin:18px 0 0;text-wrap:pretty}
 body.home header{position:fixed;left:0;right:0;background:none;border-color:transparent;backdrop-filter:none;transition:background .25s}
 body.home.scr header{background:rgba(21,17,13,.94)}
-/* la butte : le pilote surgit quand on défile */
-.m-sc{position:relative;height:calc(min(100svh,900px) + 560px)}.m-sc.flat{height:min(100svh,900px)}
-.m-hero{position:sticky;top:0;height:min(100svh,900px);min-height:600px;overflow:hidden;background:#2a2420}
-.m-ly{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 60%;max-width:none}
-.m-jmp{position:absolute;inset:0;transform-origin:50% 60%}
-.m-rid{position:absolute;left:30%;top:1.5%;height:46%;width:auto;max-width:none}
-.m-htx{position:absolute;z-index:4;left:5vw;right:5vw;bottom:46px;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:5vw;align-items:end}
-.m-htx h1{font-size:clamp(44px,8vw,132px);line-height:.94;letter-spacing:-.035em}
-.m-htx p{font-size:18px;font-weight:500;margin-bottom:22px}
+/* le saut : un film image par image, avancé par le défilement */
+.m-sc{position:relative;height:460vh}.m-sc.flat{height:min(100svh,900px)}
+.m-hero{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#2a2420}
+.m-ly{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;max-width:none}
+.m-fondu{position:absolute;inset:0;background:var(--k);opacity:0}
+.m-hero:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#15110dcc 70%)}
+.m-htx{position:absolute;z-index:4;left:5vw;right:5vw;bottom:40px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:5vw;align-items:end;text-shadow:0 1px 14px #15110d99}
+.m-htx h1{font-size:clamp(40px,min(7vw,13svh),120px);line-height:.94;letter-spacing:-.035em}
+.m-htx p{font-size:18px;font-weight:500;margin:18px 0 0;max-width:460px}
+.m-off b{display:block;font:800 expanded clamp(96px,min(11vw,20svh),190px)/.82 Archivo,Arial,sans-serif;letter-spacing:-.06em;margin-left:-.04em;white-space:nowrap}
+.m-off b+p{font-size:16px;margin:18px 0 18px}.m-off p strong{display:block;font-size:19px}.m-off .btn{text-shadow:none;width:100%}
 .m-facts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 28px;margin:0;padding:22px 5vw;font-weight:500;font-size:16px;background:var(--k);position:relative;z-index:2}
 /* le numéro en direct */
 .m-num{position:relative;min-height:760px;height:min(96svh,900px);overflow:hidden;background:#241c15}
@@ -775,8 +777,8 @@ body.home.scr header{background:rgba(21,17,13,.94)}
 footer{background:#0f0c09}
 @media(max-width:860px){.m-two,.m-px,.m-duo,.m-club{grid-template-columns:minmax(0,1fr);gap:34px}.m-two{gap:0}.m-im{min-height:0;height:520px}.m-ttx{padding:46px 20px 80px}.m-px{gap:40px}}
 @media(max-width:760px){.band{padding:80px 0}
- .m-sc{height:calc(min(100svh,780px) + 340px)}.m-sc.flat,.m-hero{height:min(100svh,780px)}.m-ly{object-position:48% 40%}.m-rid{height:35%;left:19%;top:10%}
- .m-htx{display:block;left:20px;right:20px;bottom:24px}.m-htx h1{font-size:clamp(38px,12vw,50px);margin-bottom:14px}.m-htx p{font-size:16px;margin-bottom:16px}.m-htx .btn{width:100%}
+ .m-sc{height:420vh}
+ .m-htx{display:block;left:20px;right:20px;bottom:18px}.m-htx h1{font-size:clamp(34px,10.4vw,46px)}.m-htx p{font-size:15px;line-height:1.4;margin:8px 0 0}.m-off{margin-top:14px}.m-off b{font-size:clamp(84px,27vw,118px)}.m-off b+p{font-size:14px;margin:10px 0 12px}.m-off p strong{font-size:15px}
  .m-facts{display:grid;justify-content:stretch;gap:0;padding:14px 20px}.m-facts span{padding:9px 0;border-bottom:1px solid var(--line)}.m-facts span:last-child{border:0}
  .m-num{height:auto;min-height:0;padding:470px 20px 44px}.m-big{left:0;right:0;top:165px;font-size:66vw}.m-nrid{left:50%;margin-left:-125px;top:140px;height:320px}.m-nf{position:relative;left:0;top:0;transform:none;width:auto}.m-nf p{font-size:16px;margin:12px 0 18px}
  .m-full{height:740px}.m-full .m-ph{object-position:42% 50%}.m-ftx{left:20px;right:20px;width:auto;top:auto;bottom:30px}.m-ftx p{font-size:16px}.m-full:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#15110dcc 45%)}.m-ftx{z-index:2}
@@ -792,7 +794,8 @@ nav a:hover,nav a.on{box-shadow:inset 0 -2px 0 var(--r)}nav a.btn,nav a.btn:hove
 @media(max-width:760px){nav a{font-size:14px}nav a.btn{font-size:14px;margin-left:4px;padding:4px 14px}}
 @media(max-width:760px){.obar .btn{font-size:14px;padding:6px 14px}.obar b{white-space:nowrap}}
 #progT i{font-style:normal}@media(max-width:760px){#progT i{display:none}}
-/* scène du saut : plus de ciel au-dessus de la butte pour que le pilote reste entier */
-.m-jmp{transform-origin:40% 34%}
-@media(min-width:761px){.m-hero .m-ly{height:130%}.m-hero .m-rid{top:13%;left:31%;height:48%}}
-@media(max-width:760px){.m-jmp{transform-origin:50% 30%}}
+/* les mottes arrachées par la roue arrière, projetées vers l'écran */
+.m-dos{height:calc(100vh + 1100px)}.m-dos.flat{height:auto}.m-dos .m-full{position:sticky;top:0;height:100vh;height:100svh;max-height:none}
+.m-mt{position:absolute;left:0;top:0;width:300px;height:300px;margin:-150px 0 0 -150px;pointer-events:none;z-index:1;will-change:transform;visibility:hidden}.m-mt.av{z-index:3}
+.m-mt img{position:absolute;inset:0;width:100%;height:100%}.m-mt img+img{opacity:0}
+@media(max-width:760px){.m-dos{height:calc(100vh + 800px)}.m-mt{width:210px;height:210px;margin:-105px 0 0 -105px}}
