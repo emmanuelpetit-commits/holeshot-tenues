@@ -430,7 +430,7 @@ const layHist=()=>{const[a,b]=HIST.can();return `<div class="lhist"><button type
 function layStage(){abOn=false;$('#v-studio .studio').classList.toggle('sedit',S.step===2||S.step===3);let h=$('#layHist');const on=S.gen.prop&&LAY.live()&&(S.step===2||S.step===3);if(!on){if(h)h.remove();LAY.overlay();return}
   if(!h){h=document.createElement('div');h.id='layHist'}
   /* téléphone : seule l'image reste collée en haut, la barre défile avec la page pour laisser voir les réglages */
-  const st=$('#v-studio .stage'),tel=matchMedia('(max-width:900px)').matches;if(tel?h.previousElementSibling!==st:h.parentNode!==st)tel?st.after(h):st.appendChild(h);h.innerHTML=HKEdit.barre(layHist());LAY.overlay([]);LAY.paint().catch(e=>console.warn(e))}
+  const st=$('#v-studio .stage'),tel=matchMedia('(max-width:900px)').matches;if(tel?h.previousElementSibling!==st:h.parentNode!==st)tel?st.after(h):st.insertBefore(h,st.querySelector(':scope>.cap'));h.innerHTML=HKEdit.barre(layHist());LAY.overlay([]);LAY.paint().catch(e=>console.warn(e))}
 
 /* ---------- étape 2 : outils sans nouvelle génération ---------- */
 let rcA=null,rcP=null,rcFor='';
