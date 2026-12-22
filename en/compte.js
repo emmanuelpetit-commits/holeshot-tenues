@@ -56,19 +56,20 @@ async function gql(query){
   if(r.status===401)throw new Out('session ended');
   /* Shopify explique aussi ses refus 400 dans la réponse */
   const d=await r.json().catch(()=>({})),e=Array.isArray(d.errors)?d.errors[0]:d.errors;
-  if(e||!r.ok){console.warn('Account',r.status,d.errors);const x=e&&e.extensions||{},b=new Bug([r.ok?'':'SHOPIFY-'+r.status,x.code,(e&&e.path||[]).join('.'),(/customer_\w+/.exec(e&&e.message)||[])[0]].filter(Boolean).join(' · ')||'ERREUR');b.said=String(e&&e.message||e||'').slice(0,240);throw b}
+  if(e||!r.ok){console.warn('Account',r.status,d.errors);const x=e&&e.extensions||{},b=new Bug([r.ok?'':'SHOPIFY-'+r.status,x.code,(e&&e.path||[]).join('.'),(/customer_\w+/.exec(e&&e.message)||[])[0]].filter(Boolean).join(' · ')||'ERREUR');b.said=[...new Set([].concat(d.errors||[]).map(y=>String(y&&y.message||y)))].join(' ; ').slice(0,600);throw b}
   if(!d.data)throw new Bug('SHOPIFY-VIDE');return d.data}
 /* deux lectures séparées : si l'une est refusée, l'autre s'affiche quand même. Tailles réduites, Shopify limite le coût d'une lecture */
 const WHO='{customer{emailAddress{emailAddress marketingState}}}';
 const ORDERS=f=>`{customer{orders(first:20,sortKey:PROCESSED_AT,reverse:true){nodes{id name processedAt ${f}}}}}`;
-const BASE='cancelledAt fulfillmentStatus totalPrice{amount currencyCode} customAttributes{key value}',LINES='lineItems(first:10){nodes{name quantity customAttributes{key value}}}',SHIP='fulfillments(first:3){nodes{trackingInformation{company number url}}}';
+/* pas de customAttributes sur la commande : le schéma publié l'annonce, mais Shopify le refuse en vrai (22/12). On lit ceux des articles */
+const BASE='cancelledAt fulfillmentStatus totalPrice{amount currencyCode}',LINES='lineItems(first:10){nodes{name quantity customAttributes{key value}}}',NAMED='lineItems(first:10){nodes{name quantity}}',SHIP='fulfillments(first:3){nodes{trackingInformation{company number url}}}';
 /* du plus complet au plus simple : si Shopify refuse un détail, le parent voit quand même ses commandes */
-const ASKS=[`${BASE} statusPageUrl ${LINES} ${SHIP}`,`${BASE} ${LINES}`,`${BASE}`,''];
+const ASKS=[`${BASE} statusPageUrl ${LINES} ${SHIP}`,`${BASE} ${LINES}`,LINES,`${BASE} ${NAMED}`,BASE,''];
 let tried=[];
 async function orders(){
   let first;tried=[];
   for(const f of ASKS)try{const o=(await gql(ORDERS(f))).customer.orders;tried.push('ok');
-    o.nodes=o.nodes.map(n=>({cancelledAt:null,fulfillmentStatus:'',statusPageUrl:'',totalPrice:null,...n,customAttributes:n.customAttributes||[],lineItems:n.lineItems||{nodes:[]},fulfillments:n.fulfillments||{nodes:[]}}));return o}
+    o.nodes=o.nodes.map(n=>({cancelledAt:null,fulfillmentStatus:'',statusPageUrl:'',totalPrice:null,...n,lineItems:{nodes:((n.lineItems||{}).nodes||[]).map(l=>({...l,customAttributes:l.customAttributes||[]}))},fulfillments:n.fulfillments||{nodes:[]}}));return o}
   catch(e){if(!(e instanceof Bug))throw e;first=first||e;tried.push(e.code+(e.said?' '+e.said:''))}
   throw first}
 async function atelier(path=''){
@@ -98,13 +99,17 @@ const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,b
 const NAMES=['Order paid','Final proof in progress','Final proof to approve','Production','Quality control','On its way to you','Delivered'];
 const day=t=>new Date(t).toLocaleDateString('en-US',{day:'numeric',month:'long'}),web=u=>/^https:\/\//.test(u||'')?u:'';
 /* clés posées par checkout.js, en français ou en anglais selon le site utilisé pour commander */
-const REF=/^R[ée]f[ée]rence$/,FIRST=/^(Prénom|First name)$/,NUM=/^(Numéro|Number)$/,PIC=/^Design$/;
+const REF=/^_?R[ée]f[ée]rence$/,FIRST=/^(Prénom|First name)$/,NUM=/^(Numéro|Number)$/,PIC=/^_?Design$/;
 const val=(l,k)=>(l.find(a=>k.test(a.key))||{}).value||'';
-/* « Référence » et « Design » sont posés par checkout.js sur une commande de tenue, jamais sur un pack de générations */
+/* « _Référence » et « _Design » sont posés par checkout.js sur les articles d'une tenue, jamais sur un pack de générations.
+   L'atelier les connaît aussi : il complète si Shopify ne les montre pas */
+const stage=o=>steps&&steps[o.id.split('/').pop()],inLines=(o,k)=>o.lineItems.nodes.map(l=>val(l.customAttributes,k)).find(Boolean)||'';
+const refOf=o=>inLines(o,REF)||(stage(o)||{}).ref||'';
+const isKit=o=>!!(refOf(o)||stage(o)||inLines(o,FIRST)||inLines(o,NUM));
 function order(o){
-  const s=steps&&steps[o.id.split('/').pop()],lines=o.lineItems.nodes,ref=val(o.customAttributes,REF),kit=!!ref,dead=o.cancelledAt||(s&&s.status==='annulee');
+  const s=stage(o),lines=o.lineItems.nodes,ref=refOf(o),kit=isKit(o),dead=o.cancelledAt||(s&&s.status==='annulee');
   const names=[...new Set(lines.map(l=>[val(l.customAttributes,FIRST),val(l.customAttributes,NUM)&&'#'+val(l.customAttributes,NUM)].filter(Boolean).join(' ')).filter(Boolean))];
-  const url=web(val(o.customAttributes,PIC)),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
+  const url=web(inLines(o,PIC)||(s&&s.design?C.SHOPIFY.DESIGN_URL+'/'+s.design:'')),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
   /* sans réponse de l'atelier, on s'en tient à ce que Shopify sait */
   const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Cancelled':s?s.label||NAMES[step]:kit?NAMES[step]:'Paid';
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=Date.parse(o.processedAt),D=C.DELAYS;
@@ -140,7 +145,7 @@ async function start(q){
     if(!A.STATUS_URL)steps={};
     /* venu de la page de sa maquette : on l'amène sur cette commande, si elle est bien à lui */
     const want=mem.get(CMD);mem.del(CMD);
-    if(want&&me.orders&&!me.orders.nodes.some(o=>val(o.customAttributes,REF)===want))msg=`Order ${want} isn’t linked to this email. Sign out, then sign back in with the address used to place it.`;
+    if(want&&me.orders&&!me.orders.nodes.some(o=>refOf(o)===want||(isKit(o)&&!refOf(o))))msg=`Order ${want} isn’t linked to this email. Sign out, then sign back in with the address used to place it.`;
     paint();
     const at=want&&[...box.querySelectorAll('.od')].find(x=>x.dataset.ref===want);if(at){at.scrollIntoView({block:'start'});at.focus({preventScroll:true})}
   }catch(e){fail(e)}}
