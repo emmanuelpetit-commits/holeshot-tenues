@@ -68,7 +68,7 @@ let me=null,steps=null,busy=false,msg='',asked=false;
 const flash=()=>{const m=msg;msg='';return m?`<p class="ko" role="alert">${esc(m)}</p>`:''};
 function signin(){
   me=null;
-  box.innerHTML=`<h1>Mon compte</h1>${flash()}<p class="sub">Retrouve tes commandes et suis chaque étape, de la maquette à la livraison.</p>
+  box.innerHTML=`<h1>Mon compte</h1>${flash()}<p class="sub">Retrouve tes commandes et suis chaque étape, de la maquette finale à la livraison.</p>
   <div class="box"><p>Tu entres ton e-mail, tu reçois un code, c’est tout. Pas de mot de passe. Ton compte se crée à la première connexion.</p>
   <label class="ck"><input type="checkbox" id="news"><span>Je veux aussi recevoir la newsletter : nouveautés et offres. <small class="note">Facultatif, désinscription à tout moment.</small></span></label>
   <button type="button" class="btn full" id="go">Me connecter</button>
@@ -78,7 +78,7 @@ function signin(){
 function broken(){box.innerHTML=`<h1>Mon compte</h1><p class="sub">Tes commandes ne s’affichent pas pour l’instant. Vérifie ton réseau, puis réessaie.</p><button type="button" class="btn" id="again">Réessayer</button><button type="button" class="lk" id="out">Me déconnecter</button>`}
 
 const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,bat_client:2,bat_valide:3,fabrication:3,expediee:4,recue:4,envoyee_client:5,livree:6};
-const NAMES=['Commande payée','Maquette en préparation','Maquette à valider','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
+const NAMES=['Commande payée','Maquette finale en préparation','Maquette finale à valider','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
 const day=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),web=u=>/^https:\/\//.test(u||'')?u:'';
 const val=(l,k)=>(l.find(a=>a.key===k)||{}).value||'';
 /* « Référence » et « Design » sont posés par checkout.js sur une commande de tenue, jamais sur un pack de générations */
@@ -94,7 +94,7 @@ function order(o){
   return `<section class="od${bat?' me':''}"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].title:'Commande'))}</h2><p class="note">${esc([ref||o.name,day(eta),Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].join(' · '))}</p></div></div>
   ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
   <p class="etat">${esc(label)}</p>${kit&&!steps&&!dead?'<p class="note">Le détail de l’avancement est indisponible pour l’instant. Ta commande est bien enregistrée.</p>':''}
-  ${bat?`<p>À toi de jouer : regarde ta maquette, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(bat)}">Voir ma maquette</a>`:''}
+  ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(bat)}">Voir ma maquette finale</a>`:''}
   ${track?`<p>Suivi du colis : ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Suivi du colis : <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Détail de la commande</a>`:''}</section>`}
 function paint(){
