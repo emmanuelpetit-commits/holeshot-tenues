@@ -123,7 +123,7 @@ $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b
 
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
-  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:HKFlags.first,brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},engine:2,sel:'first',selZ:null,
+  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:HKFlags.first,brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},lock:false,engine:2,sel:'first',selZ:null,
   sponsors:[],demoSp:false,spRights:false,kidConsent:false,tryMode:'man',man:{who:'Garçon',age:'8 ans',build:'Moyenne',skin:'Claire',hair:'Bruns'},pieces:['maillot','pantalon','gants'],size:'',pSize:'',vSize:'',glove:'',height:'',meas:{chest:'',waist:'',inseam:'',arm:'',hand:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},sibs:[],inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
@@ -524,6 +524,12 @@ ${NOTEXT}`,
 ${NOTEXT}
 ${NOFAKE}`,
   /* une seule image : montrer une tenue aux places effacées faisait recopier les trous */
+  around:(L,lost,B,V)=>`Recompose the motocross kit design of image 1. This is a MOVE operation, not a delete operation. ${GEOM}${keepList(L)}${lostNote(lost)}
+Names, a number and logos will be printed later by another tool at exact places, given as boxes [top, left, bottom, right] on a 0 to 1000 scale of the whole image: ${B.join('; ')}.
+Recompose the design AROUND these places on the ${V.map(v=>VIEWS[v]).join(' and the ')}: inside them only calm fabric in the background colour of that garment remains, while the illustrations stand beside, above or below them, complete and at a good size, and the lines, waves and speed marks bend around the places, frame them and lead the eye to them, as if the design had been made for them from the start. Any illustration standing in a place is relocated to the free fabric next to it, scaled down only if needed.
+The background flows on organically: never a hole, a rectangle, an oval, a frame, an outline or a patch showing where a place is. Do not add any new illustration. Everything outside the ${V.map(v=>VIEWS[v]).join(' and the ')} stays identical.
+${NOTEXT}
+${EDITFAKE}`,
   adapt:(L,lost,at)=>`Edit the motocross kit design in image 1. This is a MOVE operation, not a delete operation. ${GEOM}${keepList(L)}${lostNote(lost)}
 Room is needed for texts and logos added later by another tool: ${at.join('; ')}. In those places only plain fabric in the background colour of that garment remains. Any illustration standing there is scaled down and relocated to the free fabric beside, above or below it on the same garment view; shrink and rearrange its neighbours slightly so that they fit side by side, complete, without overlapping.
 The background flows around the plain places with organic lines and speed marks: never a hole, a rectangle, an oval, a frame or a patch. Do not add any new illustration. Do not touch the sleeves, the pants or the gloves.
@@ -609,6 +615,7 @@ const layConf=()=>clone(Object.assign({},S,{img:null,vers:null,photos:null,rPhot
 const AT={'Devant du maillot':['jf','the upper half of the jersey front'],'Haut du dos':['jb','the top of the jersey back, under the collar'],'Centre du dos':['jb','the centre of the jersey back']};/* en bas du maillot, il n'y a nulle part où déplacer le dessin : le texte se pose dessus */
 /* redessine la tenue choisie autour des textes : le code montre les places à garder libres, le studio y replace tous les éléments */
 async function genAdapt(){const c=layConf(),old=S.img.base,see=async im=>LAY.compose(im,c),o0=await see(old),top=L=>L.filter(x=>x.z==='Devant du maillot').length;let cur=old,err;
+  if(S.lock)return genAround(c,old,see,o0);
   /* devant : le code a glissé tout le dessin sous les textes, le studio lui rend ses proportions */
   if(o0.sq<.95)try{const d=(await LAY.refit(old,c)).url;
     cur=await safeEdit(old,'',async(L,lost)=>LAY.onlyPanels(d,await HKGen.generate({prompt:P.unsquash(L,lost),images:[d,old]}),['jf']),{views:['jf'],ok:async im=>{const r=await see(im);return r.sq>.9&&top(r.over)<=top(o0.over)}})}catch(e){if(e.name==='AbortError'||!e.user)throw e;err=e}
@@ -617,6 +624,12 @@ async function genAdapt(){const c=layConf(),old=S.img.base,see=async im=>LAY.com
     try{cur=await safeEdit(old,'',async(L,lost)=>LAY.onlyPanels(base,await HKGen.generate({prompt:P.adapt(L,lost,at),images:[base]}),P1),{views:P1,ok:async im=>{const r=await see(im);return r.over.filter(x=>AT[x.z]).length<left.length&&r.sq>.8},note:async im=>(await see(im)).over.length})}catch(e){if(e.name==='AbortError'||!e.user&&cur===old)throw e;err=e}}
   if(cur===old){err=err||new Error('Rien à gagner');err.user='Je n’ai pas trouvé mieux sans perdre un élément important de ton dessin. J’ai donc gardé ta tenue comme avant : essaie un texte plus petit, ou une autre place.';throw err}
   return cur}
+/* places validées : le dessin est recomposé autour des cadres exacts. Les éléments sont reposés par le code, ils ne bougent donc jamais.
+   Seules les vues où un élément déplacé (sinon n'importe quel élément) gêne le dessin changent ; si rien ne gêne, le maillot est recomposé pour mettre les éléments en valeur */
+async function genAround(c,old,see,o0){const vue=x=>x.cy>482?'p':x.cx<530?'jf':'jb',lim=x=>vue(x)==='jb'?.3:.2,gene=r=>r.busy.filter(x=>x.b>lim(x)),poids=r=>gene(r).filter(x=>V.includes(vue(x))).reduce((a,x)=>a+x.b-lim(x)+.1,0),g0=gene(o0),mv=g0.filter(x=>LAY.moved(c,x)),V=[...new Set((mv.length?mv:g0.length?g0:o0.busy.filter(x=>vue(x)!=='p')).map(vue))];
+  if(!V.length){const e=new Error('Rien à placer');e.user='Ajoute d’abord un texte ou un logo sur ta tenue : je recréerai le dessin autour.';throw e}
+  const q=v=>Math.max(0,Math.min(1000,Math.round(v/1024*1000))),B=o0.busy.filter(x=>V.includes(vue(x))).map(x=>{const t=x.rot*Math.PI/180,w=Math.abs(x.w*Math.cos(t))+Math.abs(x.h*Math.sin(t)),h=Math.abs(x.w*Math.sin(t))+Math.abs(x.h*Math.cos(t));return`${VIEWS[vue(x)]} [${q(x.cy-h/2-6)}, ${q(x.cx-w/2-6)}, ${q(x.cy+h/2+6)}, ${q(x.cx+w/2+6)}]`});
+  const p0=poids(o0);return safeEdit(old,'',async(L,lost)=>LAY.onlyPanels(old,await HKGen.generate({prompt:P.around(L,lost,B,V),images:[old]}),V),{views:V,ok:async im=>{const r=await see(im);return r.sq>.7&&(g0.length?poids(r)<p0*.88:poids(r)<=p0+.1)},note:async im=>{const r=await see(im);return poids(r)<p0*.4?0:gene(r).length}})}
 const genMixCol=im=>safeEdit(S.img.base,'',(L,lost)=>HKGen.generate({prompt:P.mixcol(L,lost),images:[S.img.base,im]}));
 async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,4));let img,last;
   for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}

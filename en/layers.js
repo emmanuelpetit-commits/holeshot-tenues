@@ -8,7 +8,8 @@
      S.pos[el]    emplacements choisis               S.fonts[el]  police
      S.sty[el]    { off, color, outline, ocol, ow, k, slant, fx }
      S.sponsors[] { id, name, src, spots, k }        fichier d'origine, jamais redessiné
-     S.adj['el|zone'] { u, v, k, r }                 déplacement à la main, taille, rotation
+     S.adj['el|zone'] { u, v, k, r, m, P }           déplacement à la main, taille, rotation ; P = place figée, m = déplacé par le client
+     S.lock       places validées : plus rien ne bouge (editeur.js)
    Changer un élément ne redessine donc jamais les autres, et ne coûte aucune génération.
    Chargé avant app.js : S, C, $… (app.js) ne sont lus qu'à l'usage.
    ========================================================= */
@@ -158,19 +159,32 @@ function wanted(c){const L=[];
   for(const s of allSp(c))for(const z of spotsOf(s))if(!NOZONE.includes(z))L.push({el:'sp:'+s.id,z,sp:s});
   return L}
 /* poitrine libre : ni team ni sponsor devant */
+/* déplacé par le client. Une place seulement figée (P sans m) garde les règles automatiques du dessin */
+const moved=(c,x)=>{const A=(c.adj||{})[x.el+'|'+x.z];return!!A&&!!(A.m||A.u||A.v)};
 const chestFree=c=>!wanted(c).some(x=>(x.z==='Jersey front'||x.z==='Lower front')&&/^(team|sp:)/.test(x.el));
-function brandItems(c){if(!C.BRAND_LOGO)return[];const big=chestFree(c),mk=([cx,cy,w,h],z)=>{const k=Math.min(w/1024,h/347);return{el:'maax',k:'maax',z,cx,cy,w:1024*k,h:347*k,rot:0,base:0,bi:0}};
+function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),mk=([cx,cy,w,h],z)=>{const k=Math.min(w/1024,h/347);return{el:'maax',k:'maax',z,cx,cy,w:1024*k,h:347*k,rot:0,base:0,bi:0}};
   const L=signsAt().map(s=>Object.assign(mk(big&&s==='col'?BIG:SIGN[s].at,SIGN[s].p==='jb'?'Back signature':'Signature'),{sg:s}));
   if(big&&!signsAt().includes('col'))L.unshift(mk(BIG,'Chest'));return L.concat(mk(SEAT,'Back of pants'))}
-async function items(c,bgAt){const L=wanted(c),brand=brandItems(c);
+/* un élément ajouté quand les autres sont figés : la place libre la plus proche de la sienne, en plus petit s'il le faut */
+function settle(it,B){if(!B.some(b=>hit(it,b)))return;const p=ZP[it.z]&&PANEL[ZP[it.z][0]],Z=!p&&ZONE[it.z]&&ZONE[it.z][it.bi],t=it.base*Math.PI/180,W0=it.w,H0=it.h;if(!p&&!Z)return;
+  for(let s=1;s>.4;s*=.88){const w=W0*s,h=H0*s,c=[];
+    if(p)for(let y=p.y0+h/2;y<=p.y1-h/2;y+=5)for(let x=0;x<=Math.max(0,(p.w-w)/2);x+=9)c.push([p.cx+x,y],[p.cx-x,y]);
+    else{const len=Math.abs(it.rot-it.base)>45?h:w;for(let o=0;o<=(Z[2]-len)/2;o+=4)for(const q of[o,-o])c.push([Z[0]+Math.cos(t)*q,Z[1]+Math.sin(t)*q])}
+    const f=c.filter(([cx,cy])=>!B.some(b=>hit({cx,cy,w:w+4,h:h+4,rot:it.rot},b))).sort((a,b)=>Math.hypot((a[0]-it.cx)*1.6,a[1]-it.cy)-Math.hypot((b[0]-it.cx)*1.6,b[1]-it.cy))[0];
+    if(f){Object.assign(it,{cx:f[0],cy:f[1],w,h});return}}}
+const adjust=(c,it)=>{const A=(c.adj||{})[it.el+'|'+it.z];if(it.k==='maax'||!A)return it;const t=it.base*Math.PI/180,k=A.k||1;return Object.assign(it,{cx:it.cx+Math.cos(t)*(A.u||0)-Math.sin(t)*(A.v||0),cy:it.cy+Math.sin(t)*(A.u||0)+Math.cos(t)*(A.v||0),w:it.w*k,h:it.h*k,rot:it.rot+(A.r||0)})};
+async function items(c,bgAt){const L=wanted(c);
   for(const it of L){const k=kindOf(it.el);it.k=k;
     if(k==='sp'){try{const im=await load(it.sp.src);it.art={c:im,w:im.naturalWidth||400,h:im.naturalHeight||200}}catch(e){it.art=null}}
     else it.art=await textArt(c,it.el)}
   const ok=L.filter(x=>x.art),out=[],mul=it=>(it.k==='sp'?+(it.sp.k||1):styOf(c,it.el).k)*1;
   const fit=(a,w,h)=>{const s=Math.min(w/a.w,h/a.h);return[a.w*s,a.h*s]};
+  /* places figées : chaque élément a la sienne, aucun ne dépend plus des autres */
+  const P0=x=>((c.adj||{})[x.el+'|'+x.z]||{}).P,fixed=[];for(const it of ok){const P=P0(it),m=mul(it);if(P)P.forEach((q,bi)=>{const[w,h]=fit(it.art,q.w*m,q.h*m);fixed.push(Object.assign({},it,{w,h,cx:q.x,cy:q.y,rot:q.r,base:q.a,bi}))})}
+  const free=ok.filter(x=>!P0(x)),taken=fixed.map(x=>adjust(c,Object.assign({},x))),brand=brandItems(c,taken);
   /* panneaux : empilage ancré en haut, au centre ou en bas, sans jamais se chevaucher ni rien perdre */
   for(const p of ['jf','jb']){const B=Object.assign({},PANEL[p]),G=8,R={top:0,mid:1,bot:2};
-    let Q=ok.filter(x=>ZP[x.z]&&ZP[x.z][0]===p).sort((a,b)=>R[ZP[a.z][1]]-R[ZP[b.z][1]]||(p==='jf'?RANKF:RANK)[a.k]-(p==='jf'?RANKF:RANK)[b.k]);if(!Q.length)continue;
+    let Q=free.filter(x=>ZP[x.z]&&ZP[x.z][0]===p).sort((a,b)=>R[ZP[a.z][1]]-R[ZP[b.z][1]]||(p==='jf'?RANKF:RANK)[a.k]-(p==='jf'?RANKF:RANK)[b.k]);if(!Q.length)continue;
     /* la signature de la marque garde sa place : le panneau commence après elle */
     for(const b of brand){const g=SIGN[b.sg];if(g&&b.w<100&&g.p===p){if(g.y0)B.y0=g.y0;if(g.y1)B.y1=g.y1}if(b.cy<200&&b.w>100&&p==='jf')B.y0=b.cy+b.h/2+8}
     Q.forEach(it=>{let[w,h]=p==='jf'&&FRONT[it.k]||SIZE[it.k];if(it.k==='num'&&it.z==='Center back')h=172;const m=it.m=mul(it);[it.w,it.h]=fit(it.art,Math.min(B.w,w*m),h*m)});
@@ -183,21 +197,23 @@ async function items(c,bgAt){const L=wanted(c),brand=brandItems(c);
     Q.forEach(x=>{let l=B.cx-x.w/2;const g=x.parts&&x.parts.length>1?(x.w-x.parts.reduce((a,q)=>a+q.w,0))/(x.parts.length-1):0;
       for(const q of x.parts||[x]){out.push(Object.assign(q,{cx:l+q.w/2,cy:x.y+x.h/2,rot:0,base:0,bi:0}));l+=q.w+g}})}
   /* bandes : partagées en parts égales le long de la manche, de la cuisse… */
-  for(const z in ZONE){const Q=ok.filter(x=>x.z===z).sort((a,b)=>RANK[a.k]-RANK[b.k]);if(!Q.length)continue;
+  for(const z in ZONE){const Q=free.filter(x=>x.z===z).sort((a,b)=>RANK[a.k]-RANK[b.k]);if(!Q.length)continue;
     ZONE[z].forEach(([cx,cy,L0,H,a],bi)=>{const G=6,s=(L0-G*(Q.length-1))/Q.length,t=a*Math.PI/180;
       Q.forEach((it,i)=>{const up=Math.abs(a)>45&&it.art.w<it.art.h*1.5,m=mul(it);let[w,h]=up?fit(it.art,H*.95*m,s*m):fit(it.art,s*m,H*m);
         const o=-L0/2+s/2+i*(s+G);out.push(Object.assign({},it,{w,h,cx:cx+Math.cos(t)*o,cy:cy+Math.sin(t)*o,rot:up?a-90:a,base:a,bi}))})})}
+  if(fixed.length){const B=taken.concat(brand);for(const it of out){if(!moved(c,it))settle(it,B);B.push(it)}out.push(...fixed)}
   out.push(...brand);
-  for(const it of out){const A=it.k!=='maax'&&(c.adj||{})[it.el+'|'+it.z];if(A){const t=it.base*Math.PI/180,k=A.k||1;it.cx+=Math.cos(t)*(A.u||0)-Math.sin(t)*(A.v||0);it.cy+=Math.sin(t)*(A.u||0)+Math.cos(t)*(A.v||0);it.w*=k;it.h*=k;it.rot+=A.r||0}
+  if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Collar',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0});const q=(P0({el:'flag',z:'Collar'})||[])[0];if(q)Object.assign(out[out.length-1],{cx:q.x,cy:q.y})}
+  /* f : la place avant les réglages à la main, celle qu'on fige */
+  for(const it of out){it.f={x:it.cx,y:it.cy,w:it.w,h:it.h,r:it.rot,a:it.base,m:ZP[it.z]||ZONE[it.z]?it.k==='flag'?1:mul(it):1};adjust(c,it)
     if(it.k==='maax'){const b=bgAt?(await bgAt(it))[0]:'#000000';it.art=await brandArt(HKColors.contrast('#ffffff',b)>=Math.min(3.5,HKColors.contrast('#0b0b0d',b))?'white':'black')}}
   /* couleur réelle de la tenue sous chaque texte : sert aux conseils, et au choix automatique du noir ou du blanc */
   /* textes du devant : un seul fond mesuré pour tout le bloc, donc une seule couleur automatique */
   const bloc=it=>{if(it.z!=='Jersey front')return it;const T=out.filter(x=>x.z===it.z&&EL_ZONES[x.k]&&x.k!=='sp'),x0=Math.min(...T.map(x=>x.cx-x.w/2)),x1=Math.max(...T.map(x=>x.cx+x.w/2)),y0=Math.min(...T.map(x=>x.cy-x.h/2)),y1=Math.max(...T.map(x=>x.cy+x.h/2));return{rot:0,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}};
   if(bgAt)for(const it of out)if(EL_ZONES[it.k]&&it.k!=='sp'){it.bg=await bgAt(bloc(it));if(styOf(c,it.el).auto){const a=HKColors.advise(it.bg,{pour:'texte'}).find(x=>/^(Noir|Blanc|Black|White)$/.test(x.name));if(a){it.col={color:a.hex,ocol:a.out};it.art=await textArt(c,it.el,it.col)}}}
-  if(bgAt)for(const it of out)if(it.k==='sp'){const f=await bgAt(it,true);if(!f)continue;/* null : l'appelant déplace les logos et s'en charge (vestes.js) */const a=await sponsorArt(it.art,f);if(a.gx){it.art=a;it.w*=a.gx;it.h*=a.gy;/* manche, jambe : le fond ne déborde pas du tissu */const m=ZONE[it.z]&&!((c.adj||{})[it.el+'|'+it.z])&&!(it.sp.k>1)?Math.min(1,(ZONE[it.z][0][3]+5)/(it.rot===it.base?it.h:it.w)):1;it.w*=m;it.h*=m}}
+  if(bgAt)for(const it of out)if(it.k==='sp'){const f=await bgAt(it,true);if(!f)continue;/* null : l'appelant déplace les logos et s'en charge (vestes.js) */const a=await sponsorArt(it.art,f);if(a.gx){it.art=a;it.w*=a.gx;it.h*=a.gy;/* manche, jambe : le fond ne déborde pas du tissu */const m=ZONE[it.z]&&!(((c.adj||{})[it.el+'|'+it.z]||{}).k>1)&&!(it.sp.k>1)?Math.min(1,(ZONE[it.z][0][3]+5)/(it.rot===it.base?it.h:it.w)):1;it.w*=m;it.h*=m}}
   /* ordre d'impression : les logos des sponsors toujours au-dessus */
-  const Z={maax:0,sp:2};out.sort((a,b)=>(Z[a.k]??1)-(Z[b.k]??1));
-  if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Collar',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0})}
+  const Z={maax:0,sp:2,flag:3};out.sort((a,b)=>(Z[a.k]??1)-(Z[b.k]??1));
   return out}
 
 /* ---------- zone de poitrine réservée aux textes ---------- */
@@ -230,7 +246,7 @@ function clearZone(o,T,p,L){const size=o.width,k=size/N,px=zonePx(o);
   const b=cv(size),w=b.getContext('2d');w.fillStyle=`rgb(${z.rgb.join(',')})`;w.fillRect(0,0,size,size);w.globalCompositeOperation='multiply';w.drawImage(T.shade,0,0,size,size);w.globalCompositeOperation='destination-in';w.drawImage(v,0,0);w.drawImage(T.mask,0,0,size,size);
   o.getContext('2d').drawImage(b,0,0);return z}
 /* textes posés en haut de chaque panneau. Un texte que le client a déplacé lui-même reste où il l'a mis */
-const zoneItems=(L,p,c)=>L.filter(x=>!(c.adj||{})[x.el+'|'+x.z]&&(p==='pb'?x.k==='maax'&&x.z==='Back of pants':p==='jf'?x.k==='maax'&&x.cy<200&&x.cx<500||x.z==='Jersey front':x.z==='Upper back'||x.z==='Center back'));
+const zoneItems=(L,p,c)=>L.filter(x=>!moved(c,x)&&(p==='pb'?x.k==='maax'&&x.z==='Back of pants':p==='jf'?x.k==='maax'&&x.cy<200&&x.cx<500||x.z==='Jersey front':x.z==='Upper back'||x.z==='Center back'));
 
 /* ---------- assemblage ---------- */
 let tplP;const tpl=()=>tplP||(tplP=Promise.all([load(TPL),load(MASK)]).then(([t,m])=>{
@@ -248,15 +264,17 @@ async function compose(base,c,size=1280){const T=await tpl(),im=await load(base)
   if(!c.copied){const px=zonePx(o);if(zoneItems(await items(c),'jf',c).some(x=>busyAt(px,x)>BUSY.jf)){const R=await refit(o,c);sq=R.k;if(R.cv)x.drawImage(R.cv,0,0)}
     clearZone(o,T,'pb',zoneItems(await items(c),'pb',c))}
   const over=(await busyL()).filter(x=>x.k!=='maax').map(x=>({el:x.el,z:x.z,name:nameOf(x)}));
+  /* ce que le dessin met sous chaque élément : sert à recréer le design autour des places validées */
+  const px1=zonePx(o),busy=(await items(c)).filter(x=>x.k!=='maax'&&x.k!=='flag').map(x=>({el:x.el,z:x.z,cx:x.cx,cy:x.cy,w:x.w,h:x.h,rot:x.rot,b:busyAt(px1,x)}));
   const bgAt=(it,full)=>{if(full)return fabric(o,it);const t=it.rot*Math.PI/180,w=Math.abs(it.w*Math.cos(t))+Math.abs(it.h*Math.sin(t)),h=Math.abs(it.w*Math.sin(t))+Math.abs(it.h*Math.cos(t)),q=v=>Math.max(0,Math.min(1,v/N)),x0=q(it.cx-w/2),y0=q(it.cy-h/2);return HKColors.zone(o,[x0,y0,Math.max(.01,q(it.cx+w/2)-x0),Math.max(.01,q(it.cy+h/2)-y0)])};
   const L=await items(c,bgAt),a=cv(size),y=a.getContext('2d');y.imageSmoothingQuality='high';
-  for(const it of L){y.save();y.translate(it.cx*k,it.cy*k);y.rotate(it.rot*Math.PI/180);y.drawImage(it.art.c,-it.w*k/2,-it.h*k/2,it.w*k,it.h*k);y.restore()}
+  for(const it of L){if(c.hide===it.el+'|'+it.z)continue;y.save();y.translate(it.cx*k,it.cy*k);y.rotate(it.rot*Math.PI/180);y.drawImage(it.art.c,-it.w*k/2,-it.h*k/2,it.w*k,it.h*k);y.restore()}
   const b=cv(size),z=b.getContext('2d');z.drawImage(a,0,0);z.globalCompositeOperation='multiply';z.drawImage(T.shade,0,0,size,size);z.globalCompositeOperation='destination-in';z.drawImage(a,0,0);z.drawImage(T.mask,0,0,size,size);
-  x.drawImage(b,0,0);return{url:o.toDataURL('image/jpeg',.9),items:L,over,sq}}
+  x.drawImage(b,0,0);return{url:o.toDataURL('image/jpeg',.9),items:L,over,sq,busy}}
 /* replace le dessin de la poitrine entre les textes, sans rien effacer : la bande dessinée est resserrée et glissée à la place libre.
    k = hauteur gardée (1 : rien à bouger). Tout le reste de la tenue est repris tel quel. */
 async function refit(base,c){const T=await tpl(),im=typeof base==='string'?await load(base):base,S1=im.naturalWidth||im.width,o=cv(S1),x=o.getContext('2d'),q=S1/N;x.drawImage(im,0,0);
-  const L=(await items(c)).filter(i=>i.cx<500&&i.cy<480&&!(c.adj||{})[i.el+'|'+i.z]).filter(i=>i.z==='Jersey front'||i.k==='maax'&&i.cy<200);
+  const L=(await items(c)).filter(i=>i.cx<500&&i.cy<480&&!moved(c,i)).filter(i=>i.z==='Jersey front'||i.k==='maax'&&i.cy<200);
   const px=zonePx(o),row=y=>Math.max(...[[140,215],[215,345],[345,420]].map(([a,d])=>readZone(px,256,a,y,d,y+8).busy)),END=474;let top=112;while(top<END-60&&row(top)<.2)top+=4;top-=10;
   const y0=Math.max(top,...L.map(i=>i.cy+i.h/2+6)),y1=END,k=(y1-y0)/(END-top);
   if(k>.985||k<.4)return{url:base,k:1};
@@ -297,7 +315,7 @@ const nameOf=it=>it.k==='sp'?'the logo '+it.sp.name:it.k==='maax'?'the logo '+(C
 /* ---------- alertes : chevauchements et débordements ---------- */
 const corners=it=>{const t=it.rot*Math.PI/180,c=Math.cos(t),s=Math.sin(t),w=it.w/2,h=it.h/2;return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[it.cx+x*c-y*s,it.cy+x*s+y*c])};
 function hit(a,b){const A=corners(a),B=corners(b);for(const P of[A,B])for(let i=0;i<2;i++){const n=[P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]],q=Math.hypot(...n)||1,pr=Q=>{const v=Q.map(p=>(p[0]*n[0]+p[1]*n[1])/q);return[Math.min(...v),Math.max(...v)]};const[u,v]=pr(A),[w,z]=pr(B);if(Math.min(v,z)-Math.max(u,w)<4)return false}return true}
-let maskPx;async function conflicts(L,c){if(!maskPx){const T=await tpl(),k=cv(256),x=k.getContext('2d');x.drawImage(T.mask,0,0,256,256);maskPx=x.getImageData(0,0,256,256).data}
+let maskPx;async function conflicts(L,c){await needMask();
   const nm=nameOf,out=[];
   L.forEach((a,i)=>L.slice(i+1).forEach(b=>{if(hit(a,b))out.push(`${nm(a)} touches ${nm(b)} (${(a.z||'').toLowerCase()})`)}));
   L.forEach(a=>{const o=corners(a).filter(([x,y])=>{const X=Math.round(x/4),Y=Math.round(y/4);return X<0||Y<0||X>255||Y>255||maskPx[(Y*256+X)*4+3]<90}).length;if(o>1&&a.k!=='flag')out.push(`${nm(a)} goes past the edge of the fabric (${a.z.toLowerCase()})`)});
@@ -333,26 +351,18 @@ let shown=[],over=[],sq=1;
 function overlay(L){const st=$('#stageImg');if(!st)return;if(L)shown=L;let o=$('#layov');if(!(S.step===2||S.step===3)||!S.gen.prop||!live()){if(o)o.remove();return}
   if(!o){o=document.createElement('div');o.id='layov';st.appendChild(o)}const im=st.querySelector(':scope>img');o.className=im&&im.className||'';
   const ab=$('#layAdv');if(ab&&S.step===2)ab.innerHTML=advice();
-  const el=selEl(),on=el?listOf(el):[],busyZ=new Set(shown.map(x=>x.z)),can=el&&(/^sp:/.test(el)||elOn(S,el));
-  o.innerHTML=(can?zonesOf(el).filter(z=>!on.includes(z)).map(z=>zBoxes(z).map(b=>`<button type="button" class="lz${busyZ.has(z)?' oc':''}" data-lz="${esc(z)}" style="${boxCss(...b)}" aria-label="Add: ${esc(z)}" title="${esc(z)}">+</button>`).join('')).join(''):'')
-    +shown.filter(x=>x.k!=='flag'&&x.k!=='maax').map(x=>`<div class="li${isSp()!==(x.k==='sp')?' no':''}${x.el===el?' on':''}${S.selZ===x.z&&x.el===el?' cur':''}" data-li="${esc(x.el)}" data-z="${esc(x.z)}" data-bi="${x.bi}" style="${boxCss(x.cx,x.cy,x.w,x.h,x.rot)}"></div>`).join('')}
-/* glisser : seul l'élément touché bouge */
-let dr=null;
+  selEl();HKEdit.poser(o,shown)}
 const adjOf=(el,z)=>S.adj[el+'|'+z]=Object.assign({u:0,v:0,k:1,r:0},S.adj[el+'|'+z]);
-document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('#layov .li');if(!t)return;const el=t.dataset.li,was=S.sel===el&&S.selZ===t.dataset.z;
-  if(isSp()?/^sp:/.test(el):!/^sp:/.test(el)){S.sel=el;S.selZ=t.dataset.z}else return;
-  const it=shown.find(x=>x.el===el&&x.z===t.dataset.z&&x.bi===+t.dataset.bi);dr={t,el,z:t.dataset.z,x:e.clientX,y:e.clientY,it,R:$('#layov').getBoundingClientRect().width,was,mv:false,a:Object.assign({},adjOf(el,t.dataset.z))};
-  t.setPointerCapture(e.pointerId);e.preventDefault()});
-document.addEventListener('pointermove',e=>{if(!dr)return;const dx=(e.clientX-dr.x)/dr.R*N,dy=(e.clientY-dr.y)/dr.R*N;if(!dr.mv&&Math.hypot(dx,dy)<5)return;dr.mv=true;const t=dr.it.base*Math.PI/180,A=adjOf(dr.el,dr.z);
-  A.u=dr.a.u+dx*Math.cos(t)+dy*Math.sin(t);A.v=dr.a.v-dx*Math.sin(t)+dy*Math.cos(t);dr.t.style.left=pct(dr.it.cx+dx-dr.it.w/2);dr.t.style.top=pct(dr.it.cy+dy-dr.it.h/2);dr.t.classList.add('mv')});
-const drop=()=>{if(!dr)return;const d=dr;dr=null;save();renderStudio();if(!d.mv&&!d.was)toast('Drag to move it, or set the size below')};
-document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+/* chaque élément garde sa place exacte, quoi qu'on ajoute, déplace ou retire ensuite */
+function freeze(){for(const it of shown){if(it.k==='maax'||!it.f)continue;const A=adjOf(it.el,it.z);A.P=A.P||[];if(A.P[it.bi])continue;const f=it.f,Z=ZONE[it.z],lim=ZP[it.z]?228:Z&&it.k!=='flag'?(Math.abs(f.r-f.a)>45?Z[0][3]:Z[0][2]):f.w;A.P[it.bi]={x:f.x,y:f.y,w:Math.max(f.w,lim)/f.m,h:f.h/f.m,r:f.r,a:f.a}}}
+const onFabric=(x,y)=>{if(!maskPx)return true;const X=Math.round(x/4),Y=Math.round(y/4);return X>=0&&Y>=0&&X<256&&Y<256&&maskPx[(Y*256+X)*4+3]>=90};
+const needMask=async()=>{if(maskPx)return;const T=await tpl(),k=cv(256),x=k.getContext('2d');x.drawImage(T.mask,0,0,256,256);maskPx=x.getImageData(0,0,256,256).data};
 /* conseils de couleur pour le texte réglé, lus sur la tenue à l'endroit choisi */
 const cur=el=>shown.find(x=>x.el===el&&x.z===S.selZ&&x.bg)||shown.find(x=>x.el===el&&x.bg);
 const colOf=el=>{const s=styOf(S,el),i=cur(el);return s.auto&&i&&i.col?i.col:{color:s.color,ocol:s.ocol}};
 function advice(){const el=S.sel,i=cur(el);if(!i)return'';return HKColors.adviceHTML(i.bg,HKColors.advise(i.bg,{pour:'texte'}),c=>`data-adv="${c.hex}" data-advo="${c.out}" data-advm="${c.must?1:0}" aria-pressed="${colOf(el).color===c.hex}"`,true)+(styOf(S,el).auto?'':'<button type="button" class="lnk" data-advauto="1">Back to the automatic color</button>')}
-const toggle=(el,z)=>{const L=listOf(el);if(!L)return;if(L.includes(z)){L.splice(L.indexOf(z),1);delete S.adj[el+'|'+z];if(S.selZ===z)S.selZ=null}else{L.push(z);S.selZ=z}};
-return{plan,refit,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,brandItems,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' and '),signBack:()=>signsAt().filter(s=>SIGN[s].p==='jb').map(s=>SIGNS[s]).join(' and '),readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
+const toggle=(el,z)=>{const L=listOf(el);if(!L)return;if(L.includes(z)){HKEdit.partir(el,z);L.splice(L.indexOf(z),1);delete S.adj[el+'|'+z];if(S.selZ===z)S.selZ=null}else{L.push(z);S.selZ=z}};
+return{plan,refit,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' and '),signBack:()=>signsAt().filter(s=>SIGN[s].p==='jb').map(s=>SIGNS[s]).join(' and '),readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
 const layImg=i=>LAY.img(i);
 
 /* ---------- réglages d'un élément posé : taille, rotation, remise en place ---------- */
@@ -377,7 +387,7 @@ function layStep2(){const el=LAY.selEl();fTab=el;const s=styOf(S,el),lab=ELS.fin
       ${HKFlags.field()}</div>
     <div><b style="font-size:14px">Adjust each text</b><div class="etabs" role="tablist">${ELS.map(([k,l])=>`<button type="button" role="tab" class="chip${k===el?' on':''}" data-etab="${k}" aria-selected="${k===el}">${l}</button>`).join('')}</div></div>
     ${has?`<label class="sib"><input type="checkbox" id="elOn"${s.off?'':' checked'}> <span>${lab} on the gear</span></label>${s.off?'':`
-    <div><b style="font-size:14px">Where?</b><p class="note" style="margin:2px 0 0">Tap the + signs on the picture, or choose here.</p>${layChips(el)}</div>${layCtl(el)}${layWarn()}
+    <div><b style="font-size:14px">Where?</b><p class="note" style="margin:2px 0 0">Tap a + on the picture, or choose here.</p>${layChips(el)}</div>${layCtl(el)}${layWarn()}
     <div><b style="font-size:14px">Color</b><div id="layAdv">${LAY.advice()}</div>${COLSW(LAY.colOf(el).color,'data-ec')}</div>
     <div><label class="sib"><input type="checkbox" id="elOut"${s.outline?' checked':''}> <span><b>Outline</b></span></label>${s.outline?COLSW(LAY.colOf(el).ocol,'data-eo'):''}</div>
     <div class="rngs">${s.outline?`<label class="f">Outline thickness <input type="range" data-er="ow" min=".3" max="2.4" step=".1" value="${s.ow}"></label>`:''}<label class="f">Size <input type="range" data-er="k" min=".5" max="1.6" step=".05" value="${s.k}"></label><label class="f">Slant <input type="range" data-er="slant" min="-20" max="25" step="1" value="${s.slant}"></label></div>
@@ -392,7 +402,7 @@ function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
   return `<span class="lbl">Step 4 of 7</span><h2>Your sponsors</h2><p class="sub">Logos from your club, your local shop, your family. They go on exactly as they are, from your own file: never redrawn, never stretched.</p>
     <div class="box">${HKPreuves.recherche()}<label class="drop" data-kind="sp">Drop logos here (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
     <div class="spl">${all.map((sp,i)=>{const me='sp:'+sp.id===el;return `<div class="spw${me?' on':''}"><div class="sp"><button type="button" class="th" data-sps="${esc(sp.id)}" aria-label="Adjust ${esc(sp.name)}"><img src="${sp.src}" alt=""></button><button type="button" class="spn" data-sps="${esc(sp.id)}" aria-expanded="${me}"><b>${esc(sp.name)}</b><small>${sp.spots.length?esc(sp.spots.join(', ')):'<span class="ko">Not placed yet</span>'}</small>${HKPreuves.mini(sp)?`<small>${HKPreuves.mini(sp)}</small>`:''}</button><button class="x" type="button" data-rms="${i}" aria-label="Remove ${esc(sp.name)}">✕</button></div>
-      ${me?`<div class="spx">${HKPreuves.carte(sp)}<div><b style="font-size:14px">Where?</b><p class="note" style="margin:2px 0 0">One or more spots: tap the + signs on the picture, or choose here.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok||sp.marque?'':'<button type="button" class="chip" id="spCut">Remove the plain background</button>'}${sp.src0&&!sp.marque?'<button type="button" class="chip" id="spUncut">Put the background back</button>':''}<button type="button" class="chip" id="spDup">Duplicate this logo</button></div>${layWarn()}</div>`:''}</div>`}).join('')||'<p class="note">No logo? No problem, your gear will have no sponsors.</p>'}</div>
+      ${me?`<div class="spx">${HKPreuves.carte(sp)}<div><b style="font-size:14px">Where?</b><p class="note" style="margin:2px 0 0">One or more spots: tap a + on the picture, or choose here.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok||sp.marque?'':'<button type="button" class="chip" id="spCut">Remove the plain background</button>'}${sp.src0&&!sp.marque?'<button type="button" class="chip" id="spUncut">Put the background back</button>':''}<button type="button" class="chip" id="spDup">Duplicate this logo</button></div>${layWarn()}</div>`:''}</div>`}).join('')||'<p class="note">No logo? No problem, your gear will have no sponsors.</p>'}</div>
     <p class="note">On the chest, your team name comes first, then your sponsors. ${esc(C.SITE||C.BRAND)} signs your jersey in small print, always in the same places: ${esc(LAY.signTxt())}. Its small logo is also on the back of the pants.</p>
     ${layAdapt()}
     ${all.length?`<div class="decl"><b>Sponsor permission</b><p>You can use your sponsors’ real logos if your rider is genuinely sponsored by them. For that, we ask you to declare it:</p>${HKPreuves.on&&all.some(x=>x.marque)?`<p>For a big brand, we also need proof. ${HKPreuves.PAS}</p>`:''}
@@ -403,7 +413,7 @@ function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
 
 /* ---------- annuler, rétablir, avant / après, copie ---------- */
 const HIST=(()=>{let past=[],next=[],cur=null,t=0,mute=false;
-  const FK=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','choice'];
+  const FK=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock','choice'];
   const shot=()=>{const o={};FK.forEach(k=>o[k]=clone(S[k]===undefined?null:S[k]));o.sponsors=S.sponsors.map(x=>Object.assign({},x,{spots:x.spots.slice()}));o.props=S.img.props.slice();o.base=S.img.base;o.vers=Object.fromEntries(Object.entries(S.vers).map(([k,v])=>[k,v.slice()]));o.vcur=Object.assign({},S.vcur);
     o.key=JSON.stringify(FK.map(k=>o[k]))+o.sponsors.map(x=>x.id+x.spots+(x.k||1)+x.src.length).join()+o.props.map(LAY.sig).join()+LAY.sig(o.base);return o};
   const put=o=>{FK.forEach(k=>S[k]=clone(o[k]));S.sponsors=o.sponsors.map(x=>Object.assign({},x,{spots:x.spots.slice()}));S.img.props=o.props.slice();S.img.base=o.base;S.vers=Object.fromEntries(Object.entries(o.vers).map(([k,v])=>[k,v.slice()]));S.vcur=Object.assign({},o.vcur);S.gen.kid=false};
@@ -418,7 +428,9 @@ async function layAB(on){abOn=on;const i=$('#stageImg img[data-lay="'+S.choice+'
 const layHist=()=>{const[a,b]=HIST.can();return `<div class="lhist"><button type="button" class="chip" data-hist="-1"${a?'':' disabled'}>↶ Undo</button><button type="button" class="chip" data-hist="1"${b?'':' disabled'}>↷ Redo</button><button type="button" class="chip" data-ab${a?'':' disabled'}>Before / after</button><button type="button" class="chip" id="layDup">Save a copy</button></div>`};
 /* sous l'image, étapes 3 et 4 ; dans layTools() à l'étape 2 */
 function layStage(){abOn=false;$('#v-studio .studio').classList.toggle('sedit',S.step===2||S.step===3);let h=$('#layHist');const on=S.gen.prop&&LAY.live()&&(S.step===2||S.step===3);if(!on){if(h)h.remove();LAY.overlay();return}
-  if(!h){h=document.createElement('div');h.id='layHist';$('#v-studio .stage').appendChild(h)}h.innerHTML=layHist();LAY.overlay([]);LAY.paint().catch(e=>console.warn(e))}
+  if(!h){h=document.createElement('div');h.id='layHist'}
+  /* téléphone : seule l'image reste collée en haut, la barre défile avec la page pour laisser voir les réglages */
+  const st=$('#v-studio .stage'),tel=matchMedia('(max-width:900px)').matches;if(tel?h.previousElementSibling!==st:h.parentNode!==st)tel?st.after(h):st.appendChild(h);h.innerHTML=HKEdit.barre(layHist());LAY.overlay([]);LAY.paint().catch(e=>console.warn(e))}
 
 /* ---------- étape 2 : outils sans nouvelle génération ---------- */
 let rcA=null,rcP=null,rcFor='';
@@ -465,16 +477,17 @@ document.addEventListener('click',async e=>{if(!studioOn())return;const t=e.targ
   if(D.hist){HIST.go(+D.hist);return}
   if(D.ab!==undefined){layAB(!abOn);return}
   if(t.id==='layDup'){const u=await LAY.ready();addGal(u,'Copy of your gear',{base:S.img.base,cfg:layCfg()});toast('Copy saved in your gallery: try anything you like');return}
-  if(D.etab){S.sel=D.etab;S.selZ=null;save();renderStudio();return}
-  if(D.lz){const el=LAY.selEl();if(!el)return;const two=el==='num'&&NUMFRONT.includes(D.lz)&&S.pos.num.some(z=>z!==D.lz&&NUMFRONT.includes(z));LAY.toggle(el,D.lz);if(two)toast('Only one number on the front: I moved it');up();return}
-  if(D.lact){const el=LAY.selEl(),z=S.selZ;if(!el||!z)return;if(D.lact==='x'){LAY.toggle(el,z);up();return}if(D.lact==='0'){delete S.adj[el+'|'+z];up();return}const A=LAY.adjOf(el,z);if(D.lact==='-')A.k=Math.max(.3,A.k/1.12);if(D.lact==='+')A.k=Math.min(3,A.k*1.12);if(D.lact==='l')A.r-=5;if(D.lact==='r')A.r+=5;up();return}
+  if(D.etab){HKEdit.lacher();S.sel=D.etab;S.selZ=null;save();renderStudio();return}
+  if((D.lz||D.lact)&&HKEdit.bloque())return;
+  if(D.lz){const el=LAY.selEl();if(!el)return;HKEdit.lacher();const two=el==='num'&&NUMFRONT.includes(D.lz)&&S.pos.num.some(z=>z!==D.lz&&NUMFRONT.includes(z));LAY.toggle(el,D.lz);if(two)toast('Only one number on the front: I moved it');up();return}
+  if(D.lact){const el=LAY.selEl(),z=S.selZ;if(!el||!z)return;if(D.lact==='x'){LAY.toggle(el,z);up();return}if(D.lact==='0'){HKEdit.remettre(el,z);up();return}const A=LAY.adjOf(el,z);if(D.lact==='-')A.k=Math.max(.3,A.k/1.12);if(D.lact==='+')A.k=Math.min(3,A.k*1.12);if(D.lact==='l')A.r-=5;if(D.lact==='r')A.r+=5;up();return}
   const st=()=>S.sty[S.sel]=styOf(S,S.sel);
   /* un choix du client remplace le réglage automatique, en gardant l'autre couleur affichée */
   const own=o=>{const c=LAY.colOf(S.sel);Object.assign(st(),c,{auto:false},o)};
   if(D.adv){own(Object.assign({color:D.adv,ocol:D.advo},D.advm==='1'?{outline:true}:null));up();return}if(D.advauto){st().auto=true;S.sty[S.sel].color=STY_DEF.color;S.sty[S.sel].ocol=STY_DEF.ocol;up();return}
   if(D.ec){own({color:D.ec});up();return}if(D.eo){own({ocol:D.eo});up();return}if(D.efx!==undefined){st().fx=D.efx;up();return}
   if(t.id==='styAll'){const s=styOf(S,S.sel),f=S.fonts[S.sel];ELS.forEach(([k])=>{S.sty[k]=Object.assign({},s,{off:styOf(S,k).off,k:styOf(S,k).k});S.fonts[k]=f});up();toast('Same style everywhere');return}
-  if(D.sps){S.sel='sp:'+D.sps;S.selZ=null;save();renderStudio();return}
+  if(D.sps){HKEdit.lacher();S.sel='sp:'+D.sps;S.selZ=null;save();renderStudio();return}
   const cur=()=>S.sponsors.find(x=>'sp:'+x.id===S.sel);
   if(t.id==='spDup'){const x=cur();if(!x)return;const used=new Set(LAY.wanted(S).map(w=>w.z)),n=Object.assign({},x,{id:newId(),spots:[SPOTS.find(z=>!used.has(z))||'Lower back']});S.sponsors.push(n);S.sel='sp:'+n.id;S.selZ=null;up();return}
   if(t.id==='spCut'){const x=cur();if(!x)return;const r=await cutBg(x.src);if(!r){toast('The background isn\'t plain: the workshop will cut it out');return}x.src0=x.src;x.src=r;x.ok=true;up();return}
@@ -495,7 +508,7 @@ document.addEventListener('input',e=>{if(!studioOn())return;const t=e.target,D=t
   if(D.el||D.er||D.ecx!==undefined||D.eox!==undefined){save();LAY.soon()}});
 document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target,st=()=>S.sty[S.sel]=styOf(S,S.sel),up=()=>{S.gen.kid=false;save();renderStudio()};
   if(t.id==='elOn'){st().off=!t.checked;up()}if(t.id==='elOut'){st().outline=t.checked;up()}
-  if(t.id==='selZ'){S.selZ=t.value;save();renderStudio()}
+  if(t.id==='selZ'){HKEdit.lacher();S.selZ=t.value;save();renderStudio()}
   if(t.dataset.rcbx!==undefined)doRecolor(t.value);
   if(t.dataset.ecx!==undefined||t.dataset.eox!==undefined)up()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-zv]'))setTimeout(()=>LAY.overlay(),0)});
@@ -513,7 +526,7 @@ async function cutBg(src){const i=await LAY.load(src),w=i.naturalWidth,h=i.natur
 /* à l'ajout : un fond blanc est retiré tout seul. Un fond de couleur fait souvent partie du logo, on n'y touche pas */
 async function autoCut(src){try{const i=await LAY.load(src),c=LAY.cv(1),x=c.getContext('2d'),w=i.naturalWidth,h=i.naturalHeight;for(const[X,Y]of[[0,0],[w-1,0],[0,h-1],[w-1,h-1]]){x.drawImage(i,X,Y,1,1,0,0,1,1);if(Math.min(...x.getImageData(0,0,1,1).data)<235)return null}return await cutBg(src)}catch(e){return null}}
 /* tout ce qu'il faut pour retrouver une tenue à l'identique */
-const LCFG=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj'];
+const LCFG=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock'];
 const layCfg=()=>Object.assign(clone(Object.fromEntries(LCFG.map(k=>[k,S[k]===undefined?null:S[k]]))),{sponsors:clone(S.sponsors)});
 /* fiche atelier : textes exacts, style et emplacements */
 function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (k?k[0]+' ':'')+h};

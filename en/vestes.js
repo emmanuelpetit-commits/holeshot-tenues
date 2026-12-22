@@ -48,7 +48,7 @@ const ZIP=7;
 function cutAt(A,p){const c=LAY.cv(200,40),x=c.getContext('2d');x.drawImage(A,0,0,200,40);const d=x.getImageData(0,0,200,40).data;let best=p,min=1/0;
   for(let i=Math.max(4,Math.round(p*200)-22);i<=Math.min(195,Math.round(p*200)+22);i++){let n=Math.abs(i-p*200)*30;for(let y=0;y<40;y++)n+=d[(y*200+i)*4+3]*(d[(y*200+i)*4]+d[(y*200+i)*4+1]+d[(y*200+i)*4+2])/765;if(n<min){min=n;best=i/200}}return best}
 function offZip(L,k,c){const[zx,,s]=K[k].f,half=112*s;
-  for(const z of FRONT){const Q=L.filter(([it])=>it.z===z&&(it.k==='num'||it.k==='sp')&&!(c.adj||{})[it.el+'|'+it.z]);if(!Q.length)continue;
+  for(const z of FRONT){const Q=L.filter(([it])=>it.z===z&&(it.k==='num'||it.k==='sp')&&!LAY.moved(c,it));if(!Q.length)continue;
     const n=Math.ceil(Q.length/2),gap=6*s,y0=Math.min(...Q.map(([,r])=>r.cy-r.h/2)),y1=Math.max(...Q.map(([,r])=>r.cy+r.h/2)),h=Math.min(54*s,190*s/n-gap);
     Q.forEach(([it,r],i)=>{const w=half-ZIP-6,a=it.art.w/it.art.h,H1=Math.min(h,w/a),row=i>>1,right=i%2===1||Q.length===1;r.h=H1;r.w=H1*a;r.mw=w;r.mh=h+gap;r.cx=zx+(right?1:-1)*(ZIP+6+w/2);
       r.cy=z===FRONT[1]?y1-(n-1-row)*(h+gap)-h/2:y0+row*(h+gap)+h/2})}}
@@ -64,7 +64,7 @@ async function compose(k,base,c0){const c=conf(c0,k),T=await tpl(k),w=1280,h=Mat
   x.globalCompositeOperation='destination-in';x.drawImage(T.art,0,0,w,h);x.globalCompositeOperation='destination-over';x.drawImage(T.t,0,0,w,h);x.globalCompositeOperation='source-over';
   const L=(await LAY.items(c,(it,full)=>{if(full)return null;const r=onto(it,k);if(!r)return['#000000'];const t=r.rot*Math.PI/180,a=Math.abs(Math.cos(t)),b=Math.abs(Math.sin(t)),bw=r.w*a+r.h*b,bh=r.w*b+r.h*a;return HKColors.zone(art,[Math.max(0,(r.cx-bw/2)/W),Math.max(0,(r.cy-bh/2)/H),bw/W,bh/H])})).map(it=>[it,onto(it,k)]).filter(a=>a[1]);offZip(L,k,c);
   /* dos chargé : la signature sous le drapeau garde sa place, le reste descend juste assez pour ne pas la toucher */
-  const G=L.filter(([,r])=>r.cx>520&&!r.rot),sg=G.find(([it])=>it.k==='maax'),under=sg&&G.filter(([it,r])=>r.cy>sg[1].cy&&it.k!=='flag'&&!(c.adj||{})[it.el+'|'+it.z]);
+  const G=L.filter(([,r])=>r.cx>520&&!r.rot),sg=G.find(([it])=>it.k==='maax'),under=sg&&G.filter(([it,r])=>r.cy>sg[1].cy&&it.k!=='flag'&&!LAY.moved(c,it));
   if(under&&under.length){const d=sg[1].cy+sg[1].h/2+4-Math.min(...under.map(([,r])=>r.cy-r.h/2));if(d>0)for(const[,r]of under)r.cy+=d}
   /* logos de sponsors toujours bien visibles : contour ou fond choisi sur le tissu, à leur place définitive (règle de layers.js) */
   const f0=LAY.cv(w,h);f0.getContext('2d').drawImage(art,0,0);

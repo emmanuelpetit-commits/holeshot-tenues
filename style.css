@@ -614,11 +614,28 @@ i.nb{font-style:normal;white-space:nowrap}
 /* ---------- calques : textes et logos posés sur la tenue (layers.js) ---------- */
 #layov{position:absolute;inset:0;margin:auto;height:100%;aspect-ratio:1;max-width:100%;z-index:2;pointer-events:none;transition:transform .35s ease}
 #layov.zv-jf{transform:scale(2);transform-origin:0 0}#layov.zv-jb{transform:scale(2);transform-origin:100% 0}#layov.zv-pf{transform:scale(2);transform-origin:0 100%}#layov.zv-pb{transform:scale(2);transform-origin:100% 100%}
-#layov .lz{position:absolute;pointer-events:auto;border:1.5px dashed #ffffffb0;background:#0000003d;color:var(--w);font:700 20px/1 Archivo,Arial,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;min-width:18px;min-height:14px}
-#layov .lz:hover,#layov .lz:focus-visible{background:#ff7a2699}
-#layov .lz.oc{color:transparent;background:none;border-color:#ffffff66}
-#layov .li{position:absolute;pointer-events:auto;cursor:grab;border:1.5px solid transparent;touch-action:none}
-#layov .li:hover{border-color:#ffffff80}#layov .li.on{border-color:var(--w)}#layov .li.cur{border-color:var(--r2);box-shadow:0 0 0 1px var(--r2)}#layov .li.mv{background:#ffffff26;cursor:grabbing}
+/* les « + » : une vraie pastille, visible sur n'importe quel dessin */
+#layov .lz{position:absolute;pointer-events:auto;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+#layov .lz i{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--r);border:2px solid #fff;color:#15110d;font:800 21px/1 Archivo,Arial,sans-serif;box-shadow:0 2px 8px #000b;animation:lzp 2.4s ease-in-out infinite}
+#layov .lz:hover i,#layov .lz:focus-visible i{background:#fff}
+#layov[class*=zv-] .lz{transform:scale(.6)}
+@keyframes lzp{50%{box-shadow:0 2px 8px #000b,0 0 0 6px #ff7a2655}}
+#layov .li{position:absolute;pointer-events:auto;cursor:grab;border:1.5px dashed #ffffff8c;touch-action:none}
+#layov .li:after{content:"";position:absolute;inset:-9px}
+#layov .li:hover,#layov .li.on{border:1.5px solid #fff}#layov .li.cur{border:2px solid var(--r2);box-shadow:0 0 0 1px #15110d}#layov .li.mv{border:2px solid var(--r2);cursor:grabbing;z-index:5}
+#layov .li canvas{position:absolute;inset:0;width:100%;height:100%}#layov .li.va{transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease}
+#layov.lk .li{border-color:transparent;box-shadow:none;cursor:default;touch-action:auto}
+#layov .lhand{position:absolute;pointer-events:none;display:grid;place-items:center;z-index:6}#layov .lhand svg{filter:drop-shadow(0 3px 6px #000c);animation:lh 2.6s ease-in-out infinite}
+@keyframes lh{0%,15%,100%{transform:translate(4px,8px)}50%,65%{transform:translate(38px,-14px)}}
+.lbar{margin-bottom:8px;line-height:1.35;font-size:14px}.lbar .note{margin:0;font-size:13px}.lrow{display:flex;flex-wrap:wrap;gap:6px}.lrow .lbtn{display:flex;flex-wrap:wrap;gap:6px;margin:0}.lrow .chip.ok{border-color:var(--r2);color:var(--r2)}
+.lbar .lp{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--r);color:#15110d;font:800 13px/1 Archivo,Arial,sans-serif;vertical-align:-2px}.lbar.neuf{border-left:3px solid var(--r2);padding-left:10px}
+#layov .lz.pt i{width:20px;height:20px;font-size:15px}
+@media(max-width:900px){.studio.sedit>#layHist{background:var(--k2);margin-top:-27px;min-width:0}.studio.sedit .lbar{margin:2px 4px 5px}.studio.sedit .lrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.studio.sedit .lrow .lbtn{flex:0 0 auto;flex-wrap:nowrap}.studio.sedit .lrow .btn{min-height:34px;padding:4px 12px;font-size:14px;white-space:nowrap}.studio.sedit .lrow .chip{white-space:nowrap}}
+/* fenêtre du « + » */
+.pmodal .gbox{max-width:520px}.psec{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}.psec>b{font-size:16px}
+.plogos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.plogos button{background:#5d5d5d;border:1px solid var(--line);padding:0;display:grid;grid-template-rows:64px auto}.plogos img{width:100%;height:64px;object-fit:contain;padding:8px}.plogos small{background:var(--k);padding:6px;font-size:12px;overflow-wrap:anywhere}.pmodal button:disabled{opacity:.5}.pmodal i{font-style:normal;color:var(--mut);font-size:12px}
+.ptxt{display:grid;gap:8px}.ptxt>button{display:flex;align-items:baseline;gap:10px;text-align:left;background:var(--k);border:1px solid var(--line);padding:10px 14px;min-height:48px}.ptxt small{color:var(--mut);min-width:84px}.ptxt form{display:flex;gap:8px;align-items:center;border:1px solid var(--line);padding:6px 6px 6px 14px}.ptxt label{display:flex;flex:1;align-items:center;gap:10px;min-width:0}.ptxt input{flex:1;min-width:0;width:100%}
+@media(prefers-reduced-motion:reduce){#layov .lz i,#layov .lhand svg{animation:none}#layov .li.va{transition:none}}
 .lhist{display:flex;flex-wrap:wrap;gap:6px}#layHist{padding:10px 12px;border-top:1px solid var(--line)}
 .lhist .chip{min-height:40px;padding:6px 11px;font-size:14px}.chip:disabled{opacity:.4;cursor:default}
 .etabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -821,7 +838,6 @@ footer a[data-lang][aria-current]{display:none}
 .gmodal.ask{z-index:140}.gmodal.ask.on{place-items:center}
 /* proposition de langue : à l'accueil seulement, elle couvrait les boutons du studio */
 body:not(.home) .lgp{display:none}
-#layov .li.no{pointer-events:none}
 
 /* coupe-vent et veste sans manches assortis (vestes.js) */
 .vst-i,.vst-m button{display:block;padding:0;border:0;background:#0b0b0c;cursor:zoom-in;overflow:hidden;border-radius:3px}.vst-i{width:100%}.vst-i img,.vst-m img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
