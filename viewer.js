@@ -4,7 +4,7 @@
 /* [clé, libellé, x, y, largeur, hauteur] en fractions de la planche */
 const V=[['all','Tout',0,0,1,1],['jf','Maillot devant',0,0,.5,.5],['jb','Maillot dos',.5,0,.5,.5],['pf','Pantalon devant',0,.47,.5,.53],['pb','Pantalon dos',.5,.47,.5,.53],['gl','Gants',.36,.48,.28,.28]];
 const CV=[['mt','Maillot',0,0,1,.5],['pt','Pantalon et gants',0,.47,1,.53],['all','Tout',0,0,1,1]];
-const imgOf=i=>window.layImg?layImg(i):(S.img.props[i]||PROPS[i].img);
+const imgOf=i=>typeof layImg==='function'?layImg(i):(S.img.props[i]||PROPS[i].img);
 let vw=null;/* {list:[{src,cap,p}], i, view, s, x, y} */
 const box=document.createElement('div');box.id='viewer';box.className='viewer';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Ta tenue en grand');document.body.appendChild(box);
 let lastFocus=null;

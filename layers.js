@@ -83,9 +83,7 @@ async function brandArt(col){if(brandC[col])return brandC[col];const i=await loa
   /* fin liseré opposé : lisible même sur un dessin chargé */
   const o=cv(k.width+24,k.height+24),y=o.getContext('2d'),e=cv(k.width,k.height),z=e.getContext('2d');z.fillStyle=col==='white'?'#0b0b0d':'#ffffff';z.fillRect(0,0,e.width,e.height);z.globalCompositeOperation='destination-in';z.drawImage(k,0,0);
   for(let a=0;a<16;a++)y.drawImage(e,12+10*Math.cos(a*Math.PI/8),12+10*Math.sin(a*Math.PI/8));y.drawImage(k,12,12);return brandC[col]={c:o,w:o.width,h:o.height}}
-const FLAGC={FR:['v','#0055a4','#ffffff','#ef4135'],BE:['v','#111111','#fdda24','#ef3340'],LU:['h','#ef3340','#ffffff','#00a3e0']};
-function flagArt(f){const k=cv(180,120),x=k.getContext('2d');if(f==='CH'){x.fillStyle='#da291c';x.fillRect(0,0,180,120);x.fillStyle='#fff';x.fillRect(78,24,24,72);x.fillRect(54,48,72,24)}
-  else{const F=FLAGC[f];F.slice(1).forEach((q,i)=>{x.fillStyle=q;F[0]==='v'?x.fillRect(i*60,0,60,120):x.fillRect(0,i*40,180,40)})}return{c:k,w:180,h:120}}
+const flagArt=async f=>{const i=await load(HKFlags.src(f));return{c:i,w:i.naturalWidth,h:i.naturalHeight}};
 
 /* ---------- qui va où ---------- */
 /* toutes les poses demandées par le client, puis la marque sur la première zone sans sponsor */
@@ -122,7 +120,7 @@ async function items(c,lumAt){const L=wanted(c),bz=brandZone(c);if(bz)L.push({el
     if(it.k==='maax')it.art=await brandArt(lumAt&&lumAt(it.cx,it.cy,it.w/2)>150?'black':'white')}
   /* ordre d'impression : les logos des sponsors toujours au-dessus */
   const Z={maax:0,sp:2};out.sort((a,b)=>(Z[a.k]??1)-(Z[b.k]??1));
-  if(c.flag)out.push({el:'flag',k:'flag',z:'Col',art:flagArt(c.flag),cx:768,cy:35,w:25,h:16.6,rot:0,base:0,bi:0});
+  if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Col',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0})}
   return out}
 
 /* ---------- assemblage ---------- */
@@ -209,7 +207,7 @@ function layStep2(){const el=LAY.selEl();fTab=el;const s=styOf(S,el),lab=ELS.fin
   const F=(id,k,l,ph,mx,num)=>`<label class="f">${l} <input type="text" id="${id}" data-el="${k}" maxlength="${mx}" value="${esc(S[id])}" autocomplete="off"${num?' inputmode="numeric"':''} placeholder="${ph}"></label>`;
   return `<span class="lbl">Étape 3 sur 7</span><h2>Personnalisation</h2><p class="sub">Tape tes textes : ils se posent tout de suite sur ta tenue. Le dessin, lui, ne change plus.</p>
     <div class="box typo"><div class="three">${F('name','first','Prénom','ex. Noah',14)}${F('last','last','Nom','ex. Leroy',16)}${F('nick','nick','Surnom','ex. La Fusée',16)}${F('num','num','Numéro','ex. 07',3,1)}${F('brand','team','Nom de team','ex. MX Team 77',18)}
-      <label class="f">Drapeau au col <select id="flag">${FLAGS.map(([k,l])=>`<option value="${k}"${k===S.flag?' selected':''}>${l}</option>`).join('')}</select></label></div>
+      ${HKFlags.field()}</div>
     <div><b style="font-size:14px">Règle chaque texte</b><div class="etabs" role="tablist">${ELS.map(([k,l])=>`<button type="button" role="tab" class="chip${k===el?' on':''}" data-etab="${k}" aria-selected="${k===el}">${l}</button>`).join('')}</div></div>
     ${has?`<label class="sib"><input type="checkbox" id="elOn"${s.off?'':' checked'}> <span>${lab} sur la tenue</span></label>${s.off?'':`
     <div><b style="font-size:14px">Où&nbsp;?</b><p class="note" style="margin:2px 0 0">Touche les + sur l’image, ou choisis ici.</p>${layChips(el)}</div>${layCtl(el)}${layWarn()}
@@ -324,7 +322,7 @@ document.addEventListener('input',e=>{if(!studioOn())return;const t=e.target,D=t
   if(D.el||D.er||D.ecx!==undefined||D.eox!==undefined){save();LAY.soon()}});
 document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target,st=()=>S.sty[S.sel]=styOf(S,S.sel),up=()=>{S.gen.kid=false;save();renderStudio()};
   if(t.id==='elOn'){st().off=!t.checked;up()}if(t.id==='elOut'){st().outline=t.checked;up()}
-  if(t.id==='selZ'){S.selZ=t.value;save();renderStudio()}if(t.id==='brandZ'){S.brandZ=t.value;up()}if(t.id==='flag'&&S.step===2){S.flag=t.value;up()}
+  if(t.id==='selZ'){S.selZ=t.value;save();renderStudio()}if(t.id==='brandZ'){S.brandZ=t.value;up()}
   if(t.dataset.rcbx!==undefined)doRecolor(t.value);
   if(t.dataset.ecx!==undefined||t.dataset.eox!==undefined)up()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-zv]'))setTimeout(()=>LAY.overlay(),0)});
@@ -340,6 +338,6 @@ const layCfg=()=>Object.assign(clone(Object.fromEntries(LCFG.map(k=>[k,S[k]===un
 function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (k?k[0]+' ':'')+h};
   for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l} : aucun`);continue}
     const f=fontOf((c.fonts||{})[el]);L.push(`- ${l} : « ${t} » · ${z.join(', ')}`,`    police ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italique':''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · couleur ${nm(s.color)}${s.outline?` · contour ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · sans contour'}${s.k!==1?` · taille ${Math.round(s.k*100)} %`:''}${s.slant?` · inclinaison ${s.slant}°`:''}${s.fx?` · effet ${s.fx==='ombre'?'ombre portée':'double contour'}`:''}`)}
-  if(c.flag)L.push(`- Drapeau au col : ${FLAGS.find(f=>f[0]===c.flag)[1]}`);
+  L.push(HKFlags.name(c.flag)?`- Drapeau au col, au dos : ${HKFlags.name(c.flag)} (${c.flag})`:'- Drapeau au col : aucun');
   if(c.pos)L.push(`- Logo ${C.SITE||C.BRAND} : une seule fois, ${LAY.brandZone(c).toLowerCase()}`);
   L.push('- Rien d’autre ne doit être imprimé : ni numéro, ni texte, ni marque en plus.');return L}

@@ -32,6 +32,7 @@ Le générateur (`gen.js`, Google Gemini) ne peint que le **dessin** de la tenue
 Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code, à des places fixes. Une seule configuration (`S`) sert à l'écran, à la commande et à la fiche atelier : mêmes réglages = même image, au pixel près.
 - Le logo du site apparaît une seule fois, à la première place sans sponsor (`BRANDZ`) ; seuls les sponsors passent avant lui.
 - `EL_ZONES` : emplacements (repère 1024 × 1024 du gabarit). Changer le gabarit impose de refaire ces coordonnées et `img/template-mask.png`.
+- Drapeau au col : `drapeaux.js` (243 pays et territoires, recherche sans accents) et `img/drapeaux/` (tirés de Noto Color Emoji, licence SIL OFL 1.1).
 - Après chaque dessin, un contrôle cherche texte, logo ou couleur non demandés, et corrige une fois au plus.
 - Annuler / rétablir, avant / après, version originale et copie dans la galerie.
 

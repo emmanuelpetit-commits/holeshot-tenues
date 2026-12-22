@@ -26,6 +26,19 @@ window.HK_CONFIG = {
     ['veste',     'Veste sans manches', 55, false],
     ['coupevent', 'Coupe-vent',         65, false]
   ],
+  /* Produits à venir, invisibles tant que « on » est à false ou que le prix est null.
+     [clé, libellé, prix €, en vente ?, a une taille enfant ?]. À activer seulement quand l'atelier l'a validé
+     et qu'un prix est décidé ; il faut aussi créer l'article dans Shopify. */
+  PIECES_PLUS: [
+    ['tshirt',    'T-shirt paddock',      null, false, true],
+    ['sweat',     'Sweat à capuche',      null, false, true],
+    ['casquette', 'Casquette',            null, false, false],
+    ['tapis',     'Tapis de moto',        null, false, false],
+    ['housse',    'Housse de moto',       null, false, false],
+    ['kitdeco',   'Kit décoration moto',  null, false, false],
+    ['sac',       'Sac personnalisé',     null, false, false],
+    ['gourde',    'Gourde personnalisée', null, false, false]
+  ],
   PACK_PRICE: 139,                   // maillot + pantalon + gants, BAT inclus
   BAT_PRICE: 10,                     // BAT, ajouté une fois par commande sans pack
   SECOND_KIT_DISCOUNT: 0,            // tenue en plus : même prix, pas de remise (0.10 = −10 %)
@@ -108,6 +121,10 @@ window.HK_CONFIG = {
   REVIEWS: [],
   WORN_PHOTOS: [],
   MATERIALS: [],
+  /* « De ton idée à la réalité », projets réellement fabriqués (avec l'accord écrit des parents) :
+     [{ title: 'Le requin de Léo', inspo: 'img/reel/1-idee.webp', design: '…', bat: '…', made: '…', worn: '…' }]
+     Vide = seule la démonstration numérique est affichée. */
+  REALITY: [],
   /* Carte cadeau : montant libre entre min et max, en euros */
   GIFT: { min: 20, max: 500 }
 };
