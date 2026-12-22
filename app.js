@@ -499,13 +499,13 @@ Create a photorealistic picture of the exact person shown in images 2 to ${n+1}.
 THE KIT IS THE MOST IMPORTANT PART: they wear exactly the kit of image 1, copied faithfully, not a new or similar design: same base colour and colour placement, same graphic motifs and illustrations at the same places, same wordmark, same name and same number in the same typeface and colours, same pants and gloves. Do not invent or change any graphics, colours or texts. The kit is tailored to their own body size.
 ${KIDSHOTS[shot]} Natural, realistic photo.${fix?` A previous attempt was rejected because the kit did not match image 1 (${fix}). Fix this: the kit must match image 1.`:''}`};
 async function genCopy(){S.demoImgs=false;const refs=STYLE_REFS.concat(brandOn()?[C.BRAND_LOGO]:[]).concat(S.photos.slice(0,4));let img,last;
-  for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(e&&(e.status===401||e.status===403))break}}
+  for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
   if(!img)throw last;S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Ta tenue reproduite');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;
   S.lettered=!!((!S.wantName||S.name.trim())&&(!S.wantNum||S.num.trim()));S.gen.txt=S.lettered;S.img.txt=null;S.quizSkip=true}
 async function genProps(real){S.copied=false;
   S.demoImgs=false;const refs=STYLE_REFS.concat(brandOn()?[C.BRAND_LOGO]:[]).concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
   /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause) */
-  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));return await HKGen.generate({prompt:P.props(i),images:refs})}catch(e){last=e;if(e&&(e.status===401||e.status===403))break}}throw last};
+  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));return await HKGen.generate({prompt:P.props(i),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}throw last};
   const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));
   const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);
@@ -552,7 +552,7 @@ async function genKidShot(kit,shot){kSet(shot,'gen');let img=await HKGen.generat
   kSet(shot,'done',img);return{img,st}}
 /* 3 photos : de face au paddock, de dos casque sur la tête, en train de rouler (chacune contrôlée) */
 async function genKid(kit){kProg={st:KIDSHOTS.map(()=>'wait'),img:KIDSHOTS.map(()=>null),t0:Date.now()};kShow();const r=await Promise.allSettled(KIDSHOTS.map((_,i)=>new Promise(z=>setTimeout(z,i*500)).then(()=>genKidShot(kit,i))));
-  for(let i=0;i<r.length;i++)if(r[i].status!=='fulfilled'){kSet(i,'again');await new Promise(z=>setTimeout(z,1500));try{r[i]={status:'fulfilled',value:await genKidShot(kit,i)}}catch(e){kSet(i,'fail')}}
+  for(let i=0;i<r.length;i++)if(r[i].status!=='fulfilled'){kSet(i,'again');await new Promise(z=>setTimeout(z,1500));if(HKGen.final(r[i].reason)){kSet(i,'fail');continue}try{r[i]={status:'fulfilled',value:await genKidShot(kit,i)}}catch(e){kSet(i,'fail')}}
   await new Promise(z=>setTimeout(z,700));/* on laisse voir les 3 coches */
   const ok=r.filter(x=>x.status==='fulfilled').map(x=>x.value);if(!ok.length)throw r[0].reason;
   S.img.kids=ok.map(x=>x.img);S.kidCheck=ok.map(x=>x.st);if(ok.length<3)toast(ok.length+' photo'+(ok.length>1?'s':'')+' sur 3');return S.img.kids[0]}

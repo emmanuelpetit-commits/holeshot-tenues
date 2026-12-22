@@ -14,7 +14,9 @@ Pour de vrais clients, la clé ne doit jamais être dans le navigateur : ce peti
    - `ALLOWED_ORIGINS` (type *Text*) : `https://maaxracing.com,https://www.maaxracing.com,https://emmanuelpetit-commits.github.io`
 4. Copiez l'URL du Worker (`https://….workers.dev`) dans `AI_PROXY_URL` de `config.js`.
 
-À prévoir avant l'ouverture au public : une limite de générations par visiteur (Cloudflare Rate Limiting ou Turnstile) pour éviter les abus sur votre facture Google.
+## Garde-fou de la facture
+
+`limits.js` compte les images dessinées chaque jour, au total (`DAY_MAX_IMAGES`) et par visiteur (`VISITOR_DAY_MAX_IMAGES`), réglables dans `wrangler.jsonc`. Au-delà, le studio répond 429 sans appeler Google. Il refuse aussi tout ce que le site n'envoie pas (4K, outils payants). Gardez en plus un plafond mensuel côté Google (AI Studio → Spend → Monthly spend cap) : il protège même si la clé fuite.
 
 ## Designs des commandes
 

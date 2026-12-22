@@ -11,6 +11,9 @@ window.HKGen=(()=>{
   const C=window.HK_CONFIG,KEY='hk1_gemini_key';
   const API='https://generativelanguage.googleapis.com/v1beta/models/';
   let goodModel=null;
+  /* essai d'un autre moteur sur un seul appareil, sans toucher au site : ?moteur=2.1 */
+  const TRY=(C.AI_MODELS_TRY||{})[new URLSearchParams(location.search).get('moteur')];
+  const MODELS=TRY?[TRY].concat(C.AI_MODELS):C.AI_MODELS;
   const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
   const setKey=k=>{try{k?localStorage.setItem(KEY,k.trim()):localStorage.removeItem(KEY)}catch(e){}};
   const mode=()=>C.AI_PROXY_URL?'proxy':getKey()?'key':'demo';
@@ -37,7 +40,7 @@ window.HKGen=(()=>{
     else{url=API+encodeURIComponent(model)+':generateContent';headers['x-goog-api-key']=getKey()}
     const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});
     let j=null;try{j=await r.json()}catch(e){}
-    if(!r.ok){const msg=(j&&j.error&&j.error.message)||('Erreur '+r.status);const e=new Error(msg);e.status=r.status;throw e}
+    if(!r.ok){const msg=(j&&j.error&&j.error.message)||('Erreur '+r.status);const e=new Error(msg);e.status=r.status;e.code=j&&j.error&&j.error.code;throw e}
     return j;
   }
   /* prompt + images de référence → dataURL de l'image générée */
@@ -45,7 +48,7 @@ window.HKGen=(()=>{
     if(!isReal())throw new Error('Générateur non configuré');
     const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s));
     const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:aspect}}};
-    const models=goodModel?[goodModel]:C.AI_MODELS;let last;
+    const models=goodModel?[goodModel]:MODELS;let last;
     for(const model of models){
       try{const j=await call(model,body,signal);
         const ps=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
@@ -63,14 +66,18 @@ window.HKGen=(()=>{
     if(!isReal())throw new Error('Générateur non configuré');
     const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s));
     const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT']}};
-    const models=goodModel?[goodModel].concat(C.AI_MODELS.filter(m=>m!==goodModel)):C.AI_MODELS;let last;
+    const models=goodModel?[goodModel].concat(MODELS.filter(m=>m!==goodModel)):MODELS;let last;
     for(const model of models){try{const j=await call(model,body,signal);
       const ps=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
       const t=ps.map(p=>p.text).filter(Boolean).join(' ').trim();if(t)return t;throw new Error('Pas de réponse')}catch(e){last=e;if(e.name==='AbortError')throw e}}
     throw last||new Error('Aucun modèle disponible')}
+  /* inutile d'insister : clé refusée, crédit épuisé ou plafond du jour (voir worker/limits.js) */
+  const final=e=>!!e&&([401,402,403].includes(e.status)||/_DAY_LIMIT$/.test(e.code||'')||/prepay|billing|credit|depleted|spending cap/i.test(e.message||''));
   /* jamais de message technique (ni anglais) affiché au client : un texte clair en français, le détail reste dans la console */
   const explain=e=>{const m=String(e&&e.message||e),st=e&&e.status;try{console.warn('Studio :',st||'',m)}catch(_){}
     if(C.AI_PROXY_URL){
+      if(e&&e.code==='VISITOR_DAY_LIMIT')return 'Tu as beaucoup créé aujourd’hui ! Le studio te retrouve demain. Tes créations sont gardées dans ta galerie.';
+      if(e&&e.code==='TOTAL_DAY_LIMIT')return 'Le studio a fait le plein pour aujourd’hui : reviens demain. Ta tenue est bien gardée.';
       if(st===402||/prepay|billing|credit|depleted/i.test(m))return 'Le studio fait une courte pause : réessaie dans quelques minutes. Ta tenue est bien gardée.';
       if(st===429||/quota|rate|exhausted/i.test(m))return 'Le studio est très demandé : réessaie dans une minute. Ta tenue est bien gardée.';
       if(/SAFETY|PROHIBITED|blocked/i.test(m))return 'Le studio n’a pas pu dessiner cette demande : reformule-la un peu et réessaie.';
@@ -79,5 +86,5 @@ window.HKGen=(()=>{
     if(e&&(st===400&&/api key/i.test(m)||st===401||st===403))return 'Clé refusée par Google : vérifie-la dans Réglages.';
     if(st===402||st===429)return 'Crédit ou quota Google atteint sur cette clé.';
     return 'Le dessin a échoué : '+m};
-  return{mode,isReal,getKey,setKey,generate,ask,explain,shrink};
+  return{mode,isReal,getKey,setKey,generate,ask,explain,final,shrink};
 })();
