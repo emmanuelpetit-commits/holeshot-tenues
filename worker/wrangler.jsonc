@@ -12,5 +12,14 @@
   },
   // Compteur du jour (voir limits.js), inclus dans l'offre gratuite de Cloudflare
   "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }],
+  // Aperçus de branche (PR) : Cloudflare refuse de les construire sans ce bloc
+  "previews": {
+    "vars": {
+      "ALLOWED_ORIGINS": "https://emmanuelpetit-commits.github.io",
+      "DAY_MAX_IMAGES": "20",
+      "VISITOR_DAY_MAX_IMAGES": "20"
+    },
+    "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }] }
+  }
 }

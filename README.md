@@ -14,7 +14,7 @@ Nom de marque provisoire ; prix et délais de démonstration, à valider avec l'
 3. **Prénom, numéro, police** : aperçu vectoriel en direct du dos du maillot, 5 polices, 7 couleurs, contour, emplacements.
 4. **Sponsors** : logos déposés, emplacement par logo, accord des sponsors.
 5. **« Voir mon pilote avec »** (facultatif, offert) : 2-3 photos de l'enfant, accord parental, photos jamais enregistrées.
-6. **Pièces et tailles** : pack à 139 €, BAT inclus, taille conseillée d'après la taille en cm, taille des gants, 2e tenue assortie −10 %.
+6. **Pièces et tailles** : pack à 139 €, BAT inclus, taille conseillée d'après la taille en cm, taille des gants, tenue en plus au même prix.
 7. **Livraison et paiement** (simulé) : adresse, e-mail pour le BAT, date de réception avant de payer, alerte date de course, facture entreprise.
 8. **Envoi automatique à l'atelier** : un mail avec un numéro unique dans l'objet (`[HK-0002] …`), visuels HD face/dos/manches, chaque logo en fichier séparé, fiche récap (pièces, tailles, police, couleurs, textes exacts, adresse). Le mail est affiché, copiable et ouvrable dans sa messagerie.
 9. **BAT** : l'atelier répond avec le BAT en PDF ; le parent valide en un clic ou demande une correction (**2 allers-retours maximum**), chaque correction part aussi par mail.
@@ -32,7 +32,7 @@ Le studio génère réellement les tenues avec **Google Gemini « Nano Banana 2 
 - Sans clé ni relais : visuels d'exemple pré-générés (Noah #24).
 
 ## Paiement Shopify
-`checkout.js` crée un panier Shopify et envoie le parent sur la page de paiement, avec pièces, tailles, prénom, numéro, pays et lien vers le design. Réglages : `SHOPIFY` dans `config.js`. Tant qu'une valeur manque, le paiement reste simulé. Si le prix Shopify diffère de celui du studio, le paiement ne s'ouvre pas.
+`checkout.js` crée un panier Shopify et envoie le parent sur la page de paiement, avec pièces, tailles, prénom, numéro, pays et lien vers le design. Réglages : `SHOPIFY` dans `config.js`. Tant qu'une valeur manque ou que `OPEN` vaut false, le paiement reste simulé ; `?paiement=1` dans l'adresse ouvre le vrai paiement pour un essai. Si le prix Shopify diffère de celui du studio, le paiement ne s'ouvre pas.
 
 ## Ce qui est simulé
 - Paiement, envoi du mail, réponses de l'atelier, suivi : simulés. Brouillon et commandes stockés dans le navigateur (localStorage).

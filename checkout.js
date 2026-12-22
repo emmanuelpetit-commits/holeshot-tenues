@@ -1,12 +1,12 @@
 /* Paiement Shopify : le studio crée un panier Shopify puis envoie le parent sur la page de paiement.
    Réglages dans config.js (SHOPIFY). Tant qu'ils sont incomplets, le paiement reste simulé.
-   API utilisée : Storefront API sans clé (création de panier), donc rien de secret dans le navigateur.
+   API utilisée : Storefront API, sans clé ou avec le jeton public du canal Headless, prévu pour être visible : rien de secret dans le navigateur.
    Chargé avant app.js : S, C, total, curImg… (app.js) ne sont lus qu'au moment de payer. */
 window.HKCheckout=(()=>{
 const K=window.HK_CONFIG.SHOPIFY||{};
 const PACK=window.HK_CONFIG.PIECES.filter(p=>p[3]).map(p=>p[0]);
 /* tout ou rien : une commande sans design joint ne doit pas pouvoir être payée */
-const on=!!(K.DOMAIN&&K.DESIGN_URL&&K.PRODUCT&&K.EXTRA_PRODUCT&&K.BAT_PRODUCT);
+const on=!!((K.OPEN||new URLSearchParams(location.search).get('paiement'))&&K.DOMAIN&&K.DESIGN_URL&&K.PRODUCT&&K.EXTRA_PRODUCT&&K.BAT_PRODUCT);
 /* « MAAX-7K3F9QX2 » : tirée au hasard, car deux parents sur deux téléphones ne doivent pas avoir le même numéro */
 const newRef=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(8));return window.HK_CONFIG.ORDER_PREFIX+[...b].map(x=>A[x%32]).join('')};
 
@@ -22,8 +22,8 @@ function lines(c,ref,url,ids){
   if(total(c).bat)out.push({merchandiseId:id('MAAX-BAT'),quantity:1,attributes:attr({'_Référence':ref})});
   return out}
 
-async function post(url,body,ms){const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);
-  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:a.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function post(url,body,ms,headers){const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);
+  try{const r=await fetch(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},headers),body:JSON.stringify(body),signal:a.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const asData=async src=>{if(/^data:/.test(src))return src;const b=await(await fetch(src)).blob();return new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(b)})};
 
 /* le visuel validé, les logos et la fiche atelier sont enregistrés avant le paiement : la commande porte le lien */
@@ -33,7 +33,7 @@ async function saveDesign(c,ref,sheet){
   const r=await post(K.DESIGN_URL,{ref,sheet,images},60000);
   if(!r.url)throw new Error('design non enregistré');return r.url}
 
-const api=(query,variables)=>post(`https://${K.DOMAIN}/api/${K.API_VERSION}/graphql.json`,{query,variables},20000);
+const api=(query,variables)=>post(`https://${K.DOMAIN}/api/${K.API_VERSION}/graphql.json`,{query,variables},20000,K.PUBLIC_TOKEN?{'X-Shopify-Storefront-Access-Token':K.PUBLIC_TOKEN}:{});
 /* SKU → identifiant Shopify, pour les trois articles */
 async function variantIds(){const f='{variants(first:50){nodes{id sku}}}',r=await api(`query($a:String!,$b:String!,$c:String!){a:product(handle:$a)${f} b:product(handle:$b)${f} c:product(handle:$c)${f}}`,{a:K.PRODUCT,b:K.EXTRA_PRODUCT,c:K.BAT_PRODUCT});
   if(!r.data||!r.data.a||!r.data.b||!r.data.c)throw new Error('articles introuvables : '+JSON.stringify(r.errors||r.data));
