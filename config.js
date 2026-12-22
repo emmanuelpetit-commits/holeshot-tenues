@@ -96,7 +96,8 @@ window.HK_CONFIG = {
     DESIGN_URL: 'https://holeshot-studio.emmanuelpetit-travail.workers.dev/design',      // serveur qui garde le design pour l'atelier, voir worker/README.md
     PRODUCT: 'tenue-maax-sur-mesure',
     EXTRA_PRODUCT: 'tenue-maax-en-plus',
-    BAT_PRODUCT: 'bat-maax'
+    BAT_PRODUCT: 'bat-maax',
+    PACK_PRODUCT: 'pack-10-generations-5-sur-ta-tenue'   // carte cadeau au prix GEN_PACK_PRICE : Shopify envoie le code par e-mail, valable sur une tenue
   },
   /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
   PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],

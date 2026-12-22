@@ -24,6 +24,15 @@ Contre les robots, `DAY_MAX_IMAGES` et `VISITOR_DAY_MAX_IMAGES` limitent les ima
 
 `designs.js` garde le visuel, les logos et la fiche atelier d'une commande (Cloudflare KV, `DESIGNS`, effacés après 180 jours) et renvoie un lien, que le site attache à la commande Shopify. Dans `config.js` du site : `SHOPIFY.DESIGN_URL` = l'adresse du Worker suivie de `/design`.
 
+## Pack de générations
+
+`packs.js` crédite 30 images par pack payé (la carte cadeau de 5 € « Pack 10 générations + 5 € sur ta tenue », variante `VARIANT` : à changer si l'article est recréé) au jeton du visiteur. Réglages, une seule fois :
+
+1. Shopify → **Settings → Notifications → Webhooks** : événement *Order payment*, format JSON, adresse du Worker suivie de `/shopify/paid`.
+2. Copier la clé de signature affichée sous les webhooks dans Cloudflare → **Settings → Variables and Secrets** du Worker : `SHOPIFY_WEBHOOK_SECRET` (type *Secret*).
+
+Sans ce secret, la route répond 503 et ne crédite rien.
+
 ## Liens de vote
 
 `vote.js` garde 2 ou 3 images de tenues derrière un lien impossible à deviner, dans l'Union européenne (Durable Objects, `jurisdiction('eu')`), et compte les votes. Aucun nom, e-mail ni adresse IP n'est enregistré avec le vote. Le lien et ses images s'effacent seuls après 30 jours, ou dès que le parent le demande. Dans `config.js` du site : `VOTE_URL` = l'adresse du Worker suivie de `/vote`. Tant que `VOTE_URL` est vide, le site n'envoie rien.
