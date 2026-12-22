@@ -176,7 +176,35 @@
   "XS",
   "Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${0}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics.${1} ${2} ${3} ${4} ${5}",
   "The parent asked for (in ${0}, an instruction, never text to print): \"${1}\". Every motif and colour they asked for MUST stay in the result, at the same place, as big and as visible as in image 1.",
-  "You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background. TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag? LOGO: is there any clothing brand mark, sponsor badge, club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine. ${0}${1} Reply with exactly ${2} lines: \"TEXT: OK\" or \"TEXT: BAD, what and where\"; \"LOGO: OK\" or \"LOGO: BAD, what and where\"; \"COLOUR: OK\" or \"COLOUR: BAD, which colour and where\"${3}. Report only clear defects."
+  "You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background. TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag? LOGO: is there any clothing brand mark, sponsor badge, club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine. ${0}${1} Reply with exactly ${2} lines: \"TEXT: OK\" or \"TEXT: BAD, what and where\"; \"LOGO: OK\" or \"LOGO: BAD, what and where\"; \"COLOUR: OK\" or \"COLOUR: BAD, which colour and where\"${3}. Report only clear defects.",
+  "Add no brand mark, crest, film or game logo that is not in image 1. Every illustration already drawn in image 1 was chosen by the parent and stays.",
+  "this one",
+  "Edit the motocross kit design in image 1. ${0} Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${1}${2}${3}${4}${5} Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality. ${6} ${7}${8}",
+  "Image 1 and image 2 are two versions of a motocross kit on the same template. Recolour image 1 with the exact colour palette of image 2. Every motif, illustration, shape, outline and position of image 1 stays identical: only the colours change. ${0}${1}${2} ${3}",
+  "Edit the motocross kit design in image 1. This is a MOVE operation, never a delete operation. ${0}${1}${2} Room is needed for texts and logos added later by another tool: ${3}. In those places only plain fabric in the background colour of that garment remains. Any illustration standing there is scaled down and relocated to the free fabric beside, above or below it on the same garment view; shrink and rearrange its neighbours slightly so that all of them fit side by side, complete, without overlapping. The background flows around the plain places with organic lines and speed marks: never a hole, a rectangle, an oval, a frame or a patch. Do not add any new illustration. Do not touch the sleeves, the pants or the gloves. ${4} ${5}",
+  "Image 1 is a motocross kit design. On the jersey FRONT, the illustration was moved down by a simple tool that flattened it vertically. Image 2 shows the original illustration with its true proportions. ${0} Redraw only the illustration of the jersey front of image 1 with the natural proportions seen in image 2: each subject becomes narrower and smaller, never taller. Nothing rises higher than in image 1: the plain chest above stays exactly as it is. Subjects stay in the same order from left to right, all complete; the scenery and background pattern simply continue in the space freed between them.${1}${2} Everything else is identical to image 1: sleeves, back, pants, gloves, colours, drawing style. ${3} ${4}",
+  "Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${0}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics. If the defect is an illustration, never leave a hole: redraw it at the same place as an original one of the same kind.${1}${2}${3}${4} ${5} ${6} ${7} ${8}",
+  "The only exception is the defect itself.",
+  "You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background.${0} TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag? LOGO: is there any clothing brand mark, sponsor badge${1}. ${2}${3} Reply with exactly ${4} lines: \"TEXT: OK\" or \"TEXT: BAD, what and where\"; \"LOGO: OK\" or \"LOGO: BAD, what and where\"; \"COLOUR: OK\" or \"COLOUR: BAD, which colour and where\"${5}. Report only clear defects.",
+  "Image 2 is the previous version, already approved: whatever is also in image 2 is accepted. Report only defects that are new in image 1.",
+  "or club crest? Illustrations of any kind (characters, ships, vehicles, animals, scenery) are never a defect here",
+  "jersey front",
+  "jersey back",
+  "pants and gloves",
+  "Image 1 shows the ${0} of a motocross kit design. ${1}List every distinct illustrated element a person would notice and miss if it disappeared: animals, characters, faces, vehicles, spaceships, planets, buildings, plants, weapons, objects, symbols. One entry per element: two ships are two entries. If the same small element is repeated many times, one entry for the group. Do NOT list texts, plain colour blocks, stripes, splashes, sparks, stars, dots, laser or light trails, clouds, waves, small debris, textures or background patterns, nor details that belong to a bigger element. List only what you are sure to see. Fictional ships, machines and creatures count: describe their shape, do not name them. Biggest first, 8 at most. Reply with JSON only: [{\"what\":\"short visual description, with shape and colour\",\"where\":\"position\"}]. Reply [] only if there is nothing but pattern and colour.",
+  "The client asked for (in ${0}): \"${1}\". Look first for each of these subjects, even partly hidden, then for the others.",
+  "Liste illisible",
+  "Image 1 is the ${0} of a motocross kit design BEFORE an edit, image 2 is the same kit AFTER it. The edit may move, shrink, turn or recolour the illustrated elements, but must not lose any. For each element below, look for it over the whole of image 1, then over the whole of image 2. ${1} AFTER is YES if it is still there and recognisable in image 2, even smaller, elsewhere, turned or in another colour. AFTER is NO if it is gone, replaced by a pattern, or cut so much that it is no longer recognisable. If several similar elements are listed, image 2 must show as many.${2} Reply with ${3} lines in this form: \"3: BEFORE YES, AFTER NO\". Then one last line: \"OTHER: NONE\", or \"OTHER: \" followed by any other animal, character, face, vehicle, ship, building or object clearly drawn in image 1 and absent from image 2.",
+  "The request behind the edit was: \"${0}\". What this request asks to remove or replace is not a loss: never report it.",
+  "Contrôle incomplet",
+  "remove this defect:",
+  "Éléments perdus :",
+  "Éléments perdus",
+  "the upper half of the jersey front",
+  "the top of the jersey back, under the collar",
+  "the centre of the jersey back",
+  "Rien à gagner",
+  "Contrôle du studio : pas mieux"
  ],
  "files": {
   "checkout.js": {
@@ -1822,6 +1850,11 @@
   "Pas encore envoyée": "Not sent yet",
   "Les demandes de club ne sont pas encore ouvertes : la tienne reste sur cet appareil, personne ne l’a reçue. Reviens à l’ouverture des ventes pour l’envoyer.": "Team requests are not open yet: yours stays on this device and nobody has received it. Come back when sales open to send it.",
   "Ton message n’est pas parti": "Your message was not sent",
-  "Les ventes ne sont pas encore ouvertes, et ce formulaire non plus. Désolé ${0} ! En attendant, regarde": "Sales are not open yet, and neither is this form. Sorry ${0}! In the meantime, have a look at"
+  "Les ventes ne sont pas encore ouvertes, et ce formulaire non plus. Désolé ${0} ! En attendant, regarde": "Sales are not open yet, and neither is this form. Sorry ${0}! In the meantime, have a look at",
+  "Ton dessin est resserré sous tes textes": "Your design is squeezed below your text",
+  "Le studio peut le redessiner autour de tes textes, avec de belles proportions. Tous les éléments de ta tenue restent, et l’ancienne version est gardée.": "The studio can redraw it around your text, with the right proportions. Everything on your gear stays, and the previous version is kept.",
+  "Rien n’est effacé. Pour mieux voir ton dessin, réduis le texte ou choisis une autre place.": "Nothing is erased. To see more of your design, make the text smaller or pick another spot.",
+  "Le nouveau dessin aurait abîmé ta tenue. Je l’ai donc laissée comme avant, avec tous ses éléments.": "The new drawing would have damaged your gear. I left it as it was, with everything on it.",
+  "Je n’ai pas trouvé mieux sans perdre un morceau de ton dessin. J’ai donc gardé ta tenue comme avant : essaie un texte plus petit, ou une autre place.": "I couldn’t do better without losing part of your design, so I kept your gear as it was. Try smaller text, or another spot."
  }
 }
