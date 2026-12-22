@@ -6,7 +6,7 @@ const still=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a,b)=>Math.m
 const layer=n=>scene.querySelector(`[data-l="${n}"]`),sky=layer('sky'),lip=layer('lip'),rider=layer('rider'),moving=$$('#v-accueil [data-p]');
 let raf=0;
 function draw(){raf=0;const on=home.classList.contains('on');
-  document.body.classList.toggle('home',on);document.body.classList.toggle('scr',scrollY>40);if(!on)return;
+  document.body.classList.toggle('home',on);document.body.classList.toggle('scr',scene.getBoundingClientRect().bottom<innerHeight*.75);if(!on)return;
   const vh=innerHeight,flat=still.matches,small=innerWidth<760;scene.classList.toggle('flat',flat);
   if(flat){[sky,lip,rider,...moving].forEach(n=>n.style.transform='');return}
   moving.forEach(n=>{const b=n.closest('section').getBoundingClientRect();if(b.bottom<-200||b.top>vh+200)return;
@@ -14,7 +14,7 @@ function draw(){raf=0;const on=home.classList.contains('on');
   const b=scene.getBoundingClientRect();if(b.bottom<0)return;
   const p=clamp(-b.top/Math.max(1,b.height-scene.firstElementChild.offsetHeight),0,1),e=1-(1-p)*(1-p);
   sky.style.transform=`scale(${1+p*.1})`;lip.style.transform=`scale(${1+p*.1}) translate3d(0,${p*3}%,0)`;
-  rider.style.transform=`translate3d(${-e*(small?4:9)}%,${-e*(small?4:1)+p*2}%,0) scale(${1+e*.22}) rotate(${-e*5}deg)`}
+  rider.style.transform=`translate3d(${-e*(small?3:4)}%,${-e*(small?-1:3)}%,0) scale(${1+e*.17}) rotate(${-e*5}deg)`}
 const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)};
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('hashchange',ask);still.addEventListener('change',ask);draw();
 
