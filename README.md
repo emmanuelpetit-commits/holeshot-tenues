@@ -10,9 +10,9 @@ Nom de marque provisoire ; prix et délais de démonstration, à valider avec l'
 
 ## Parcours
 1. **Inspiration** : photos, captures de jeu, description, thèmes.
-2. **3 propositions IA**, puis retouches illimitées (texte libre ou raccourcis).
-3. **Prénom, numéro, police** : aperçu vectoriel en direct du dos du maillot, 5 polices, 7 couleurs, contour, emplacements.
-4. **Sponsors** : logos déposés, emplacement par logo, accord des sponsors.
+2. **3 propositions**, puis retouches : une phrase libre qui ne parle que de texte ou de place (« ajoute ma team dans le bas du dos ») bouge un calque, sans redessiner. Changer une couleur et mélanger les propositions se font aussi sans nouvelle génération.
+3. **Personnalisation** : prénom, nom, surnom, numéro, team ; police, couleur, contour, taille, inclinaison, effet et emplacements réglables pour chacun.
+4. **Sponsors** : logos d'origine posés tels quels, un ou plusieurs emplacements, taille, rotation, fond uni retirable, déclaration signée.
 5. **« Voir mon pilote avec »** (facultatif, offert) : 2-3 photos de l'enfant, accord parental, photos jamais enregistrées.
 6. **Pièces et tailles** : pack à 139 €, BAT inclus, taille conseillée d'après la taille en cm, taille des gants, tenue en plus au même prix.
 7. **Livraison et paiement** (simulé) : adresse, e-mail pour le BAT, date de réception avant de payer, alerte date de course, facture entreprise.
@@ -26,7 +26,20 @@ Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et
 Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUPPLIER_EMAIL`), préfixe des numéros de commande, nombre de corrections, délais, prix des pièces, remises, frais de port.
 
 ## Vrai générateur IA
-Le studio génère réellement les tenues avec **Google Gemini « Nano Banana 2 »** (`gen.js`) : 3 propositions à partir des inspirations, retouches, ajout du prénom et du numéro (une image de la police choisie est envoyée comme référence), pose des logos sponsors (chaque logo envoyé en référence), et projection de l'enfant dans sa tenue.
+Le générateur (`gen.js`, Google Gemini) ne peint que le **dessin** de la tenue, sans aucun texte, sur un gabarit vierge fixe (`img/template-blank.jpg`). Il sert aussi à la projection de l'enfant dans sa tenue.
+
+## Calques (`layers.js`)
+Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code, à des places fixes. Une seule configuration (`S`) sert à l'écran, à la commande et à la fiche atelier : mêmes réglages = même image, au pixel près.
+- Poitrine : une zone sans dessin, réservée aux textes (`chestRows` : la team en grand, puis le numéro et les sponsors sur une même ligne). Le générateur reçoit le plan de ces places (`LAY.plan`) et dessine autour. Si le dessin monte un peu, les textes se resserrent ; s'il déborde vraiment, `clearZone` remonte la couleur de fond.
+- Logo du site : petite signature aux mêmes endroits sur tous les maillots (`BRAND_SIGN` dans config.js : une ou plusieurs places parmi col, nuque et bas ; aujourd'hui col et nuque), en grand seulement si la poitrine n'a ni team ni sponsor. Un petit logo est toujours à l'arrière du pantalon, où rien d'autre n'est permis (`NOZONE`).
+- Un seul numéro au plus sur le devant du maillot (`oneFront`), quel que soit le réglage.
+- Sans choix du client, les textes sont noirs ou blancs selon la tenue. `HKColors.advise` propose 2 à 4 couleurs lisibles.
+- « Adapter le design autour de mes textes » (`genAdapt`) apparaît si le dessin passe sous un texte : le code dégage les places, le générateur recompose. 1 à 2 générations, ancienne version gardée.
+- `EL_ZONES` : emplacements (repère 1024 × 1024 du gabarit). Changer le gabarit impose de refaire ces coordonnées et `img/template-mask.png`.
+- Drapeau au col : `drapeaux.js` (243 pays et territoires, recherche sans accents) et `img/drapeaux/` (tirés de Noto Color Emoji, licence SIL OFL 1.1).
+- Après chaque dessin, un contrôle cherche texte, logo ou couleur non demandés, et corrige une fois au plus.
+- Annuler / rétablir, avant / après, version originale et copie dans la galerie.
+
 - **Démo (propriétaire)** : bouton « IA : mode démo » dans le studio → coller une clé de [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Elle reste dans le navigateur, jamais dans le repo.
 - **Production** : relais Cloudflare qui garde la clé secrète, voir [`worker/README.md`](worker/README.md), puis `AI_PROXY_URL` dans `config.js`.
 - Sans clé ni relais : visuels d'exemple pré-générés (Noah #24).
@@ -44,4 +57,4 @@ Le studio génère réellement les tenues avec **Google Gemini « Nano Banana 2 
 - Vérifier le nom de marque et les droits sur les logos sponsors.
 
 ## Fichiers
-`index.html` (pages), `style.css`, `config.js` (réglages), `gen.js` (générateur IA), `worker/` (relais IA pour la production), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).
+`index.html` (pages), `style.css`, `config.js` (réglages), `gen.js` (générateur), `layers.js` (textes et logos posés sur la tenue), `worker/` (relais IA pour la production), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).

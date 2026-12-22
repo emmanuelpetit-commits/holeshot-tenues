@@ -28,7 +28,7 @@ const asData=async src=>{if(/^data:/.test(src))return src;const b=await(await fe
 
 /* le visuel validé, les logos et la fiche atelier sont enregistrés avant le paiement : la commande porte le lien */
 async function saveDesign(c,ref,sheet){
-  const images=[{name:'tenue',data:await asData(curImg(3))}];
+  const images=[{name:'tenue',data:await asData(await LAY.ready())}];
   for(const s of spOf(c))if(s.src)images.push({name:'logo '+s.name,data:await asData(s.src)});
   const r=await post(K.DESIGN_URL,{ref,sheet,images},60000);
   if(!r.url)throw new Error('design non enregistré');return r.url}
