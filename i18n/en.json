@@ -2089,6 +2089,8 @@
   "Une faute, un logo oublié, une couleur différente de ton design : dis-nous où, l’atelier refait la maquette. Ça ne compte pas dans tes corrections.": "A typo, a missing logo, a color that doesn't match your design: tell us where and the workshop makes a new proof. It doesn't count toward your changes.",
   "Changer une taille": "Change a size",
   "Si tu joins une photo pour faire corriger ta maquette ou signaler un problème, elle est gardée dans l’Union européenne et sert seulement à traiter ta commande. Si c’est utile, nous pouvons la montrer à l’atelier, situé hors de l’Union européenne. Elle est effacée 90 jours après la fin de ta commande.": "If you attach a photo to get your proof fixed or to report a problem, it is stored in the European Union and only used to handle your order. If it helps, we may show it to the workshop, which is outside the European Union. It is deleted 90 days after your order is closed.",
+  "Il manque tes preuves pour ${0}": "We still need your proof of permission for ${0}",
+  "Sans l’accord de la marque, on ne peut pas imprimer son logo.": "Without the brand's permission, we can't print its logo.",
   "Annuler ma commande": "Cancel my order",
   "Rien n’est encore fabriqué : on te rembourse en entier.": "Nothing has been made yet: we refund you in full.",
   "Pourquoi ? (facultatif)": "Why? (optional)",

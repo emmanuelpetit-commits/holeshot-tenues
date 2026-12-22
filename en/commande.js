@@ -75,6 +75,7 @@ function paint(){
   ${late?`<p class="box me">${typeof o.retard==='string'?esc(o.retard):'The workshop is running a little late. We\'re chasing it up, you don\'t need to do anything.'}</p>`:''}
   ${o.mot?`<section class="box me"><h2>Our answer</h2><p class="cite">${esc(o.mot)}</p></section>`:''}
   ${dead||hors||step===undefined?'':`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`}
+  ${o.preuves&&o.preuves.attente.length&&!dead?`<section class="box me"><h2>${o.preuves.attente.length>1?`We still need your proof of permission for ${esc(o.preuves.attente.join(', '))}`:`Your proof for ${esc(o.preuves.attente[0])} is missing`}</h2><p>Without the brand's permission, we can't print its logo.</p><a class="btn full" href="${esc(o.preuves.url)}">Send my proof</a></section>`:''}
   ${o.suivi&&step>=5?`<section class="box me"><h2>Tracking</h2><p><b>${esc(o.suivi)}</b></p></section>`:''}
   ${o.fichiers.length&&!redo&&!dead?`<section class="box${ask?' me':''}"><h2>${ask?'Your final proof':step>=3?'The proof you approved':'Your final proof'}</h2>${proof()}</section>`:''}
   ${o.demande&&(redo||ask)?`<section class="box"><h2>${redo?'Your request':'You asked for'}</h2><p class="cite">${esc(o.demande)}</p></section>`:''}
@@ -129,7 +130,7 @@ const GO={
   okAnnuler:()=>document.getElementById('lu').checked?send({do:'annuler',texte:text()}):need('#lu','Tick the box first.'),
   okMessage:()=>text()?send({do:'message',texte:text()}):need('#texte','Write your message.'),
   okProbleme:()=>!F.type?need('.ty input','Pick the problem.'):text()?send({do:'probleme',type:F.type,texte:text()},F.type!=='perdu'):need('#texte','Explain in a few words.'),
-  okDesign:async()=>{if(busy)return;busy=true;paint();try{await HKRefaire.open({tok:tok(),v:o.v,ref:o.ref,design:o.design&&o.design.id||'',kits:o.kits})}catch(e){console.warn('Studio',e);busy=false;msg='The studio won\'t open. If you\'re in private browsing, leave it, then try again.';paint()}}};
+  okDesign:async()=>{if(busy)return;busy=true;paint();try{await HKRefaire.open({tok:tok(),v:o.v,ref:o.ref,design:o.design&&o.design.id||'',kits:o.kits,preuves:o.preuves})}catch(e){console.warn('Studio',e);busy=false;msg='The studio won\'t open. If you\'re in private browsing, leave it, then try again.';paint()}}};
 box.addEventListener('input',e=>{const t=e.target,d=t.dataset,m=document.getElementById('manque');if(m)m.remove();if(d.k){const k=info(o.kits.find(k=>String(k.kit)===d.k));if(d.n==='name'||d.n==='num')k[d.n]=d.n==='num'?t.value=t.value.replace(/\D/g,''):t.value;else k.sizes[d.n]=t.value}
   else if(d.f){F[d.f]=t.type==='checkbox'?t.checked:t.value;if(d.f==='type'){paint();const r=box.querySelector('.ty input:checked');if(r)r.focus()}}});
 box.addEventListener('change',async e=>{if(e.target.id!=='pic')return;const L=[...e.target.files].slice(0,3-pics.length);let bad=false;
