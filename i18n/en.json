@@ -1783,6 +1783,10 @@
   "entre la commande et la réception. Tout le détail est dans": "from order to delivery. All the details are in",
   "prix et délais": "prices and timing",
   "Maillot personnalisé": "Custom jersey",
-  "Idées de tenues": "Gear design ideas"
+  "Idées de tenues": "Gear design ideas",
+  "Le problème vient de chez nous, pas de toi. Code : ${0}": "The problem is on our side, not yours. Code: ${0}",
+  "Ton compte ne s’affiche pas pour l’instant.": "Your account can’t be shown right now.",
+  "Tu es connecté.": "You’re signed in.",
+  "Tes commandes ne s’affichent pas pour l’instant. Elles sont bien enregistrées.": "Your orders can’t be shown right now. They are safely recorded."
  }
 }
