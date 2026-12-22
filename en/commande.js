@@ -26,7 +26,7 @@ const FIRST=['Your final proof is being prepared','The workshop is drawing your 
 const PART={Jersey:'Jersey',Pants:'Pants',Gloves:'Gloves','Sleeveless jacket':'Sleeveless vest',Windbreaker:'Windbreaker'};
 /* les mêmes tailles que le studio (app.js) */
 const SIZES=['Age 4','Age 6','Age 8','Age 10','Age 12','Age 14','Age 16'],GLOVES=['3XS (ages 4-5)','2XS (ages 6-7)','XS (ages 8-9)','S (ages 10-11)','M (ages 12-13)','L (ages 14-16)'];
-const PHOTO='3 photos at most. They\'re only used to handle your order, are stored in Europe and may be shown to the workshop. Don\'t show your child\'s face.';
+const PHOTO='3 photos at most. They\'re only used to handle your order, are stored in Europe, then deleted 90 days after your order is closed. The workshop may see them if that helps fix the proof. Don\'t show your child\'s face.';
 let o=null,busy=false,msg='',open='',F={},pics=[],seen='';      // open : panneau ouvert ; F : ce qu'il écrit ; pics : photos choisies
 const tok=()=>(/^#([0-9a-f]{40})$/.exec(location.hash)||[])[1];
 class Stale extends Error{}
@@ -51,9 +51,11 @@ const photos=()=>`<div class="ph">${pics.map((p,i)=>`<div><img src="${p.url}" al
 const end=(id,l)=>`<button type="button" class="btn full" id="${id}"${dis()}>${busy?'Sending…':l}</button><button type="button" class="lk" data-open=""${dis()}>Close</button>`;
 const PANEL={
   valider:()=>`<h2>It's perfect</h2>${kitSel('All sets')}<label class="ck"><input type="checkbox" id="lu"${dis()}><span>I have checked the first name, the number, the sizes and the logos. Once I approve, the gear goes into production and can no longer be changed.</span></label>${end('okValider','I approve my final proof')}`,
-  corriger:()=>`<h2>Fix a detail</h2><p>A logo, a color, a position: tell us what to change and the workshop makes a new proof.</p>${kitSel('')}<label class="f" for="texte">What should we change?</label>${area('texte','e.g. Make the shoulder logo a bit bigger')}
-    ${photos()}<label class="ck"><input type="checkbox" data-f="erreur"${F.erreur?' checked':''}${dis()}><span>It's a workshop mistake: a typo, a missing logo, a color that doesn't match my design. <small class="note">In that case, it doesn't count toward your changes.</small></span></label>${left()?`<p class="note">${left()}</p>`:''}${end('okCorriger','Send my request')}`,
-  infos:()=>`<h2>Name, number or sizes</h2><p class="note">Changing only a size doesn't count as a change.</p>${o.kits.filter(k=>!k.valide).map(k=>`<fieldset>${o.kits.length>1?`<legend>Set ${esc(k.kit)}</legend>`:''}<div class="two"><label class="f">First name <input type="text" maxlength="14" data-k="${esc(k.kit)}" data-n="name" value="${esc(info(k).name)}" autocomplete="off"${dis()}></label><label class="f">Number <input type="text" inputmode="numeric" maxlength="3" data-k="${esc(k.kit)}" data-n="num" value="${esc(info(k).num)}" autocomplete="off"${dis()}></label>
+  corriger:(only)=>`${only?'<h2>Report a workshop mistake</h2><p>A typo, a missing logo, a color that doesn\'t match your design: tell us where and the workshop makes a new proof. It doesn\'t count toward your changes.</p>':'<h2>Fix a detail</h2><p>A logo, a color, a position: tell us what to change and the workshop makes a new proof.</p>'}${kitSel('')}<label class="f" for="texte">What should we change?</label>${area('texte','e.g. Make the shoulder logo a bit bigger')}
+    ${photos()}${only?'':`<label class="ck"><input type="checkbox" data-f="erreur"${F.erreur?' checked':''}${dis()}><span>It's a workshop mistake: a typo, a missing logo, a color that doesn't match my design. <small class="note">In that case, it doesn't count toward your changes.</small></span></label>${left()?`<p class="note">${left()}</p>`:''}`}${end('okCorriger','Send my request')}`,
+  /* corrections épuisées : le détail reste ouvert pour une erreur de l'atelier, et les tailles pour tout le monde */
+  erreur:()=>PANEL.corriger(true),
+  infos:()=>`<h2>${can('corriger')?'Name, number or sizes':'Change a size'}</h2><p class="note">Changing only a size doesn't count as a change.</p>${o.kits.filter(k=>!k.valide).map(k=>`<fieldset>${o.kits.length>1?`<legend>Set ${esc(k.kit)}</legend>`:''}<div class="two">${can('corriger')?`<label class="f">First name <input type="text" maxlength="14" data-k="${esc(k.kit)}" data-n="name" value="${esc(info(k).name)}" autocomplete="off"${dis()}></label><label class="f">Number <input type="text" inputmode="numeric" maxlength="3" data-k="${esc(k.kit)}" data-n="num" value="${esc(info(k).num)}" autocomplete="off"${dis()}></label>`:''}
     ${k.items.map(([w])=>{const v=info(k).sizes[w],L=w==='Gloves'?GLOVES:SIZES;return`<label class="f">${esc(PART[w]||w)} <select data-k="${esc(k.kit)}" data-n="${esc(w)}"${dis()}>${(L.includes(v)?L:[v,...L]).map(z=>`<option${z===v?' selected':''}>${esc(z)}</option>`).join('')}</select></label>`}).join('')}</div></fieldset>`).join('')}${end('okInfos','Save my changes')}`,
   design:()=>`<h2>Change the design</h2><p>You go back to the studio with your set already loaded. Edit it or start from scratch. Your new design replaces the old one in this order, and the workshop makes a new proof.</p><p><b>Nothing to pay.</b> It counts as one change. ${left()}</p>${end('okDesign','Open the studio')}`,
   annuler:()=>`<h2>Cancel my order</h2><p>Nothing has been made yet: we refund you in full.</p><label class="f" for="texte">Why? (optional)</label>${area('texte','e.g. He changed clubs')}<label class="ck"><input type="checkbox" id="lu"${dis()}><span>Yes, I want to cancel the whole order.</span></label>${end('okAnnuler','Request cancellation')}`,
@@ -61,11 +63,12 @@ const PANEL={
   probleme:()=>`<h2>Report a problem</h2><div class="ty" role="radiogroup" aria-label="What's the problem?">${[['perdu','I haven\'t received the package'],['defaut','There\'s a defect'],['difference','It\'s different from the proof I approved']].map(([k,l])=>`<label class="ck"><input type="radio" name="type" data-f="type" value="${k}"${F.type===k?' checked':''}${dis()}><span>${l}</span></label>`).join('')}</div><label class="f" for="texte">Explain in a few words</label>${area('texte','e.g. The left shoulder seam is open')}${F.type==='perdu'?'':photos()}<p class="note">A size picked by mistake can't be returned or exchanged.</p>${end('okProbleme','Send my report')}`};
 /* prénom, numéro et tailles en cours de saisie */
 const info=k=>{F.infos=F.infos||{};return F.infos[k.kit]=F.infos[k.kit]||{kit:k.kit,name:k.name||'',num:k.num||'',sizes:Object.fromEntries(k.items)}};
-const infos=()=>JSON.stringify(o.kits.filter(k=>!k.valide).map(info));
+/* le prénom et le numéro seulement s'ils changent : une taille seule ne compte pas comme une correction */
+const infos=()=>JSON.stringify(o.kits.filter(k=>!k.valide).map(k=>{const i=info(k),x={kit:k.kit,sizes:i.sizes};if(i.name.trim()!==(k.name||''))x.name=i.name.trim();if(i.num.trim()!==(k.num||''))x.num=i.num.trim();return x}));
 
 function paint(){
-  const ask=o.status==='bat_client',step=STEP[o.status],dead=o.status==='annulee',hors=o.status==='probleme',late=o.retard&&!dead,[t,p]=SAY[o.status]||FIRST,redo=/^(correction|correction_envoyee|design)$/.test(o.status),B=(a,l,c='')=>can(a)?`<button type="button" class="btn full${c}" data-open="${a}">${l}</button>`:'';
-  if(open&&!(can(open)||open==='infos'&&can('corriger')))open='';
+  const ask=o.status==='bat_client',step=STEP[o.status],dead=o.status==='annulee',hors=o.status==='probleme',late=o.retard&&!dead,[t,p]=SAY[o.status]||FIRST,redo=/^(correction|correction_envoyee|design)$/.test(o.status),size=can('corriger')||can('taille'),B=(a,l,c='')=>can(a)?`<button type="button" class="btn full${c}" data-open="${a}">${l}</button>`:'';
+  if(open&&!(can(open)||open==='infos'&&size))open='';
   seen=o.status+o.v+o.suivi+o.mot;
   box.innerHTML=`<div><h1>${t}</h1><p class="note">Order ${esc(o.ref)}${o.essai?' · essai':''}</p></div>
   ${msg?`<p class="ko" role="alert">${esc(msg)}</p>`:''}<p class="sub">${p}</p>
@@ -75,9 +78,9 @@ function paint(){
   ${o.suivi&&step>=5?`<section class="box me"><h2>Tracking</h2><p><b>${esc(o.suivi)}</b></p></section>`:''}
   ${o.fichiers.length&&!redo&&!dead?`<section class="box${ask?' me':''}"><h2>${ask?'Your final proof':step>=3?'The proof you approved':'Your final proof'}</h2>${proof()}</section>`:''}
   ${o.demande&&(redo||ask)?`<section class="box"><h2>${redo?'Your request':'You asked for'}</h2><p class="cite">${esc(o.demande)}</p></section>`:''}
-  ${redo&&o.fichiers.length?`<section class="box"><details><summary>See the previous proof</summary>${proof()}</details></section>`:''}
-  <section class="box"><h2>${ask?'To check':'Your gear'}</h2>${open==='infos'?PANEL.infos():`${kits()}${ask?'<p>And also: the colors, the sponsor logos and where they sit.</p>':''}${can('corriger')?'<button type="button" class="btn g sm" data-open="infos">Change the name, the number or a size</button>':''}${mine()}`}</section>
-  ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','corriger','design','probleme','message','annuler'].some(can)?`<section class="box${ask?' me':''}">${ask?'<h2>What do you think?</h2>':''}${B('valider','It\'s perfect')}${B('corriger','Fix a detail',' g')}${B('design','Change the design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>You\'ve used your free changes. If the proof still isn\'t right, write to us: we\'ll find a solution.</p>':''}${B('probleme','Report a problem',' g')}${B('message','Write to us',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Cancel my order</button>':''}</section>`:''}
+  ${redo&&o.fichiers.length?`<section class="box"><details><summary>See the proof already approved</summary>${proof()}</details></section>`:''}
+  <section class="box"><h2>${ask?'To check':'Your gear'}</h2>${open==='infos'?PANEL.infos():`${kits()}${ask?'<p>And also: the colors, the sponsor logos and where they sit.</p>':''}${size?`<button type="button" class="btn g sm" data-open="infos">${can('corriger')?'Change the name, the number or a size':'Change a size'}</button>`:''}${mine()}`}</section>
+  ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','corriger','erreur','design','probleme','message','annuler'].some(can)?`<section class="box${ask?' me':''}">${ask?'<h2>What do you think?</h2>':''}${B('valider','It\'s perfect')}${B('corriger','Fix a detail',' g')}${can('corriger')?'':B('erreur','Report a workshop mistake',' g')}${B('design','Change the design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>You\'ve used your free changes. If the proof still isn\'t right, write to us: we\'ll find a solution.</p>':''}${B('probleme','Report a problem',' g')}${B('message','Write to us',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Cancel my order</button>':''}</section>`:''}
   ${dead||hors||step===undefined?'':`<section class="box"><h2>The steps</h2><ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===6?'✓':i===step?'●':'○'}</i><span>${n}</span></li>`).join('')}</ol></section>`}`;
   box.querySelectorAll('[data-zoom] img').forEach(i=>{const b=i.parentNode;i.onload=()=>b.classList.remove('vide');i.onerror=()=>{b.outerHTML='<p class="ko">The proof isn’t showing. Check your connection, then reload the page.</p>'}});
   box.querySelectorAll('[data-pdf]').forEach(pdf)}
@@ -108,7 +111,7 @@ async function send(d,files){
   try{const r=await call(f);busy=false;if(!r)return none();o=r;clear()}
   catch(e){busy=false;console.warn('Order',e);
     if(e instanceof Stale){clear();try{o=await call()}catch(x){}if(!o)return none();msg='Your order changed in the meantime. See where it stands, then answer.'}
-    else msg=e.code===429?'Too many messages in a row. Wait a little, then try again.':e.code===400&&e.said?e.said:'That didn\'t work. Check your connection and try again.'}
+    else msg=e.code===429?'Too many messages in a row. Wait a little, then try again.':e.code===400&&e.said&&document.documentElement.lang==='fr'?e.said:'That didn\'t work. Check your connection and try again.'}
   paint();scrollTo(0,0)}
 function clear(){open='';F={};pics.forEach(p=>URL.revokeObjectURL(p.url));pics=[]}
 const need=(q,m)=>{const el=box.querySelector(q);let p=document.getElementById('manque');if(!p){p=document.createElement('p');p.id='manque';p.className='ko';p.setAttribute('role','alert')}(el.closest('.ck')||el).after(p);p.textContent=m;el.focus()};
@@ -121,7 +124,7 @@ async function shrink(file){
 const text=()=>String(F.texte||'').trim(),kit=()=>{const s=box.querySelector('[data-f=kit]');return s?s.value:0};
 const GO={
   okValider:()=>document.getElementById('lu').checked?send({do:'valider',lu:1,kit:kit()}):need('#lu','Tick the box first.'),
-  okCorriger:()=>text()?send({do:'corriger',texte:text(),kit:kit(),...(F.erreur?{erreur:1}:{})},true):need('#texte','Tell us what to change.'),
+  okCorriger:()=>text()?send({do:'corriger',texte:text(),kit:kit(),...(F.erreur||open==='erreur'?{erreur:1}:{})},true):need('#texte','Tell us what to change.'),
   okInfos:()=>o.kits.some(k=>!k.valide&&(info(k).name.trim()!==(k.name||'')||info(k).num.trim()!==(k.num||'')||k.items.some(([w,z])=>info(k).sizes[w]!==z)))?send({do:'corriger',infos:infos()}):need('#okInfos','You haven\'t changed anything.'),
   okAnnuler:()=>document.getElementById('lu').checked?send({do:'annuler',texte:text()}):need('#lu','Tick the box first.'),
   okMessage:()=>text()?send({do:'message',texte:text()}):need('#texte','Write your message.'),

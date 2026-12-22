@@ -25,7 +25,7 @@ const FIRST=['Ta maquette finale est en préparation','L’atelier dessine ta te
 const PART={Jersey:'Maillot',Pants:'Pantalon',Gloves:'Gants','Sleeveless jacket':'Veste sans manches',Windbreaker:'Coupe-vent'};
 /* les mêmes tailles que le studio (app.js) */
 const SIZES=['4 ans','6 ans','8 ans','10 ans','12 ans','14 ans','16 ans'],GLOVES=['3XS (4-5 ans)','2XS (6-7 ans)','XS (8-9 ans)','S (10-11 ans)','M (12-13 ans)','L (14-16 ans)'];
-const PHOTO='3 photos au plus. Elles servent seulement à traiter ta commande, sont gardées en Europe et peuvent être montrées à l’atelier. Ne montre pas le visage de ton enfant.';
+const PHOTO='3 photos au plus. Elles servent seulement à traiter ta commande, sont gardées en Europe, puis effacées 90 jours après la fin de ta commande. L’atelier peut les voir si c’est utile pour corriger. Ne montre pas le visage de ton enfant.';
 let o=null,busy=false,msg='',open='',F={},pics=[],seen='';      // open : panneau ouvert ; F : ce qu'il écrit ; pics : photos choisies
 const tok=()=>(/^#([0-9a-f]{40})$/.exec(location.hash)||[])[1];
 class Stale extends Error{}
@@ -50,9 +50,11 @@ const photos=()=>`<div class="ph">${pics.map((p,i)=>`<div><img src="${p.url}" al
 const end=(id,l)=>`<button type="button" class="btn full" id="${id}"${dis()}>${busy?'Envoi…':l}</button><button type="button" class="lk" data-open=""${dis()}>Fermer</button>`;
 const PANEL={
   valider:()=>`<h2>C’est parfait</h2>${kitSel('Toutes les tenues')}<label class="ck"><input type="checkbox" id="lu"${dis()}><span>J’ai vérifié le prénom, le numéro, les tailles et les logos. Après ma validation, la tenue part en fabrication et ne peut plus être changée.</span></label>${end('okValider','Je valide ma maquette finale')}`,
-  corriger:()=>`<h2>Corriger un détail</h2><p>Un logo, une couleur, un placement : écris ce qu’il faut changer, l’atelier refait la maquette.</p>${kitSel('')}<label class="f" for="texte">Qu’est-ce qu’il faut changer ?</label>${area('texte','ex. Le logo de l’épaule un peu plus grand')}
-    ${photos()}<label class="ck"><input type="checkbox" data-f="erreur"${F.erreur?' checked':''}${dis()}><span>C’est une erreur de l’atelier : une faute, un logo oublié, une couleur différente de mon design. <small class="note">Dans ce cas, ça ne compte pas dans tes corrections.</small></span></label>${left()?`<p class="note">${left()}</p>`:''}${end('okCorriger','Envoyer ma demande')}`,
-  infos:()=>`<h2>Prénom, numéro ou tailles</h2><p class="note">Changer seulement une taille ne compte pas comme une correction.</p>${o.kits.filter(k=>!k.valide).map(k=>`<fieldset>${o.kits.length>1?`<legend>Tenue ${esc(k.kit)}</legend>`:''}<div class="two"><label class="f">Prénom <input type="text" maxlength="14" data-k="${esc(k.kit)}" data-n="name" value="${esc(info(k).name)}" autocomplete="off"${dis()}></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" data-k="${esc(k.kit)}" data-n="num" value="${esc(info(k).num)}" autocomplete="off"${dis()}></label>
+  corriger:(only)=>`${only?'<h2>Signaler une erreur de l’atelier</h2><p>Une faute, un logo oublié, une couleur différente de ton design : dis-nous où, l’atelier refait la maquette. Ça ne compte pas dans tes corrections.</p>':'<h2>Corriger un détail</h2><p>Un logo, une couleur, un placement : écris ce qu’il faut changer, l’atelier refait la maquette.</p>'}${kitSel('')}<label class="f" for="texte">Qu’est-ce qu’il faut changer ?</label>${area('texte','ex. Le logo de l’épaule un peu plus grand')}
+    ${photos()}${only?'':`<label class="ck"><input type="checkbox" data-f="erreur"${F.erreur?' checked':''}${dis()}><span>C’est une erreur de l’atelier : une faute, un logo oublié, une couleur différente de mon design. <small class="note">Dans ce cas, ça ne compte pas dans tes corrections.</small></span></label>${left()?`<p class="note">${left()}</p>`:''}`}${end('okCorriger','Envoyer ma demande')}`,
+  /* corrections épuisées : le détail reste ouvert pour une erreur de l'atelier, et les tailles pour tout le monde */
+  erreur:()=>PANEL.corriger(true),
+  infos:()=>`<h2>${can('corriger')?'Prénom, numéro ou tailles':'Changer une taille'}</h2><p class="note">Changer seulement une taille ne compte pas comme une correction.</p>${o.kits.filter(k=>!k.valide).map(k=>`<fieldset>${o.kits.length>1?`<legend>Tenue ${esc(k.kit)}</legend>`:''}<div class="two">${can('corriger')?`<label class="f">Prénom <input type="text" maxlength="14" data-k="${esc(k.kit)}" data-n="name" value="${esc(info(k).name)}" autocomplete="off"${dis()}></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" data-k="${esc(k.kit)}" data-n="num" value="${esc(info(k).num)}" autocomplete="off"${dis()}></label>`:''}
     ${k.items.map(([w])=>{const v=info(k).sizes[w],L=w==='Gloves'?GLOVES:SIZES;return`<label class="f">${esc(PART[w]||w)} <select data-k="${esc(k.kit)}" data-n="${esc(w)}"${dis()}>${(L.includes(v)?L:[v,...L]).map(z=>`<option${z===v?' selected':''}>${esc(z)}</option>`).join('')}</select></label>`}).join('')}</div></fieldset>`).join('')}${end('okInfos','Enregistrer mes changements')}`,
   design:()=>`<h2>Changer de design</h2><p>Tu retournes au studio avec ta tenue déjà chargée. Tu la modifies ou tu repars de zéro. Ton nouveau design remplace l’ancien dans cette commande, et l’atelier refait la maquette.</p><p><b>Rien à payer.</b> Ça compte comme une correction. ${left()}</p>${end('okDesign','Ouvrir le studio')}`,
   annuler:()=>`<h2>Annuler ma commande</h2><p>Rien n’est encore fabriqué : on te rembourse en entier.</p><label class="f" for="texte">Pourquoi ? (facultatif)</label>${area('texte','ex. Il a changé de club')}<label class="ck"><input type="checkbox" id="lu"${dis()}><span>Oui, je veux annuler toute la commande.</span></label>${end('okAnnuler','Demander l’annulation')}`,
@@ -60,11 +62,12 @@ const PANEL={
   probleme:()=>`<h2>Signaler un problème</h2><div class="ty" role="radiogroup" aria-label="Quel est le problème ?">${[['perdu','Je n’ai pas reçu le colis'],['defaut','Il y a un défaut'],['difference','C’est différent de la maquette validée']].map(([k,l])=>`<label class="ck"><input type="radio" name="type" data-f="type" value="${k}"${F.type===k?' checked':''}${dis()}><span>${l}</span></label>`).join('')}</div><label class="f" for="texte">Explique en quelques mots</label>${area('texte','ex. La couture de l’épaule gauche est ouverte')}${F.type==='perdu'?'':photos()}<p class="note">Une taille choisie par erreur n’est ni reprise ni échangée.</p>${end('okProbleme','Envoyer mon signalement')}`};
 /* prénom, numéro et tailles en cours de saisie */
 const info=k=>{F.infos=F.infos||{};return F.infos[k.kit]=F.infos[k.kit]||{kit:k.kit,name:k.name||'',num:k.num||'',sizes:Object.fromEntries(k.items)}};
-const infos=()=>JSON.stringify(o.kits.filter(k=>!k.valide).map(info));
+/* le prénom et le numéro seulement s'ils changent : une taille seule ne compte pas comme une correction */
+const infos=()=>JSON.stringify(o.kits.filter(k=>!k.valide).map(k=>{const i=info(k),x={kit:k.kit,sizes:i.sizes};if(i.name.trim()!==(k.name||''))x.name=i.name.trim();if(i.num.trim()!==(k.num||''))x.num=i.num.trim();return x}));
 
 function paint(){
-  const ask=o.status==='bat_client',step=STEP[o.status],dead=o.status==='annulee',hors=o.status==='probleme',late=o.retard&&!dead,[t,p]=SAY[o.status]||FIRST,redo=/^(correction|correction_envoyee|design)$/.test(o.status),B=(a,l,c='')=>can(a)?`<button type="button" class="btn full${c}" data-open="${a}">${l}</button>`:'';
-  if(open&&!(can(open)||open==='infos'&&can('corriger')))open='';
+  const ask=o.status==='bat_client',step=STEP[o.status],dead=o.status==='annulee',hors=o.status==='probleme',late=o.retard&&!dead,[t,p]=SAY[o.status]||FIRST,redo=/^(correction|correction_envoyee|design)$/.test(o.status),size=can('corriger')||can('taille'),B=(a,l,c='')=>can(a)?`<button type="button" class="btn full${c}" data-open="${a}">${l}</button>`:'';
+  if(open&&!(can(open)||open==='infos'&&size))open='';
   seen=o.status+o.v+o.suivi+o.mot;
   box.innerHTML=`<div><h1>${t}</h1><p class="note">Commande ${esc(o.ref)}${o.essai?' · essai':''}</p></div>
   ${msg?`<p class="ko" role="alert">${esc(msg)}</p>`:''}<p class="sub">${p}</p>
@@ -74,9 +77,9 @@ function paint(){
   ${o.suivi&&step>=5?`<section class="box me"><h2>Suivi du colis</h2><p><b>${esc(o.suivi)}</b></p></section>`:''}
   ${o.fichiers.length&&!redo&&!dead?`<section class="box${ask?' me':''}"><h2>${ask?'Ta maquette finale':step>=3?'La maquette que tu as validée':'Ta maquette finale'}</h2>${proof()}</section>`:''}
   ${o.demande&&(redo||ask)?`<section class="box"><h2>${redo?'Ta demande':'Tu avais demandé'}</h2><p class="cite">${esc(o.demande)}</p></section>`:''}
-  ${redo&&o.fichiers.length?`<section class="box"><details><summary>Revoir la maquette précédente</summary>${proof()}</details></section>`:''}
-  <section class="box"><h2>${ask?'À vérifier':'Ta tenue'}</h2>${open==='infos'?PANEL.infos():`${kits()}${ask?'<p>Et aussi : les couleurs, les logos des sponsors et leur place.</p>':''}${can('corriger')?'<button type="button" class="btn g sm" data-open="infos">Changer le prénom, le numéro ou une taille</button>':''}${mine()}`}</section>
-  ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','corriger','design','probleme','message','annuler'].some(can)?`<section class="box${ask?' me':''}">${ask?'<h2>Qu’en penses-tu ?</h2>':''}${B('valider','C’est parfait')}${B('corriger','Corriger un détail',' g')}${B('design','Changer de design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>Tu as utilisé tes corrections gratuites. Si la maquette ne te convient toujours pas, écris-nous : on trouve une solution.</p>':''}${B('probleme','Signaler un problème',' g')}${B('message','Nous écrire',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Annuler ma commande</button>':''}</section>`:''}
+  ${redo&&o.fichiers.length?`<section class="box"><details><summary>Revoir la maquette déjà validée</summary>${proof()}</details></section>`:''}
+  <section class="box"><h2>${ask?'À vérifier':'Ta tenue'}</h2>${open==='infos'?PANEL.infos():`${kits()}${ask?'<p>Et aussi : les couleurs, les logos des sponsors et leur place.</p>':''}${size?`<button type="button" class="btn g sm" data-open="infos">${can('corriger')?'Changer le prénom, le numéro ou une taille':'Changer une taille'}</button>`:''}${mine()}`}</section>
+  ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','corriger','erreur','design','probleme','message','annuler'].some(can)?`<section class="box${ask?' me':''}">${ask?'<h2>Qu’en penses-tu ?</h2>':''}${B('valider','C’est parfait')}${B('corriger','Corriger un détail',' g')}${can('corriger')?'':B('erreur','Signaler une erreur de l’atelier',' g')}${B('design','Changer de design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>Tu as utilisé tes corrections gratuites. Si la maquette ne te convient toujours pas, écris-nous : on trouve une solution.</p>':''}${B('probleme','Signaler un problème',' g')}${B('message','Nous écrire',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Annuler ma commande</button>':''}</section>`:''}
   ${dead||hors||step===undefined?'':`<section class="box"><h2>Les étapes</h2><ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===6?'✓':i===step?'●':'○'}</i><span>${n}</span></li>`).join('')}</ol></section>`}`;
   box.querySelectorAll('[data-zoom] img').forEach(i=>{const b=i.parentNode;i.onload=()=>b.classList.remove('vide');i.onerror=()=>{b.outerHTML='<p class="ko">La maquette ne s’affiche pas. Vérifie ton réseau, puis recharge la page.</p>'}});
   box.querySelectorAll('[data-pdf]').forEach(pdf)}
@@ -107,7 +110,7 @@ async function send(d,files){
   try{const r=await call(f);busy=false;if(!r)return none();o=r;clear()}
   catch(e){busy=false;console.warn('Commande',e);
     if(e instanceof Stale){clear();try{o=await call()}catch(x){}if(!o)return none();msg='Ta commande a changé entre-temps. Regarde où elle en est, puis réponds.'}
-    else msg=e.code===429?'Trop d’envois d’affilée. Attends un peu, puis réessaie.':e.code===400&&e.said?e.said:'Ça n’a pas marché. Vérifie ton réseau et réessaie.'}
+    else msg=e.code===429?'Trop d’envois d’affilée. Attends un peu, puis réessaie.':e.code===400&&e.said&&document.documentElement.lang==='fr'?e.said:'Ça n’a pas marché. Vérifie ton réseau et réessaie.'}
   paint();scrollTo(0,0)}
 function clear(){open='';F={};pics.forEach(p=>URL.revokeObjectURL(p.url));pics=[]}
 const need=(q,m)=>{const el=box.querySelector(q);let p=document.getElementById('manque');if(!p){p=document.createElement('p');p.id='manque';p.className='ko';p.setAttribute('role','alert')}(el.closest('.ck')||el).after(p);p.textContent=m;el.focus()};
@@ -120,7 +123,7 @@ async function shrink(file){
 const text=()=>String(F.texte||'').trim(),kit=()=>{const s=box.querySelector('[data-f=kit]');return s?s.value:0};
 const GO={
   okValider:()=>document.getElementById('lu').checked?send({do:'valider',lu:1,kit:kit()}):need('#lu','Coche la case d’abord.'),
-  okCorriger:()=>text()?send({do:'corriger',texte:text(),kit:kit(),...(F.erreur?{erreur:1}:{})},true):need('#texte','Écris ce qu’il faut changer.'),
+  okCorriger:()=>text()?send({do:'corriger',texte:text(),kit:kit(),...(F.erreur||open==='erreur'?{erreur:1}:{})},true):need('#texte','Écris ce qu’il faut changer.'),
   okInfos:()=>o.kits.some(k=>!k.valide&&(info(k).name.trim()!==(k.name||'')||info(k).num.trim()!==(k.num||'')||k.items.some(([w,z])=>info(k).sizes[w]!==z)))?send({do:'corriger',infos:infos()}):need('#okInfos','Tu n’as rien changé.'),
   okAnnuler:()=>document.getElementById('lu').checked?send({do:'annuler',texte:text()}):need('#lu','Coche la case d’abord.'),
   okMessage:()=>text()?send({do:'message',texte:text()}):need('#texte','Écris ton message.'),
