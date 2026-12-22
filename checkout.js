@@ -6,7 +6,7 @@ window.HKCheckout=(()=>{
 const K=window.HK_CONFIG.SHOPIFY||{};
 const PACK=window.HK_CONFIG.PIECES.filter(p=>p[3]).map(p=>p[0]);
 /* tout ou rien : une commande sans design joint ne doit pas pouvoir être payée */
-const on=!!(K.DOMAIN&&K.DESIGN_URL&&K.PRODUCT&&K.EXTRA_PRODUCT&&K.BAT_PRODUCT);
+const on=!!((K.OPEN||new URLSearchParams(location.search).get('paiement'))&&K.DOMAIN&&K.DESIGN_URL&&K.PRODUCT&&K.EXTRA_PRODUCT&&K.BAT_PRODUCT);
 /* « MAAX-7K3F9QX2 » : tirée au hasard, car deux parents sur deux téléphones ne doivent pas avoir le même numéro */
 const newRef=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(8));return window.HK_CONFIG.ORDER_PREFIX+[...b].map(x=>A[x%32]).join('')};
 

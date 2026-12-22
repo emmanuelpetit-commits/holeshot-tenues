@@ -32,7 +32,7 @@ Le studio génère réellement les tenues avec **Google Gemini « Nano Banana 2 
 - Sans clé ni relais : visuels d'exemple pré-générés (Noah #24).
 
 ## Paiement Shopify
-`checkout.js` crée un panier Shopify et envoie le parent sur la page de paiement, avec pièces, tailles, prénom, numéro, pays et lien vers le design. Réglages : `SHOPIFY` dans `config.js`. Tant qu'une valeur manque, le paiement reste simulé. Si le prix Shopify diffère de celui du studio, le paiement ne s'ouvre pas.
+`checkout.js` crée un panier Shopify et envoie le parent sur la page de paiement, avec pièces, tailles, prénom, numéro, pays et lien vers le design. Réglages : `SHOPIFY` dans `config.js`. Tant qu'une valeur manque ou que `OPEN` vaut false, le paiement reste simulé ; `?paiement=1` dans l'adresse ouvre le vrai paiement pour un essai. Si le prix Shopify diffère de celui du studio, le paiement ne s'ouvre pas.
 
 ## Ce qui est simulé
 - Paiement, envoi du mail, réponses de l'atelier, suivi : simulés. Brouillon et commandes stockés dans le navigateur (localStorage).
