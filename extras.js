@@ -4,16 +4,26 @@
 (()=>{
 /* ---------- coups de cœur : un point de départ pour les indécis ---------- */
 const CDC=[
-  ['requin','Requin','Grand requin blanc qui attaque, océan bleu profond et blanc, mâchoires ouvertes sur le maillot, éclaboussures'],
-  ['dragon','Dragon de feu','Dragon de feu, noir et orange flamme, un dragon géant qui s’enroule autour du maillot, écailles et flammes'],
-  ['samourai','Samouraï','Samouraï et masque japonais, rouge profond, noir et or, soleil levant, fleurs de cerisier'],
-  ['galaxie','Galaxie','Galaxie dans l’espace, violet, bleu électrique et rose, nébuleuse, étoiles, planètes et comètes'],
-  ['tricolore','Tricolore','Fierté française, bleu blanc rouge, bandes diagonales rapides, un coq gaulois stylisé'],
-  ['tigre','Tigre','Tigre de la jungle, rayures orange et noires, tête de tigre qui rugit sur le maillot, feuilles tropicales'],
-  ['lave','Volcan','Volcan et lave en fusion, roche noire avec des fissures de lave orange et jaune qui brillent'],
-  ['arctique','Arctique','Camouflage arctique, blanc, bleu glacier et gris, cristaux de givre, un loup polaire']];
+  ['racing','Racing','Tenue de course pro, rouge, noir et blanc, lignes de vitesse en diagonale, panneaux anguleux'],
+  ['jeu','Jeux vidéo','Univers de jeu vidéo rétro original, pixel art violet et turquoise, plateformes, étoiles et cœurs'],
+  ['heros','Super-héros','Énergie de super-héros de bande dessinée, original, bleu roi, rouge et jaune, trames de points et explosions'],
+  ['requin','Animaux : requin','Grand requin blanc qui attaque, océan bleu profond et blanc, mâchoires ouvertes sur le maillot, éclaboussures'],
+  ['tigre','Animaux : tigre','Tigre de la jungle, rayures orange et noires, tête de tigre qui rugit sur le maillot, feuilles tropicales'],
+  ['dragon','Fantastique','Dragon de feu, noir et orange flamme, un dragon géant qui s’enroule autour du maillot, écailles et flammes'],
+  ['samourai','Manga','Samouraï et masque japonais, rouge profond, noir et or, soleil levant, fleurs de cerisier'],
+  ['fluo','Fluo','Jaune fluo et rose vif sur fond noir, coups de pinceau électriques et éclaboussures'],
+  ['graffiti','Graffiti','Graffiti street art, bulles et coulures de peinture multicolores sur fond noir, sans mot lisible'],
+  ['arctique','Camouflage','Camouflage arctique, blanc, bleu glacier et gris, cristaux de givre, un loup polaire'],
+  ['tricolore','Drapeaux','Fierté française, bleu blanc rouge, bandes diagonales rapides, un coq gaulois stylisé'],
+  ['vintage','Vintage','Motocross des années 80, fond crème, rayures horizontales orange, marron et jaune'],
+  ['damier','Damier','Damier de course noir et blanc qui se fond dans un rouge vif'],
+  ['mini','Minimaliste','Bleu marine uni, une seule ligne fine blanc cassé et une petite touche orange, très épuré'],
+  ['luxe','Luxe','Noir profond avec de fines lignes géométriques dorées, élégant et sobre'],
+  ['galaxie','Espace','Galaxie dans l’espace, violet, bleu électrique et rose, nébuleuse, étoiles, planètes et comètes'],
+  ['lave','Volcan','Volcan et lave en fusion, roche noire avec des fissures de lave orange et jaune qui brillent']];
 const box=$('#cdc');
-if(box)box.innerHTML=CDC.map(c=>`<button type="button" class="cdc-c" data-cdc="${c[0]}"><img src="img/cdc/${c[0]}.jpg" alt="Exemple de tenue ${esc(c[1])}" loading="lazy" width="720" height="720"><span><b>${esc(c[1])}</b><i>Partir de celle-ci</i></span></button>`).join('');
+if(box)box.innerHTML=CDC.map(c=>`<button type="button" class="cdc-c" data-cdc="${c[0]}"><img src="img/cdc/${c[0]}.webp" alt="Exemple de tenue ${esc(c[1])}" loading="lazy" width="720" height="720"><span><b>${esc(c[1])}</b><i>Créer la mienne</i></span></button>`).join('')+`<button type="button" class="cdc-c cdc-m" data-moto="1"><div>${['#e3001b','#ff7a00','#1a7f37','#1238d6','#ffd400','#fff'].map(c=>`<i style="background:${c}"></i>`).join('')}</div><span><b>Aux couleurs de ta moto</b><i>Choisir</i></span></button>`;
+document.addEventListener('click',e=>{if(!e.target.closest('[data-moto]'))return;resumeAsked=true;if(S.gen&&S.gen.prop)newKit();S.step=0;save();if(location.hash==='#studio')renderStudio();else location.hash='studio';setTimeout(()=>{const d=$('#stepBox [data-d=cols0],#stepBox details.fold');if(d){d.open=true;d.scrollIntoView({block:'center',behavior:'smooth'})}toast('Choisis les couleurs de ta moto, puis ajoute une idée')},150)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cdc]');if(!b)return;const c=CDC.find(x=>x[0]===b.dataset.cdc);if(!c)return;
   const busy=S.gen&&S.gen.prop;
   if(busy&&!confirm('Partir de ce thème ? La tenue en cours sera remplacée (tu la retrouves dans ta galerie).'))return;

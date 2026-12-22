@@ -63,7 +63,7 @@ async function share(){const img=kitImg(),url=location.origin+location.pathname,
   /* ordinateur : on télécharge l'image et on copie le texte */
   if(img){const a=document.createElement('a');a.href=img;a.download=`tenue${who?'-'+slug(S.name):''}.jpg`;document.body.appendChild(a);a.click();a.remove()}
   try{await navigator.clipboard.writeText(text+' '+url);toast(img?'Image téléchargée, texte copié : colle-le où tu veux':'Lien copié')}catch(e){toast(img?'Image téléchargée':'Partage impossible ici')}}
-document.addEventListener('click',e=>{if(e.target.closest('#obShare,[data-share]'))share()});
+document.addEventListener('click',e=>{const b=e.target.closest('#obShare,[data-share]');if(b)window.HKShare?HKShare.open(b.dataset.share||'kit'):share()});
 
 /* ---------- 4. zoom par vue sur la planche (maillot avant / dos, pantalon avant / arrière) ---------- */
 const VIEWS=[['all','Tout'],['jf','Maillot devant'],['jb','Maillot dos'],['pf','Pantalon devant'],['pb','Pantalon dos']];

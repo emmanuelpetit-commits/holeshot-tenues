@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&family=Bebas+Neue&family=Black+Ops+One&family=Permanent+Marker&family=Russo+One&family=Racing+Sans+One&family=Faster+One&family=Teko:wght@700&family=Anton&family=Squada+One&family=Graduate&family=Alfa+Slab+One&family=Bungee&family=Orbitron:wght@900&family=Audiowide&family=Saira+Stencil+One&family=Kaushan+Script&family=Yellowtail&family=Rock+Salt&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261222i">
+<link rel="stylesheet" href="style.css?v=20261222j">
 </head>
 <body>
 <header>
@@ -30,11 +30,11 @@
   <section class="hero">
     <img class="bg" src="img/hero.webp" fetchpriority="high" alt="Jeune pilote de motocross en saut, tenue personnalisée numéro 24">
     <div class="wrap">
-      <span class="tag">Tenues MX 100 % sur mesure</span>
+      <span class="tag">Tenues motocross sur mesure, 4-16 ans</span>
       <h1>Ta tenue. <em>Ton nom. Ton numéro.</em></h1>
-      <p class="lead">Tu donnes l'idée, notre studio dessine, tu ajustes. Prénom, numéro, police, sponsors : tout est à toi. Rien n'est fabriqué sans ta validation.</p>
-      <div class="ctas"><a class="btn" href="#studio">Créer ta tenue</a><a class="btn g" href="#comment">Comment ça marche</a></div>
-      <p class="facts"><span>100 % unique</span><span>Tenue complète dès <b class="pxPack"></b></span><span>Maquette à valider avant fabrication (BAT) <i class="dBat nb">sous 72 h</i></span><span id="heroEta">Reçue en <i class="dWeeks nb">2 à 3 semaines</i></span><span><i class="dRev nb">2</i> corrections incluses</span><span>Sans compte</span></p>
+      <p class="lead">Donne une idée, le studio dessine 3 tenues rien qu'à toi. Maillot, pantalon et gants&nbsp;: <b class="pxPack"></b>, maquette à valider incluse.</p>
+      <div class="ctas"><a class="btn" href="#studio">Crée ta tenue gratuitement</a><a class="btn g" href="#comment">Comment ça marche</a></div>
+      <p class="facts"><span>Gratuit jusqu'à la commande</span><span>100 % unique</span><span>Maquette à valider avant fabrication (BAT) <i class="dBat nb">sous 72 h</i></span><span id="heroEta">Reçue en <i class="dWeeks nb">2 à 3 semaines</i></span><span><i class="dRev nb">2</i> corrections incluses</span><span>Sans compte</span></p>
     </div>
   </section>
   <div class="stats">
@@ -46,32 +46,24 @@
 
   <section class="band" id="chaine">
     <div class="wrap">
-      <div class="sh"><div><span class="lbl">De l'idée à la piste</span><h2>Une capture de jeu vidéo.<br>Une tenue de pro.</h2></div>
+      <div class="sh"><div><span class="lbl">Une capture de jeu vidéo, une tenue de pro</span><h2>De ton idée à la réalité</h2></div>
         <div class="arrows"><button type="button" id="cPrev" aria-label="Précédent">‹</button><button type="button" id="cNext" aria-label="Suivant">›</button></div></div>
+      <div class="ba" id="ba"><img src="img/final.webp" alt="La tenue dessinée par le studio" loading="lazy"><div class="ba-t"><img src="img/inspo.webp" alt="L'image d'inspiration" loading="lazy"></div><span class="ba-l">Ton idée</span><span class="ba-r">Ta tenue</span><input type="range" min="0" max="100" value="50" aria-label="Glisse pour comparer l'idée et la tenue"></div>
       <div class="chain" id="chain"></div>
+      <p class="note" style="margin-top:12px">Images de démonstration, créées par notre studio. Les photos des premières tenues livrées arriveront ici.</p><div id="reality"></div>
     </div>
   </section>
 
   <section class="band alt" id="coeur">
     <div class="wrap">
-      <div class="sh"><div><span class="lbl">Pas d'idée&nbsp;?</span><h2>Pars d'un coup de cœur</h2></div><p>Touche un thème : le studio t'en dessine 3 nouvelles versions, rien qu'à toi. Tu ajoutes ensuite le prénom, le numéro et tes couleurs.</p></div>
+      <div class="sh"><div><span class="lbl">Pas d'idée&nbsp;?</span><h2>Choisis ton univers</h2></div><p>Touche un univers : le studio t'en dessine 3 nouvelles versions, rien qu'à toi. Tu ajoutes ensuite le prénom, le numéro et tes couleurs.</p></div>
       <div class="cdc" id="cdc"></div>
-    </div>
-  </section>
-
-  <section class="band" id="unique">
-    <div class="wrap">
-      <div class="sh"><div><span class="lbl">Ce qui change tout</span><h2>Pas un modèle recoloré.<br>Ton design à toi.</h2></div></div>
-      <div class="vs">
-        <div class="vs-a"><b>Un configurateur classique</b><ul><li>Tu choisis parmi une vingtaine de modèles</li><li>Tu changes les couleurs zone par zone</li><li>Un autre pilote du club peut avoir le même</li><li>Pas de requin, de dragon ou de samouraï</li><li>Gants génériques en 3 coloris</li></ul></div>
-        <div class="vs-b"><b>Chez nous</b><ul><li>Tu donnes une idée, une photo, un jeu, un film</li><li>Le studio dessine une tenue qui n'existe nulle part</li><li>Aucun autre pilote n'aura la même</li><li>Tous les thèmes, même les plus fous</li><li>Gants assortis au design, inclus dans le pack</li></ul></div>
-      </div>
     </div>
   </section>
 
   <section class="band alt" id="comment">
     <div class="wrap">
-      <div class="sh"><div><span class="lbl">Comment ça marche</span><h2>De l'idée au colis, sans surprise</h2></div><p>Tu gardes la main à chaque étape. On s'occupe de l'atelier, de la maquette et du suivi.</p></div>
+      <div class="sh"><div><span class="lbl">Comment ça marche</span><h2>Trois étapes, et tu roules avec</h2></div><p>Tu gardes la main à chaque étape. On s'occupe de l'atelier, de la maquette et du suivi.</p></div>
       <div class="steps" id="steps"></div>
     </div>
   </section>
@@ -82,14 +74,24 @@
       <div>
         <span class="lbl">Option offerte</span>
         <h2>Découvre ta tenue portée</h2>
-        <p style="color:#cfcfd6;font-size:18px;margin-top:14px">Ajoute 2 ou 3 photos de ton pilote : tu le vois dans ta tenue, au paddock et en piste, avant même la fabrication.</p>
-        <p class="note">Facultatif. Les photos servent uniquement à cette image et ne sont pas conservées.</p>
+        <p style="color:#cfcfd6;font-size:18px;margin-top:14px">Choisis un mannequin, sans donner aucune photo, ou ajoute 2 ou 3 photos de ton pilote : tu vois la tenue au paddock, de dos et en piste avant même la fabrication.</p>
+        <p class="note">Facultatif. Image de démonstration. Les photos de ton pilote servent uniquement à créer ces images, notre site ne les enregistre pas.</p>
         <a class="btn" href="#studio" style="margin-top:10px">Essayer</a>
       </div>
     </div>
   </section>
 
-  <section class="band alt" id="prix">
+  <section class="band alt" id="unique">
+    <div class="wrap">
+      <div class="sh"><div><span class="lbl">Ce qui change tout</span><h2>Pas un modèle recoloré.<br>Ton design à toi.</h2></div></div>
+      <div class="vs">
+        <div class="vs-a"><b>Un configurateur classique</b><ul><li>Tu choisis parmi une vingtaine de modèles</li><li>Tu changes les couleurs zone par zone</li><li>Un autre pilote du club peut avoir le même</li><li>Pas de requin, de dragon ou de samouraï</li><li>Gants génériques en 3 coloris</li></ul></div>
+        <div class="vs-b"><b>Chez nous</b><ul><li>Tu donnes une idée, une photo, un jeu, un film</li><li>Le studio dessine une tenue qui n'existe nulle part</li><li>Aucun autre pilote n'aura la même</li><li>Tous les thèmes, même les plus fous</li><li>Gants assortis au design, inclus dans le pack</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="prix">
     <div class="wrap">
       <div class="sh"><div><span class="lbl">Tarifs</span><h2>Un prix clair, tout compris</h2></div><p>Design, prénom, numéro, police et sponsors inclus. Prix de démonstration.</p></div>
       <div class="plans">
@@ -107,6 +109,8 @@
       <p class="note" style="margin-top:12px">L'âge est indicatif : c'est la taille en cm qui compte. Au-delà de 176 cm, il faut une taille adulte : elles arrivent bientôt. La taille choisie est rappelée sur la maquette avant fabrication.</p><div class="mesure" data-mesure></div>
     </div>
   </section>
+
+  <section class="band" id="proofs" hidden></section>
 
   <section class="band alt clubt">
     <div class="wrap clubt-in">
@@ -131,8 +135,6 @@
     </div>
   </section>
 
-  <section class="band" id="proofs" hidden></section>
-
   <section class="band alt" id="faq">
     <div class="wrap">
       <div class="sh"><div><span class="lbl">Questions</span><h2>Ce que demandent les parents</h2></div></div>
@@ -146,7 +148,7 @@
         <details><summary>Et si la tenue est trop petite&nbsp;?</summary><p>Avec la taille en cm, on te conseille la bonne taille (voir le <a href="#tailles">guide des tailles</a>). Entre deux tailles, prends la plus grande. Le BAT rappelle la taille choisie avant fabrication.</p></details>
         <details><summary>En quoi c'est différent d'un configurateur&nbsp;?</summary><p>Un configurateur te fait recolorer un modèle existant. Ici, le studio dessine un design neuf à partir de ton idée : aucun autre pilote n'aura le même.</p></details>
         <details><summary>On peut commander pour un club&nbsp;?</summary><p>Oui : un design commun décliné pour chaque pilote, une seule maquette et un tarif dégressif. <a href="#clubs">Demande ton devis club</a>.</p></details>
-        <details><summary>Que deviennent les photos de mon enfant&nbsp;?</summary><p>Elles servent uniquement à l'image « ta tenue portée », sont facultatives et ne sont pas conservées.</p></details>
+        <details><summary>Que deviennent les photos de mon enfant&nbsp;?</summary><p>Elles sont facultatives : tu peux voir la tenue sur un mannequin fictif, sans donner de photo. Si tu en ajoutes, elles servent uniquement à créer tes images « tenue portée », avec notre prestataire technique Google. Notre site ne les enregistre pas et rien n'est publié.</p></details>
         <details><summary>Où est fabriquée la tenue&nbsp;?</summary><p>Chez notre atelier partenaire, spécialiste des tenues motocross sublimées. Chaque commande est fabriquée et expédiée à part.</p></details>
       </div>
     </div>
@@ -248,14 +250,15 @@
 <div class="modal" id="sizeModal" role="dialog" aria-modal="true" aria-labelledby="sizeT"><div class="mbox"><h3 id="sizeT">Guide des tailles</h3><p class="note" style="margin:0">Mesure ton pilote pieds nus, dos au mur. Entre deux tailles, prends la plus grande.</p><div class="sizes" id="sizeTable2"></div><div class="mesure" data-mesure></div><button class="btn g sm nx" type="button" id="sizeClose">Fermer</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=20261222i"></script>
-<script src="gen.js?v=20261222i"></script>
-<script src="checkout.js?v=20261222i"></script>
-<script src="couleurs.js?v=20261222i"></script>
-<script src="app.js?v=20261222i"></script>
-<script src="voice.js?v=20261222i"></script>
-<script src="extras.js?v=20261222i"></script>
-<script src="shop.js?v=20261222i"></script>
-<script src="viewer.js?v=20261222i"></script>
+<script src="config.js?v=20261222j"></script>
+<script src="gen.js?v=20261222j"></script>
+<script src="checkout.js?v=20261222j"></script>
+<script src="couleurs.js?v=20261222j"></script>
+<script src="app.js?v=20261222j"></script>
+<script src="voice.js?v=20261222j"></script>
+<script src="extras.js?v=20261222j"></script>
+<script src="shop.js?v=20261222j"></script>
+<script src="viewer.js?v=20261222j"></script>
+<script src="suite.js?v=20261222j"></script>
 </body>
 </html>
