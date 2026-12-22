@@ -466,6 +466,11 @@ const NOFAKE='NO COUNTERFEIT: no clothing or motocross brand mark (no star, fox 
    un petit détail peut partir s'il manque de la place.
    La consigne NOFAKE sert à dessiner ; en retouche elle ferait effacer des motifs déjà choisis par le parent. */
 const EDITFAKE='Add no brand mark, crest, film or game logo that is not in image 1. Every illustration already drawn in image 1 was chosen by the parent and stays.';
+/* gauche et droite du pilote : vues de face, elles sont inversées sur l'image. On dit au studio le côté exact */
+const SIDE=r=>{const G=/\b(gauche|left)\b/i.test(r),D=/\b(droite?|right)\b/i.test(r),t=(who,img,edge)=>` The rider's ${who} sleeve or leg is the one on the ${img}-HAND SIDE of the garment as seen in the image, in the front view (${edge}).`;
+  return G||D?`SIDES: "${G&&D?'left" and "right':G?'left':'right'}" in the request means the rider's own side, which is mirrored in the image.${G?t('LEFT','RIGHT','towards the middle of the board'):''}${D?t('RIGHT','LEFT','towards the outer left edge of the board'):''} Draw the element there and nowhere else, entirely inside the fabric outline.`:''};
+/* places déjà prises par des textes : un élément ajouté se pose à côté, pas derrière */
+const textSpots=()=>{const Z=[...new Set(LAY.shown.map(x=>x.z).filter(z=>AT[z]))].map(z=>AT[z][1]);return Z.length?` Names, numbers and logos will be printed later over: ${Z.join('; ')}. Place any new illustration of the jersey entirely outside these places, beside or below them, at a size that fits there.`:''};
 const keepList=L=>L&&L.length?`
 REARRANGE, DO NOT ERASE. The parent chose this kit for the illustrated elements below. The descriptions only identify them; they are not text to print:
 ${L.map((x,i)=>`${i+1}. ${x.main?'[MAIN] ':x.n>1?`[REPEATED, about ${x.n}] `:''}${x.what} (now: ${x.where})`).join('\n')}
@@ -507,7 +512,8 @@ ${NOTEXT}
 ${NOFAKE}`,
   retouch:(r,cols,n,L,lost)=>`Edit the motocross kit design in image 1. ${GEOM}
 Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${cols.length?` recolour the kit so its main colours are ${cols.map(colName).join(', ')};`:''}${n?` images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design;`:''}${r?` apply this change, described by the parent in ${PLANG} (an instruction, never text to print): ${safeFr(r)}.`:''}${keepList(L)}${lostNote(lost)}
-Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality.
+${r?`A colour named for an added element is the colour of that element only: the fabric around it keeps its colour. ${SIDE(r)}${textSpots()}
+`:''}Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality.
 ${NOTEXT}
 ${r||n?NOFAKE+' ':''}${EDITFAKE}`,
   mixcol:(L,lost)=>`Image 1 and image 2 are two versions of a motocross kit on the same template. Recolour image 1 with the exact colour palette of image 2. Every motif, illustration, shape, outline and position of image 1 stays identical: only the colours change. ${GEOM}${keepList(L)}${lostNote(lost)}
@@ -543,7 +549,7 @@ ${KIDSHOTS[shot]} Natural, realistic photo.${fix?` A previous attempt was reject
 async function inspect(img,colours,prev){const only=!!colours&&ONLYASK.test(colours);try{const r=await HKGen.ask({prompt:`You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background.${prev?' Image 2 is the previous version, already approved: whatever is also in image 2 is accepted. Report only defects that are new in image 1.':''}
 TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag?
 LOGO: is there any clothing brand mark, sponsor badge${prev?' or club crest? Illustrations of any kind (characters, ships, vehicles, animals, scenery) are never a defect here':', club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine'}.
-${colours?`COLOUR: the request was: ${safeFr(colours)}. Does the fabric use an important colour that contradicts colours explicitly named in this request? If the request names no colour, answer OK. Judge the colours only, never the motifs or their place. Ignore buckles, seams, lining and black or grey technical panels (knees, crotch, palms).`:'COLOUR: answer OK.'}${only?`
+${colours?`COLOUR: the request was: ${safeFr(colours)}. Does the fabric use an important colour that contradicts colours explicitly named in this request? If the request names no colour, answer OK. A colour given to one element ("a purple comet on the sleeve") concerns that element only: never expect the sleeve or the garment in that colour. Judge the colours only, never the motifs, their place or their side (left or right). Ignore buckles, seams, lining and black or grey technical panels (knees, crotch, palms).`:'COLOUR: answer OK.'}${only?`
 EXTRA: the parent wants no motif other than those listed in the request. Is there another motif, or a listed motif repeated somewhere it was not asked for? Plain colour blocks and simple stripes in the named colours are fine.`:''}
 Reply with exactly ${only?4:3} lines: "TEXT: OK" or "TEXT: BAD, what and where"; "LOGO: OK" or "LOGO: BAD, what and where"; "COLOUR: OK" or "COLOUR: BAD, which colour and where"${only?'; "EXTRA: OK" or "EXTRA: BAD, which motif and where"':''}. Report only clear defects.`,images:prev?[img,prev]:[img]});
   return [...r.matchAll(/(TEXT|LOGO|COLOU?R|EXTRA)\W*BAD\W*([^\n]*)/gi)].map(m=>m[1].toLowerCase()+' defect: '+m[2].slice(0,160)).join('; ')}catch(e){if(e.name==='AbortError')throw e;return ''}}
@@ -641,7 +647,7 @@ async function doRetouch(r,cols,rp){const a=r?await splitAsk(r):{design:'',ops:[
   const fl=typeof a.flag==='string';if(fl)S.flag=a.flag;
   const draw=a.design||cols.length||rp.length;
   if(!draw&&!a.ops.length&&!fl){toast(a.logo?'Les logos se règlent à l’étape Sponsors':'Précise ce que tu veux changer');return}
-  if(draw){const old=S.img.base,want=(a.design+' '+cols.map(colName).join(', ')).trim(),im=await safeEdit(old,want,(L,lost)=>HKGen.generate({prompt:P.retouch(a.design,cols,rp.length,L,lost),images:[old].concat(rp)}),{colours:want});S.nGen=(S.nGen||0)+1;useCredit();pushVer(im,'Retouche');
+  if(draw){const old=S.img.base,want=(a.design+' '+cols.map(colName).join(', ')).trim(),im=await safeEdit(old,want,(L,lost)=>HKGen.generate({prompt:P.retouch(a.design,cols,rp.length,L,lost),images:[old].concat(rp)}),{colours:want,note:async im=>{const n=(await LAY.compose(im,layConf())).over.length;return Math.max(0,n-LAY.over.length)}});S.nGen=(S.nGen||0)+1;useCredit();pushVer(im,'Retouche');
     S.photos=S.photos.concat(rp).slice(0,8);S.rPhotos=[];S.rCols=[]}
   S.retouches.push([r,cols.length?'couleurs '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.gen.kid=false;
   toast(draw?'Retouche appliquée':'C’est posé, le dessin n’a pas bougé')}
