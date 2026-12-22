@@ -203,7 +203,7 @@ const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Ton design':'Exemple';
 const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:S.copied?'Ta tenue reproduite':['Iconique','Épurée','Extrême'][i];
 const propList=()=>[0,1,2].filter(i=>S.demoImgs||!HKGen.isReal()||!S.img.props.length||S.img.props[i]);
 /* image d'une proposition, avec ses textes et logos quand ils sont posés en calques (layers.js) */
-const pImg=i=>window.layImg&&S.img.props[i]?layImg(i):(S.img.props[i]||PROPS[i].img);
+const pImg=i=>typeof layImg==='function'&&S.img.props[i]?layImg(i):(S.img.props[i]||PROPS[i].img);
 function selectProp(i){if(i===S.choice)return;S.choice=i;S.img.base=S.img.props[i]||PROPS[i].img;S.img.txt=null;S.gen.txt=!!S.lettered;S.gen.sp=false;S.gen.kid=false;save()}
 function syncSwipe(){const L=propList(),k=L.indexOf(S.choice);$$('#stageImg .dots i').forEach((d,j)=>d.classList.toggle('on',j===k));$('#stageCap').textContent='Proposition '+propName(S.choice);$('#stageBadge').textContent=(k+1)+' / '+L.length;
   $$('#stepBox .prop').forEach(b=>{const on=+b.dataset.p===S.choice;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});if(window.HKViewer)HKViewer.paint()}

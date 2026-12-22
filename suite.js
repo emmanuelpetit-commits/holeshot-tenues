@@ -13,6 +13,8 @@ const TXT={kit:()=>`Regarde la tenue de motocross${who()} qu’on a créée ! Tu
 function fit(x,im,bx,by,bw,bh,cover){const f=cover?Math.max:Math.min,k=f(bw/im.width,bh/im.height),w=im.width*k,h=im.height*k;x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.drawImage(im,bx+(bw-w)/2,by+(bh-h)/2,w,h);x.restore()}
 /* une vue de la planche : [x,y,l,h] en fractions */
 function crop(x,im,v,bx,by,bw,bh){const sw=im.width*v[2],sH=im.height*v[3],k=Math.min(bw/sw,bh/sH),w=sw*k,h=sH*k;x.drawImage(im,im.width*v[0],im.height*v[1],sw,sH,bx+(bw-w)/2,by+(bh-h)/2,w,h)}
+/* image finie, textes et logos compris (layers.js les pose en différé) */
+const full=async i=>{if(typeof LAY!=='undefined'){const r=await LAY.paint(i);if(r)return r.url}return i===S.choice?curImg(3)||S.img.base:pImg(i)};
 async function draw(){const [,W,H]=FMT[sh.fmt],c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   try{await document.fonts.load('italic 900 80px "Barlow Condensed"')}catch(e){}
   x.fillStyle='#0b0b0d';x.fillRect(0,0,W,H);x.fillStyle='#e3001b';x.fillRect(0,0,W,12);
@@ -20,11 +22,11 @@ async function draw(){const [,W,H]=FMT[sh.fmt],c=document.createElement('canvas'
   const top=sh.fmt==='story'?250:70,bot=sh.fmt==='story'?300:60,foot=110,T={kit:'Ma tenue sur mesure',vote:'Laquelle je choisis ?',worn:'Ma prochaine tenue'}[sh.what];
   x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';x.font='italic 900 84px "Barlow Condensed",Arial';x.fillText(T.toUpperCase(),W/2,top+70);
   const y=top+110,h=H-y-bot-foot;
-  if(sh.what==='vote'){const L=propList(),ims=await Promise.all(L.map(i=>load(pImg(i)))),n=L.length,col=H/W>1.3?1:n,row=n/col,cw=(W-60)/col,ch=h/row;
+  if(sh.what==='vote'){const L=propList(),ims=await Promise.all(L.map(async i=>load(await full(i)))),n=L.length,col=H/W>1.3?1:n,row=n/col,cw=(W-60)/col,ch=h/row;
     ims.forEach((im,i)=>{const bx=30+(i%col)*cw,by=y+Math.floor(i/col)*ch;x.fillStyle='#16161b';x.fillRect(bx+6,by+6,cw-12,ch-12);
       col===1?crop(x,im,[0,0,1,.5],bx+100,by+12,cw-116,ch-24):crop(x,im,[0,0,.5,1],bx+10,by+96,cw-20,ch-106);
       x.fillStyle='#e3001b';x.beginPath();x.arc(bx+(col===1?54:cw/2),by+(col===1?ch/2:50),36,0,7);x.fill();x.fillStyle='#fff';x.font='italic 900 52px "Barlow Condensed",Arial';x.fillText(String(i+1),bx+(col===1?51:cw/2-3),by+(col===1?ch/2:50)+18)})}
-  else{const im=await load(sh.what==='worn'?S.img.kids[sh.k]:curImg(S.step>1||S.gen.txt?3:1)||S.img.base);fit(x,im,sh.what==='worn'?0:20,y,sh.what==='worn'?W:W-40,h,sh.what==='worn')}
+  else{const im=await load(sh.what==='worn'?S.img.kids[sh.k]:await full(S.choice));fit(x,im,sh.what==='worn'?0:20,y,sh.what==='worn'?W:W-40,h,sh.what==='worn')}
   const ly=H-bot-foot+22;try{const l=await load('img/logo-maaxracing-blanc.svg'),lh=70,lw=lh*997/470;x.drawImage(l,W/2-lw-14,ly,lw,lh)}catch(e){}
   x.textAlign='left';x.fillStyle='#cfcfd6';x.font='600 34px Barlow,Arial';x.fillText((C.SITE||'').toLowerCase(),W/2+10,ly+47);
   return new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
