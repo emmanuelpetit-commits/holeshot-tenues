@@ -53,13 +53,23 @@ function logout(){
 async function gql(query){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:await access()},body:JSON.stringify({query})});
   if(r.status===401)throw new Out('session terminée');
-  if(!r.ok)throw new Bug('SHOPIFY-'+r.status);
-  const d=await r.json(),e=d.errors&&(d.errors[0]||d.errors);
-  if(e){console.warn('Compte',d.errors);throw new Bug([(e.extensions||{}).code||'ERREUR',(e.path||[]).join('.'),(/customer_\w+/.exec(e.message)||[])[0]].filter(Boolean).join(' · '))}
+  /* Shopify explique aussi ses refus 400 dans la réponse */
+  const d=await r.json().catch(()=>({})),e=Array.isArray(d.errors)?d.errors[0]:d.errors;
+  if(e||!r.ok){console.warn('Compte',r.status,d.errors);const x=e&&e.extensions||{},b=new Bug([r.ok?'':'SHOPIFY-'+r.status,x.code,(e&&e.path||[]).join('.'),(/customer_\w+/.exec(e&&e.message)||[])[0]].filter(Boolean).join(' · ')||'ERREUR');b.said=String(e&&e.message||e||'').slice(0,240);throw b}
   if(!d.data)throw new Bug('SHOPIFY-VIDE');return d.data}
 /* deux lectures séparées : si l'une est refusée, l'autre s'affiche quand même. Tailles réduites, Shopify limite le coût d'une lecture */
 const WHO='{customer{emailAddress{emailAddress marketingState}}}';
-const ORDERS=`{customer{orders(first:20,sortKey:PROCESSED_AT,reverse:true){nodes{id name processedAt cancelledAt fulfillmentStatus statusPageUrl totalPrice{amount currencyCode} customAttributes{key value} lineItems(first:10){nodes{title quantity customAttributes{key value}}} fulfillments(first:3){nodes{trackingInformation{company number url}}}}}}}`;
+const ORDERS=f=>`{customer{orders(first:20,sortKey:PROCESSED_AT,reverse:true){nodes{id name processedAt ${f}}}}}`;
+const BASE='cancelledAt fulfillmentStatus totalPrice{amount currencyCode} customAttributes{key value}',LINES='lineItems(first:10){nodes{name quantity customAttributes{key value}}}',SHIP='fulfillments(first:3){nodes{trackingInformation{company number url}}}';
+/* du plus complet au plus simple : si Shopify refuse un détail, le parent voit quand même ses commandes */
+const ASKS=[`${BASE} statusPageUrl ${LINES} ${SHIP}`,`${BASE} ${LINES}`,`${BASE}`,''];
+let tried=[];
+async function orders(){
+  let first;tried=[];
+  for(const f of ASKS)try{const o=(await gql(ORDERS(f))).customer.orders;tried.push('ok');
+    o.nodes=o.nodes.map(n=>({cancelledAt:null,fulfillmentStatus:'',statusPageUrl:'',totalPrice:null,...n,customAttributes:n.customAttributes||[],lineItems:n.lineItems||{nodes:[]},fulfillments:n.fulfillments||{nodes:[]}}));return o}
+  catch(e){if(!(e instanceof Bug))throw e;first=first||e;tried.push(e.code+(e.said?' '+e.said:''))}
+  throw first}
 async function atelier(path=''){
   const r=await fetch(A.STATUS_URL+path,{method:'POST',headers:{Authorization:await access()}});
   if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -101,7 +111,7 @@ function order(o){
   const bat=s&&s.status==='bat_client'&&!dead&&web(s.bat);
   /* une fois validée, la maquette reste accessible, jusqu'après la livraison */
   const seen=!bat&&s&&!dead&&step>=2&&web(s.page);
-  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].title:'Commande'))}</h2><p class="note">${esc([ref||o.name,day(eta),Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].join(' · '))}</p></div></div>
+  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].name:'Commande'))}</h2><p class="note">${esc([ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
   ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
   <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Le détail de l’avancement est indisponible pour l’instant. Ta commande est bien enregistrée.</p>':''}
   ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(bat)}">Voir ma maquette finale</a>`:seen?`<a class="btn g full" href="${esc(seen)}">Revoir ma maquette finale</a>`:''}
@@ -111,6 +121,7 @@ function paint(){
   const e=me.emailAddress||{},st=e.marketingState,on=st==='SUBSCRIBED'||st==='PENDING',list=me.orders?me.orders.nodes:[];
   box.innerHTML=`<h1>Mon compte</h1><p class="sub">${e.emailAddress?`Connecté avec ${esc(e.emailAddress)}`:'Tu es connecté.'}</p>${flash()}
   <h2>Mes commandes</h2>${me.bug?`<div class="box"><p>Tes commandes ne s’affichent pas pour l’instant. Elles sont bien enregistrées.</p>${why(me.bug)}<button type="button" class="btn full" id="again">Réessayer</button></div>`:list.length?list.map(order).join(''):`<div class="box"><p>Aucune commande avec cet e-mail pour l’instant.</p><p class="note">Tu as commandé avec une autre adresse ? Déconnecte-toi, puis reconnecte-toi avec celle-là.</p><a class="btn full" href="./#studio">Créer une tenue</a></div>`}
+  ${!A.OPEN&&tried.length>1?`<p class="note">${esc(tried.map((t,i)=>i+1+' '+t).join(' | '))}</p>`:''}
   <h2>Mes e-mails</h2><div class="box"><p class="note">Les e-mails de suivi de tes commandes arrivent toujours, avec ou sans newsletter.</p>
   <label class="ck"><input type="checkbox" id="sub"${on?' checked':''}${busy?' disabled':''}><span>Recevoir la newsletter : nouveautés et offres${st==='PENDING'?'<small class="note"> · confirme ton inscription dans l’e-mail reçu</small>':''}</span></label></div>
   <div><button type="button" class="btn g" id="out">Me déconnecter</button></div>
@@ -120,9 +131,9 @@ async function start(q){
   try{
     if(q)await callback(q);
     if(!mem.get(KEY)){signin();return}
-    const [who,ord]=await Promise.allSettled([gql(WHO),gql(ORDERS)]),no=[who,ord].filter(x=>x.reason).map(x=>x.reason);
+    const [who,ord]=await Promise.allSettled([gql(WHO),orders()]),no=[who,ord].filter(x=>x.reason).map(x=>x.reason);
     if(no.length===2||no.some(e=>e instanceof Out))throw no.find(e=>e instanceof Out)||no[1];
-    me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value?ord.value.customer.orders:null,bug:ord.reason};
+    me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value||null,bug:ord.reason};
     if(mem.get(NEWS)){mem.del(NEWS);try{await setNews(true)}catch(e){console.warn('Newsletter',e);msg='L’inscription à la newsletter n’a pas marché. Coche la case ci-dessous pour réessayer.'}}
     steps=null;if(A.STATUS_URL&&me.orders&&me.orders.nodes.length)try{steps=(await atelier()).orders}catch(e){console.warn('Avancement',e)}
     if(!A.STATUS_URL)steps={};
