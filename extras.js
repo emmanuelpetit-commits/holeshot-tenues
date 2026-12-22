@@ -23,11 +23,10 @@ const CDC=[
   ['lave','Volcan','Volcan et lave en fusion, roche noire avec des fissures de lave orange et jaune qui brillent']];
 const box=$('#cdc');
 if(box)box.innerHTML=CDC.map(c=>`<button type="button" class="cdc-c" data-cdc="${c[0]}"><img src="img/cdc/${c[0]}.webp" alt="Exemple de tenue ${esc(c[1])}" loading="lazy" width="720" height="720"><span><b>${esc(c[1])}</b><i>Créer la mienne</i></span></button>`).join('')+`<button type="button" class="cdc-c cdc-m" data-moto="1"><div>${['#e3001b','#ff7a00','#1a7f37','#1238d6','#ffd400','#fff'].map(c=>`<i style="background:${c}"></i>`).join('')}</div><span><b>Aux couleurs de ta moto</b><i>Choisir</i></span></button>`;
-document.addEventListener('click',e=>{if(!e.target.closest('[data-moto]'))return;resumeAsked=true;if(S.gen&&S.gen.prop)newKit();S.step=0;save();if(location.hash==='#studio')renderStudio();else location.hash='studio';setTimeout(()=>{const d=$('#stepBox [data-d=cols0],#stepBox details.fold');if(d){d.open=true;d.scrollIntoView({block:'center',behavior:'smooth'})}toast('Choisis les couleurs de ta moto, puis ajoute une idée')},150)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cdc]');if(!b)return;const c=CDC.find(x=>x[0]===b.dataset.cdc);if(!c)return;
-  const busy=S.gen&&S.gen.prop;
-  if(busy&&!confirm('Partir de ce thème ? La tenue en cours sera remplacée (tu la retrouves dans ta galerie).'))return;
-  if(busy){const keep={name:S.name,last:S.last,num:S.num};newKit();Object.assign(S,keep)}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-moto]')||!await askNew('Partir des couleurs de ta moto ?','Commencer une nouvelle tenue'))return;resumeAsked=true;if(S.gen&&S.gen.prop)newKit();S.step=0;save();if(location.hash==='#studio')renderStudio();else location.hash='studio';setTimeout(()=>{const d=$('#stepBox [data-d=cols0],#stepBox details.fold');if(d){d.open=true;d.scrollIntoView({block:'center',behavior:'smooth'})}toast('Choisis les couleurs de ta moto, puis ajoute une idée')},150)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cdc]');if(!b)return;const c=CDC.find(x=>x[0]===b.dataset.cdc);if(!c)return;
+  if(!await askNew('Partir de ce thème ?','Commencer avec ce thème'))return;
+  if(S.gen&&S.gen.prop){const keep={name:S.name,last:S.last,num:S.num};newKit();Object.assign(S,keep)}
   S.text=c[2];S.themes=[];S.step=0;resumeAsked=true;save();
   if(location.hash==='#studio')renderStudio();else location.hash='studio';
   setTimeout(()=>{const g=$('#doProp');if(g){g.classList.add('pulse');g.scrollIntoView({block:'center',behavior:'smooth'})}toast(`${c[1]} : touche « Créer mes 3 propositions »`)},120)});
@@ -76,8 +75,8 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const v=id=>($('#'+id)
   const all=store.get('hk1_clubs',[]);all.push(req);store.set('hk1_clubs',all);
   cf.hidden=true;
   $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Demande envoyée</span><h3>Merci ${esc(v('clWho'))} !</h3><p>On te répond sous ${C.CLUB_REPLY_H||48} h à ${esc(v('clMail'))} avec le devis pour ${esc(req.club)} (${esc(req.count)} pilotes).</p><p class="note">En attendant, tu peux déjà lancer le design du club : son nom sera posé en grand sur la tenue.</p><button class="btn" type="button" id="clStudio">Créer le design du club</button><p class="note" style="margin:0">Site de démonstration : la demande est gardée sur cet appareil, aucun mail n'est réellement envoyé.</p></div>`});
-document.addEventListener('click',e=>{if(e.target.id!=='clStudio')return;const club=($('#clName').value||'').trim(),idea=($('#clIdea').value||'').trim();
-  if(S.gen&&S.gen.prop&&!confirm('Commencer le design du club ? La tenue en cours sera remplacée (tu la retrouves dans ta galerie).'))return;
+document.addEventListener('click',async e=>{if(e.target.id!=='clStudio')return;const club=($('#clName').value||'').trim(),idea=($('#clIdea').value||'').trim();
+  if(!await askNew('Commencer le design du club ?','Commencer le design du club'))return;
   if(S.gen&&S.gen.prop)newKit();
   S.brand=club.length<=16?club:(club.slice(0,17).replace(/\s+\S*$/,'')||club.slice(0,16));if(idea)S.text=idea;S.step=0;resumeAsked=true;save();location.hash='studio'});
 })();

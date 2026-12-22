@@ -74,7 +74,7 @@ function voteHTML(){if(!VU||!S.img.props.some(Boolean))return '';const L=vAll(),
 async function vote(o,id){const v=vAll().find(x=>x.sig===vSig());
   if(o==='wa'){pop('https://wa.me/?text='+encodeURIComponent(vTxt()+' '+vLink(v)));return}
   if(o==='copy'){try{await navigator.clipboard.writeText(vTxt()+' '+vLink(v));toast('Link copied, paste it anywhere')}catch(e){const i=$('#vUrl');i.focus();i.select();toast('Copy the selected link')}return}
-  if(vBusy)return;if(o==='del'&&!confirm('Delete this link, its pictures and its votes?'))return;vBusy=true;paint();
+  if(vBusy)return;if(o==='del'&&!await ask('Delete this link?','Its images and votes will be deleted too. Your family and friends will no longer be able to open it.','Delete the link','Keep the link'))return;vBusy=true;paint();
   try{if(o==='new'){const sig=vSig(),im=await Promise.all(propList().map(i=>HKGen.shrink(S.img.props[i],900,.8))),r=await vCall('',{images:im});vSet(vAll().concat({id:r.id,key:r.key,exp:r.exp,at:Date.now(),sig}));toast('Link ready: send it to friends and family')}
     else if(o==='see')vRes[v.id]=(await vCall('/'+v.id)).counts;
     else if(o==='del'){const x=vAll().find(q=>q.id===id);if(x)await vCall('/'+x.id+'/delete',{key:x.key});vSet(vAll().filter(q=>q.id!==id));toast('Link deleted, pictures included')}}

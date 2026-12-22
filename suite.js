@@ -67,7 +67,7 @@ function voteHTML(){if(!VU||!S.img.props.some(Boolean))return '';const L=vAll(),
 async function vote(o,id){const v=vAll().find(x=>x.sig===vSig());
   if(o==='wa'){pop('https://wa.me/?text='+encodeURIComponent(vTxt()+' '+vLink(v)));return}
   if(o==='copy'){try{await navigator.clipboard.writeText(vTxt()+' '+vLink(v));toast('Lien copié, colle-le où tu veux')}catch(e){const i=$('#vUrl');i.focus();i.select();toast('Copie le lien sélectionné')}return}
-  if(vBusy)return;if(o==='del'&&!confirm('Effacer ce lien, ses images et ses votes ?'))return;vBusy=true;paint();
+  if(vBusy)return;if(o==='del'&&!await ask('Effacer ce lien ?','Ses images et ses votes seront effacés aussi. Tes proches ne pourront plus l’ouvrir.','Effacer le lien','Garder le lien'))return;vBusy=true;paint();
   try{if(o==='new'){const sig=vSig(),im=await Promise.all(propList().map(i=>HKGen.shrink(S.img.props[i],900,.8))),r=await vCall('',{images:im});vSet(vAll().concat({id:r.id,key:r.key,exp:r.exp,at:Date.now(),sig}));toast('Lien prêt : envoie-le à tes proches')}
     else if(o==='see')vRes[v.id]=(await vCall('/'+v.id)).counts;
     else if(o==='del'){const x=vAll().find(q=>q.id===id);if(x)await vCall('/'+x.id+'/delete',{key:x.key});vSet(vAll().filter(q=>q.id!==id));toast('Lien effacé, images comprises')}}

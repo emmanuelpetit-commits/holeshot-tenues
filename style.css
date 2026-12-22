@@ -811,3 +811,13 @@ footer a[data-lang][aria-current]{display:none}
 @media(max-width:350px){.logo img{height:30px}header .wrap{gap:6px}}
 /* écrans de 320 à 350 px : l'en-tête et les grands titres tiennent dans la largeur */
 @media(max-width:350px){nav a[data-r=suivi]{font-size:12px;padding:10px 2px}nav a.btn{font-size:12px;margin-left:0;padding:4px 8px}#stepBox h2{font-size:26px}}
+/* tablette et téléphone couché : le titre garde sa colonne, la proposition de langue ne couvre plus rien */
+@media(min-width:761px) and (max-width:1000px){.m-htx h1{font-size:clamp(34px,4.9vw,48px)}.m-htx{column-gap:28px}}
+.lgp{bottom:auto;top:84px}
+/* étapes du studio entre tablette et ordinateur : la barre seule, puis les noms en plus petit */
+@media(min-width:901px) and (max-width:1020px){.prog{grid-template-columns:repeat(7,minmax(0,1fr))}.prog button span{display:none}.progt em{display:inline}}
+@media(min-width:1021px) and (max-width:1160px){.prog button{font-size:10.5px}}
+@media(max-width:760px){.lgp{top:74px}}
+.gmodal.ask{z-index:140}.gmodal.ask.on{place-items:center}
+/* proposition de langue : à l'accueil seulement, elle couvrait les boutons du studio */
+body:not(.home) .lgp{display:none}

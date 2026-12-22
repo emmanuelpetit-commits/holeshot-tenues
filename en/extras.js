@@ -24,11 +24,10 @@ const CDC=[
   ['lave','Volcano','Volcano and molten lava, black rock with glowing orange and yellow lava cracks']];
 const box=$('#cdc');
 if(box)box.innerHTML=CDC.map(c=>`<button type="button" class="cdc-c" data-cdc="${c[0]}"><img src="../img/cdc/${c[0]}.webp" alt="Example of gear ${esc(c[1])}" loading="lazy" width="720" height="720"><span><b>${esc(c[1])}</b><i>Create mine</i></span></button>`).join('')+`<button type="button" class="cdc-c cdc-m" data-moto="1"><div>${['#e3001b','#ff7a00','#1a7f37','#1238d6','#ffd400','#fff'].map(c=>`<i style="background:${c}"></i>`).join('')}</div><span><b>In your bike's colors</b><i>Choose</i></span></button>`;
-document.addEventListener('click',e=>{if(!e.target.closest('[data-moto]'))return;resumeAsked=true;if(S.gen&&S.gen.prop)newKit();S.step=0;save();if(location.hash==='#studio')renderStudio();else location.hash='studio';setTimeout(()=>{const d=$('#stepBox [data-d=cols0],#stepBox details.fold');if(d){d.open=true;d.scrollIntoView({block:'center',behavior:'smooth'})}toast('Pick your bike\'s colors, then add an idea')},150)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cdc]');if(!b)return;const c=CDC.find(x=>x[0]===b.dataset.cdc);if(!c)return;
-  const busy=S.gen&&S.gen.prop;
-  if(busy&&!confirm('Start from this theme? The gear set in progress will be replaced (you\'ll find it in your gallery).'))return;
-  if(busy){const keep={name:S.name,last:S.last,num:S.num};newKit();Object.assign(S,keep)}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-moto]')||!await askNew('Start from your bike\'s colors?','Start new gear'))return;resumeAsked=true;if(S.gen&&S.gen.prop)newKit();S.step=0;save();if(location.hash==='#studio')renderStudio();else location.hash='studio';setTimeout(()=>{const d=$('#stepBox [data-d=cols0],#stepBox details.fold');if(d){d.open=true;d.scrollIntoView({block:'center',behavior:'smooth'})}toast('Pick your bike\'s colors, then add an idea')},150)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cdc]');if(!b)return;const c=CDC.find(x=>x[0]===b.dataset.cdc);if(!c)return;
+  if(!await askNew('Start from this theme?','Start with this theme'))return;
+  if(S.gen&&S.gen.prop){const keep={name:S.name,last:S.last,num:S.num};newKit();Object.assign(S,keep)}
   S.text=c[2];S.themes=[];S.step=0;resumeAsked=true;save();
   if(location.hash==='#studio')renderStudio();else location.hash='studio';
   setTimeout(()=>{const g=$('#doProp');if(g){g.classList.add('pulse');g.scrollIntoView({block:'center',behavior:'smooth'})}toast(`${c[1]}: tap "Create my 3 designs"`)},120)});
@@ -77,8 +76,8 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const v=id=>($('#'+id)
   const all=store.get('hk1_clubs',[]);all.push(req);store.set('hk1_clubs',all);
   cf.hidden=true;
   $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Request sent</span><h3>Thank you ${esc(v('clWho'))}!</h3><p>We'll reply within ${C.CLUB_REPLY_H||48} hours at ${esc(v('clMail'))} with the quote for ${esc(req.club)} (${esc(req.count)} riders).</p><p class="note">In the meantime, you can already start the team design: its name will go big on the gear.</p><button class="btn" type="button" id="clStudio">Create the team design</button><p class="note" style="margin:0">Demo site: your request is kept on this device and no email is really sent.</p></div>`});
-document.addEventListener('click',e=>{if(e.target.id!=='clStudio')return;const club=($('#clName').value||'').trim(),idea=($('#clIdea').value||'').trim();
-  if(S.gen&&S.gen.prop&&!confirm('Start the team design? The gear set in progress will be replaced (you\'ll find it in your gallery).'))return;
+document.addEventListener('click',async e=>{if(e.target.id!=='clStudio')return;const club=($('#clName').value||'').trim(),idea=($('#clIdea').value||'').trim();
+  if(!await askNew('Start the club design?','Start the club design'))return;
   if(S.gen&&S.gen.prop)newKit();
   S.brand=club.length<=16?club:(club.slice(0,17).replace(/\s+\S*$/,'')||club.slice(0,16));if(idea)S.text=idea;S.step=0;resumeAsked=true;save();location.hash='studio'});
 })();

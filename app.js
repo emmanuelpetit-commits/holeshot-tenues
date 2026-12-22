@@ -412,6 +412,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('#payGen,#payGal,
   else if(t.id==='payGen'){const c=cred();c.paid+=C.GEN_PACK_IMAGES||30;c.packs=(c.packs||0)+1;store.set('hk1_cred',c);credBadge();toast(`${C.GEN_PACK||10} générations ajoutées`)}
   if(t.id==='payGal')openGal()});
 
+/* question posée dans la page : l'iPhone peut bloquer la fenêtre de confirmation du navigateur sans rien dire, et le bouton semblait mort */
+let askEnd=null;
+function ask(title,text,yes,no='Annuler'){if(askEnd)askEnd(false);const back=document.activeElement;let m=$('#askModal');if(!m){m=document.createElement('div');m.id='askModal';m.className='gmodal';m.classList.add('ask');document.body.appendChild(m)}
+  m.innerHTML=`<div class="gbox pw" role="alertdialog" aria-modal="true" aria-labelledby="askT" aria-describedby="askP"><b class="pwt" id="askT">${esc(title)}</b><p id="askP">${esc(text)}</p><button type="button" class="btn full" data-ask="1">${esc(yes)}</button><button type="button" class="btn g full" data-ask="0">${esc(no)}</button></div>`;
+  m.classList.add('on');m.querySelector('[data-ask="1"]').focus();
+  return new Promise(ok=>{askEnd=v=>{askEnd=null;m.classList.remove('on');if(back&&back.isConnected)back.focus({preventScroll:true});ok(v)};
+    m.onclick=e=>{const b=e.target.closest('[data-ask]');if(b)askEnd&&askEnd(b.dataset.ask==='1');else if(e.target===m)askEnd&&askEnd(false)}})}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&askEnd)askEnd(false)});addEventListener('hashchange',()=>askEnd&&askEnd(false));
+/* repartir de zéro : pas pendant un dessin, et toujours avec l'accord du client s'il a une tenue en cours */
+async function askNew(title,yes,need=S.gen&&S.gen.prop){if(busy){toast('Attends la fin du dessin en cours');return false}
+  return!need||ask(title,'Tes dessins restent dans ta galerie. Les textes, logos et tailles de la tenue en cours seront à refaire.',yes,'Garder ma tenue en cours')}
+
 let resumeAsked=false,modOn=false;
 /* sections dépliables : l'état ouvert survit au réaffichage de l'étape */
 const DO=new Set(),dOpen=k=>DO.has(k)?' open':'';
@@ -605,7 +617,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.go!==undefined){if(!t.disabled)go(+t.dataset.go);return}
   if(t.id==='backBtn'){if(S.step>0)go(S.step-1);return}
   if(t.id==='rsGo'){$('#resume').innerHTML='';return}
-  if(t.id==='rsNew'||t.id==='newBtn'){if(t.id==='newBtn'&&hasDraft()&&!confirm('Commencer une nouvelle tenue ? La tenue en cours sera effacée (tes commandes passées restent dans « Mes commandes »).'))return;$('#resume').innerHTML='';newKit();return}
+  if(t.id==='rsNew'||t.id==='newBtn'){askNew('Commencer une nouvelle tenue ?','Commencer une nouvelle tenue',t.id==='newBtn'&&hasDraft()).then(ok=>{if(!ok)return;$('#resume').innerHTML='';newKit()});return}
   const ch=t.closest('.chips');if(ch&&ch.dataset.key&&t.dataset.v){const k=ch.dataset.key,v=t.dataset.v;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):S[k].concat(v);save();renderStudio();return}
   if(t.dataset.quick){S.retouch=(S.retouch.trim()?S.retouch.trim()+'. ':'')+t.dataset.quick;save();renderStudio();return}
   if(t.dataset.sw){const L=propList(),k=L.indexOf(S.choice)+(+t.dataset.sw);if(L[k]!==undefined)swipeTo(L[k],true);return}
