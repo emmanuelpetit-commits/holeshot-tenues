@@ -814,3 +814,5 @@ footer a[data-lang][aria-current]{display:none}
 /* sur téléphone, la proposition de langue passe sous l'en-tête pour ne pas couvrir le bouton principal */
 @media(max-width:760px){.lgp{bottom:auto;top:74px}}
 @media(max-width:350px){.logo img{height:30px}header .wrap{gap:6px}}
+/* écrans de 320 à 350 px : l'en-tête et les grands titres tiennent dans la largeur */
+@media(max-width:350px){nav a[data-r=suivi]{font-size:12px;padding:10px 2px}nav a.btn{font-size:12px;margin-left:0;padding:4px 8px}#stepBox h2{font-size:26px}}

@@ -475,7 +475,7 @@ ${NOFAKE}`;
 const P={
   props:i=>`${BOARD()}
 Image 2 is the same template with soft MAGENTA areas: they roughly mark the places where names, a number and logos will be added later by another tool. It is only a plan: no magenta in the result, and never the outline of an area, a rectangle, a frame or an empty box.
-Paint a NEW custom youth motocross kit design onto the template of image 1. ${GEOM} Compose the design AROUND the places marked in image 2: there the fabric is plain, in the background colour of that garment, while the lines, waves, splashes and illustrations bend around them, frame them and lead the eye to them, as if the design had been made for them from the start.${S.photos.length?` The next ${Math.min(3,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
+Paint a NEW custom youth motocross kit design onto the template of image 1. ${GEOM} Compose the design AROUND the places marked in image 2: there the fabric is plain, in the background colour of that garment, while the lines, waves, splashes and illustrations bend around them, frame them and lead the eye to them, as if the design had been made for them from the start.${S.photos.length?` The next ${Math.min(4,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
 THEME, described by the parent in ${PLANG} (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement", "no", "without", "only"), obey it literally in every direction.${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
 ${COLRULE()}
@@ -531,7 +531,7 @@ async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.
   for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
   if(!img)throw last;img=await checked(img);S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Your gear, matched');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;S.quizSkip=true}
 async function genProps(real){S.copied=false;
-  S.demoImgs=false;const refs=[TEMPLATE,await LAY.plan(layConf())].concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
+  S.demoImgs=false;const refs=[TEMPLATE,await LAY.plan(layConf())].concat(S.photos.slice(0,4)).concat(keepImg?[keepImg]:[]);
   /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause), puis contrôlée */
   const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));const im=await HKGen.generate({prompt:P.props(i),images:refs});if(k<2&&await LAY.hasMagenta(im))throw new Error('layout guide visible');return await checked(im,colAsk())}catch(e){last=e;if(HKGen.final(e))break}}throw last};
   const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));
@@ -539,9 +539,9 @@ async function genProps(real){S.copied=false;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} of 3 designs drawn`);
   S.nGen=(S.nGen||0)+1;useCredit();S.img.props.forEach((im,i)=>addGal(im,'Design '+propName(i)));S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice]}
 /* « ajoute ma team en bas du dos », « déplace le numéro » : ce n'est pas du dessin, on règle les calques sans toucher à la tenue */
-const LAYASK=/num[ée]ro|pr[ée]nom|\bnom\b|surnom|team|[ée]quipe|logo|sponsor|texte|[ée]cri[srt]|lettr|chiffre|drapeau|maax|\bnumbers?\b|\b(nick)?names?\b|\btexts?\b|\bletter|\bwrit|\bdigit|\bflags?\b/i;
+const LAYASK=/num[ée]ro|pr[ée]nom|\bnom\b|surnom|team|[ée]quipe|logo|sponsor|texte|[ée]cri[srt]|lettr|chiffre|drapeau|maax|\bnumbers?\b|\b(nick)?names?\b|\btexts?\b|\bletter|\bwrit|\bdigit|\bflags?\b|[«"“]|(bas|haut|milieu|centre) du (dos|devant|maillot)|\b(lower|upper|middle|centre|center) (of the )?(back|front|jersey)\b/i,CAPS=/(^|[^A-ZÀ-Þ0-9])[A-ZÀ-Þ]{2}/;
 async function splitAsk(r){const words=[S.name,S.last,S.nick,S.num,S.brand].map(x=>String(x||'').trim()).filter(x=>x.length>1);
-  if(!LAYASK.test(r)&&!words.some(w=>r.toLowerCase().includes(w.toLowerCase())))return{design:r,ops:[]};
+  if(!LAYASK.test(r)&&!CAPS.test(r)&&!words.some(w=>r.toLowerCase().includes(w.toLowerCase())))return{design:r,ops:[]};
   const now=ELS.map(([k,l])=>`${k} (${l}) = "${elText(S,k)}" at ${JSON.stringify(S.pos[k])}`).join('; '),Z=[...new Set(Object.values(EL_ZONES).flat())];
   try{const t=await HKGen.ask({prompt:`A parent edits a motocross kit. Texts and numbers are separate layers, the drawing is an image. Split the parent's request (${PLANG}) into layer operations and drawing changes.
 Layers now: ${now}. Allowed places: ${JSON.stringify(Z)}.
@@ -553,7 +553,8 @@ Reply with JSON only: {"ops":[{"el":"first|last|nick|num|team","text":"new text,
     return{design:String(j.design||'').trim(),ops,flag:fl===''||HKFlags.name(fl)?fl:null,logo:!!j.logo}}catch(e){if(e.name==='AbortError')throw e;return{design:r,ops:[]}}}
 const FIELD={first:'name',last:'last',nick:'nick',num:'num',team:'brand'};
 async function doRetouch(r,cols,rp){const a=r?await splitAsk(r):{design:'',ops:[]};
-  for(const o of a.ops){if(o.text)S[FIELD[o.el]]=o.el==='num'?o.text.replace(/\D/g,'').slice(0,3):o.text.slice(0,18);o.remove.forEach(z=>{S.pos[o.el]=S.pos[o.el].filter(x=>x!==z);delete S.adj[o.el+'|'+z]});o.add.forEach(z=>S.pos[o.el].includes(z)||S.pos[o.el].push(z));if(o.add.length||o.text)S.sty[o.el]=Object.assign(styOf(S,o.el),{off:false})}
+  for(const o of a.ops){/* texte qui n'existait pas encore : seulement à l'endroit demandé, pas en plus aux places par défaut */if(o.text&&o.add.length&&!elText(S,o.el)){S.pos[o.el]=[];o.remove=[]}
+    if(o.text)S[FIELD[o.el]]=o.el==='num'?o.text.replace(/\D/g,'').slice(0,3):o.text.slice(0,18);o.remove.forEach(z=>{S.pos[o.el]=S.pos[o.el].filter(x=>x!==z);delete S.adj[o.el+'|'+z]});o.add.forEach(z=>S.pos[o.el].includes(z)||S.pos[o.el].push(z));if(o.add.length||o.text)S.sty[o.el]=Object.assign(styOf(S,o.el),{off:false})}
   const fl=typeof a.flag==='string';if(fl)S.flag=a.flag;
   const draw=a.design||cols.length||rp.length;
   if(!draw&&!a.ops.length&&!fl){toast(a.logo?'Logos are set in the Sponsors step':'Tell us what you want to change');return}
@@ -669,7 +670,7 @@ document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target;
   if(t.id==='express'){S.express=t.checked;save();renderStudio()}
   if(t.id==='glove'){S.glove=t.value;save()}
   if(t.id==='height'){const h=tooSmall(S.height)?null:sizeFor(S.height);/* hors tailles enfant : on retire toute taille choisie avant */if(h||S.height!==''){S.size=S.pSize=S.vSize=h||'';S.glove=gloveFor(h)}save();renderStudio()}
-  if(t.id==='spRights'){S.spRights=t.checked;S.spAt=t.checked?Date.now():0;save()}
+  if(t.id==='spRights'){if(t.checked&&!S.spSign.trim()){t.checked=false;toast('Type your first and last name first');$('#spSign').focus();return}S.spRights=t.checked;S.spAt=t.checked?Date.now():0;save()}
   if(t.id==='kidConsent'){S.kidConsent=t.checked;save()}
   if(t.id==='sibOn'){S.sib.on=t.checked;save();renderStudio();if(t.checked)setTimeout(()=>{const n=$('#sibName');n&&n.focus()},30)}
   if(t.id==='sibSize'){S.sib.size=t.value;save()}
@@ -686,7 +687,7 @@ for(const ev of ['dragover','dragleave','drop'])document.addEventListener(ev,e=>
   if(ev==='drop'){const f=[...e.dataTransfer.files];({in:addPhotos,rin:addRPhotos,sp:addLogos,kid:addKids})[d.dataset.kind](f)}});
 function readImg(file,max,png){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);let tr=false;try{const d=x.getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=16)if(d[i]<250){tr=true;break}}catch(e){}res({src:png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.8),tr})};im.src=fr.result};fr.readAsDataURL(file)})}
 async function addRPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.rPhotos.length>=4){toast('4 photos at most per change');break}try{S.rPhotos.push((await readImg(f,800,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}save();renderStudio()}
-async function addPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.photos.length>=8){toast('8 photos at most');break}try{S.photos.push((await readImg(f,800,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}save();renderStudio()}
+async function addPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.photos.length>=4){toast('4 photos maximum');break}try{S.photos.push((await readImg(f,800,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}save();renderStudio()}
 /* le fichier du parent est gardé tel quel (réduit seulement au-delà de 1200 px), avec son identifiant et ses emplacements */
 async function addLogos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const r=await readImg(f,1200,true),used=new Set(LAY.wanted(S).filter(x=>x.sp).map(x=>x.z)),z=SPOTS.find(q=>!used.has(q)),id=newId();S.sponsors.push({id,name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,24),src:r.src,ok:r.tr,spots:z?[z]:[],k:1});S.sel='sp:'+id;S.selZ=null}catch(e){toast('Couldn\'t read '+f.name)}}S.gen.kid=false;save();renderStudio()}
 async function addKids(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(kids.length>=3){toast('3 photos are enough');break}try{kids.push((await readImg(f,500,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}renderStudio()}
@@ -708,7 +709,7 @@ function pay(){if(shopOn()){shopPay();return}const a=S.addr,need=[['a_first',a.f
 /* ---------- commandes ---------- */
 const OST=['Paid','Sent to the workshop','Proof being prepared','Proof to approve','In production','Shipped','Delivered'];
 let orders=store.get('hk1_orders',null),sel=null;const timers={};
-const saveO=()=>{const strip=all=>orders.map((o,i)=>Object.assign({},o,{cfg:Object.assign({},o.cfg,{photos:[],img:all||i<3?o.cfg.img:{},sponsors:o.cfg.sponsors.filter(s=>!s.src||s.src.length<4000)})}));if(!store.set('hk1_orders',strip(true)))store.set('hk1_orders',strip(false))};
+const saveO=()=>{const strip=all=>orders.map((o,i)=>Object.assign({},o,{cfg:Object.assign({},o.cfg,{photos:[],rPhotos:[],vers:{},vcur:{},img:all||i<3?o.cfg.img:{},sponsors:o.cfg.sponsors.filter(s=>!s.src||s.src.length<4000)})}));if(!store.set('hk1_orders',strip(true)))store.set('hk1_orders',strip(false))};
 const nextId=()=>{const n=store.get('hk1_seq',1)+1;store.set('hk1_seq',n);return C.ORDER_PREFIX+String(n).padStart(C.ORDER_DIGITS,'0')};
 const spOf=c=>(c.demoSp?DEMO_SP:[]).concat(c.sponsors||[]);
 const revLeft=o=>C.MAX_BAT_REVISIONS-o.rev;
@@ -724,28 +725,28 @@ function orderSheet(c){const sp=spOf(c),L=[];
   L.push(``,`SPONSOR LOGOS (separate files attached)`);if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1}: ${s.name} · ${spotsOf(s).join(', ')||'not placed yet'}${s.ok?'':' · solid background, to be cut out'}`));L.push(c.spSign?`  Sponsor permission declared and signed by ${c.spSign.trim()}${c.spAt?' on '+fmt(c.spAt):''}.`:'  Sponsor permission ticked (demo example).')}else L.push('- none');
   return L}
 /* le mail envoyé automatiquement à l'atelier */
-function orderMail(o){const c=o.cfg,a=c.addr,first=(c.name||'').trim()||'rider',sp=spOf(c),t=total(c);
+function orderMail(o){const c=o.cfg,first=(c.name||'').trim()||'rider',sp=spOf(c),t=total(c);
   const att=[`${o.id}_tenue-studio.jpg`,`${o.id}_visuel-HD_face.png`,`${o.id}_visuel-HD_dos.png`,`${o.id}_visuel-HD_manches.png`].concat(sp.map((s,i)=>`${o.id}_logo-${i+1}_${slug(s.name)||'sponsor'}.png`)).concat([`${o.id}_fiche-recap.pdf`]);
   const L=[];
-  L.push(`Hello,`,``,`Here is a new order, to be made and shipped individually.`,`Please reply to this email with the proof as a PDF, keeping the number ${o.id} in the subject line.`,``);
+  L.push(`Hello,`,``,`Here is a new order, to be made individually.`,`Please reply to this email with the final proof as a PDF, keeping the number ${o.id} in the subject line.`,``);
   L.push(`— ORDER ${o.id} —`,`Date: ${fmt(o.created)}`,`Design: "${c.propLabel||PROPS[c.choice].name}"${c.retouches&&c.retouches.length?' + changes: '+c.retouches.join(' / '):''}`,``);
   L.push(...orderSheet(c));
-  L.push(``,`DELIVERY (shipped individually)`,`${a.first} ${a.last}`,a.line,`${a.zip} ${a.city}`,(C.SHIPPING[a.country]||[a.country])[0]);if(a.phone)L.push(`Phone ${a.phone}`);
-  if(c.race)L.push(``,`Race planned on ${fmtDay(c.race)}: please send the proof as soon as possible.`);
+  L.push(``,`LIVRAISON`,`To MAAX, at the usual address: we check the gear, then send it to the customer.`);
+  if(c.race)L.push(``,`Race planned on ${fmtDay(c.race)}: please send the final proof as soon as possible.`);
   L.push(``,`Attachments: ${att.length} files (HD front, back and sleeve views, logos, spec sheet).`,``,`Thank you!`,`${C.SITE||C.BRAND}`);
   return{from:C.SHOP_EMAIL,to:C.SUPPLIER_EMAIL,subject:`[${o.id}] New order · ${first}${c.wantNum?' #'+c.num:''} · size ${c.size}`,body:L.join('\n'),att,total:t.tot}}
-const followMail=(o,kind,txt)=>({from:C.SHOP_EMAIL,to:C.SUPPLIER_EMAIL,subject:kind==='fix'?`Re: [${o.id}] Change to proof V${o.v-1}`:`Re: [${o.id}] Proof V${o.v} approved: start production`,
+const followMail=(o,kind,txt)=>({from:C.SHOP_EMAIL,to:C.SUPPLIER_EMAIL,subject:kind==='fix'?`Re: [${o.id}] Change to final proof V${o.v-1}`:`Re: [${o.id}] Final proof V${o.v} approved: start production`,
   body:kind==='fix'?`Hello,
 
-The parent asks for a change on proof V${o.v-1} (revision ${o.rev}/${C.MAX_BAT_REVISIONS}):
+The parent asks for a change on final proof V${o.v-1} (revision ${o.rev}/${C.MAX_BAT_REVISIONS}):
 
-« ${txt} »
+“${txt}”
 
-Please send proof V${o.v} as a PDF by replying to this email.
+Please send final proof V${o.v} as a PDF by replying to this email.
 
 ${C.SITE||C.BRAND}`:`Hello,
 
-The parent has approved proof V${o.v}. You can start production of order ${o.id} (${D.fabMin} to ${D.fabMax} days), then ship it to the address on the spec sheet.
+The parent has approved final proof V${o.v}. You can start production of order ${o.id} (${D.fabMin} to ${D.fabMax} days), then ship it to MAAX.
 Please send us the tracking number by replying to this email.
 
 ${C.SITE||C.BRAND}`,att:[]});
@@ -759,7 +760,7 @@ function seed(){const t=Date.now()-36e5*30,cfg=Object.assign(clone(DEF),{size:'A
   const o={id:C.ORDER_PREFIX+'1'.padStart(C.ORDER_DIGITS,'0'),demo:true,created:t,step:3,v:1,rev:0,cfg,log:[]};
   o.log=[{w:'sys',t,m:`Payment received: ${eur(total(cfg).tot)}.`},{w:'sys',t:t+6e4,m:'Order emailed to the workshop automatically.',mail:orderMail(o)},{w:'at',t:t+36e5*4,m:'Got it, we\'re preparing your final proof.'},{w:'at',t:t+36e5*26,m:'Final proof attached as a PDF. Please check the spelling of the name and the logos.'}];return o}
 if(!orders||!orders.length){orders=[seed()];saveO()}
-async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).gen;if(cfg.genDed){const cr=Object.assign({used:0,paid:0},store.get('hk1_cred',{}));cr.deducted=(cr.deducted||0)+cfg.genDed;store.set('hk1_cred',cr)}cfg.photos=[];cfg.propLabel=propName(S.choice);const fin=await LAY.ready();let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
+async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).gen;if(cfg.genDed){const cr=Object.assign({used:0,paid:0},store.get('hk1_cred',{}));cr.deducted=(cr.deducted||0)+cfg.genDed;store.set('hk1_cred',cr)}Object.assign(cfg,{photos:[],rPhotos:[],vers:{},vcur:{}});/* sinon chaque commande pèse des Mo et la suivante ne tient plus dans le navigateur */cfg.propLabel=propName(S.choice);const fin=await LAY.ready();let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
   o.log.push({w:'sys',t,m:`Payment received: ${eur(total(cfg).tot)} (simulated).`});
   o.log.push({w:'sys',t,m:'Order emailed to the workshop automatically.',mail:orderMail(o)});
   orders.unshift(o);saveO();sel=o.id;
@@ -775,7 +776,7 @@ function renderMerci(id){const o=orders.find(x=>x.id===id);if(!o){location.hash=
   $('#merci').innerHTML=`<span class="tag">Order ${esc(o.id)}</span><h2 style="margin-top:14px">Thank you! ${esc((c.name||'your rider').trim())}'s gear is on its way.</h2>
   <p class="sub">Payment received. Your order has just been sent automatically to the workshop, which will send you your final proof ${batTxt()} to <b>${esc(c.mail)}</b>.</p>
   <div class="box"><div class="frise"><div class="ok"><b>Paid</b><span>✓</span></div><div class="ok"><b>Sent to the workshop</b><span>✓</span></div><div><b>Final proof</b><span>${batTxt()}</span></div><div><b>Delivery</b><span>${fmtDay(etaMin(o.created,c.express))} – ${fmtDay(etaMax(o.created,c.express))}</span></div></div></div>
-  <div class="box"><span class="lbl">The email the workshop received</span>${mailHTML(o.log.find(l=>l.mail).mail,true)}<p class="note" style="margin:0">Demo: the email is not really sent. The workshop address is set in <code>config.js</code>.</p></div>
+  <div class="box"><span class="lbl">The email the workshop received</span>${mailHTML(o.log.find(l=>l.mail).mail,true)}<p class="note" style="margin:0">Demo: the email is not actually sent.</p></div>
   <div class="nav2"><a class="btn g sm nx" href="#studio">Create another gear set</a><a class="btn" href="#suivi">Track my order</a></div>`;
   auto(o)}
 
@@ -788,7 +789,7 @@ function renderOrders(){
     <div class="two"><div class="chk"><b>To check</b><ul><li>First name: <b>${c.wantName?esc(c.name.trim().toUpperCase()):'none'}</b></li><li>Number: <b>${c.wantNum?esc(c.num):'none'}</b></li><li>Fonts: ${esc(fontsTxt(c))}</li><li>Size: <b>${esc(c.size)}</b>${c.pieces.includes('pantalon')?' · pants <b>'+esc(c.pSize||c.size)+'</b>':''}${hasVest(c)?' · vest <b>'+esc(c.vSize||c.size)+'</b>':''}${c.pieces.includes('gants')?' · gloves '+esc(c.glove.split(' ')[0]):''}</li>${sibsOf(c).map((x,i)=>`<li>Set ${i+2}: <b>${esc(x.name.trim().toUpperCase())}</b> #${esc(x.num||'—')} · ${esc(x.size)}</li>`).join('')}<li>${spOf(c).length} sponsor logo${spOf(c).length>1?'s':''}</li></ul></div>
     <div><button class="btn" type="button" id="ok">Oui, on fabrique</button>
     ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Ask for a change <textarea id="req" placeholder="e.g. The Turbo Garage logo a bit bigger."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Send the change</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`Something to change? We fix it, up to ${C.MAX_BAT_REVISIONS} times, for free`:`You can still ask for ${revLeft(o)} free change${revLeft(o)>1?'s':''}`}.</p>`
-      :`<p class="note" style="margin-top:14px">Your ${C.MAX_BAT_REVISIONS} free changes are done. If the proof still isn't right for you, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] proof')}">write to us</a>: we find a solution or refund you.</p>`}</div></div>`;
+      :`<p class="note" style="margin-top:14px">Your ${C.MAX_BAT_REVISIONS} free changes are done. If the proof still isn't right for you, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] Maquette finale')}">write to us</a>: we find a solution or refund you.</p>`}</div></div>`;
   else if(o.step===4)body=`<h3>In production</h3><p style="color:#d8cdbf">Sublimation printing, cutting, sewing and quality control, based on the proof you approved. Allow ${D.fabMin} to ${D.fabMax} days, then ${D.shipMin} to ${D.shipMax} days for delivery.</p><p class="eta" style="margin:0">Estimated delivery <b>${etaTxt(o.created,c.express)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
   else if(o.step===5)body=`<h3>Shipped</h3><div class="two"><div><span class="lbl">Tracking</span><p class="d" style="font-size:30px">${esc(o.tn)}</p></div><div><span class="lbl">Estimated delivery</span><p class="d" style="font-size:30px">${D.shipMin} to ${D.shipMax} days</p></div></div><p class="note">Made-up number and carrier.</p>`;
   else body=`<h3>Delivered. Have a great race ${esc((c.name||'').trim())}!</h3><img src="../img/hero.jpg" alt=""><div><a class="btn" href="#studio">Create another gear set</a></div>`;

@@ -1763,6 +1763,27 @@
   "Une tenue fabriquée selon tes choix (design, prénom, numéro, logos, tailles) est un bien nettement personnalisé : le droit de rétractation de 14 jours ne s’applique pas (article L221-28 du Code de la consommation). C’est pour cela que rien n’est fabriqué avant ta validation de la maquette finale. La carte cadeau, elle, peut être annulée et remboursée dans les 14 jours suivant l’achat tant qu’elle n’a pas été utilisée.": "Gear made to your choices (design, name, number, logos, sizes) is a clearly personalized item: the 14-day right to cancel does not apply (article L221-28 of the French Consumer Code). That is why nothing is made before you approve the final proof. A gift card can be cancelled and refunded within 14 days of purchase as long as it has not been used.",
   "Le guide des tailles et le conseil d’après la taille en cm sont là pour t’aider ; la taille choisie est rappelée sur la maquette finale. Une tenue personnalisée n’est ni reprise ni échangée pour une erreur de taille, sauf si l’erreur vient de nous.": "The size guide and the recommendation based on height are there to help you; the size you choose is shown on the final proof. Personalized gear cannot be returned or exchanged because of a sizing mistake, unless the mistake is ours.",
   "Tu bénéficies de la garantie légale de conformité (articles L217-3 et suivants du Code de la consommation, 2 ans à compter de la livraison) et de la garantie des vices cachés (articles 1641 et suivants du Code civil). Un défaut de fabrication ou une différence avec la maquette finale validée est pris en charge. Une faute d’orthographe présente sur une maquette finale validée n’est pas un défaut.": "You are covered by the legal guarantee of conformity (articles L217-3 and following of the French Consumer Code, 2 years from delivery) and by the guarantee against hidden defects (articles 1641 and following of the French Civil Code). A manufacturing defect or a difference from the approved final proof is covered. A spelling mistake present on an approved final proof is not a defect.",
-  "6. La maquette finale, avant toute fabrication": "6. The final proof, before anything is made"
+  "6. La maquette finale, avant toute fabrication": "6. The final proof, before anything is made",
+  "Connecte-toi avec l’e-mail utilisé pour la commande ${0}.": "Sign in with the email used for order ${0}.",
+  "Retrouve tes commandes et suis chaque étape, de la maquette finale à la livraison.": "Find your orders and follow every step, from the final proof to delivery.",
+  "Maquette finale en préparation": "Final proof in progress",
+  "Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.": "Take a good look, then approve it or ask for a change. Nothing is made before that.",
+  "Voir ma maquette finale": "See my final proof",
+  "Revoir ma maquette finale": "See my final proof again",
+  "La commande ${0} n’est pas liée à cet e-mail. Déconnecte-toi, puis reconnecte-toi avec l’adresse utilisée pour la commander.": "Order ${0} is not linked to this email. Sign out, then sign back in with the address used to place it.",
+  "Chaque commande part automatiquement par mail à l'atelier, avec son numéro unique dans l'objet, les visuels HD, les logos en fichiers séparés et la fiche récap. L'atelier répond au mail avec la maquette finale en PDF. Ici, tu peux simuler sa réponse.": "Every order is emailed to the workshop automatically, with its unique number in the subject line, the HD views, the logos as separate files and the spec sheet. The workshop replies with the final proof as a PDF. Here you can simulate its reply.",
+  "Écris d’abord ton prénom et ton nom": "Type your first and last name first",
+  "Voici une nouvelle commande, à fabriquer à l'unité.": "Here is a new order, to be made individually.",
+  "Merci de nous répondre à ce mail avec la maquette finale en PDF, en gardant le numéro ${0} dans l'objet.": "Please reply to this email with the final proof as a PDF, keeping the number ${0} in the subject line.",
+  "Chez MAAX, à l'adresse habituelle : on contrôle la tenue, puis on l'envoie au client.": "To MAAX, at the usual address: we check the gear, then send it to the customer.",
+  "Course prévue le ${0} : merci d'envoyer la maquette finale au plus vite.": "Race planned on ${0}: please send the final proof as soon as possible.",
+  "Re: [${0}] Maquette finale V${1} validée : lancer la fabrication": "Re: [${0}] Final proof V${1} approved: start production",
+  "Re: [${0}] Correction de la maquette finale V${1}": "Re: [${0}] Change to final proof V${1}",
+  "Bonjour, Le parent demande une correction sur la maquette finale V${0} (correction ${1}/${2}) : « ${3} » Merci de renvoyer la maquette finale V${4} en PDF en répondant à ce mail. ${5}": "Hello,\n\nThe parent asks for a change on final proof V${0} (revision ${1}/${2}):\n\n“${3}”\n\nPlease send final proof V${4} as a PDF by replying to this email.\n\n${5}",
+  "Bonjour, Le parent a validé la maquette finale V${0}. Vous pouvez lancer la fabrication de la commande ${1} (${2} à ${3} jours), puis l'expédier chez MAAX. Merci de nous transmettre le numéro de suivi en réponse à ce mail. ${4}": "Hello,\n\nThe parent has approved final proof V${0}. You can start production of order ${1} (${2} to ${3} days), then ship it to MAAX.\nPlease send us the tracking number by replying to this email.\n\n${4}",
+  "Démo : le mail n'est pas réellement envoyé.": "Demo: the email is not actually sent.",
+  "Maquette V": "Proof V",
+  "Répondre avec la maquette V${0} (PDF)": "Reply with proof V${0} (PDF)",
+  "Maquette envoyée : le parent la valide sur le site": "Proof sent: the parent approves it on the site"
  }
 }

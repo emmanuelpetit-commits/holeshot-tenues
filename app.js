@@ -474,7 +474,7 @@ ${NOFAKE}`;
 const P={
   props:i=>`${BOARD()}
 Image 2 is the same template with soft MAGENTA areas: they roughly mark the places where names, a number and logos will be added later by another tool. It is only a plan: no magenta in the result, and never the outline of an area, a rectangle, a frame or an empty box.
-Paint a NEW custom youth motocross kit design onto the template of image 1. ${GEOM} Compose the design AROUND the places marked in image 2: there the fabric is plain, in the background colour of that garment, while the lines, waves, splashes and illustrations bend around them, frame them and lead the eye to them, as if the design had been made for them from the start.${S.photos.length?` The next ${Math.min(3,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
+Paint a NEW custom youth motocross kit design onto the template of image 1. ${GEOM} Compose the design AROUND the places marked in image 2: there the fabric is plain, in the background colour of that garment, while the lines, waves, splashes and illustrations bend around them, frame them and lead the eye to them, as if the design had been made for them from the start.${S.photos.length?` The next ${Math.min(4,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
 THEME, described by the parent in ${PLANG} (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement", "no", "without", "only"), obey it literally in every direction.${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
 ${COLRULE()}
@@ -530,7 +530,7 @@ async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.
   for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
   if(!img)throw last;img=await checked(img);S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Ta tenue reproduite');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;S.quizSkip=true}
 async function genProps(real){S.copied=false;
-  S.demoImgs=false;const refs=[TEMPLATE,await LAY.plan(layConf())].concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
+  S.demoImgs=false;const refs=[TEMPLATE,await LAY.plan(layConf())].concat(S.photos.slice(0,4)).concat(keepImg?[keepImg]:[]);
   /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause), puis contrôlée */
   const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));const im=await HKGen.generate({prompt:P.props(i),images:refs});if(k<2&&await LAY.hasMagenta(im))throw new Error('plan visible');return await checked(im,colAsk())}catch(e){last=e;if(HKGen.final(e))break}}throw last};
   const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));
@@ -538,9 +538,9 @@ async function genProps(real){S.copied=false;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);
   S.nGen=(S.nGen||0)+1;useCredit();S.img.props.forEach((im,i)=>addGal(im,'Proposition '+propName(i)));S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice]}
 /* « ajoute ma team en bas du dos », « déplace le numéro » : ce n'est pas du dessin, on règle les calques sans toucher à la tenue */
-const LAYASK=/num[ée]ro|pr[ée]nom|\bnom\b|surnom|team|[ée]quipe|logo|sponsor|texte|[ée]cri[srt]|lettr|chiffre|drapeau|maax|\bnumbers?\b|\b(nick)?names?\b|\btexts?\b|\bletter|\bwrit|\bdigit|\bflags?\b/i;
+const LAYASK=/num[ée]ro|pr[ée]nom|\bnom\b|surnom|team|[ée]quipe|logo|sponsor|texte|[ée]cri[srt]|lettr|chiffre|drapeau|maax|\bnumbers?\b|\b(nick)?names?\b|\btexts?\b|\bletter|\bwrit|\bdigit|\bflags?\b|[«"“]|(bas|haut|milieu|centre) du (dos|devant|maillot)|\b(lower|upper|middle|centre|center) (of the )?(back|front|jersey)\b/i,CAPS=/(^|[^A-ZÀ-Þ0-9])[A-ZÀ-Þ]{2}/;
 async function splitAsk(r){const words=[S.name,S.last,S.nick,S.num,S.brand].map(x=>String(x||'').trim()).filter(x=>x.length>1);
-  if(!LAYASK.test(r)&&!words.some(w=>r.toLowerCase().includes(w.toLowerCase())))return{design:r,ops:[]};
+  if(!LAYASK.test(r)&&!CAPS.test(r)&&!words.some(w=>r.toLowerCase().includes(w.toLowerCase())))return{design:r,ops:[]};
   const now=ELS.map(([k,l])=>`${k} (${l}) = "${elText(S,k)}" at ${JSON.stringify(S.pos[k])}`).join('; '),Z=[...new Set(Object.values(EL_ZONES).flat())];
   try{const t=await HKGen.ask({prompt:`A parent edits a motocross kit. Texts and numbers are separate layers, the drawing is an image. Split the parent's request (${PLANG}) into layer operations and drawing changes.
 Layers now: ${now}. Allowed places: ${JSON.stringify(Z)}.
@@ -552,7 +552,8 @@ Reply with JSON only: {"ops":[{"el":"first|last|nick|num|team","text":"new text,
     return{design:String(j.design||'').trim(),ops,flag:fl===''||HKFlags.name(fl)?fl:null,logo:!!j.logo}}catch(e){if(e.name==='AbortError')throw e;return{design:r,ops:[]}}}
 const FIELD={first:'name',last:'last',nick:'nick',num:'num',team:'brand'};
 async function doRetouch(r,cols,rp){const a=r?await splitAsk(r):{design:'',ops:[]};
-  for(const o of a.ops){if(o.text)S[FIELD[o.el]]=o.el==='num'?o.text.replace(/\D/g,'').slice(0,3):o.text.slice(0,18);o.remove.forEach(z=>{S.pos[o.el]=S.pos[o.el].filter(x=>x!==z);delete S.adj[o.el+'|'+z]});o.add.forEach(z=>S.pos[o.el].includes(z)||S.pos[o.el].push(z));if(o.add.length||o.text)S.sty[o.el]=Object.assign(styOf(S,o.el),{off:false})}
+  for(const o of a.ops){/* texte qui n'existait pas encore : seulement à l'endroit demandé, pas en plus aux places par défaut */if(o.text&&o.add.length&&!elText(S,o.el)){S.pos[o.el]=[];o.remove=[]}
+    if(o.text)S[FIELD[o.el]]=o.el==='num'?o.text.replace(/\D/g,'').slice(0,3):o.text.slice(0,18);o.remove.forEach(z=>{S.pos[o.el]=S.pos[o.el].filter(x=>x!==z);delete S.adj[o.el+'|'+z]});o.add.forEach(z=>S.pos[o.el].includes(z)||S.pos[o.el].push(z));if(o.add.length||o.text)S.sty[o.el]=Object.assign(styOf(S,o.el),{off:false})}
   const fl=typeof a.flag==='string';if(fl)S.flag=a.flag;
   const draw=a.design||cols.length||rp.length;
   if(!draw&&!a.ops.length&&!fl){toast(a.logo?'Les logos se règlent à l’étape Sponsors':'Précise ce que tu veux changer');return}
@@ -668,7 +669,7 @@ document.addEventListener('change',e=>{if(!studioOn())return;const t=e.target;
   if(t.id==='express'){S.express=t.checked;save();renderStudio()}
   if(t.id==='glove'){S.glove=t.value;save()}
   if(t.id==='height'){const h=tooSmall(S.height)?null:sizeFor(S.height);/* hors tailles enfant : on retire toute taille choisie avant */if(h||S.height!==''){S.size=S.pSize=S.vSize=h||'';S.glove=gloveFor(h)}save();renderStudio()}
-  if(t.id==='spRights'){S.spRights=t.checked;S.spAt=t.checked?Date.now():0;save()}
+  if(t.id==='spRights'){if(t.checked&&!S.spSign.trim()){t.checked=false;toast('Écris d’abord ton prénom et ton nom');$('#spSign').focus();return}S.spRights=t.checked;S.spAt=t.checked?Date.now():0;save()}
   if(t.id==='kidConsent'){S.kidConsent=t.checked;save()}
   if(t.id==='sibOn'){S.sib.on=t.checked;save();renderStudio();if(t.checked)setTimeout(()=>{const n=$('#sibName');n&&n.focus()},30)}
   if(t.id==='sibSize'){S.sib.size=t.value;save()}
@@ -685,7 +686,7 @@ for(const ev of ['dragover','dragleave','drop'])document.addEventListener(ev,e=>
   if(ev==='drop'){const f=[...e.dataTransfer.files];({in:addPhotos,rin:addRPhotos,sp:addLogos,kid:addKids})[d.dataset.kind](f)}});
 function readImg(file,max,png){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);let tr=false;try{const d=x.getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=16)if(d[i]<250){tr=true;break}}catch(e){}res({src:png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.8),tr})};im.src=fr.result};fr.readAsDataURL(file)})}
 async function addRPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.rPhotos.length>=4){toast('4 photos maximum par retouche');break}try{S.rPhotos.push((await readImg(f,800,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}save();renderStudio()}
-async function addPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.photos.length>=8){toast('8 photos maximum');break}try{S.photos.push((await readImg(f,800,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}save();renderStudio()}
+async function addPhotos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(S.photos.length>=4){toast('4 photos maximum');break}try{S.photos.push((await readImg(f,800,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}save();renderStudio()}
 /* le fichier du parent est gardé tel quel (réduit seulement au-delà de 1200 px), avec son identifiant et ses emplacements */
 async function addLogos(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const r=await readImg(f,1200,true),used=new Set(LAY.wanted(S).filter(x=>x.sp).map(x=>x.z)),z=SPOTS.find(q=>!used.has(q)),id=newId();S.sponsors.push({id,name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,24),src:r.src,ok:r.tr,spots:z?[z]:[],k:1});S.sel='sp:'+id;S.selZ=null}catch(e){toast('Impossible de lire '+f.name)}}S.gen.kid=false;save();renderStudio()}
 async function addKids(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;if(kids.length>=3){toast('3 photos suffisent');break}try{kids.push((await readImg(f,500,false)).src)}catch(e){toast('Impossible de lire '+f.name)}}renderStudio()}
@@ -707,7 +708,7 @@ function pay(){if(shopOn()){shopPay();return}const a=S.addr,need=[['a_first',a.f
 /* ---------- commandes ---------- */
 const OST=['Payée','Envoyée à l’atelier','Maquette en préparation','Maquette à valider','En fabrication','Expédiée','Livrée'];
 let orders=store.get('hk1_orders',null),sel=null;const timers={};
-const saveO=()=>{const strip=all=>orders.map((o,i)=>Object.assign({},o,{cfg:Object.assign({},o.cfg,{photos:[],img:all||i<3?o.cfg.img:{},sponsors:o.cfg.sponsors.filter(s=>!s.src||s.src.length<4000)})}));if(!store.set('hk1_orders',strip(true)))store.set('hk1_orders',strip(false))};
+const saveO=()=>{const strip=all=>orders.map((o,i)=>Object.assign({},o,{cfg:Object.assign({},o.cfg,{photos:[],rPhotos:[],vers:{},vcur:{},img:all||i<3?o.cfg.img:{},sponsors:o.cfg.sponsors.filter(s=>!s.src||s.src.length<4000)})}));if(!store.set('hk1_orders',strip(true)))store.set('hk1_orders',strip(false))};
 const nextId=()=>{const n=store.get('hk1_seq',1)+1;store.set('hk1_seq',n);return C.ORDER_PREFIX+String(n).padStart(C.ORDER_DIGITS,'0')};
 const spOf=c=>(c.demoSp?DEMO_SP:[]).concat(c.sponsors||[]);
 const revLeft=o=>C.MAX_BAT_REVISIONS-o.rev;
@@ -723,18 +724,18 @@ function orderSheet(c){const sp=spOf(c),L=[];
   L.push(``,`LOGOS SPONSORS (fichiers séparés en PJ)`);if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1} : ${s.name} · ${spotsOf(s).join(', ')||'pas encore placé'}${s.ok?'':' · fond opaque, à détourer'}`));L.push(c.spSign?`  Autorisation des sponsors déclarée et signée par ${c.spSign.trim()}${c.spAt?' le '+fmt(c.spAt):''}.`:'  Autorisation des sponsors cochée (exemple de démo).')}else L.push('- aucun');
   return L}
 /* le mail envoyé automatiquement à l'atelier */
-function orderMail(o){const c=o.cfg,a=c.addr,first=(c.name||'').trim()||'pilote',sp=spOf(c),t=total(c);
+function orderMail(o){const c=o.cfg,first=(c.name||'').trim()||'pilote',sp=spOf(c),t=total(c);
   const att=[`${o.id}_tenue-studio.jpg`,`${o.id}_visuel-HD_face.png`,`${o.id}_visuel-HD_dos.png`,`${o.id}_visuel-HD_manches.png`].concat(sp.map((s,i)=>`${o.id}_logo-${i+1}_${slug(s.name)||'sponsor'}.png`)).concat([`${o.id}_fiche-recap.pdf`]);
   const L=[];
-  L.push(`Bonjour,`,``,`Voici une nouvelle commande, à fabriquer et expédier à l'unité.`,`Merci de nous répondre à ce mail avec le BAT en PDF, en gardant le numéro ${o.id} dans l'objet.`,``);
+  L.push(`Bonjour,`,``,`Voici une nouvelle commande, à fabriquer à l'unité.`,`Merci de nous répondre à ce mail avec la maquette finale en PDF, en gardant le numéro ${o.id} dans l'objet.`,``);
   L.push(`— COMMANDE ${o.id} —`,`Date : ${fmt(o.created)}`,`Design : proposition « ${c.propLabel||PROPS[c.choice].name} »${c.retouches&&c.retouches.length?' + retouches : '+c.retouches.join(' / '):''}`,``);
   L.push(...orderSheet(c));
-  L.push(``,`LIVRAISON (envoi individuel)`,`${a.first} ${a.last}`,a.line,`${a.zip} ${a.city}`,(C.SHIPPING[a.country]||[a.country])[0]);if(a.phone)L.push(`Tél. ${a.phone}`);
-  if(c.race)L.push(``,`Course prévue le ${fmtDay(c.race)} : merci d'envoyer le BAT au plus vite.`);
+  L.push(``,`LIVRAISON`,`Chez MAAX, à l'adresse habituelle : on contrôle la tenue, puis on l'envoie au client.`);
+  if(c.race)L.push(``,`Course prévue le ${fmtDay(c.race)} : merci d'envoyer la maquette finale au plus vite.`);
   L.push(``,`Pièces jointes : ${att.length} fichiers (visuels HD face, dos, manches, logos, fiche récap).`,``,`Merci !`,`${C.SITE||C.BRAND}`);
   return{from:C.SHOP_EMAIL,to:C.SUPPLIER_EMAIL,subject:`[${o.id}] Nouvelle commande · ${first}${c.wantNum?' #'+c.num:''} · taille ${c.size}`,body:L.join('\n'),att,total:t.tot}}
-const followMail=(o,kind,txt)=>({from:C.SHOP_EMAIL,to:C.SUPPLIER_EMAIL,subject:kind==='fix'?`Re: [${o.id}] Correction du BAT V${o.v-1}`:`Re: [${o.id}] BAT V${o.v} validé : lancer la fabrication`,
-  body:kind==='fix'?`Bonjour,\n\nLe parent demande une correction sur le BAT V${o.v-1} (correction ${o.rev}/${C.MAX_BAT_REVISIONS}) :\n« ${txt} »\n\nMerci de renvoyer le BAT V${o.v} en PDF en répondant à ce mail.\n\n${C.SITE||C.BRAND}`:`Bonjour,\n\nLe parent a validé le BAT V${o.v}. Vous pouvez lancer la fabrication de la commande ${o.id} (${D.fabMin} à ${D.fabMax} jours), puis l'expédier à l'adresse de la fiche récap.\nMerci de nous transmettre le numéro de suivi en réponse à ce mail.\n\n${C.SITE||C.BRAND}`,att:[]});
+const followMail=(o,kind,txt)=>({from:C.SHOP_EMAIL,to:C.SUPPLIER_EMAIL,subject:kind==='fix'?`Re: [${o.id}] Correction de la maquette finale V${o.v-1}`:`Re: [${o.id}] Maquette finale V${o.v} validée : lancer la fabrication`,
+  body:kind==='fix'?`Bonjour,\n\nLe parent demande une correction sur la maquette finale V${o.v-1} (correction ${o.rev}/${C.MAX_BAT_REVISIONS}) :\n« ${txt} »\n\nMerci de renvoyer la maquette finale V${o.v} en PDF en répondant à ce mail.\n\n${C.SITE||C.BRAND}`:`Bonjour,\n\nLe parent a validé la maquette finale V${o.v}. Vous pouvez lancer la fabrication de la commande ${o.id} (${D.fabMin} à ${D.fabMax} jours), puis l'expédier chez MAAX.\nMerci de nous transmettre le numéro de suivi en réponse à ce mail.\n\n${C.SITE||C.BRAND}`,att:[]});
 const mailHTML=(m,open)=>`<details class="mailv"${open?' open':''}><summary><span class="mh"><small>De : ${esc(m.from)} · À : ${esc(m.to)}</small><b>${esc(m.subject)}</b></span></summary>
   ${m.att&&m.att.length?`<div class="pj">${m.att.map(f=>`<span>${/\.pdf$/.test(f)?'PDF':'PNG'} · ${esc(f)}</span>`).join('')}</div>`:''}<pre>${esc(m.body)}</pre>
   <div class="mact"><button type="button" class="btn g sm nx" data-copy>Copier le mail</button><a class="btn g sm nx" href="mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}">Ouvrir dans ma messagerie</a></div></details>`;
@@ -745,7 +746,7 @@ function seed(){const t=Date.now()-36e5*30,cfg=Object.assign(clone(DEF),{size:'1
   const o={id:C.ORDER_PREFIX+'1'.padStart(C.ORDER_DIGITS,'0'),demo:true,created:t,step:3,v:1,rev:0,cfg,log:[]};
   o.log=[{w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)}.`},{w:'sys',t:t+6e4,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)},{w:'at',t:t+36e5*4,m:'Bien reçu, on prépare ta maquette finale.'},{w:'at',t:t+36e5*26,m:'Maquette finale en PDF en pièce jointe. Merci de vérifier l’orthographe du prénom et les logos.'}];return o}
 if(!orders||!orders.length){orders=[seed()];saveO()}
-async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).gen;if(cfg.genDed){const cr=Object.assign({used:0,paid:0},store.get('hk1_cred',{}));cr.deducted=(cr.deducted||0)+cfg.genDed;store.set('hk1_cred',cr)}cfg.photos=[];cfg.propLabel=propName(S.choice);const fin=await LAY.ready();let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
+async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).gen;if(cfg.genDed){const cr=Object.assign({used:0,paid:0},store.get('hk1_cred',{}));cr.deducted=(cr.deducted||0)+cfg.genDed;store.set('hk1_cred',cr)}Object.assign(cfg,{photos:[],rPhotos:[],vers:{},vcur:{}});/* sinon chaque commande pèse des Mo et la suivante ne tient plus dans le navigateur */cfg.propLabel=propName(S.choice);const fin=await LAY.ready();let small=fin;try{if(fin&&/^data:/.test(fin))small=await HKGen.shrink(fin,640,.82)}catch(e){}cfg.img={final:small};const o={id:nextId(),created:t,step:1,v:1,rev:0,cfg,log:[]};
   o.log.push({w:'sys',t,m:`Paiement reçu : ${eur(total(cfg).tot)} (simulé).`});
   o.log.push({w:'sys',t,m:'Commande envoyée automatiquement par mail à l’atelier.',mail:orderMail(o)});
   orders.unshift(o);saveO();sel=o.id;
@@ -761,7 +762,7 @@ function renderMerci(id){const o=orders.find(x=>x.id===id);if(!o){location.hash=
   $('#merci').innerHTML=`<span class="tag">Commande ${esc(o.id)}</span><h2 style="margin-top:14px">Merci&nbsp;! La tenue de ${esc((c.name||'ton pilote').trim())} est lancée.</h2>
   <p class="sub">Paiement reçu. Ta commande vient de partir automatiquement chez l'atelier, qui t’enverra ta maquette finale ${batTxt()} à <b>${esc(c.mail)}</b>.</p>
   <div class="box"><div class="frise"><div class="ok"><b>Payée</b><span>✓</span></div><div class="ok"><b>Envoyée à l'atelier</b><span>✓</span></div><div><b>Maquette finale</b><span>${batTxt()}</span></div><div><b>Réception</b><span>${fmtDay(etaMin(o.created,c.express))} – ${fmtDay(etaMax(o.created,c.express))}</span></div></div></div>
-  <div class="box"><span class="lbl">Le mail reçu par l'atelier</span>${mailHTML(o.log.find(l=>l.mail).mail,true)}<p class="note" style="margin:0">Démo : le mail n'est pas réellement envoyé. L'adresse de l'atelier se règle dans <code>config.js</code>.</p></div>
+  <div class="box"><span class="lbl">Le mail reçu par l'atelier</span>${mailHTML(o.log.find(l=>l.mail).mail,true)}<p class="note" style="margin:0">Démo : le mail n'est pas réellement envoyé.</p></div>
   <div class="nav2"><a class="btn g sm nx" href="#studio">Créer une autre tenue</a><a class="btn" href="#suivi">Suivre ma commande</a></div>`;
   auto(o)}
 
@@ -774,7 +775,7 @@ function renderOrders(){
     <div class="two"><div class="chk"><b>À vérifier</b><ul><li>Prénom : <b>${c.wantName?esc(c.name.trim().toUpperCase()):'aucun'}</b></li><li>Numéro : <b>${c.wantNum?esc(c.num):'aucun'}</b></li><li>Polices : ${esc(fontsTxt(c))}</li><li>Taille : <b>${esc(c.size)}</b>${c.pieces.includes('pantalon')?' · pantalon <b>'+esc(c.pSize||c.size)+'</b>':''}${hasVest(c)?' · veste <b>'+esc(c.vSize||c.size)+'</b>':''}${c.pieces.includes('gants')?' · gants '+esc(c.glove.split(' ')[0]):''}</li>${sibsOf(c).map((x,i)=>`<li>Tenue ${i+2} : <b>${esc(x.name.trim().toUpperCase())}</b> #${esc(x.num||'—')} · ${esc(x.size)}</li>`).join('')}<li>${spOf(c).length} logo${spOf(c).length>1?'s':''} sponsor${spOf(c).length>1?'s':''}</li></ul></div>
     <div><button class="btn" type="button" id="ok">Oui, on fabrique</button>
     ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Demander une correction <textarea id="req" placeholder="ex. Le logo Turbo Garage un peu plus grand."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Envoyer la correction</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`Un détail à changer ? On la corrige, jusqu’à ${C.MAX_BAT_REVISIONS} fois, gratuitement`:`Tu peux encore demander ${revLeft(o)} correction${revLeft(o)>1?'s':''} gratuite${revLeft(o)>1?'s':''}`}.</p>`
-      :`<p class="note" style="margin-top:14px">Tes ${C.MAX_BAT_REVISIONS} corrections gratuites sont faites. Si la maquette ne te convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] BAT')}">écris-nous</a> : on trouve une solution ou on te rembourse.</p>`}</div></div>`;
+      :`<p class="note" style="margin-top:14px">Tes ${C.MAX_BAT_REVISIONS} corrections gratuites sont faites. Si la maquette ne te convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] Maquette finale')}">écris-nous</a> : on trouve une solution ou on te rembourse.</p>`}</div></div>`;
   else if(o.step===4)body=`<h3>En fabrication</h3><p style="color:#d8cdbf">Impression par sublimation, découpe, couture et contrôle qualité, d’après la maquette que tu as validée. Compte ${D.fabMin} à ${D.fabMax} jours, puis ${D.shipMin} à ${D.shipMax} jours de livraison.</p><p class="eta" style="margin:0">Réception estimée <b>${etaTxt(o.created,c.express)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
   else if(o.step===5)body=`<h3>Expédiée</h3><div class="two"><div><span class="lbl">Suivi</span><p class="d" style="font-size:30px">${esc(o.tn)}</p></div><div><span class="lbl">Livraison estimée</span><p class="d" style="font-size:30px">${D.shipMin} à ${D.shipMax} jours</p></div></div><p class="note">Numéro et transporteur fictifs.</p>`;
   else body=`<h3>Livrée. Bonne course ${esc((c.name||'').trim())}&nbsp;!</h3><img src="img/hero.jpg" alt=""><div><a class="btn" href="#studio">Créer une autre tenue</a></div>`;
@@ -793,11 +794,11 @@ $('#olist').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if
 
 function renderAtelier(){
   $('#atList').innerHTML=orders.map(o=>{const m=o.log.find(l=>l.mail).mail,f=o.log.filter(l=>l.mail).slice(1);
-    return `<div class="card mail"><div class="mhead"><div><b>${esc(o.id)}${o.demo?' (exemple)':''} · ${OST[o.step]}</b><small>${o.v>1?'BAT V'+o.v+' · ':''}${o.rev}/${C.MAX_BAT_REVISIONS} correction${o.rev>1?'s':''}</small></div>${o.step<3?`<button class="btn sm" type="button" data-bat="${o.id}">Répondre avec le BAT V${o.v} (PDF)</button>`:o.step===4?`<button class="btn sm" type="button" data-ship="${o.id}">Marquer comme expédiée</button>`:`<span class="badge g">${OST[o.step]}</span>`}</div>
+    return `<div class="card mail"><div class="mhead"><div><b>${esc(o.id)}${o.demo?' (exemple)':''} · ${OST[o.step]}</b><small>${o.v>1?'Maquette V'+o.v+' · ':''}${o.rev}/${C.MAX_BAT_REVISIONS} correction${o.rev>1?'s':''}</small></div>${o.step<3?`<button class="btn sm" type="button" data-bat="${o.id}">Répondre avec la maquette V${o.v} (PDF)</button>`:o.step===4?`<button class="btn sm" type="button" data-ship="${o.id}">Marquer comme expédiée</button>`:`<span class="badge g">${OST[o.step]}</span>`}</div>
       <div class="two"><img src="${thumbOf(o.cfg)}" alt="Visuel HD de la tenue"><div>${mailHTML(m,false)}${f.map(l=>mailHTML(l.mail,false)).join('')}</div></div></div>`}).join('');
 }
 $('#atList').addEventListener('click',e=>{const b=e.target.closest('[data-bat],[data-ship]');if(!b)return;const id=b.dataset.bat||b.dataset.ship,o=orders.find(x=>x.id===id);clearTimeout(timers[o.id]);timers[o.id]=null;
-  if(b.dataset.bat){o.step=2;adv(o);toast('BAT envoyé : le parent le valide sur le site')}else{adv(o);toast('Expédiée : le parent voit le suivi')}sel=o.id;renderAtelier()});
+  if(b.dataset.bat){o.step=2;adv(o);toast('Maquette envoyée : le parent la valide sur le site')}else{adv(o);toast('Expédiée : le parent voit le suivi')}sel=o.id;renderAtelier()});
 
 /* ---------- routage ---------- */
 function route(){const h=(location.hash||'#accueil').slice(1),[v,arg]=h.split('/');

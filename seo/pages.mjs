@@ -16,7 +16,7 @@ export const pages = F => [
 <li>Ajoute le prénom, le numéro et les logos des sponsors. Il y a 20 polices, et chaque texte se déplace.</li>
 <li>Regarde la tenue portée par un mannequin. Aucune photo de ton enfant n'est nécessaire.</li>
 <li>Choisis les pièces et la taille d'après la <a href="/guide-des-tailles/">hauteur de ton enfant en cm</a>.</li>
-<li>Après la commande, tu reçois la maquette de fabrication (le BAT, « bon à tirer ») ${F.bat}. ${F.rev} corrections sont incluses.</li>
+<li>Après la commande, tu reçois la maquette finale ${F.bat}. ${F.rev} corrections sont incluses.</li>
 </ol>
 <p>Tu commences gratuitement et sans compte. Il faut compter ${F.weeks} entre la commande et la réception, maquette comprise. Le détail est sur la page <a href="/prix-et-delais/">prix et délais</a>.</p>
 ${F.soon}
