@@ -19,3 +19,10 @@
 .g-more li{border-top:1px solid var(--line)}
 .g-more a{display:block;padding:14px 0;font-size:18px;text-decoration:none}
 .g-more a:hover{color:var(--r2)}
+/* galerie d'idées */
+.g-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 18px;margin:26px 0}
+.g-gal figure{margin:0}
+.g-gal img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.g-gal h3{margin:14px 0 4px;font-size:20px}
+.g-main article .g-gal p{font-size:15.5px;line-height:1.45;margin:0;color:var(--mut)}
+.g-main blockquote{margin:18px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line)}

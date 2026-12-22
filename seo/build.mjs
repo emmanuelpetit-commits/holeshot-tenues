@@ -4,6 +4,7 @@
 import {readFileSync as rd, writeFileSync, mkdirSync, existsSync} from 'node:fs';
 import vm from 'node:vm';
 import {pages} from './pages.mjs';
+import {pagesEn} from './pages-en.mjs';
 
 const ROOT = new URL('../', import.meta.url), file = p => new URL(p, ROOT), read = p => rd(file(p), 'utf8');
 const ctx = {window: {}}; vm.runInNewContext(read('config.js'), ctx);
@@ -16,6 +17,9 @@ const NB = '\u00a0';
 const eur = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + NB + '€';
 const gloves = i => GLOVES[Math.min(5, i)].split(' ')[0];
 
+const THEMES = vm.runInNewContext(read('extras.js').match(/const CDC=(\[[\s\S]*?\]\]);/)[1]);
+const gallery = (list, alt) => `<div class="g-gal">${list.map(t => `<figure><img src="/img/cdc/${t[0]}.webp" alt="${alt(t[1].replace(' :', ''))}" loading="lazy" width="720" height="720"><figcaption><h3>${t[1]}</h3><p>${t[2]}</p></figcaption></figure>`).join('')}</div>`;
+
 const F = {
   C, D, eur, SIZE_CM, open: C.SHOPIFY.OPEN,
   pack: eur(C.PACK_PRICE), rev: C.MAX_BAT_REVISIONS, bat: `sous ${D.bat * 24}${NB}h`,
@@ -26,14 +30,28 @@ const F = {
   sizeFor: cm => SIZE_CM.find(r => cm >= r[0] && cm < r[1])[2],
   sizes: `<table><thead><tr><th>Taille</th><th>Enfant</th><th>Âge</th><th>Gants</th></tr></thead><tbody>${SIZE_CM.map((r, i) => `<tr><td><b>${r[2]}</b></td><td>${i ? `${r[0]} à ${r[1] - 1} cm` : `jusqu’à ${r[1] - 1} cm`}</td><td>${AGE[i]}</td><td>${gloves(i)}</td></tr>`).join('')}</tbody></table>`,
   // Tant que SHOPIFY.OPEN vaut false : on le dit, et aucune offre n'est déclarée aux moteurs.
+  themes: THEMES, gallery: gallery(THEMES, n => 'Tenue de motocross enfant, idée ' + n + ' : maillot, pantalon et gants, face et dos'),
   soon: C.SHOPIFY.OPEN ? '' : '<p class="g-soon">Les commandes ouvrent bientôt. Le studio, lui, est déjà ouvert.</p>'
+};
+
+/* mêmes données en anglais ; les mots viennent d'i18n/en.json, comme sur le site */
+const EN = JSON.parse(read('i18n/en.json')), en = s => { const t = EN.texts[s] ?? EN.data[s] ?? (EN.keep.includes(s) ? s : undefined); if (t === undefined) throw new Error('Sans traduction dans i18n/en.json : ' + s); return t };
+const eurEn = n => '€' + (Number.isInteger(n) ? n : n.toFixed(2)), ft = cm => { const i = Math.round(cm / 2.54); return `${Math.floor(i / 12)}′${i % 12}″` };
+const themesEn = THEMES.map(t => [t[0], en(t[1]), en(t[2])]), countries = Object.keys(C.SHIPPING);
+if (C.SHIPPING.FR === undefined || countries.length > 1) console.warn('Livraison ouverte ailleurs qu’en France : relire la phrase « soon » de build.mjs et pages-en.mjs.');
+const FE = {
+  ...F, eur: eurEn, ft, pack: eurEn(C.PACK_PRICE), bat: `within ${D.bat * 24} hours`, weeks: en(D.totalTxt),
+  price: k => eurEn(C.PIECES.find(p => p[0] === k)[2]), sizeFor: cm => en(F.sizeFor(cm)).replace('Age', 'size'),
+  sizes: `<table><thead><tr><th>Size</th><th>Height</th><th>In cm</th><th>Gloves</th></tr></thead><tbody>${SIZE_CM.map((r, i) => `<tr><td><b>${en(r[2])}</b></td><td>${i ? `${ft(r[0])} to ${ft(r[1] - 1)}` : `up to ${ft(r[1] - 1)}`}</td><td>${i ? `${r[0]} to ${r[1] - 1}` : `up to ${r[1] - 1}`}</td><td>${gloves(i)}</td></tr>`).join('')}</tbody></table>`,
+  themes: themesEn, gallery: gallery(themesEn, n => 'Youth motocross gear idea, ' + n + ': jersey, pants and gloves, front and back'),
+  soon: `<p class="g-soon">${C.SHOPIFY.OPEN ? '' : 'Orders open soon. The design studio is already open. '}For now, we only deliver to France.</p>`
 };
 
 const org = {'@type': 'Organization', '@id': SITE + '/#maax', name: C.BRAND, alternateName: ['MAAX Racing', 'maaxracing.com'], url: SITE + '/', logo: SITE + '/img/logo-maax-carre.png'};
 const ld = g => `<script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@graph': g}).replace(/</g, '\\u003c')}</script>`;
-const og = (t, d, u) => `<meta property="og:type" content="website"><meta property="og:site_name" content="MAAX"><meta property="og:locale" content="fr_FR">
+const og = (t, d, u, en) => `<meta property="og:type" content="website"><meta property="og:site_name" content="MAAX"><meta property="og:locale" content="${en ? 'en_US' : 'fr_FR'}">
 <meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:url" content="${u}">
-<meta property="og:image" content="${SITE}/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un jeune pilote de motocross saute dans une tenue aux motifs de lave">
+<meta property="og:image" content="${SITE}/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${en ? 'A young motocross rider jumping in gear covered in lava graphics' : 'Un jeune pilote de motocross saute dans une tenue aux motifs de lave'}">
 <meta name="twitter:card" content="summary_large_image">`;
 const attr = s => s.replace(/"/g, '&quot;');
 const frDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
@@ -44,23 +62,38 @@ const product = {'@type': 'Product', '@id': SITE + '/prix-et-delais/#tenue', nam
     shippingDetails: Object.entries(C.SHIPPING).map(([cc, v]) => ({'@type': 'OfferShippingDetails', shippingDestination: {'@type': 'DefinedRegion', addressCountry: cc}, shippingRate: {'@type': 'MonetaryAmount', value: v[1], currency: 'EUR'}, deliveryTime: {'@type': 'ShippingDeliveryTime', handlingTime: {'@type': 'QuantitativeValue', minValue: D.totalMin - D.shipMin, maxValue: D.totalMax - D.shipMax, unitCode: 'DAY'}, transitTime: {'@type': 'QuantitativeValue', minValue: D.shipMin, maxValue: D.shipMax, unitCode: 'DAY'}}})),
     hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: Object.keys(C.SHIPPING), returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'}}};
 
-const nav = pages(F);
-for (const p of nav) {
+const T_FR = {home: '/', hm: 'Accueil', logo: 'MAAXRACING.COM, accueil', cta: 'Créer ta tenue', more: 'À lire aussi', by: d => `Page mise à jour le ${frDate(d)} par l'équipe MAAX.`,
+  top: [['/', 'Accueil'], ['/creer-sa-tenue/', 'Comment ça marche'], ['/prix-et-delais/', 'Tarifs'], ['/clubs/', 'Clubs']],
+  legal: [['#contact', 'Contact'], ['#cgv', 'Conditions de vente'], ['#mentions', 'Mentions légales']]};
+const T_EN = {home: '/en/', hm: 'Home', logo: 'MAAXRACING.COM, home', cta: 'Create your gear', more: 'Read next', by: d => `Updated ${new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {day: 'numeric', month: 'long', year: 'numeric'})} by the MAAX team.`,
+  top: [['/en/', 'Home'], ['/en/custom-motocross-gear/', 'How it works'], ['/en/youth-motocross-gear-size-chart/', 'Sizes'], ['/en/#clubs', 'Teams']],
+  legal: [['#contact', 'Contact'], ['#cgv', 'Terms of sale'], ['#mentions', 'Legal notice']]};
+const links = (l, cls = '') => l.map(([h, t]) => `<a href="${h}"${cls}>${t}</a>`).join('');
+
+const nav = pages(F), navEn = pagesEn(FE);
+const alt = p => { // les deux langues d'une même page se citent l'une l'autre, sinon Google ignore le lien
+  if (!p.twin) return '';
+  const o = [...nav, ...navEn].find(x => x.slug === p.twin); if (!o || o.twin !== p.slug) throw new Error('Traduction non réciproque : ' + p.slug);
+  const [f, e] = p.slug.startsWith('en/') ? [o, p] : [p, o], u = x => `${SITE}/${x.slug}/`;
+  return `\n<link rel="alternate" hreflang="fr" href="${u(f)}"><link rel="alternate" hreflang="en" href="${u(e)}"><link rel="alternate" hreflang="x-default" href="${u(f)}">`;
+};
+for (const [list, L, isEn] of [[nav, T_FR, false], [navEn, T_EN, true]]) for (const p of list) {
   const url = `${SITE}/${p.slug}/`, title = attr(p.title), desc = attr(p.desc);
-  const g = [org, {'@type': 'Article', headline: p.h1, description: p.desc, inLanguage: 'fr', datePublished: p.published, dateModified: p.updated, mainEntityOfPage: url, author: {'@id': org['@id']}, publisher: {'@id': org['@id']}, image: SITE + '/img/partage.jpg'},
-    {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'Accueil', item: SITE + '/'}, {'@type': 'ListItem', position: 2, name: p.nav, item: url}]}];
+  const g = [org, {'@type': 'Article', headline: p.h1, description: p.desc, inLanguage: isEn ? 'en' : 'fr', datePublished: p.published, dateModified: p.updated, mainEntityOfPage: url, author: {'@id': org['@id']}, publisher: {'@id': org['@id']}, image: SITE + '/img/partage.jpg'},
+    {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: L.hm, item: SITE + L.home}, {'@type': 'ListItem', position: 2, name: p.nav, item: url}]}];
   if (p.product && F.open) g.push(product);
-  const html = `<!DOCTYPE html>
-<html lang="fr">
-<!-- Page fabriquée par seo/build.mjs : modifier le texte dans seo/pages.mjs, pas ici. -->
+  const other = p.twin ? `/${p.twin}/` : isEn ? '/' : '/en/';
+  let html = `<!DOCTYPE html>
+<html lang="${isEn ? 'en' : 'fr'}">
+<!-- Page fabriquée par seo/build.mjs : modifier le texte dans seo/pages${isEn ? '-en' : ''}.mjs, pas ici. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15110d">
 <title>${title}</title>
 <meta name="description" content="${desc}">
-<link rel="canonical" href="${url}">
-${og(title, desc, url)}
+<link rel="canonical" href="${url}">${alt(p)}
+${og(title, desc, url, isEn)}
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,37 +105,36 @@ ${ld(g)}
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="/" aria-label="MAAXRACING.COM, accueil"><img src="/img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="58"></a>
+    <a class="logo" href="${L.home}" aria-label="${L.logo}"><img src="/img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="58"></a>
     <nav>
-      <a href="/" class="hm">Accueil</a>
-      <a href="/creer-sa-tenue/" class="hm">Comment ça marche</a>
-      <a href="/prix-et-delais/" class="hm">Tarifs</a>
-      <a href="/clubs/" class="hm">Clubs</a>
-      <a class="btn sm" href="/#studio">Créer ta tenue</a>
+      ${links(L.top, ' class="hm"')}
+      <span class="lg" role="group" aria-label="${isEn ? 'Language' : 'Langue'}">${[['fr', 'Français'], ['en', 'English']].map(([l, t]) => `<a href="${(l === 'en') === isEn ? '/' + p.slug + '/' : other}"${(l === 'en') === isEn ? ' aria-current="true"' : ''} hreflang="${l}" lang="${l}" title="${t}">${l.toUpperCase()}</a>`).join('')}</span>
+      <a class="btn sm" href="${L.home}#studio">${L.cta}</a>
     </nav>
   </div>
 </header>
 <main class="g-main">
   <article class="wrap narrow">
-    <p class="g-bc"><a href="/">Accueil</a> › ${p.nav}</p>
+    <p class="g-bc"><a href="${L.home}">${L.hm}</a> › ${p.nav}</p>
     <h1>${p.h1}</h1>
     <p class="g-lead">${p.lead}</p>
     ${p.body.trim()}
     <p class="g-cta"><a class="btn" href="${p.cta[1]}">${p.cta[0]}</a></p>
-    <p class="note">Page mise à jour le ${frDate(p.updated)} par l'équipe MAAX.</p>
+    <p class="note">${L.by(p.updated)}</p>
   </article>
-  <aside class="wrap narrow g-more"><h2>À lire aussi</h2><ul>${nav.filter(x => x !== p).map(x => `<li><a href="/${x.slug}/">${x.h1}</a></li>`).join('')}</ul></aside>
+  <aside class="wrap narrow g-more"><h2>${L.more}</h2><ul>${list.filter(x => x !== p).map(x => `<li><a href="/${x.slug}/">${x.h1}</a></li>`).join('')}</ul></aside>
 </main>
 <footer>
   <div class="wrap">
-    <div><a class="logo" href="/" aria-label="MAAXRACING.COM, accueil"><img src="/img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="58"></a></div>
-    <div><a href="/#studio">Créer ta tenue</a>${nav.map(x => `<a href="/${x.slug}/">${x.nav}</a>`).join('')}</div>
-    <div><a href="/#contact">Contact</a><a href="/#cgv">Conditions de vente</a><a href="/#mentions">Mentions légales</a></div>
+    <div><a class="logo" href="${L.home}" aria-label="${L.logo}"><img src="/img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="58"></a></div>
+    <div><a href="${L.home}#studio">${L.cta}</a>${links(list.map(x => [`/${x.slug}/`, x.nav]))}</div>
+    <div>${links(L.legal.map(([h, t]) => [L.home + h, t]))}</div>
   </div>
 </footer>
 </body>
 </html>
-`.replace(/ ([?!:;»])/g, NB + '$1').replace(/« /g, '«' + NB);
+`;
+  if (!isEn) html = html.replace(/ ([?!:;»])/g, NB + '$1').replace(/« /g, '«' + NB);
   mkdirSync(file(p.slug), {recursive: true});
   writeFileSync(file(p.slug + '/index.html'), html);
 }
@@ -132,7 +164,7 @@ h = h.replace(/<footer>[\s\S]*?<\/footer>/, f => {
 writeFileSync(file('index.html'), h);
 
 /* ---------- sitemap ---------- */
-const last = nav.map(p => p.updated).sort().at(-1);
-const urls = [[SITE + '/', last], ...(existsSync(file('en/index.html')) ? [[SITE + '/en/', last]] : []), ...nav.map(p => [`${SITE}/${p.slug}/`, p.updated])];
+const last = [...nav, ...navEn].map(p => p.updated).sort().at(-1);
+const urls = [[SITE + '/', last], ...(existsSync(file('en/index.html')) ? [[SITE + '/en/', last]] : []), ...[...nav, ...navEn].map(p => [`${SITE}/${p.slug}/`, p.updated])];
 writeFileSync(file('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${u}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-console.log(nav.length + ' pages, sitemap de ' + urls.length + ' adresses');
+console.log(nav.length + navEn.length + ' pages, sitemap de ' + urls.length + ' adresses');

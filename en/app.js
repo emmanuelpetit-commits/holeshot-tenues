@@ -448,7 +448,9 @@ const NOTEXT='NO TEXT AT ALL: the kit is delivered unmarked. No letter, word, nu
    Si la peinture déborde quand même, layers.js dégage la zone (clearZone). */
 const CALM='LAYOUT RULE (applies to every direction, even the wildest): on the jersey FRONT, the upper half of the chest, from the collar and shoulders down to the middle of the torso, is plain fabric in the main background colour, from one sleeve seam to the other: no animal, no object, no character, no scenery, no pattern there. The illustration is placed entirely in the LOWER HALF of the jersey front: the whole subject, head and ears included, is drawn at a size that fits below mid-chest, wide and complete, never cropped, and the plain colour melts into it through speed lines, splashes or torn shapes. On the jersey BACK, the centre from the neck to two thirds down is the same plain background colour, with the graphics on the sides and at the bottom. On the pants BACK, the seat, from the waistband down to the top of the legs, is plain fabric in the main background colour: no animal, face, object, symbol, character or pattern there; graphics stay on the legs and outer sides. The plain colour is exactly the same one that continues behind and around the illustration, with no horizontal line where they meet. It must look like one flowing design: never a box, frame, panel or patch.';
 /* décision d'Emmanuel (21/12) : jamais de contrefaçon */
-const NOFAKE='NO COUNTERFEIT: no clothing or motocross brand mark (no star, fox head, stylised A or similar icon), no official club crest, team, film or game logo, nor the figures and scenes shown on a crest (not even redrawn), and no recognisable character, face or signature object of a franchise: evoke the theme with original symbols, scenery, patterns and colours.';
+/* « aucun autre motif » : la consigne du parent passe avant la direction artistique */
+const ONLYASK=/aucun autre|rien d.autre|pas d.autre|\bno other\b|nothing else/i;
+const NOFAKE='NO COUNTERFEIT: no clothing or motocross brand mark (no star, fox head, stylised A or similar icon), no official club crest, team, film or game logo, nor the figures and scenes shown on a crest (not even redrawn), and no recognisable character, face, building, hat, vehicle, weapon or signature object of a franchise (no famous castle, no winged ball): evoke the theme with original symbols, scenery, patterns and colours.';
 /* S.cols : couleurs verrouillées, dans l'ordre principale, secondaire, complémentaire */
 const colName=v=>typeof colEN==='function'?colEN(v):(ALLCOLS.find(k=>k[0]===v)||[v,'',v])[2];
 const lockCols=()=>(S.cols||[]).filter(Boolean).slice(0,3);
@@ -479,7 +481,7 @@ Paint a NEW custom youth motocross kit design onto the template of image 1. ${GE
 THEME, described by the parent in ${PLANG} (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement", "no", "without", "only"), obey it literally in every direction.${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
 ${COLRULE()}
-${(keepVar?VARK:VAR)[i]}
+${(keepVar?VARK:VAR)[i]}${ONLYASK.test(theme())?' STRICT BRIEF, stronger than the direction above: the parent wants nothing beyond what they list. Draw each listed motif once, only at the place they name, and nothing on the sleeves, back, pants and gloves except plain colour blocks in the listed colours. The three directions then differ only by the size of the motif and the cut of the colour blocks.':''}
 ${QUALITY} ${CALM}
 ${NOTEXT}
 ${NOFAKE}`,
