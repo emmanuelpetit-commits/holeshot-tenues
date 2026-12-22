@@ -97,8 +97,8 @@ function signin(){
 const why=e=>e.code?`<p class="note">The problem is on our side, not yours. Code: ${esc(e.code)}</p>`:'<p class="note">Check your connection, then try again.</p>';
 function broken(e){box.innerHTML=`<h1>My account</h1><p class="sub">Your account can’t be shown right now.</p>${why(e)}<button type="button" class="btn" id="again">Try again</button><button type="button" class="lk" id="out">Sign out</button>`}
 
-const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,bat_client:2,bat_valide:3,fabrication:3,expediee:4,recue:4,envoyee_client:5,livree:6};
-const NAMES=['Order paid','Final proof in progress','Final proof to approve','Production','Quality control','On its way to you','Delivered'];
+const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,design:1,bat_client:2,echantillon:3,ech_client:3,ech_correction:3,bat_valide:4,fabrication:4,expediee:5,recue:5,envoyee_client:6,livree:7,probleme:7};
+const NAMES=['Order paid','Final proof in progress','Final proof to approve','Colors to approve','Production','Quality control','On its way to you','Delivered'];
 const day=t=>t>0?new Date(t).toLocaleDateString('en-US',{day:'numeric',month:'long'}):'',web=u=>/^https:\/\//.test(u||'')?u:'';
 /* clés posées par checkout.js, en français ou en anglais selon le site utilisé pour commander */
 const REF=/^_?R[ée]f[ée]rence$/,FIRST=/^(Prénom|First name)$/,NUM=/^(Numéro|Number)$/,PIC=/^_?Design$/;
@@ -113,16 +113,16 @@ function order(o){
   const names=[...new Set(lines.map(l=>[val(l.customAttributes,FIRST),val(l.customAttributes,NUM)&&'#'+val(l.customAttributes,NUM)].filter(Boolean).join(' ')).filter(Boolean))];
   const url=web(inLines(o,PIC)||(s&&s.design?C.SHOPIFY.DESIGN_URL+'/'+s.design:'')),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
   /* sans réponse de l'atelier, on s'en tient à ce que Shopify sait */
-  const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Cancelled':s?s.label||NAMES[step]:kit?NAMES[step]:'Paid';
+  const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?6:0,label=dead?'Cancelled':s?s.label||NAMES[step]:kit?NAMES[step]:'Paid';
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=+new Date(o.processedAt||NaN),D=C.DELAYS;
-  const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=6)&&max>Date.now()?`<p class="note">Estimated delivery between ${day(eta+D.totalMin*864e5)} and ${day(max)}.</p>`:'';
+  const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=7)&&max>Date.now()?`<p class="note">Estimated delivery between ${day(eta+D.totalMin*864e5)} and ${day(max)}.</p>`:'';
   /* sa page de commande : maquette en grand, validation, correction, suivi */
-  const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',photo=s&&web(s.photo);
-  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Your gear':lines[0]?lines[0].name:'Order'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('en-US',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
-  ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
+  const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',teinte=page&&s.status==='ech_client',photo=s&&web(s.photo);
+  return `<section class="od${bat||teinte?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Your gear':lines[0]?lines[0].name:'Order'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('en-US',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
+  ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===7?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
   <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Detailed progress is not available right now. Your order is safely recorded.</p>':''}
-  ${photo&&page&&step>=2?`<a class="mq" href="${esc(page)}"><img src="${esc(photo)}" alt="Your final proof" loading="lazy" referrerpolicy="no-referrer"></a>`:''}
-  ${bat?`<p>Check it carefully, then approve it or ask for a change. Nothing is made before that.</p><a class="btn full" href="${esc(page)}">View and approve my final proof</a>`:page?`<a class="btn g full" href="${esc(page)}">Track my order</a>`:''}
+  ${photo&&page&&step>=2?`<a class="mq" href="${esc(page)}"><img src="${esc(photo)}" alt="${teinte?'Photo of the printed sample':'Your final proof'}" loading="lazy" referrerpolicy="no-referrer"></a>`:''}
+  ${bat?`<p>Check it carefully, then approve it or ask for a change. Nothing is made before that.</p><a class="btn full" href="${esc(page)}">View and approve my final proof</a>`:teinte?`<p>Look at the photo of the printed sample, then approve the colors or ask for a change. Nothing is made before that.</p><a class="btn full" href="${esc(page)}">See and approve my colors</a>`:page?`<a class="btn g full" href="${esc(page)}">Track my order</a>`:''}
   ${track?`<p>Package tracking: ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Package tracking: <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Order details</a>`:''}</section>`}
 function paint(){

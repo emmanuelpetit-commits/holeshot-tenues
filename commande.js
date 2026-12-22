@@ -1,4 +1,5 @@
 /* Page de commande du client : l'étape en cours, la maquette finale en grand, puis ses réponses (valider, corriger un détail, changer de design,
+   approuver les couleurs sur la photo de l'échantillon imprimé,
    annuler, signaler un problème à la réception) et le suivi du colis.
    Ouverte depuis « Mon compte » ou par le lien reçu par e-mail, sans compte : commande.html#<jeton>.
    Tout est lu et enregistré par le Worker maax-atelier (atelier/src/commande.js), qui décide de ce qui est possible : « actions ».
@@ -6,13 +7,16 @@
 (()=>{
 const C=window.HK_CONFIG,A=C.ACCOUNT||{},box=document.getElementById('cmd'),zoom=document.getElementById('zoom'),API=new URL(A.STATUS_URL||location.href).origin+'/commande/';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,design:1,bat_client:2,bat_valide:3,fabrication:3,expediee:4,recue:4,envoyee_client:5,livree:6,probleme:6};
-const NAMES=['Commande payée','Maquette finale en préparation','Maquette finale à valider','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
+const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,design:1,bat_client:2,echantillon:3,ech_client:3,ech_correction:3,bat_valide:4,fabrication:4,expediee:5,recue:5,envoyee_client:6,livree:7,probleme:7};
+const NAMES=['Commande payée','Maquette finale en préparation','Maquette finale à valider','Couleurs à approuver','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
 const SAY={bat_client:['Ta maquette finale est prête','C’est ta tenue telle qu’elle sera imprimée. Regarde chaque détail, puis réponds en bas de la page. Rien n’est fabriqué avant.'],
   correction:['Ta demande est bien reçue','On la transmet à l’atelier. La nouvelle maquette arrivera ici, sur cette même page.'],
   correction_envoyee:['L’atelier corrige ta maquette','La nouvelle maquette arrivera ici, sur cette même page.'],
   design:['Ton nouveau design est bien reçu','Il remplace l’ancien. L’atelier prépare une nouvelle maquette, elle arrivera ici, sur cette même page.'],
-  bat_valide:['Maquette validée, merci !','On lance la fabrication très vite.'],
+  echantillon:['Maquette validée, merci !','L’atelier imprime un petit échantillon, pour te montrer tes vraies couleurs. La photo arrivera ici, sur cette même page.'],
+  ech_client:['Voici tes vraies couleurs','L’atelier a imprimé un petit échantillon de ta tenue. Regarde la photo, puis réponds en bas de la page. Rien n’est fabriqué avant.'],
+  ech_correction:['Ta correction de couleur est bien reçue','L’atelier imprime un nouvel échantillon. La photo arrivera ici, sur cette même page.'],
+  bat_valide:['Tout est validé, merci !','On lance la fabrication très vite.'],
   fabrication:['Ta tenue est en fabrication','L’atelier fabrique ta tenue d’après la maquette que tu as validée.'],
   expediee:['Ta tenue est terminée','Elle arrive chez nous pour le contrôle, puis on te l’envoie.'],
   recue:['On contrôle ta tenue','Elle est chez nous. On vérifie tout avant de te l’envoyer.'],
@@ -40,6 +44,7 @@ const can=a=>(o.actions||[]).includes(a),who=k=>[k.name,k.num&&'#'+k.num].filter
 const none=()=>{o=null;box.innerHTML='<h1>Commande introuvable</h1><p class="sub">Le lien est incomplet ou trop ancien. Ouvre celui de ton dernier e-mail.</p><a class="btn full" href="./">Retour à l’accueil</a>'};
 const kits=()=>`<div class="vu">${o.kits.map(k=>`<dl>${o.kits.length>1?`<dt>Tenue ${esc(k.kit)}</dt><dd>${k.valide?'<span class="ok">Validée ✓</span>':'&nbsp;'}</dd>`:''}<dt>Prénom</dt><dd>${esc(k.name||'aucun')}</dd><dt>Numéro</dt><dd>${esc(k.num||'aucun')}</dd>${k.items.map(([w,z])=>`<dt>${esc(PART[w]||w)}</dt><dd>${esc(z)}</dd>`).join('')}</dl>`).join('')}</div>`;
 const proof=()=>`<div class="mq">${o.fichiers.map((f,i)=>{const k=o.parTenue&&o.kits.find(k=>k.kit===f.kit);return(k?`<h3>Tenue ${esc(k.kit)} · ${esc(who(k))}${k.valide?' <span class="ok">✓</span>':''}</h3>`:'')+(f.kind==='img'?`<button type="button" class="vide" data-zoom aria-label="Agrandir la maquette"><img src="${esc(f.leger||f.url)}" alt="Maquette finale de ta tenue" referrerpolicy="no-referrer"></button>`:`<div class="mq" data-pdf="${i}"><p class="note">Chargement de la maquette…</p></div>`)}).join('')}<p class="note">Touche la maquette pour l’agrandir.</p></div>`;
+const teintes=()=>`<div class="mq">${o.echantillon.map(f=>`<button type="button" class="vide" data-zoom aria-label="Agrandir la photo"><img src="${esc(f.leger||f.url)}" alt="Photo de l’échantillon imprimé" referrerpolicy="no-referrer"></button>`).join('')}<p class="note">Touche la photo pour l’agrandir. Une couleur imprimée n’est jamais tout à fait la même que sur un écran. La photo dépend aussi de la lumière et de ton écran.</p></div>`;
 const mine=()=>o.design&&o.design.url?`<details><summary>Revoir la tenue que tu as créée</summary><img src="${esc(o.design.url)}" alt="Ta tenue dans le studio" loading="lazy" referrerpolicy="no-referrer"></details>`:'';
 const left=()=>o.left===1?'Il te reste 1 correction gratuite.':o.left>1?`Il te reste ${o.left} corrections gratuites.`:'';
 
@@ -49,7 +54,9 @@ const kitSel=all=>o.parTenue&&o.kits.length>1?`<label class="f">Pour quelle tenu
 const photos=()=>`<div class="ph">${pics.map((p,i)=>`<div><img src="${p.url}" alt="Photo jointe"><button type="button" data-rm="${i}" aria-label="Retirer la photo"${dis()}>✕</button></div>`).join('')}</div>${pics.length<3?`<label class="btn g sm">Ajouter une photo<input type="file" id="pic" accept="image/*" multiple hidden${dis()}></label>`:''}<p class="note">${PHOTO}</p>`;
 const end=(id,l)=>`<button type="button" class="btn full" id="${id}"${dis()}>${busy?'Envoi…':l}</button><button type="button" class="lk" data-open=""${dis()}>Fermer</button>`;
 const PANEL={
-  valider:()=>`<h2>C’est parfait</h2>${kitSel('Toutes les tenues')}<label class="ck"><input type="checkbox" id="lu"${dis()}><span>J’ai vérifié le prénom, le numéro, les tailles et les logos. Après ma validation, la tenue part en fabrication et ne peut plus être changée.</span></label>${end('okValider','Je valide ma maquette finale')}`,
+  valider:()=>`<h2>C’est parfait</h2>${kitSel('Toutes les tenues')}<label class="ck"><input type="checkbox" id="lu"${dis()}><span>J’ai vérifié le prénom, le numéro, les tailles et les logos. Après ma validation, le design ne peut plus être changé. L’atelier imprime un échantillon pour me montrer les couleurs, puis fabrique la tenue.</span></label>${end('okValider','Je valide ma maquette finale')}`,
+  couleurs_ok:()=>`<h2>Les couleurs me vont</h2><label class="ck"><input type="checkbox" id="lu"${dis()}><span>J’ai regardé chaque couleur. Après mon accord, la tenue part en fabrication et ne peut plus être changée.</span></label>${end('okTeintes','J’approuve les couleurs')}`,
+  couleurs:()=>`<h2>Corriger une couleur</h2><p>L’atelier imprime un nouvel échantillon et tu revois une photo. Une correction de couleur est comprise, en plus de tes corrections de maquette.</p><label class="f" for="texte">Quelle couleur, et comment la changer ?</label>${area('texte','ex. Le rouge est trop foncé, plus vif')}${end('okCouleurs','Envoyer ma demande')}`,
   corriger:(only)=>`${only?'<h2>Signaler une erreur de l’atelier</h2><p>Une faute, un logo oublié, une couleur différente de ton design : dis-nous où, l’atelier refait la maquette. Ça ne compte pas dans tes corrections.</p>':'<h2>Corriger un détail</h2><p>Un logo, une couleur, un placement : écris ce qu’il faut changer, l’atelier refait la maquette.</p>'}${kitSel('')}<label class="f" for="texte">Qu’est-ce qu’il faut changer ?</label>${area('texte','ex. Le logo de l’épaule un peu plus grand')}
     ${photos()}${only?'':`<label class="ck"><input type="checkbox" data-f="erreur"${F.erreur?' checked':''}${dis()}><span>C’est une erreur de l’atelier : une faute, un logo oublié, une couleur différente de mon design. <small class="note">Dans ce cas, ça ne compte pas dans tes corrections.</small></span></label>${left()?`<p class="note">${left()}</p>`:''}`}${end('okCorriger','Envoyer ma demande')}`,
   /* corrections épuisées : le détail reste ouvert pour une erreur de l'atelier, et les tailles pour tout le monde */
@@ -65,23 +72,26 @@ const info=k=>{F.infos=F.infos||{};return F.infos[k.kit]=F.infos[k.kit]||{kit:k.
 /* le prénom et le numéro seulement s'ils changent : une taille seule ne compte pas comme une correction */
 const infos=()=>JSON.stringify(o.kits.filter(k=>!k.valide).map(k=>{const i=info(k),x={kit:k.kit,sizes:i.sizes};if(i.name.trim()!==(k.name||''))x.name=i.name.trim();if(i.num.trim()!==(k.num||''))x.num=i.num.trim();return x}));
 
+const sig=o=>[o.status,o.v,o.ech,o.suivi,o.mot].join('|');
 function paint(){
-  const ask=o.status==='bat_client',step=STEP[o.status],dead=o.status==='annulee',hors=o.status==='probleme',late=o.retard&&!dead,[t,p]=SAY[o.status]||FIRST,redo=/^(correction|correction_envoyee|design)$/.test(o.status),size=can('corriger')||can('taille'),B=(a,l,c='')=>can(a)?`<button type="button" class="btn full${c}" data-open="${a}">${l}</button>`:'';
+  const ask=o.status==='bat_client',teinte=o.status==='ech_client',step=STEP[o.status],dead=o.status==='annulee',hors=o.status==='probleme',late=o.retard&&!dead,[t,p]=SAY[o.status]||FIRST,redo=/^(correction|correction_envoyee|design)$/.test(o.status),size=can('corriger')||can('taille'),B=(a,l,c='')=>can(a)?`<button type="button" class="btn full${c}" data-open="${a}">${l}</button>`:'';
   if(open&&!(can(open)||open==='infos'&&size))open='';
-  seen=o.status+o.v+o.suivi+o.mot;
+  seen=sig(o);
   box.innerHTML=`<div><h1>${t}</h1><p class="note">Commande ${esc(o.ref)}${o.essai?' · essai':''}</p></div>
   ${msg?`<p class="ko" role="alert">${esc(msg)}</p>`:''}<p class="sub">${p}</p>
   ${late?`<p class="box me">${typeof o.retard==='string'?esc(o.retard):'L’atelier a un peu de retard. On le relance, tu n’as rien à faire.'}</p>`:''}
   ${o.mot?`<section class="box me"><h2>Notre réponse</h2><p class="cite">${esc(o.mot)}</p></section>`:''}
-  ${dead||hors||step===undefined?'':`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`}
+  ${dead||hors||step===undefined?'':`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===7?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`}
   ${o.preuves&&o.preuves.attente.length&&!dead?`<section class="box me"><h2>${o.preuves.attente.length>1?`Il manque tes preuves pour ${esc(o.preuves.attente.join(', '))}`:`Il manque ta preuve pour ${esc(o.preuves.attente[0])}`}</h2><p>Sans l’accord de la marque, on ne peut pas imprimer son logo.</p><a class="btn full" href="${esc(o.preuves.url)}">Envoyer ma preuve</a></section>`:''}
-  ${o.suivi&&step>=5?`<section class="box me"><h2>Suivi du colis</h2><p><b>${esc(o.suivi)}</b></p></section>`:''}
+  ${o.suivi&&step>=6?`<section class="box me"><h2>Suivi du colis</h2><p><b>${esc(o.suivi)}</b></p></section>`:''}
+  ${o.echantillon&&o.echantillon.length&&(teinte||step>=4)&&!dead?`<section class="box${teinte?' me':''}"><h2>${teinte?'Tes couleurs imprimées':'Les couleurs que tu as approuvées'}</h2>${teintes()}</section>`:''}
+  ${o.couleur&&/^ech/.test(o.status)?`<section class="box"><h2>${teinte?'Tu avais demandé':'Ta demande'}</h2><p class="cite">${esc(o.couleur)}</p></section>`:''}
   ${o.fichiers.length&&!redo&&!dead?`<section class="box${ask?' me':''}"><h2>${ask?'Ta maquette finale':step>=3?'La maquette que tu as validée':'Ta maquette finale'}</h2>${proof()}</section>`:''}
   ${o.demande&&(redo||ask)?`<section class="box"><h2>${redo?'Ta demande':'Tu avais demandé'}</h2><p class="cite">${esc(o.demande)}</p></section>`:''}
   ${redo&&o.fichiers.length?`<section class="box"><details><summary>Revoir la maquette déjà validée</summary>${proof()}</details></section>`:''}
   <section class="box"><h2>${ask?'À vérifier':'Ta tenue'}</h2>${open==='infos'?PANEL.infos():`${kits()}${ask?'<p>Et aussi : les couleurs, les logos des sponsors et leur place.</p>':''}${size?`<button type="button" class="btn g sm" data-open="infos">${can('corriger')?'Changer le prénom, le numéro ou une taille':'Changer une taille'}</button>`:''}${mine()}`}</section>
-  ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','corriger','erreur','design','probleme','message','annuler'].some(can)?`<section class="box${ask?' me':''}">${ask?'<h2>Qu’en penses-tu ?</h2>':''}${B('valider','C’est parfait')}${B('corriger','Corriger un détail',' g')}${can('corriger')?'':B('erreur','Signaler une erreur de l’atelier',' g')}${B('design','Changer de design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>Tu as utilisé tes corrections gratuites. Si la maquette ne te convient toujours pas, écris-nous : on trouve une solution.</p>':''}${B('probleme','Signaler un problème',' g')}${B('message','Nous écrire',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Annuler ma commande</button>':''}</section>`:''}
-  ${dead||hors||step===undefined?'':`<section class="box"><h2>Les étapes</h2><ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===6?'✓':i===step?'●':'○'}</i><span>${n}</span></li>`).join('')}</ol></section>`}`;
+  ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','couleurs_ok','couleurs','corriger','erreur','design','probleme','message','annuler'].some(can)?`<section class="box${ask||teinte?' me':''}">${ask||teinte?'<h2>Qu’en penses-tu ?</h2>':''}${B('valider','C’est parfait')}${B('couleurs_ok','Les couleurs me vont')}${B('couleurs','Corriger une couleur',' g')}${teinte&&!can('couleurs')?'<p>Tu as utilisé ta correction de couleur. Si une couleur ne te va toujours pas, écris-nous : on trouve une solution.</p>':''}${B('corriger','Corriger un détail',' g')}${can('corriger')?'':B('erreur','Signaler une erreur de l’atelier',' g')}${B('design','Changer de design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>Tu as utilisé tes corrections gratuites. Si la maquette ne te convient toujours pas, écris-nous : on trouve une solution.</p>':''}${B('probleme','Signaler un problème',' g')}${B('message','Nous écrire',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Annuler ma commande</button>':''}</section>`:''}
+  ${dead||hors||step===undefined?'':`<section class="box"><h2>Les étapes</h2><ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===7?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===7?'✓':i===step?'●':'○'}</i><span>${n}</span></li>`).join('')}</ol></section>`}`;
   box.querySelectorAll('[data-zoom] img').forEach(i=>{const b=i.parentNode;i.onload=()=>b.classList.remove('vide');i.onerror=()=>{b.outerHTML='<p class="ko">La maquette ne s’affiche pas. Vérifie ton réseau, puis recharge la page.</p>'}});
   box.querySelectorAll('[data-pdf]').forEach(pdf)}
 
@@ -107,7 +117,7 @@ async function load(){
   catch(e){console.warn('Commande',e);if(o)return;box.innerHTML='<h1>Ma commande</h1><p class="sub">Ta commande ne s’affiche pas pour l’instant. Elle est bien enregistrée. Vérifie ton réseau, puis réessaie.</p><button type="button" class="btn full" id="again">Réessayer</button>'}}
 async function send(d,files){
   if(busy)return;busy=true;msg='';paint();
-  const f=new FormData();f.set('v',o.v);Object.entries(d).forEach(([k,v])=>f.set(k,v));if(files)pics.forEach((p,i)=>f.append('photo',p.blob,`photo-${i+1}.jpg`));
+  const f=new FormData();f.set('v',o.v);f.set('ech',o.ech||0);Object.entries(d).forEach(([k,v])=>f.set(k,v));if(files)pics.forEach((p,i)=>f.append('photo',p.blob,`photo-${i+1}.jpg`));
   try{const r=await call(f);busy=false;if(!r)return none();o=r;clear()}
   catch(e){busy=false;console.warn('Commande',e);
     if(e instanceof Stale){clear();try{o=await call()}catch(x){}if(!o)return none();msg='Ta commande a changé entre-temps. Regarde où elle en est, puis réponds.'}
@@ -124,6 +134,8 @@ async function shrink(file){
 const text=()=>String(F.texte||'').trim(),kit=()=>{const s=box.querySelector('[data-f=kit]');return s?s.value:0};
 const GO={
   okValider:()=>document.getElementById('lu').checked?send({do:'valider',lu:1,kit:kit()}):need('#lu','Coche la case d’abord.'),
+  okTeintes:()=>document.getElementById('lu').checked?send({do:'couleurs_ok',lu:1}):need('#lu','Coche la case d’abord.'),
+  okCouleurs:()=>text()?send({do:'couleurs',texte:text()}):need('#texte','Écris quelle couleur changer.'),
   okCorriger:()=>text()?send({do:'corriger',texte:text(),kit:kit(),...(F.erreur||open==='erreur'?{erreur:1}:{})},true):need('#texte','Écris ce qu’il faut changer.'),
   okInfos:()=>o.kits.some(k=>!k.valide&&(info(k).name.trim()!==(k.name||'')||info(k).num.trim()!==(k.num||'')||k.items.some(([w,z])=>info(k).sizes[w]!==z)))?send({do:'corriger',infos:infos()}):need('#okInfos','Tu n’as rien changé.'),
   okAnnuler:()=>document.getElementById('lu').checked?send({do:'annuler',texte:text()}):need('#lu','Coche la case d’abord.'),
@@ -143,7 +155,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if(GO[b.id])GO[b.id]()});
 zoom.addEventListener('click',e=>{if(e.target.closest('#close')||!e.target.closest('img,canvas'))zoom.close()});
 /* de retour sur la page : on regarde si l'étape a changé, sans toucher à ce qu'il est en train d'écrire */
-async function fresh(){if(!o||busy||zoom.open||open)return;try{const r=await call();if(r&&!busy&&!open&&r.status+r.v+r.suivi+r.mot!==seen){o=r;msg='';paint()}}catch(e){}}
+async function fresh(){if(!o||busy||zoom.open||open)return;try{const r=await call();if(r&&!busy&&!open&&sig(r)!==seen){o=r;msg='';paint()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});setInterval(()=>{if(!document.hidden)fresh()},60000);
 addEventListener('pageshow',e=>{if(e.persisted)fresh()});addEventListener('hashchange',()=>{o=null;clear();load()});
 addEventListener('pageshow',e=>{if(e.persisted&&busy){busy=false;clear();load()}});if(A.OPEN)document.getElementById('acc').hidden=false;
