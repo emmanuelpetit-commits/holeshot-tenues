@@ -19,7 +19,7 @@ async function login(news){
   mem.set(PEND,p);if(news)mem.set(NEWS,true);else mem.del(NEWS);
   const u=new URL(AUTH+'/oauth/authorize');
   Object.entries({client_id:A.CLIENT_ID,scope:'openid email customer-account-api:full',response_type:'code',redirect_uri:BACK,state:p.state,nonce:p.nonce,
-    code_challenge:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.verifier))),code_challenge_method:'S256',locale:'fr',region_country:'FR'}).forEach(([k,v])=>u.searchParams.set(k,v));
+    code_challenge:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.verifier))),code_challenge_method:'S256',locale:document.documentElement.lang==='en'?'en':'fr',region_country:'FR'}).forEach(([k,v])=>u.searchParams.set(k,v));
   location.assign(u)}
 async function token(params){
   const r=await fetch(AUTH+'/oauth/token',{method:'POST',body:new URLSearchParams({client_id:A.CLIENT_ID,...params})});
