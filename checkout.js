@@ -38,12 +38,13 @@ const api=(query,variables)=>post(`https://${K.DOMAIN}/api/${K.API_VERSION}/grap
 async function variantIds(){const f='{variants(first:50){nodes{id sku}}}',r=await api(`query($a:String!,$b:String!,$c:String!){a:product(handle:$a)${f} b:product(handle:$b)${f} c:product(handle:$c)${f}}`,{a:K.PRODUCT,b:K.EXTRA_PRODUCT,c:K.BAT_PRODUCT});
   if(!r.data||!r.data.a||!r.data.b||!r.data.c)throw new Error('articles introuvables : '+JSON.stringify(r.errors||r.data));
   return Object.fromEntries([r.data.a,r.data.b,r.data.c].flatMap(p=>p.variants.nodes).map(v=>[v.sku,v.id]))}
-const Q=`mutation($input:CartInput!){cartCreate(input:$input){cart{checkoutUrl cost{subtotalAmount{amount currencyCode}}} userErrors{message}}}`;
+const EN=window.HK_LANG==='en';/* page de paiement et e-mails Shopify dans la langue du site */
+const Q=`mutation($input:CartInput!)${EN?' @inContext(language:EN)':''}{cartCreate(input:$input){cart{checkoutUrl cost{subtotalAmount{amount currencyCode}}} userErrors{message}}}`;
 async function start(){
   const c=clone(S),t=total(c),ref=newRef(),sheet=orderSheet(c).join('\n');
   const ids=await variantIds(),url=await saveDesign(c,ref,sheet);
   const input={lines:lines(c,ref,url,ids),note:sheet.slice(0,4900),
-    attributes:attr({'Référence':ref,'Design':url,'Prochaine course':c.race}),
+    attributes:attr({'Référence':ref,'Design':url,'Prochaine course':c.race,'Langue':EN?'en':''}),
     buyerIdentity:{countryCode:c.addr.country},
     delivery:{addresses:[{selected:true,address:{deliveryAddress:{countryCode:c.addr.country}}}]}};
   location.href=await cart(input,t.one+t.sib+t.bat)}
@@ -54,7 +55,7 @@ async function cart(input,want){
   if(!p||!p.cart||p.userErrors.length)throw new Error(JSON.stringify(r.errors||(p&&p.userErrors)));
   const got=p.cart.cost.subtotalAmount;
   if(got.currencyCode!=='EUR'||Math.abs(+got.amount-want)>.005)throw new Error(`prix différent : Shopify ${got.amount} ${got.currencyCode}, studio ${want}`);
-  return p.cart.checkoutUrl}
+  if(!EN)return p.cart.checkoutUrl;const u=new URL(p.cart.checkoutUrl);u.searchParams.set('locale','en');return u.href}
 
 /* pack d'images : payé dans un autre onglet pour garder le studio ouvert. Shopify prévient le relais (worker/packs.js),
    qui crédite le jeton de l'appareil ; ici on relit le solde jusqu'à voir le pack arriver. */
