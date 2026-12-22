@@ -68,7 +68,9 @@ function tools(){const cap=$('#v-studio .stage .cap');let t=$('#stTools');const 
   if(!t){t=document.createElement('div');t.id='stTools';t.className='sttools';cap.insertBefore(t,cap.lastElementChild)}
   t.innerHTML=`<button type="button" class="vbtn" data-full="1" aria-label="Voir en plein écran">⤢</button>${S.step===4&&S.gen.kid?'':'<button type="button" class="vbtn" data-fav="1" aria-label="Favori"><i>♡</i></button>'}`;paint()}
 const _a=window.HKAfterRender;window.HKAfterRender=()=>{if(_a)_a();tools()};
-window.HKViewer={open,compare,close,paint,refresh:readFav,isOpen:()=>box.classList.contains('on')};
+/* depuis l'accueil : la tenue en cours, sur le dos du maillot, avec le nom et le numéro dès qu'ils sont posés */
+function dos(){open({list:[{src:curImg(3),cap:'Ta tenue'}],i:0,view:'jb'});const w=vw;LAY.ready().then(u=>{if(u&&vw===w){w.list[0].src=u;$('#vI').src=u}}).catch(()=>{})}
+window.HKViewer={open,dos,compare,close,paint,refresh:readFav,isOpen:()=>box.classList.contains('on')};
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');
   if(!t){if(e.target.closest('#stageImg')&&e.target.tagName==='IMG'&&S.gen.prop&&S.step>0&&S.step!==2&&S.step!==3)open();return}

@@ -39,6 +39,9 @@ function draw(){raf=0;const on=home.classList.contains('on'),vh=innerHeight,flat
 function ask(){if(!raf)raf=requestAnimationFrame(draw)}
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('hashchange',ask);still.addEventListener('change',ask);tall.addEventListener('change',ask);draw();
 
+/* « Voir ce qu'ils verront » : une tenue déjà dessinée s'ouvre en grand sur le dos du maillot, sinon on va la créer */
+$('#dosBtn').addEventListener('click',e=>{if(!S.gen.prop||!curImg(3)||!window.HKViewer)return;e.preventDefault();HKViewer.dos()});
+
 /* numéro et prénom : affichés en géant, puis repris dans le studio */
 const n=$('#hNum'),f=$('#hName'),big=$('#bigNum');
 const show=()=>{const v=n.value||n.placeholder;big.textContent=v;big.className='l'+v.length};
