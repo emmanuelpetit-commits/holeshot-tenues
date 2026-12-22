@@ -465,7 +465,8 @@ ${NOTEXT}
 ${NOFAKE}`;
 const P={
   props:i=>`${BOARD()}
-Paint a NEW custom youth motocross kit design onto this template. ${GEOM}${S.photos.length?` The next ${Math.min(3,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
+Image 2 is the same template with soft MAGENTA areas: they roughly mark the places where names, a number and logos will be added later by another tool. It is only a plan: no magenta in the result, and never the outline of an area, a rectangle, a frame or an empty box.
+Paint a NEW custom youth motocross kit design onto the template of image 1. ${GEOM} Compose the design AROUND the places marked in image 2: there the fabric is plain, in the background colour of that garment, while the lines, waves, splashes and illustrations bend around them, frame them and lead the eye to them, as if the design had been made for them from the start.${S.photos.length?` The next ${Math.min(3,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
 THEME, described by the parent in French (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement"), obey it literally in every direction.${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
 ${COLRULE()}
@@ -481,6 +482,12 @@ ${NOFAKE}`,
   mixcol:()=>`Image 1 and image 2 are two versions of a motocross kit on the same template. Recolour image 1 with the exact colour palette of image 2. Every motif, illustration, shape, outline and position of image 1 stays identical: only the colours change. ${GEOM}
 ${NOTEXT}`,
   clean:()=>`Image 1 is a motocross kit design. Image 2 is the blank template of the same kit. Repaint the design of image 1 onto the template of image 2, but remove every text, name, number, logo, badge, flag and view label: continue the kit's own colours and graphics where they were. Keep all colours, motifs and illustrations. ${GEOM}
+${NOTEXT}
+${NOFAKE}`,
+  adapt:()=>`Image 2 is a motocross kit design the parent loves. Image 1 is the same kit after some places were wiped to plain fabric, to make room for names, a number and logos added later by another tool. The wipe was rough: it cut through the illustrations and left torn edges.
+Repaint image 1 as a finished professional design, composed around those plain places as if it had been made for them from the start. ${GEOM}
+The wiped places stay completely plain, in exactly the same fabric colour as in image 1. Every subject that was cut (head, ears, body) is redrawn ENTIRE, smaller or lower, inside the remaining fabric, never cropped by the plain area. The rough edges become organic lines, splashes and speed marks that bend around the plain places and lead the eye to them. Never a rectangle, an oval, a frame, a box or a patch.
+Everything else stays as in image 2: same subjects, same drawing style, same colours, same sleeves, pants and gloves.
 ${NOTEXT}
 ${NOFAKE}`,
   fix:why=>`Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${why}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics. ${GEOM}
@@ -505,13 +512,18 @@ Reply with exactly 3 lines: "TEXT: OK" or "TEXT: BAD, what and where"; "LOGO: OK
 const colAsk=()=>lockCols().length?'only these colours: '+lockCols().map(colName).join(', '):S.brief?S.brief+'. '+theme():theme();
 async function checked(img,colours){const why=await inspect(img,colours);if(!why)return img;console.info('Contrôle du studio :',why);
   try{return await HKGen.generate({prompt:P.fix(why),images:[img]})}catch(e){if(e.name==='AbortError')throw e;return img}}
+const layConf=()=>clone(Object.assign({},S,{img:null,vers:null,photos:null,rPhotos:null}));
+/* redessine la tenue choisie autour des textes : le code dégage les places, le studio recompose. Deux essais au plus, on garde le meilleur */
+async function genAdapt(){const c=layConf(),imgs=[await LAY.cleared(S.img.base,c),S.img.base];let best=null;
+  for(let k=0;k<2;k++){const im=await HKGen.generate({prompt:P.adapt(),images:imgs}),n=(await LAY.compose(im,c)).over.length;if(!best||n<best.n)best={im,n};if(!n)break}
+  return checked(best.im)}
 async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,4));let img,last;
   for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
   if(!img)throw last;img=await checked(img);S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Ta tenue reproduite');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;S.quizSkip=true}
 async function genProps(real){S.copied=false;
-  S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
+  S.demoImgs=false;const refs=[TEMPLATE,await LAY.plan(layConf())].concat(S.photos.slice(0,3)).concat(keepImg?[keepImg]:[]);
   /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause), puis contrôlée */
-  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));return await checked(await HKGen.generate({prompt:P.props(i),images:refs}),colAsk())}catch(e){last=e;if(HKGen.final(e))break}}throw last};
+  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));const im=await HKGen.generate({prompt:P.props(i),images:refs});if(k<2&&await LAY.hasMagenta(im))throw new Error('plan visible');return await checked(im,colAsk())}catch(e){last=e;if(HKGen.final(e))break}}throw last};
   const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));
   const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);

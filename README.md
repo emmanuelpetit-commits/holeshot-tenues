@@ -30,7 +30,11 @@ Le générateur (`gen.js`, Google Gemini) ne peint que le **dessin** de la tenue
 
 ## Calques (`layers.js`)
 Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code, à des places fixes. Une seule configuration (`S`) sert à l'écran, à la commande et à la fiche atelier : mêmes réglages = même image, au pixel près.
-- Le logo du site apparaît une seule fois, à la première place sans sponsor (`BRANDZ`) ; seuls les sponsors passent avant lui.
+- Poitrine : une zone sans dessin, réservée aux textes (`chestRows` : la team en grand, puis le numéro et les sponsors sur une même ligne). Le générateur reçoit le plan de ces places (`LAY.plan`) et dessine autour. Si le dessin monte un peu, les textes se resserrent ; s'il déborde vraiment, `clearZone` remonte la couleur de fond.
+- Logo du site : petite signature au même endroit sur tous les maillots (`BRAND_SIGN` dans config.js : col, nuque ou bas), en grand seulement si la poitrine n'a ni team ni sponsor. Un petit logo est toujours à l'arrière du pantalon, où rien d'autre n'est permis (`NOZONE`).
+- Un seul numéro au plus sur le devant du maillot (`oneFront`), quel que soit le réglage.
+- Sans choix du client, les textes sont noirs ou blancs selon la tenue. `HKColors.advise` propose 2 à 4 couleurs lisibles.
+- « Adapter le design autour de mes textes » (`genAdapt`) apparaît si le dessin passe sous un texte : le code dégage les places, le générateur recompose. 1 à 2 générations, ancienne version gardée.
 - `EL_ZONES` : emplacements (repère 1024 × 1024 du gabarit). Changer le gabarit impose de refaire ces coordonnées et `img/template-mask.png`.
 - Drapeau au col : `drapeaux.js` (243 pays et territoires, recherche sans accents) et `img/drapeaux/` (tirés de Noto Color Emoji, licence SIL OFL 1.1).
 - Après chaque dessin, un contrôle cherche texte, logo ou couleur non demandés, et corrige une fois au plus.
