@@ -98,7 +98,7 @@ function broken(e){box.innerHTML=`<h1>Mon compte</h1><p class="sub">Ton compte n
 
 const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,bat_client:2,bat_valide:3,fabrication:3,expediee:4,recue:4,envoyee_client:5,livree:6};
 const NAMES=['Commande payée','Maquette finale en préparation','Maquette finale à valider','Fabrication','Contrôle qualité','En route vers toi','Livrée'];
-const day=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),web=u=>/^https:\/\//.test(u||'')?u:'';
+const day=t=>t>0?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'',web=u=>/^https:\/\//.test(u||'')?u:'';
 /* clés posées par checkout.js, en français ou en anglais selon le site utilisé pour commander */
 const REF=/^_?R[ée]f[ée]rence$/,FIRST=/^(Prénom|First name)$/,NUM=/^(Numéro|Number)$/,PIC=/^_?Design$/;
 const val=(l,k)=>(l.find(a=>k.test(a.key))||{}).value||'';
@@ -113,7 +113,7 @@ function order(o){
   const url=web(inLines(o,PIC)||(s&&s.design?C.SHOPIFY.DESIGN_URL+'/'+s.design:'')),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
   /* sans réponse de l'atelier, on s'en tient à ce que Shopify sait */
   const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Annulée':s?s.label||NAMES[step]:kit?NAMES[step]:'Payée';
-  const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=Date.parse(o.processedAt),D=C.DELAYS;
+  const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=+new Date(o.processedAt||NaN),D=C.DELAYS;
   const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=6)&&max>Date.now()?`<p class="note">Réception estimée entre le ${day(eta+D.totalMin*864e5)} et le ${day(max)}.</p>`:'';
   /* sa page de commande : maquette en grand, validation, correction, suivi */
   const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',photo=s&&web(s.photo);
