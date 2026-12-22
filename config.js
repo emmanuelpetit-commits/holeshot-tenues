@@ -113,14 +113,16 @@ window.HK_CONFIG = {
 
   /* Contact affiché sur le site. Vide = non affiché (le formulaire de contact reste disponible). */
   CONTACT: { email: '', phone: '', whatsapp: '' },
-  /* Mentions légales et CGV : à compléter quand la société existe. Vide = « en cours de création ». */
+  /* Société qui vend. Affichée seulement dans les mentions légales et les CGV (obligatoire) : ne pas remettre l'adresse ailleurs.
+     Vide = « à compléter ». Source : registre officiel, 22/12/2026. */
   LEGAL: {
-    company: '',        // raison sociale, ex. MAAX SAS
-    form: '',           // forme et capital, ex. SAS au capital de 1 000 €
-    rcs: '',            // RCS + n°, ex. RCS Paris 123 456 789
-    vat: '',            // n° de TVA intracommunautaire
-    address: '',        // adresse du siège
-    director: '',       // directeur de la publication (nom)
+    company: 'KAIROS',  // raison sociale
+    form: 'SARL',       // forme juridique
+    capital: '',        // capital social, ex. 1 000 € (obligatoire)
+    rcs: 'RCS Paris 101 424 646',
+    vat: 'FR82101424646',  // n° de TVA intracommunautaire
+    address: '196 B rue Raymond Losserand, 75014 Paris',  // siège
+    director: 'Emmanuel Petit',  // directeur de la publication
     mediator: '',       // médiateur de la consommation : nom + site (obligatoire pour vendre aux particuliers)
     updated: '22/12/2026'
   },
