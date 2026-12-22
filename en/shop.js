@@ -132,6 +132,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='ctForm')return;e.preven
   $('#ctForm').hidden=true;$('#ctDone').innerHTML=`<div class="box"><b>Thank you ${esc(v('ctWho'))}!</b><p style="margin:0">Your message is saved, we'll reply to ${esc(v('ctMail'))}.</p><p class="note" style="margin:0">Demo: the message is not really sent yet.</p></div>`});
 
 /* ---------- 8. CGV et mentions légales (texte de travail, à faire relire) ---------- */
+const ACC=!!(C.ACCOUNT&&C.ACCOUNT.CLIENT_ID&&C.ACCOUNT.OPEN);
 const L=C.LEGAL||{},site=C.SITE||C.BRAND,who=L.company||site;
 const todo=v=>v?esc(v):'<span class="todo">being set up</span>';
 const ctMail=()=>CT.email?`<a href="mailto:${esc(CT.email)}">${esc(CT.email)}</a>`:'on <a href="#contact">contact form</a>';
@@ -157,6 +158,7 @@ function mentionsHTML(){return `<span class="lbl">Updated on ${esc(L.updated||''
   <h3>Hosting</h3><p>Site hosted by GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States). The design studio runs through a Cloudflare server (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, United States).</p>
   <h3>Your data</h3><p>While you create your gear, your draft, your designs and your orders stay in your browser, on your device. To draw your gear, your text and pictures (inspirations, logos, and your rider's photos if you use that option) are sent to our technical provider Google (Google LLC), which may process them outside the European Union, only to produce the picture. Your rider's photos are not stored by the site. If you create a vote link, the pictures of your designs are kept in the European Union, without your name or email. Anyone who has the link can see them. They are deleted after 30 days, or as soon as you delete the link.</p>
   <p>When you order, your name, address, email and phone are used to deliver and follow up your order. The workshop does not receive them: it only receives what it needs to make the gear (sizes, name and number to print, logos, pictures). They are kept for as long as the order and accounting rules require.</p>
+  ${ACC?`<p>If you create an account, your email and your orders are managed by our provider Shopify, which may process them outside the European Union. Accounts are for adults only and are never required. The newsletter is only sent if you tick the box, and you can unsubscribe at any time. You can ask for your account to be deleted from the page <a href="compte.html">My account</a>.</p>`:''}
   <p>You can access, correct or delete your data by writing to us through the ${ctMail()}. You can also contact the French data protection authority, the CNIL (cnil.fr).</p>
   <h3>Cookies</h3><p>No advertising or analytics cookies. Fonts are loaded from Google Fonts, which sends your IP address to Google.</p>
   <h3>Ownership</h3><p>The site, its text, its logo and its pictures belong to ${esc(who)}. Sponsor logos remain the property of their owners.</p>`}
@@ -185,6 +187,10 @@ if(ros){ros.innerHTML=[0,1,2].map(rosRow).join('');
   /* la liste part avec la demande de devis */
   const cf=$('#clubForm');if(cf)cf.addEventListener('submit',()=>{const rows=[...ros.children].map(r=>({name:r.querySelector('[data-ro=name]').value.trim(),num:r.querySelector('[data-ro=num]').value.trim(),size:r.querySelector('[data-ro=size]').value})).filter(r=>r.name||r.num);
     const all=store.get('hk1_clubs',[]);if(all.length&&rows.length){all[all.length-1].roster=rows;store.set('hk1_clubs',all)}},true)}
+
+/* ---------- compte du parent : les liens « Mes commandes » mènent au vrai compte dès qu'il est réglé (ACCOUNT, config.js) ---------- */
+if(ACC){$$('nav a[href="#suivi"],footer a[href="#suivi"]').forEach(a=>{a.href='compte.html';a.textContent='My account';a.removeAttribute('data-r')});
+  const q=$('#faqAcct');if(q)q.textContent+=' To find your orders in one place, sign in to "My account" with the email you ordered with.'}
 
 /* ---------- 12. routage des nouvelles pages ---------- */
 function page(){const v=(location.hash||'').slice(1).split('/')[0];

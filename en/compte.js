@@ -1,0 +1,142 @@
+/* Fabriqué par i18n/build.js à partir du site français : ne pas modifier ici. */
+/* Compte du parent : connexion par les comptes clients Shopify (code reçu par e-mail, sans mot de passe chez nous).
+   - Shopify garde le compte, les commandes et l'accord newsletter. Rien n'est recopié ici.
+   - L'avancement de l'atelier vient du Worker maax-atelier (ACCOUNT.STATUS_URL), qui vérifie lui-même la connexion auprès de Shopify.
+   - La connexion reste dans l'onglet (sessionStorage) et disparaît quand on le ferme.
+   Réglages : ACCOUNT dans config.js. Client « Public » du canal Headless : aucun secret dans le navigateur. */
+(()=>{
+const C=window.HK_CONFIG,A=C.ACCOUNT||{},box=document.getElementById('compte');
+const AUTH=`https://shopify.com/authentication/${A.SHOP_ID}`,API=`https://shopify.com/${A.SHOP_ID}/account/customer/api/${C.SHOPIFY.API_VERSION}/graphql`,BACK=location.origin+location.pathname;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const mem={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{sessionStorage.setItem(k,JSON.stringify(v))},del:k=>sessionStorage.removeItem(k)};
+const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter',CMD='mx_commande';
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const rnd=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
+class Out extends Error{}                       // plus connecté : on repropose la connexion
+
+/* ---------- connexion ---------- */
+async function login(news){
+  const p={state:rnd(),nonce:rnd(),verifier:rnd(),at:Date.now()};
+  mem.set(PEND,p);if(news)mem.set(NEWS,true);else mem.del(NEWS);
+  const u=new URL(AUTH+'/oauth/authorize');
+  Object.entries({client_id:A.CLIENT_ID,scope:'openid email customer-account-api:full',response_type:'code',redirect_uri:BACK,state:p.state,nonce:p.nonce,
+    code_challenge:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.verifier))),code_challenge_method:'S256',locale:'fr',region_country:'FR'}).forEach(([k,v])=>u.searchParams.set(k,v));
+  location.assign(u)}
+async function token(params){
+  const r=await fetch(AUTH+'/oauth/token',{method:'POST',body:new URLSearchParams({client_id:A.CLIENT_ID,...params})});
+  if(r.status===400||r.status===401)throw new Out('sign-in refused');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const t=await r.json();if(!t.access_token)throw new Error('missing token');return t}
+const keep=(t,old={})=>mem.set(KEY,{a:t.access_token,r:t.refresh_token||old.r,id:t.id_token||old.id,exp:Date.now()+t.expires_in*1000});
+/* retour de Shopify : l'adresse porte un code à usage unique, retiré tout de suite de la barre d'adresse */
+async function callback(q){
+  const p=mem.get(PEND);mem.del(PEND);history.replaceState(null,'',BACK);
+  if(q.get('error'))throw new Out('sign-in cancelled');
+  if(!p||p.state!==q.get('state')||Date.now()-p.at>6e5)throw new Out('sign-in expired');
+  const t=await token({grant_type:'authorization_code',redirect_uri:BACK,code:q.get('code'),code_verifier:p.verifier});
+  let id={};try{id=JSON.parse(atob(t.id_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}
+  if(id.nonce!==p.nonce)throw new Out('sign-in not verified');
+  keep(t)}
+let flight=null;
+async function access(){
+  const s=mem.get(KEY);if(!s)throw new Out('not signed in');
+  if(s.exp-Date.now()>12e4)return s.a;
+  if(!s.r)throw new Out('session ended');
+  flight=flight||token({grant_type:'refresh_token',refresh_token:s.r}).then(t=>keep(t,s)).finally(()=>{flight=null});
+  await flight;return mem.get(KEY).a}
+function logout(){
+  const s=mem.get(KEY);[KEY,PEND,NEWS,CMD].forEach(mem.del);
+  if(!s||!s.id){signin();return}
+  const u=new URL(AUTH+'/logout');u.searchParams.set('id_token_hint',s.id);u.searchParams.set('post_logout_redirect_uri',BACK);location.assign(u)}
+
+/* ---------- données ---------- */
+async function gql(query){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:await access()},body:JSON.stringify({query})});
+  if(r.status===401)throw new Out('session ended');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();if(!d.data||(d.errors&&d.errors.length))throw new Error(JSON.stringify(d.errors||d));return d.data}
+const ME=`{customer{emailAddress{emailAddress marketingState} orders(first:50,sortKey:PROCESSED_AT,reverse:true){nodes{id name processedAt cancelledAt fulfillmentStatus statusPageUrl totalPrice{amount currencyCode} customAttributes{key value} lineItems(first:30){nodes{title quantity customAttributes{key value}}} fulfillments(first:5){nodes{trackingInformation{company number url}}}}}}}`;
+async function atelier(path=''){
+  const r=await fetch(A.STATUS_URL+path,{method:'POST',headers:{Authorization:await access()}});
+  if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function setNews(on){
+  const f=on?'customerEmailMarketingSubscribe':'customerEmailMarketingUnsubscribe',d=(await gql(`mutation{${f}{emailAddress{marketingState} userErrors{code message}}}`))[f];
+  if(d.userErrors.length&&!d.userErrors.some(e=>e.code==='CUSTOMER_ALREADY_SUBSCRIBED'))throw new Error(d.userErrors[0].message);
+  me.emailAddress.marketingState=d.emailAddress?d.emailAddress.marketingState:on?'SUBSCRIBED':'UNSUBSCRIBED'}
+
+/* ---------- pages ---------- */
+let me=null,steps=null,busy=false,msg='',asked=false;
+const flash=()=>{const m=msg;msg='';return m?`<p class="ko" role="alert">${esc(m)}</p>`:''};
+function signin(){
+  me=null;
+  box.innerHTML=`<h1>My account</h1>${flash()}<p class="sub">${mem.get(CMD)?`Sign in with the email used for order ${esc(mem.get(CMD))}.`:'Find your orders and follow every step, from final proof to delivery.'}</p>
+  <div class="box"><p>You enter your email, you receive a code, that's it. No password. Your account is created the first time you sign in.</p>
+  <label class="ck"><input type="checkbox" id="news"><span>I also want the newsletter: new products and offers. <small class="note">Optional, unsubscribe any time.</small></span></label>
+  <button type="button" class="btn full" id="go">Sign in</button>
+  <p class="note">Accounts are for adults only: parents or guardians of the rider. Already ordered without an account? Use the same email and your order will be there.</p></div>
+  <p class="note">Sign-in is handled by Shopify, our sales provider. <a href="./#mentions">Your data</a></p>
+  <a class="btn g full" href="./#studio">Create gear without an account</a>`}
+function broken(){box.innerHTML=`<h1>My account</h1><p class="sub">Your orders can't be shown right now. Check your connection, then try again.</p><button type="button" class="btn" id="again">Try again</button><button type="button" class="lk" id="out">Sign out</button>`}
+
+const STEP={a_envoyer:0,envoyee:1,bat_recu:1,correction:1,correction_envoyee:1,bat_client:2,bat_valide:3,fabrication:3,expediee:4,recue:4,envoyee_client:5,livree:6};
+const NAMES=['Order paid','Final proof in progress','Final proof to approve','Production','Quality control','On its way to you','Delivered'];
+const day=t=>new Date(t).toLocaleDateString('en-US',{day:'numeric',month:'long'}),web=u=>/^https:\/\//.test(u||'')?u:'';
+const val=(l,k)=>(l.find(a=>a.key===k)||{}).value||'';
+/* « Référence » et « Design » sont posés par checkout.js sur une commande de tenue, jamais sur un pack de générations */
+function order(o){
+  const s=steps&&steps[o.id.split('/').pop()],lines=o.lineItems.nodes,ref=val(o.customAttributes,'Reference'),kit=!!ref,dead=o.cancelledAt||(s&&s.status==='annulee');
+  const names=[...new Set(lines.map(l=>[val(l.customAttributes,'First name'),val(l.customAttributes,'Number')&&'#'+val(l.customAttributes,'Number')].filter(Boolean).join(' ')).filter(Boolean))];
+  const url=web(val(o.customAttributes,'Design')),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
+  /* sans réponse de l'atelier, on s'en tient à ce que Shopify sait */
+  const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Cancelled':s?s.label||NAMES[step]:kit?NAMES[step]:'Paid';
+  const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=Date.parse(o.processedAt),D=C.DELAYS;
+  const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=6)&&max>Date.now()?`<p class="note">Estimated delivery between ${day(eta+D.totalMin*864e5)} and ${day(max)}.</p>`:'';
+  const bat=s&&s.status==='bat_client'&&!dead&&web(s.bat);
+  /* une fois validée, la maquette reste accessible, jusqu'après la livraison */
+  const seen=!bat&&s&&!dead&&step>=2&&web(s.page);
+  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Your gear':lines[0]?lines[0].title:'Order'))}</h2><p class="note">${esc([ref||o.name,day(eta),Number(o.totalPrice.amount).toLocaleString('en-US',{style:'currency',currency:o.totalPrice.currencyCode})].join(' · '))}</p></div></div>
+  ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
+  <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Detailed progress is not available right now. Your order is safely recorded.</p>':''}
+  ${bat?`<p>Check it carefully, then approve it or ask for a change. Nothing is made before that.</p><a class="btn full" href="${esc(bat)}">See my final proof</a>`:seen?`<a class="btn g full" href="${esc(seen)}">See my final proof again</a>`:''}
+  ${track?`<p>Package tracking: ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Package tracking: <b>${esc(s.tracking)}</b></p>`:''}
+  ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Order details</a>`:''}</section>`}
+function paint(){
+  const e=me.emailAddress||{},st=e.marketingState,on=st==='SUBSCRIBED'||st==='PENDING',list=me.orders.nodes;
+  box.innerHTML=`<h1>My account</h1><p class="sub">Signed in as ${esc(e.emailAddress)}</p>${flash()}
+  <h2>My orders</h2>${list.length?list.map(order).join(''):`<div class="box"><p>No orders with this email yet.</p><p class="note">Did you order with another address? Sign out, then sign in again with that one.</p><a class="btn full" href="./#studio">Create a gear set</a></div>`}
+  <h2>My emails</h2><div class="box"><p class="note">Order updates always reach you, with or without the newsletter.</p>
+  <label class="ck"><input type="checkbox" id="sub"${on?' checked':''}${busy?' disabled':''}><span>Get the newsletter: new products and offers${st==='PENDING'?'<small class="note"> · confirm your subscription in the email we sent</small>':''}</span></label></div>
+  <div><button type="button" class="btn g" id="out">Sign out</button></div>
+  ${asked==='done'?'<p class="ok" role="status">Your deletion request is recorded. We\'ll handle it within one month at most.</p>':asked?`<div class="box"><b>Delete your account?</b><p>We delete your account and your personal data within one month at most. Any order in progress is completed first. Invoices are kept for as long as the law requires.</p><button type="button" class="btn" id="delOk"${busy?' disabled':''}>Yes, delete my account</button><button type="button" class="lk" id="delNo">No, keep it</button></div>`:A.STATUS_URL?'<button type="button" class="lk" id="del">Delete my account</button>':'<p class="note">To delete your account, <a href="./#contact">write to us</a>.</p>'}`}
+
+async function start(q){
+  try{
+    if(q)await callback(q);
+    if(!mem.get(KEY)){signin();return}
+    me=(await gql(ME)).customer;
+    if(mem.get(NEWS)){mem.del(NEWS);try{await setNews(true)}catch(e){console.warn('Newsletter',e);msg='The newsletter sign-up didn\'t work. Tick the box below to try again.'}}
+    steps=null;if(A.STATUS_URL&&me.orders.nodes.length)try{steps=(await atelier()).orders}catch(e){console.warn('Progress',e)}
+    if(!A.STATUS_URL)steps={};
+    /* venu de la page de sa maquette : on l'amène sur cette commande, si elle est bien à lui */
+    const want=mem.get(CMD);mem.del(CMD);
+    if(want&&!me.orders.nodes.some(o=>val(o.customAttributes,'Reference')===want))msg=`Order ${want} isn’t linked to this email. Sign out, then sign back in with the address used to place it.`;
+    paint();
+    const at=want&&[...box.querySelectorAll('.od')].find(x=>x.dataset.ref===want);if(at){at.scrollIntoView({block:'start'});at.focus({preventScroll:true})}
+  }catch(e){fail(e)}}
+function fail(e){console.warn('Account',e);
+  if(e instanceof Out){mem.del(KEY);msg='Your sign-in didn\'t go through or has ended. Sign in again.';signin()}else if(me){msg='That didn\'t work. Check your connection and try again.';paint()}else broken()}
+async function act(f){if(busy)return;busy=true;paint();try{await f();busy=false;paint()}catch(e){busy=false;fail(e)}}
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='go'){b.disabled=true;login(document.getElementById('news').checked)}
+  else if(b.id==='again')start();
+  else if(b.id==='out')logout();
+  else if(b.id==='del'||b.id==='delNo'){asked=b.id==='del';paint()}
+  else if(b.id==='delOk')act(async()=>{await atelier('/suppression');asked='done'})});
+box.addEventListener('change',e=>{if(e.target.id==='sub'){const on=e.target.checked;act(()=>setNews(on))}});
+addEventListener('pageshow',e=>{if(e.persisted)start()});        // retour arrière depuis Shopify ou la maquette
+
+if(!A.CLIENT_ID)box.innerHTML='<h1>My account</h1><p class="sub">Accounts are opening soon.</p><a class="btn full" href="./#studio">Create a gear set</a>';
+else{const q=new URLSearchParams(location.search),c=q.get('commande');
+  if(/^MAAX-[A-Z0-9]{4,12}$/.test(c||'')){mem.set(CMD,c);history.replaceState(null,'',BACK)}
+  start(q.has('state')&&(q.has('code')||q.has('error'))?q:null)}
+})();
