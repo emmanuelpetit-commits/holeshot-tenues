@@ -67,6 +67,7 @@ window.HK_CONFIG = {
   SHOPIFY: {
     DOMAIN: 'gjffpc-6i.myshopify.com',
     API_VERSION: '2026-10',
+    PUBLIC_TOKEN: '',    // jeton PUBLIC du canal Headless (jamais le privé) : nécessaire tant que la boutique a un mot de passe
     DESIGN_URL: '',      // serveur qui garde le design pour l'atelier, voir worker/README.md
     PRODUCT: 'tenue-maax-sur-mesure',
     EXTRA_PRODUCT: 'tenue-maax-en-plus',
