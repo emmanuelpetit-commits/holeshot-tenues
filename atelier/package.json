@@ -1,0 +1,15 @@
+{
+  "name": "maax-atelier",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "postal-mime": "^4.2.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.2"
+  }
+}

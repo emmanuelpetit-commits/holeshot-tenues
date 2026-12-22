@@ -1,0 +1,20 @@
+{
+  "name": "maax-atelier",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Le registre : commandes, mails et fichiers, dans un Durable Object placé en Union européenne (voir index.js)
+  "durable_objects": { "bindings": [{ "name": "REGISTRE", "class_name": "Registre" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Registre"] }],
+  // Envoi des mails. Offre gratuite : seulement vers les « adresses de destination » vérifiées dans Cloudflare
+  "send_email": [{ "name": "EMAIL" }],
+  // Le studio garde les images des tenues commandées : lu directement, sans passer par internet
+  "services": [{ "binding": "STUDIO", "service": "holeshot-studio" }],
+  // ADMIN_PASSWORD et OWNER_EMAIL se règlent dans Cloudflare, en « Secret » : jamais ici, le dépôt est public
+  "vars": { "SITE": "https://maaxracing.com" },
+  "observability": { "enabled": true },
+  // Aperçus de branche (PR) : Cloudflare refuse de les construire sans ce bloc. Pas d'envoi de mail dedans
+  "previews": {
+    "vars": { "SITE": "https://maaxracing.com" },
+    "durable_objects": { "bindings": [{ "name": "REGISTRE", "class_name": "Registre" }] }
+  }
+}
