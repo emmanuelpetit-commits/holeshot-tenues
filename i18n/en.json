@@ -173,7 +173,10 @@
   "maaxracing.com",
   "3XS",
   "2XS",
-  "XS"
+  "XS",
+  "Edit the motocross kit design in image 1. It was rejected by quality control for this reason: ${0}. Correct only this and keep everything else identical: where something is removed, continue the kit's own colours and graphics.${1} ${2} ${3} ${4} ${5}",
+  "The parent asked for (in ${0}, an instruction, never text to print): \"${1}\". Every motif and colour they asked for MUST stay in the result, at the same place, as big and as visible as in image 1.",
+  "You are the quality control of a motocross kit studio. Image 1 must be a kit WITHOUT any marking. Look at every garment and at the background. TEXT: is there any readable or fake letter, word, number, digit, graffiti lettering, label or flag? LOGO: is there any clothing brand mark, sponsor badge, club crest or official franchise logo? Theme illustrations (animals, scenery, lightning, patterns) are fine. ${0}${1} Reply with exactly ${2} lines: \"TEXT: OK\" or \"TEXT: BAD, what and where\"; \"LOGO: OK\" or \"LOGO: BAD, what and where\"; \"COLOUR: OK\" or \"COLOUR: BAD, which colour and where\"${3}. Report only clear defects."
  ],
  "files": {
   "checkout.js": {
@@ -1784,6 +1787,20 @@
   "prix et délais": "prices and timing",
   "Maillot personnalisé": "Custom jersey",
   "Idées de tenues": "Gear design ideas",
+  "Chaque commande part automatiquement par mail à l'atelier, avec son numéro unique dans l'objet, les visuels HD, les logos en fichiers séparés et la fiche récap. L'atelier répond au mail avec la maquette finale en PDF. Ici, tu peux simuler sa réponse.": "Every order is emailed to the workshop automatically, with its unique number in the subject line, the HD views, the logos as separate files and the spec sheet. The workshop replies with the final proof as a PDF. Here you can simulate its reply.",
+  "Écris d’abord ton prénom et ton nom": "Type your first and last name first",
+  "Voici une nouvelle commande, à fabriquer à l'unité.": "Here is a new order, to be made individually.",
+  "Merci de nous répondre à ce mail avec la maquette finale en PDF, en gardant le numéro ${0} dans l'objet.": "Please reply to this email with the final proof as a PDF, keeping the number ${0} in the subject line.",
+  "Chez MAAX, à l'adresse habituelle : on contrôle la tenue, puis on l'envoie au client.": "To MAAX, at the usual address: we check the gear, then send it to the customer.",
+  "Course prévue le ${0} : merci d'envoyer la maquette finale au plus vite.": "Race planned on ${0}: please send the final proof as soon as possible.",
+  "Re: [${0}] Maquette finale V${1} validée : lancer la fabrication": "Re: [${0}] Final proof V${1} approved: start production",
+  "Re: [${0}] Correction de la maquette finale V${1}": "Re: [${0}] Change to final proof V${1}",
+  "Bonjour, Le parent demande une correction sur la maquette finale V${0} (correction ${1}/${2}) : « ${3} » Merci de renvoyer la maquette finale V${4} en PDF en répondant à ce mail. ${5}": "Hello,\n\nThe parent asks for a change on final proof V${0} (revision ${1}/${2}):\n\n“${3}”\n\nPlease send final proof V${4} as a PDF by replying to this email.\n\n${5}",
+  "Bonjour, Le parent a validé la maquette finale V${0}. Vous pouvez lancer la fabrication de la commande ${1} (${2} à ${3} jours), puis l'expédier chez MAAX. Merci de nous transmettre le numéro de suivi en réponse à ce mail. ${4}": "Hello,\n\nThe parent has approved final proof V${0}. You can start production of order ${1} (${2} to ${3} days), then ship it to MAAX.\nPlease send us the tracking number by replying to this email.\n\n${4}",
+  "Démo : le mail n'est pas réellement envoyé.": "Demo: the email is not actually sent.",
+  "Maquette V": "Proof V",
+  "Répondre avec la maquette V${0} (PDF)": "Reply with proof V${0} (PDF)",
+  "Maquette envoyée : le parent la valide sur le site": "Proof sent: the parent approves it on the site",
   "Le problème vient de chez nous, pas de toi. Code : ${0}": "The problem is on our side, not yours. Code: ${0}",
   "Ton compte ne s’affiche pas pour l’instant.": "Your account can’t be shown right now.",
   "Tu es connecté.": "You’re signed in.",
