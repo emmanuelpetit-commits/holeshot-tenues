@@ -8,6 +8,7 @@
      sponsor.marque      identifiant dans marques.js, ou « x-… » pour une marque hors liste ; sponsor.src porte alors le bandeau
      sponsor.propre      le fichier du client sans bandeau : reste sur son appareil jusqu'à l'envoi
      sponsor.off         logo fourni par MAAX (jamais sans bandeau avant l'accord) : pas de fichier à demander au client
+     sponsor.v           version choisie d'un logo fourni par MAAX : 'noir', 'blanc', 'rouge'… (teintes de marques.js) ; vide = couleurs d'origine
      sponsor.demande     marque reconnue avec un doute : on pose la question ; sponsor.pas : le client a répondu non (transmis à MAAX)
    Serveur : Worker maax-atelier, route /preuves (PREUVES_URL, config.js). Vide = tout ceci est éteint.
    Chargé après marques.js ; S, $, toast… (app.js) ne sont lus qu'à l'usage. */
@@ -40,7 +41,7 @@ async function tampon(src){if(!on||!attente(S).length)return src;const i=await c
   x.translate(w/2,h/2);x.rotate(-Math.PI/7);x.textAlign='center';x.textBaseline='middle';x.font=`700 ${w/13}px "Barlow Condensed",Arial,sans-serif`;x.lineWidth=w/300;x.strokeStyle='rgba(11,11,13,.45)';x.fillStyle='rgba(255,255,255,.5)';
   for(let a=-2;a<=2;a++){const y=a*h/4.2;x.strokeText('LOGO PENDING APPROVAL',0,y);x.fillText('LOGO PENDING APPROVAL',0,y)}return c.toDataURL('image/jpeg',.88)}
 const enData=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(b)});
-async function officiel(id){try{const r=await fetch(API+'/logo/'+id);return r.ok?await enData(await r.blob()):null}catch(e){return null}}
+async function officiel(id,v,tok){try{const r=await fetch(API+(tok?'/'+tok:'')+'/logo/'+id+(v?'?v='+v:''));return r.ok?await enData(await r.blob()):null}catch(e){return null}}
 
 /* ---------- état ---------- */
 const pv=id=>(S.pv=S.pv||{})[id]=S.pv[id]||{etat:'',mot:'',contact:''};
@@ -55,7 +56,7 @@ async function marquer(x,id,nom){const m=M.par(id);x.marque=id;x.name=m?m.nom:no
 let lu=0;
 async function synchro(force){if(!on||!S.preuves||!S.sponsors.some(x=>x.marque)||!force&&Date.now()-lu<2e4)return;lu=Date.now();
   let l;try{l=await lire(S.preuves)}catch(e){console.warn('Preuves',e);return}Object.keys(S.pv||{}).forEach(id=>S.pv[id].signe=false);appliquer(l);
-  for(const m of l)if(m.etat==='accepte'&&m.logo&&S.sponsors.some(x=>x.marque===m.id&&!x.net)){try{const r=await fetch(`${API}/${S.preuves}/logo/${m.id}`);if(!r.ok)continue;const src=await enData(await r.blob());S.sponsors.forEach(x=>{if(x.marque===m.id){x.src=src;x.net=true;x.ok=true;delete x.propre}});S.gen.kid=false;toast(`${m.nom}: your proof is approved, your logo now shows in full`)}catch(e){console.warn('Logo accepté',e)}}
+  for(const m of l)if(m.etat==='accepte'&&m.logo&&S.sponsors.some(x=>x.marque===m.id&&!x.net)){let ok=false;for(const x of S.sponsors.filter(x=>x.marque===m.id&&!x.net)){const src=await officiel(m.id,x.v,S.preuves);if(src){x.src=src;x.net=true;x.ok=true;delete x.propre;ok=true}}if(ok){S.gen.kid=false;toast(`${m.nom}: your proof is approved, your logo now shows in full`)}}
   save();if(studioOn()&&!champActif())renderStudio()}
 const champActif=()=>{const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 const appliquer=l=>l.forEach(m=>Object.assign(pv(m.id),{etat:m.etat==='retire'?'':m.etat,mot:m.mot||'',fichier:m.fichier||'',signe:!!m.signe}));
@@ -130,6 +131,17 @@ function recap(){const t=aSigner();if(!t.length)return '';return (toutSigne()?`<
 function rappel(){const l=manque(S),w=attente(S);if(!w.length)return '';
   return `<div class="box pvr"><b>${l.length?`Your proof for ${esc(l.map(m=>m.nom).join(', '))} is missing`:`We’re checking your proof for ${esc(w.map(m=>m.nom).join(', '))}`}</b><p class="note">You can order now. Your gear goes to the workshop once the proof is approved. Without proof, we make it without this logo.</p>${l.length?`<button type="button" class="btn g sm nx" data-go="3">Send my proof</button>`:''}</div>`}
 
+/* couleur d'un logo fourni par MAAX : ses couleurs d'origine, ou d'une seule teinte */
+const TEINTE={noir:'All black',blanc:'All white',rouge:'All red',orange:'All orange',jaune:'All yellow',vert:'All green',bleu:'All blue'},FICHE={noir:'all black',blanc:'all white',rouge:'all red',orange:'all orange',jaune:'all yellow',vert:'all green',bleu:'all blue'};
+const teintes=x=>on&&x&&x.off&&(M.par(x.marque)||{}).teintes||null;
+function versions(x){const T=teintes(x);if(!T)return '';
+  return `<div class="pvv" role="group" aria-label="Logo colour"><button type="button" class="chip${x.v?'':' on'}" data-pvv="" data-pvw="${esc(x.id)}" aria-pressed="${!x.v}">Original colours</button>${T.map(([v,c])=>`<button type="button" class="chip${x.v===v?' on':''}" data-pvv="${v}" data-pvw="${esc(x.id)}" aria-pressed="${x.v===v}"><i style="background:${c}"></i>${TEINTE[v]}</button>`).join('')}</div>`}
+let tourV=0;
+async function changer(x,v){if((x.v||'')===v)return;const n=++tourV,src=await officiel(x.marque,v,x.net?S.preuves:'');if(n!==tourV||!S.sponsors.includes(x))return;if(!src){toast('This colour isn’t available right now. Try again.');return}
+  x.src=src;if(v)x.v=v;else delete x.v;S.gen.kid=false;save();renderStudio()}
+/* dans la fiche, sur la ligne du logo */
+const couleur=x=>teintes(x)?` · logo colour: ${x.v?FICHE[x.v]:'original colours'}`:'';
+
 /* recherche pour les autres écrans du studio : [{id,nom,famille}] ; « x-… » = marque hors liste */
 const chercher=q=>{q=propreNom(q);const l=M.cherche(q).map(m=>({id:m.id,nom:m.nom,famille:m.famille}));return l.length||q.length<3?l:[{id:idDe(q),nom:q,famille:'Another well-known brand'}]};
 /* place : emplacement voulu (SPOTS) ; marque déjà posée : cette place s'ajoute aux siennes */
@@ -149,6 +161,7 @@ if(on&&!document.getElementById('preuve')){
     if(t.dataset.pvl!==undefined&&t.files[0]){const id=t.closest('[data-pvf]').dataset.pvf;try{const r=await readImg(t.files[0],1200,true),src=await filigrane(r.src);S.sponsors.forEach(x=>{if(x.marque===id&&!x.net){x.propre=r.src;x.src=src;delete x.lettres}});S.gen.kid=false;save();LAY.paint().catch(()=>{})}catch(x){toast('Couldn\'t read '+t.files[0].name)}}});
   document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,de=id=>S.sponsors.find(x=>x.id===id);
     if(D.pva){b.disabled=true;ajouter(D.pva);return}
+    if(D.pvv!==undefined){const x=de(D.pvw);if(x){b.disabled=true;await changer(x,D.pvv);b.disabled=false}return}
     if(D.pvx){const q=M.reconnait(D.pvx);b.disabled=true;if(q&&q.sur)ajouter(q.marque.id);else ajouter(idDe(D.pvx),D.pvx);return}
     if(D.pvo){const x=de(D.pvo);if(!x)return;await marquer(x,x.demande,x.nomMarque);jeton();S.sel='sp:'+x.id;save();renderStudio();return}
     if(D.pvn){const x=de(D.pvn);if(!x)return;x.pas=(x.pas||[]).concat(x.demande);delete x.demande;save();renderStudio();return}
@@ -161,7 +174,9 @@ if(on&&!document.getElementById('preuve')){
 /* ---------- à la commande ---------- */
 const jetonDe=c=>on&&(c.sponsors||[]).some(x=>x.marque||x.demande)?c.preuves||'':'';
 /* ligne lue par l'outil de suivi, qui bloque l'envoi à l'atelier ; retirée de ce que l'atelier reçoit */
-function fiche(c){if(!on)return[];const l=marques(c).map(m=>`${m.id}=${propreNom(m.nom)}`);(c.sponsors||[]).forEach(x=>(x.pas||[]).forEach(id=>{if(!x.marque)l.push(`?${id}=${propreNom(x.name)}`)}));return l.length?['  MARQUES '+l.join('; ')]:[]}
+function fiche(c){if(!on)return[];const l=marques(c).map(m=>`${m.id}=${propreNom(m.nom)}`);(c.sponsors||[]).forEach(x=>(x.pas||[]).forEach(id=>{if(!x.marque)l.push(`?${id}=${propreNom(x.name)}`)}));
+  const V=new Map();(c.sponsors||[]).forEach(x=>{if(teintes(x)&&x.spots.length)V.set(x.marque,[...new Set([...(V.get(x.marque)||[]),x.v||'origine'])])});
+  return(l.length?['  MARQUES '+l.join('; ')]:[]).concat(V.size?['  VERSIONS '+[...V].map(([id,v])=>id+'='+v).join('; ')]:[])}
 /* les logos sans bandeau vont au dossier, jamais avec le design */
 async function avant(c){if(!on)return;const vus=new Set();for(const x of c.sponsors||[]){if(!x.marque||!x.propre||vus.has(x.marque)||((c.pv||{})[x.marque]||{}).etat==='accepte')continue;vus.add(x.marque);try{await poster(c.preuves,{do:'logo',id:x.marque,nom:nomDe(x)},[await blob(x.propre)],'logo')}catch(e){console.warn('Logo de marque',e)}}}
 
@@ -179,5 +194,5 @@ async function pagePreuve(){const box=document.getElementById('preuve'),tok=(/^#
   try{montre(await lire(tok))}catch(e){console.warn('Preuve',e);box.innerHTML='<h1>Connection problem</h1><p class="sub">Reload the page in a moment.</p>'}}
 if(document.getElementById('preuve')){pagePreuve();addEventListener('hashchange',()=>location.reload())}
 
-return{on,neuf:newTok,PAS,recherche,carte,mini,bloque,recap,examiner,retirer,tampon,signee,chercher,ajouter,jeton:jetonDe,fiche,avant,synchro}
+return{on,versions,couleur,neuf:newTok,PAS,recherche,carte,mini,bloque,recap,examiner,retirer,tampon,signee,chercher,ajouter,jeton:jetonDe,fiche,avant,synchro}
 })();
