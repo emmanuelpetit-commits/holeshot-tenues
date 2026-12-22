@@ -34,13 +34,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cdc]');if(
 
 /* ---------- date de réception, partout la même ---------- */
 const day=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-const he=$('#heroEta');if(he)he.textContent='Chez toi avant le '+day(etaMax());
 $$('.etaMax').forEach(x=>x.textContent=day(etaMax()));
 
 /* ---------- date de course : jouable ou trop juste ---------- */
 const rd=$('#raceDate');
 if(rd){rd.min=new Date().toISOString().slice(0,10);rd.addEventListener('change',()=>{const m=$('#raceMsg');if(!rd.value){m.className='race-msg';m.innerHTML=`Commandée aujourd'hui, ta tenue arrive au plus tard le <b>${day(etaMax())}</b>.`;return}
-  const race=new Date(rd.value+'T12:00:00'),max=etaMax(),last=addDays(race,-(D.bat+1+D.fabMax+D.shipMax)),ok=race>=max;
+  const race=new Date(rd.value+'T12:00:00'),max=etaMax(),last=addDays(race,-D.totalMax),ok=race>=max;
   m.className='race-msg '+(ok?'ok':'ko');
   m.innerHTML=ok?`C'est jouable : commande avant le <b>${day(last)}</b> et valide ta maquette rapidement. Tu indiqueras la date de course à la commande, l'atelier la voit.`
     :`Trop juste pour être sûr : commandée aujourd'hui, elle arrive au plus tard le <b>${day(max)}</b> (au plus tôt le ${day(etaMin())}). Valide ta maquette le jour même pour gagner du temps.`})}

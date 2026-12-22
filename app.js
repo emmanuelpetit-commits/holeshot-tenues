@@ -27,11 +27,11 @@ const fmt=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hou
 /* UNE seule source pour tous les délais du site : C.DELAYS (+ C.EXPRESS si l'atelier le garantit) */
 const EXP=C.EXPRESS&&C.EXPRESS.days>0?C.EXPRESS:null;
 const exDays=ex=>ex&&EXP?EXP.days:0;
-const etaMin=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+2,D.bat+D.fabMin+D.shipMin-exDays(ex)));
-const etaMax=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+3,D.bat+1+D.fabMax+D.shipMax-exDays(ex)));
+const etaMin=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+2,D.totalMin-exDays(ex)));
+const etaMax=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+3,D.totalMax-exDays(ex)));
 const etaTxt=(from,ex)=>`entre le ${fmtDay(etaMin(from,ex))} et le ${fmtDay(etaMax(from,ex))}`;
 const batTxt=()=>`sous ${D.bat*24} h`;
-const weeksTxt=()=>{const a=Math.floor((D.bat+D.fabMin+D.shipMin)/7),b=Math.round((D.bat+1+D.fabMax+D.shipMax)/7);return a===b?`${a} semaines`:`${a} à ${b} semaines`};
+const weeksTxt=()=>D.totalTxt;
 
 const PROPS=[{img:'img/prop1.jpg',name:'Miami néon',bg:['#ff3ea5','#18d2ff'],base:'#16161c'},{img:'img/prop2.jpg',name:'Stars & stripes',bg:['#0b2a6b','#d0102b'],base:'#0b2a6b'},{img:'img/prop3.jpg',name:'Camo rouge',bg:['#8f0d14','#1b1b1b'],base:'#3a0a0e'}];
 const THEMES=['Jeu vidéo','Film','Super-héros','Espace','USA','Camo','Drapeau français','Flammes','Damier','Fluo','Noir et or'];
