@@ -46,10 +46,10 @@ if(rd){rd.min=new Date().toISOString().slice(0,10);rd.addEventListener('change',
 
 /* ---------- guide des tailles ---------- */
 const AGE=['4-5 ans','6-7 ans','8-9 ans','10-11 ans','12-13 ans','14-15 ans','16 ans'];
-const sizeHTML=()=>`<table><thead><tr><th>Taille</th><th>Enfant</th><th>Âge</th><th>Gants</th></tr></thead><tbody>${SIZE_CM.map((r,i)=>`<tr><td><b>${r[2]}</b></td><td>${i?r[0]+' à '+(r[1]-1)+' cm':'jusqu’à '+(r[1]-1)+' cm'}</td><td>${AGE[i]}</td><td>${esc(gloveFor(r[2]).split(' ')[0])}</td></tr>`).join('')}</tbody></table>`;
+const sizeHTML=()=>`<table><thead><tr><th>Taille</th><th>Enfant</th><th>Âge</th><th>Gants</th></tr></thead><tbody>${SIZE_CM.map((r,i)=>`<tr><td><b>${r[2]}</b></td><td>${i?r[0]+' à '+(r[1]-1)+' cm':'jusqu’à '+(r[1]-1)+' cm'}${HKLang.range(i&&r[0],r[1]-1)}</td><td>${AGE[i]}</td><td>${esc(gloveFor(r[2]).split(' ')[0])}</td></tr>`).join('')}</tbody></table>`;
 ['#sizeTable','#sizeTable2'].forEach(s=>{const t=$(s);if(t)t.innerHTML=sizeHTML()});
 /* où poser le mètre : dessin + une ligne par mesure (aucune correspondance de taille ici, elle vient de l'atelier) */
-const HOW=[['Taille','pieds nus, dos au mur, du sol au sommet du crâne'],['Tour de poitrine','mètre bien à plat, sous les bras, à l’endroit le plus large'],['Tour de taille','au-dessus du nombril, sans serrer'],['Entrejambe','de l’entrejambe au sol, pieds nus'],['Longueur du bras','de l’épaule au poignet, bras légèrement plié'],['Main','du pli du poignet au bout du majeur']];
+const HOW=[['Taille du pilote','pieds nus, dos au mur, du sol au sommet du crâne'],['Tour de poitrine','mètre bien à plat, sous les bras, à l’endroit le plus large'],['Tour de taille','au-dessus du nombril, sans serrer'],['Entrejambe','de l’entrejambe au sol, pieds nus'],['Longueur du bras','de l’épaule au poignet, bras légèrement plié'],['Main','du pli du poignet au bout du majeur']];
 const num=(n,x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#ff7a26"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="Archivo,Arial" font-weight="700" font-size="13" fill="#15110d">${n}</text>`;
 const FIG=`<svg viewBox="0 0 330 330" role="img" aria-label="Où prendre les six mesures"><g fill="#54483a"><circle cx="135" cy="42" r="22"/><path d="M107 72h56q14 0 18 14l21 82-15 5-24-66v78l-5 125h-20l-3-108-3 108h-20l-5-125v-78l-24 66-15-5 21-82q4-14 18-14z"/>
   <path d="M262 300v-46l-13-22q-3-7 4-8l13 13v-46q0-7 5.500-7t5.500 7v32-41q0-7 5.500-7t5.500 7v41-37q0-7 5.500-7t5.500 7v40-27q0-6 5-6t5 6v55q0 22-10 32v14z"/></g>

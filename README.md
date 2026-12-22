@@ -25,6 +25,11 @@ Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et
 ## Configuration
 Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUPPLIER_EMAIL`), préfixe des numéros de commande, nombre de corrections, délais, prix des pièces, remises, frais de port.
 
+## Pages pour Google et les IA (`seo/`)
+Neuf pages françaises et quatre pages anglaises (sous `/en/`) en vrai HTML, `sitemap.xml` et `robots.txt`. Les textes sont dans `seo/pages.mjs` et `seo/pages-en.mjs`, le modèle dans `seo/build.mjs`. Une page et sa traduction se citent par `twin`.
+Après un changement de prix, de délai, de tailles ou de texte : `node seo/build.mjs`. Le script met aussi à jour, dans `index.html`, le titre, l'aperçu de partage et le contenu écrit d'habitude par le JavaScript.
+Tant que `SHOPIFY.OPEN` vaut false, les pages disent que les commandes ouvrent bientôt et aucune offre n'est déclarée aux moteurs. Aucun avis ni note dans les données structurées sans vrais avis.
+
 ## Vrai générateur IA
 Le générateur (`gen.js`, Google Gemini) ne peint que le **dessin** de la tenue, sans aucun texte, sur un gabarit vierge fixe (`img/template-blank.jpg`). Il sert aussi à la projection de l'enfant dans sa tenue.
 
@@ -58,3 +63,13 @@ Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code
 
 ## Fichiers
 `index.html` (pages), `style.css`, `config.js` (réglages), `gen.js` (générateur), `layers.js` (textes et logos posés sur la tenue), `worker/` (relais IA pour la production), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).
+
+## Version anglaise (`/en/`)
+
+Le français reste la source : on écrit dans `index.html`, `app.js`, `shop.js`… Le dossier `en/` est fabriqué, ne pas le modifier à la main.
+
+1. Change un texte français.
+2. `node i18n/build.js` : s'il manque une traduction, la liste s'affiche. Ajoute la phrase dans `i18n/en.json` (`texts` : à traduire ; `keep` et `data` : à laisser tel quel ; `files` : traduction propre à un fichier), puis relance.
+3. `node seo/build.mjs` remet le sitemap à jour.
+
+`node i18n/build.js --check` sort en erreur si un texte n'est pas traduit ou si `en/` est en retard. Les prix et délais viennent toujours de `config.js`, commun aux deux langues. Le choix de langue est dans `langue.js`.
