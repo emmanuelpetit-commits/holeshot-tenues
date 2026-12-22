@@ -7,7 +7,8 @@ window.HK_CONFIG = {
   BRAND: 'MAAX',                     // marque (validée le 20/12)
   SITE: 'MAAXRACING.COM',            // nom affiché (logo, signature des mails)
   BRAND_WORDS: ['MAAX', 'RACING.COM'], // mots du logo imprimé sur les tenues
-  BRAND_LOGO: 'img/logo-maaxracing-print.png', // logo 3 « Empilé » donné au studio pour chaque tenue marquée
+  BRAND_LOGO: 'img/logo-maaxracing-print.png', // logo 3 « Empilé » posé sur chaque tenue
+  BRAND_SIGN: 'col',                 // petite signature fixe sur tous les maillots : 'col' (sous le col, devant), 'nuque' (dos, sous le drapeau) ou 'bas' (bas du maillot, devant)
   SHOP_EMAIL: 'commandes@maaxracing.demo',      // expéditeur des mails de commande
   SUPPLIER_NAME: 'BittenX Sports',
   SUPPLIER_EMAIL: 'atelier@exemple.com',      // ← adresse dédiée de l'atelier (à remplacer)

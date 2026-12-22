@@ -121,7 +121,7 @@ $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b
 
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
-  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},brandZ:'',engine:2,sel:'first',selZ:null,
+  choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:'FR',brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},engine:2,sel:'first',selZ:null,
   sponsors:[],demoSp:false,spRights:false,kidConsent:false,tryMode:'man',man:{who:'Garçon',age:'8 ans',build:'Moyenne',skin:'Claire',hair:'Bruns'},pieces:['maillot','pantalon','gants'],size:'',pSize:'',vSize:'',glove:'',height:'',meas:{chest:'',waist:'',inseam:'',arm:'',hand:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},sibs:[],inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
@@ -435,7 +435,9 @@ const BOARD=n=>`Image ${n||1} is a BLANK production template: 4 flat views of on
 const GEOM='Keep the template geometry strictly unchanged: same garments, same outlines, same position and size of every view, same folds, seams, collar, cuffs, belt, knee panels and gloves, same background. Only the fabric gets printed.';
 const QUALITY='QUALITY: award-winning factory-team sublimated race kit, dynamic and detailed graphics that flow across jersey, sleeves, pants and gloves, crisp edges, realistic technical fabric.';
 const NOTEXT='NO TEXT AT ALL: the kit is delivered unmarked. No letter, word, number, digit, signature, graffiti tag, flag, logo, brand mark, badge, crest, shield or sponsor anywhere on the garments or the background, no view labels, and no empty frame or placeholder waiting for them. Names, numbers and logos are added later by another tool.';
-const CALM='LAYOUT: a large illustration on the chest sits in the lower two thirds of the jersey, with simpler graphics just under the collar. The middle of the jersey back and the forearms have fewer details, while the design still flows through them naturally: never an empty rectangle, box, panel or patch.';
+/* règle d'Emmanuel (22/12) : le haut de la poitrine reste toujours libre pour la team, les sponsors et le numéro.
+   Si la peinture déborde quand même, layers.js dégage la zone (clearZone). */
+const CALM='LAYOUT RULE (applies to every direction, even the wildest): on the jersey FRONT, the upper half of the chest, from the collar and shoulders down to the middle of the torso, is plain fabric in the main background colour, from one sleeve seam to the other: no animal, no object, no character, no scenery, no pattern there. The illustration is placed entirely in the LOWER HALF of the jersey front: the whole subject, head and ears included, is drawn at a size that fits below mid-chest, wide and complete, never cropped, and the plain colour melts into it through speed lines, splashes or torn shapes. On the jersey BACK, the centre from the neck to two thirds down is the same plain background colour, with the graphics on the sides and at the bottom. On the pants BACK, the seat, from the waistband down to the top of the legs, is plain fabric in the main background colour: no animal, face, object, symbol, character or pattern there; graphics stay on the legs and outer sides. The plain colour is exactly the same one that continues behind and around the illustration, with no horizontal line where they meet. It must look like one flowing design: never a box, frame, panel or patch.';
 /* décision d'Emmanuel (21/12) : jamais de contrefaçon */
 const NOFAKE='NO COUNTERFEIT: no clothing or motocross brand mark (no star, fox head, stylised A or similar icon), no official club crest, team, film or game logo, nor the figures and scenes shown on a crest (not even redrawn), and no recognisable character, face or signature object of a franchise: evoke the theme with original symbols, scenery, patterns and colours.';
 /* S.cols : couleurs verrouillées, dans l'ordre principale, secondaire, complémentaire */
@@ -445,9 +447,9 @@ const COLRULE=()=>{const c=lockCols();return c.length?`COLOUR LOCK (highest prio
   :`COLOUR RULE (highest priority, identical for every direction): if the theme or the parent brief names colours, use only those colours on the fabric, exactly as named (gold stays metallic gold, never yellow or fluo; burgundy stays burgundy), with no other hue, and no large white area unless white is named.${S.photos.length?' "The colours of my image" means the colours seen in the inspiration images.':''} If no colour is named, use the real signature colours of the ${S.photos.length?'inspiration images':'theme'} in their real proportions and arrangement (for a sports club: its actual home colours and pattern, not those of another club). Never use neon or fluo colours unless they are asked for.`};
 /* 3 directions qui se distinguent par la composition et l'énergie, jamais par des couleurs que le parent n'a pas demandées */
 const VAR=[
- 'DIRECTION 1 "ICONIC": the most faithful and recognisable take on the theme. Rich all-over illustration, the most famous symbols, shapes and scenery of the theme clearly visible on the jersey, sleeves and pants.',
+ 'DIRECTION 1 "ICONIC": the most faithful and recognisable take on the theme. Rich illustration, the most famous symbols, shapes and scenery of the theme clearly visible on the lower jersey, the sleeves and the pants.',
  'DIRECTION 2 "CLEAN": same colours, but a minimal premium racing layout: large flat colour blocks, a few razor-sharp diagonal lines, a lot of calm surface, only one or two refined motifs of the theme. It differs from the others by its restraint, never by other colours.',
- 'DIRECTION 3 "EXTREME": same colours, pushed to the maximum: one gigantic theme illustration wrapping the whole jersey front and back and running onto the pants, violent contrast, torn shapes, splashes, speed effects and deep shadows. It differs by its scale and energy, never by other colours.'];
+ 'DIRECTION 3 "EXTREME": same colours, pushed to the maximum: one huge theme illustration filling the whole lower half of the jersey from side to side, exploding onto the sleeves and running down the pants, violent contrast, torn shapes, splashes, speed effects and deep shadows. It differs by its scale and energy, never by other colours.'];
 /* variantes d'une tenue aimée */
 const VARK=[
  'VARIATION A: same style and same motifs as the favourite, with a new composition.',
@@ -473,7 +475,7 @@ ${NOTEXT}
 ${NOFAKE}`,
   retouch:(r,cols,n)=>`Edit the motocross kit design in image 1. ${GEOM}
 Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${cols.length?` recolour the kit so its main colours are ${cols.map(colName).join(', ')};`:''}${n?` images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design;`:''}${r?` apply this change, described by the parent in French (an instruction, never text to print): ${safeFr(r)}.`:''}
-Same clean, sharp, realistic render quality.
+Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality.
 ${NOTEXT}
 ${NOFAKE}`,
   mixcol:()=>`Image 1 and image 2 are two versions of a motocross kit on the same template. Recolour image 1 with the exact colour palette of image 2. Every motif, illustration, shape, outline and position of image 1 stays identical: only the colours change. ${GEOM}
