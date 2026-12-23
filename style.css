@@ -856,3 +856,5 @@ body:not(.home) .lgp{display:none}
 .pvl{display:grid;gap:1px}.pvl button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:8px 14px;background:var(--k3);border:0;color:var(--w);font:inherit;text-align:left;cursor:pointer}.pvl button:hover,.pvl button:focus-visible{background:#54483a}.pvl b{overflow-wrap:anywhere}.pvl small{color:#cbbfae;flex:none}
 .pvf,.pvf details[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.pvf p{margin:0}.pvf summary{cursor:pointer;padding:8px 0}.pvf input[type=email],.pvf input[type=text],.pvf input[type=file]{width:100%;min-height:48px;background:var(--k2);border:1px solid #6b5c4b;color:var(--w);padding:10px 12px;font-size:16px}
 .pvs{font-size:16px}.pvm{border-left:3px solid var(--r);padding-left:10px;white-space:pre-wrap;overflow-wrap:anywhere}.pve{color:#ffb199;font-weight:700}.pvok{margin:0;font-weight:700}.pvr{display:grid;gap:10px;border-color:var(--r2)}.pvr p{margin:0}.pvc:not([hidden]){display:grid;gap:10px}.pvc p{margin:0}
+
+.rows2 b{white-space:nowrap}
