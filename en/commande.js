@@ -17,7 +17,7 @@ const SAY={bat_client:['Your final proof is ready','This is your set exactly as 
   echantillon:['Proof approved, thank you!','The workshop is printing a small sample to show you your real colors. The photo will appear here, on this same page.'],
   ech_client:['Here are your real colors','The workshop printed a small sample of your gear. Look at the photo, then answer at the bottom of the page. Nothing is made before that.'],
   ech_correction:['We got your color change','The workshop is printing a new sample. The photo will appear here, on this same page.'],
-  bat_valide:['Everything is approved, thank you!','Production starts very soon.'],
+  bat_valide:['Everything is approved, thank you!','Production is starting, and so is the delivery time.'],
   fabrication:['Your gear is being made','The workshop is making your gear from the proof you approved.'],
   expediee:['Your gear is finished','It is on its way to us for a quality check, then we ship it to you.'],
   recue:['We are checking your gear','It is with us. We check everything before we ship it to you.'],
@@ -73,6 +73,12 @@ const info=k=>{F.infos=F.infos||{};return F.infos[k.kit]=F.infos[k.kit]||{kit:k.
 /* le prénom et le numéro seulement s'ils changent : une taille seule ne compte pas comme une correction */
 const infos=()=>JSON.stringify(o.kits.filter(k=>!k.valide).map(k=>{const i=info(k),x={kit:k.kit,sizes:i.sizes};if(i.name.trim()!==(k.name||''))x.name=i.name.trim();if(i.num.trim()!==(k.num||''))x.num=i.num.trim();return x}));
 
+/* le délai part de la dernière validation (o.valide, donnée par l'atelier), jamais de la commande. Durées : config.js */
+const D=C.DELAYS,jour=t=>new Date(t).toLocaleDateString('en-US',{day:'numeric',month:'long'});
+const quand=step=>{const ok=+o.valide,max=ok+D.afterMax*864e5;return step>=7?'':ok?max>Date.now()?`<p>You receive it between <b>${jour(ok+D.afterMin*864e5)}</b> and <b>${jour(max)}</b>.</p>`:'':step<4?`<p>You receive it ${D.afterMin} to ${D.afterMax} days after your last approval. The sooner you answer, the sooner it arrives.</p>`:''};
+/* sous chaque étape, sa durée */
+const DUR=['',D.bat?`within ${D.bat} days`:'','it\'s up to you',D.sample?`photo within ${D.sample} days, then it's up to you`:'it\'s up to you',`${D.fabMin} to ${D.fabMax} days`,`group shipment, then travel, ${D.shipMin} to ${D.shipMax+D.departMax} days`,`${D.homeMin} to ${D.homeMax} days`,''];
+
 const sig=o=>[o.status,o.v,o.ech,o.suivi,o.mot].join('|');
 function paint(){
   const ask=o.status==='bat_client',teinte=o.status==='ech_client',step=STEP[o.status],dead=o.status==='annulee',hors=o.status==='probleme',late=o.retard&&!dead,[t,p]=SAY[o.status]||FIRST,redo=/^(correction|correction_envoyee|design)$/.test(o.status),size=can('corriger')||can('taille'),B=(a,l,c='')=>can(a)?`<button type="button" class="btn full${c}" data-open="${a}">${l}</button>`:'';
@@ -92,7 +98,7 @@ function paint(){
   ${redo&&o.fichiers.length?`<section class="box"><details><summary>See the proof already approved</summary>${proof()}</details></section>`:''}
   <section class="box"><h2>${ask?'To check':'Your gear'}</h2>${open==='infos'?PANEL.infos():`${kits()}${ask?'<p>And also: the colors, the sponsor logos and where they sit.</p>':''}${size?`<button type="button" class="btn g sm" data-open="infos">${can('corriger')?'Change the name, the number or a size':'Change a size'}</button>`:''}${mine()}`}</section>
   ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','couleurs_ok','couleurs','corriger','erreur','design','probleme','message','annuler'].some(can)?`<section class="box${ask||teinte?' me':''}">${ask||teinte?'<h2>What do you think?</h2>':''}${B('valider','It\'s perfect')}${B('couleurs_ok','I’m happy with the colors')}${B('couleurs','Correct a color',' g')}${teinte&&!can('couleurs')?'<p>You have used your color change. If a color still isn’t right, write to us and we will find a solution.</p>':''}${B('corriger','Fix a detail',' g')}${can('corriger')?'':B('erreur','Report a workshop mistake',' g')}${B('design','Change the design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>You\'ve used your free changes. If the proof still isn\'t right, write to us: we\'ll find a solution.</p>':''}${B('probleme','Report a problem',' g')}${B('message','Write to us',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Cancel my order</button><p class="note">Only possible until you approve your proof.</p>':''}</section>`:''}
-  ${dead||hors||step===undefined?'':`<section class="box"><h2>The steps</h2><ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===7?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===7?'✓':i===step?'●':'○'}</i><span>${n}</span></li>`).join('')}</ol></section>`}`;
+  ${dead||hors||step===undefined?'':`<section class="box"><h2>The steps</h2>${late?'':quand(step)}<ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===7?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===7?'✓':i===step?'●':'○'}</i><span>${n}${DUR[i]&&i>=step?`<small>${DUR[i]}</small>`:''}</span></li>`).join('')}</ol></section>`}`;
   box.querySelectorAll('[data-zoom] img').forEach(i=>{const b=i.parentNode;i.onload=()=>b.classList.remove('vide');i.onerror=()=>{b.outerHTML='<p class="ko">The proof isn’t showing. Check your connection, then reload the page.</p>'}});
   box.querySelectorAll('[data-pdf]').forEach(pdf)}
 

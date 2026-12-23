@@ -18,7 +18,9 @@ Nom de marque provisoire ; prix et délais de démonstration, à valider avec l'
 7. **Livraison et paiement** (simulé) : adresse, e-mail pour le BAT, date de réception avant de payer, alerte date de course, facture entreprise.
 8. **Envoi automatique à l'atelier** : un mail avec un numéro unique dans l'objet (`[HK-0002] …`), visuels HD face/dos/manches, chaque logo en fichier séparé, fiche récap (pièces, tailles, police, couleurs, textes exacts, adresse). Le mail est affiché, copiable et ouvrable dans sa messagerie.
 9. **BAT** : l'atelier répond avec le BAT en PDF ; le parent valide en un clic ou demande une correction (**2 allers-retours maximum**), chaque correction part aussi par mail.
-10. **Fabrication** (6-9 j) → **expédition** (6-9 j) → **suivi** jusqu'à la livraison.
+10. **Échantillon** (photo des couleurs à approuver) → **fabrication** → **envoi groupé** → **suivi** jusqu'à la livraison.
+
+Délais : ils partent de la dernière validation du client, pas de la commande. Toutes les durées sont dans `DELAYS` (`config.js`), affichées par `etapes.js`. `bat` et `sample` à `null` = pas encore connus, le site l'écrit ; `seo/build.mjs` refuse de tourner si les ventes sont ouvertes sans eux.
 
 Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et permet de simuler ses réponses.
 
@@ -27,7 +29,7 @@ Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUP
 
 ## Pages pour Google et les IA (`seo/`)
 Neuf pages françaises et quatre pages anglaises (sous `/en/`) en vrai HTML, `sitemap.xml` et `robots.txt`. Les textes sont dans `seo/pages.mjs` et `seo/pages-en.mjs`, le modèle dans `seo/build.mjs`. Une page et sa traduction se citent par `twin`.
-Après un changement de prix, de délai, de tailles ou de texte : `node seo/build.mjs`. Le script met aussi à jour, dans `index.html`, le titre, l'aperçu de partage et le contenu écrit d'habitude par le JavaScript.
+Après un changement de prix, de délai, de tailles ou de texte : `node i18n/build.js`, `node seo/build.mjs`, puis encore `node i18n/build.js` (les pages anglaises lisent `en/etapes.js`, et l'accueil anglais est tiré de `index.html`). Le script met aussi à jour, dans `index.html`, le titre, l'aperçu de partage et le contenu écrit d'habitude par le JavaScript.
 Tant que `SHOPIFY.OPEN` vaut false, les pages disent que les commandes ouvrent bientôt et aucune offre n'est déclarée aux moteurs. Aucun avis ni note dans les données structurées sans vrais avis.
 
 ## Vrai générateur IA

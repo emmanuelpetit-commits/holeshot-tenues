@@ -16,7 +16,7 @@ const SAY={bat_client:['Ta maquette finale est prête','C’est ta tenue telle q
   echantillon:['Maquette validée, merci !','L’atelier imprime un petit échantillon, pour te montrer tes vraies couleurs. La photo arrivera ici, sur cette même page.'],
   ech_client:['Voici tes vraies couleurs','L’atelier a imprimé un petit échantillon de ta tenue. Regarde la photo, puis réponds en bas de la page. Rien n’est fabriqué avant.'],
   ech_correction:['Ta correction de couleur est bien reçue','L’atelier imprime un nouvel échantillon. La photo arrivera ici, sur cette même page.'],
-  bat_valide:['Tout est validé, merci !','On lance la fabrication très vite.'],
+  bat_valide:['Tout est validé, merci !','On lance la fabrication, et le délai de livraison démarre.'],
   fabrication:['Ta tenue est en fabrication','L’atelier fabrique ta tenue d’après la maquette que tu as validée.'],
   expediee:['Ta tenue est terminée','Elle arrive chez nous pour le contrôle, puis on te l’envoie.'],
   recue:['On contrôle ta tenue','Elle est chez nous. On vérifie tout avant de te l’envoyer.'],
@@ -72,6 +72,12 @@ const info=k=>{F.infos=F.infos||{};return F.infos[k.kit]=F.infos[k.kit]||{kit:k.
 /* le prénom et le numéro seulement s'ils changent : une taille seule ne compte pas comme une correction */
 const infos=()=>JSON.stringify(o.kits.filter(k=>!k.valide).map(k=>{const i=info(k),x={kit:k.kit,sizes:i.sizes};if(i.name.trim()!==(k.name||''))x.name=i.name.trim();if(i.num.trim()!==(k.num||''))x.num=i.num.trim();return x}));
 
+/* le délai part de la dernière validation (o.valide, donnée par l'atelier), jamais de la commande. Durées : config.js */
+const D=C.DELAYS,jour=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+const quand=step=>{const ok=+o.valide,max=ok+D.afterMax*864e5;return step>=7?'':ok?max>Date.now()?`<p>Tu la reçois entre le <b>${jour(ok+D.afterMin*864e5)}</b> et le <b>${jour(max)}</b>.</p>`:'':step<4?`<p>Tu la reçois ${D.afterMin} à ${D.afterMax} jours après ta dernière validation. Plus tu réponds vite, plus vite elle arrive.</p>`:''};
+/* sous chaque étape, sa durée */
+const DUR=['',D.bat?`sous ${D.bat} jours`:'','c’est toi qui décides',D.sample?`photo sous ${D.sample} jours, puis c’est toi qui décides`:'c’est toi qui décides',`${D.fabMin} à ${D.fabMax} jours`,`envoi groupé puis voyage, ${D.shipMin} à ${D.shipMax+D.departMax} jours`,`${D.homeMin} à ${D.homeMax} jours`,''];
+
 const sig=o=>[o.status,o.v,o.ech,o.suivi,o.mot].join('|');
 function paint(){
   const ask=o.status==='bat_client',teinte=o.status==='ech_client',step=STEP[o.status],dead=o.status==='annulee',hors=o.status==='probleme',late=o.retard&&!dead,[t,p]=SAY[o.status]||FIRST,redo=/^(correction|correction_envoyee|design)$/.test(o.status),size=can('corriger')||can('taille'),B=(a,l,c='')=>can(a)?`<button type="button" class="btn full${c}" data-open="${a}">${l}</button>`:'';
@@ -91,7 +97,7 @@ function paint(){
   ${redo&&o.fichiers.length?`<section class="box"><details><summary>Revoir la maquette déjà validée</summary>${proof()}</details></section>`:''}
   <section class="box"><h2>${ask?'À vérifier':'Ta tenue'}</h2>${open==='infos'?PANEL.infos():`${kits()}${ask?'<p>Et aussi : les couleurs, les logos des sponsors et leur place.</p>':''}${size?`<button type="button" class="btn g sm" data-open="infos">${can('corriger')?'Changer le prénom, le numéro ou une taille':'Changer une taille'}</button>`:''}${mine()}`}</section>
   ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','couleurs_ok','couleurs','corriger','erreur','design','probleme','message','annuler'].some(can)?`<section class="box${ask||teinte?' me':''}">${ask||teinte?'<h2>Qu’en penses-tu ?</h2>':''}${B('valider','C’est parfait')}${B('couleurs_ok','Les couleurs me vont')}${B('couleurs','Corriger une couleur',' g')}${teinte&&!can('couleurs')?'<p>Tu as utilisé ta correction de couleur. Si une couleur ne te va toujours pas, écris-nous : on trouve une solution.</p>':''}${B('corriger','Corriger un détail',' g')}${can('corriger')?'':B('erreur','Signaler une erreur de l’atelier',' g')}${B('design','Changer de design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>Tu as utilisé tes corrections gratuites. Si la maquette ne te convient toujours pas, écris-nous : on trouve une solution.</p>':''}${B('probleme','Signaler un problème',' g')}${B('message','Nous écrire',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Annuler ma commande</button><p class="note">Possible seulement tant que tu n’as pas validé ta maquette.</p>':''}</section>`:''}
-  ${dead||hors||step===undefined?'':`<section class="box"><h2>Les étapes</h2><ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===7?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===7?'✓':i===step?'●':'○'}</i><span>${n}</span></li>`).join('')}</ol></section>`}`;
+  ${dead||hors||step===undefined?'':`<section class="box"><h2>Les étapes</h2>${late?'':quand(step)}<ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===7?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===7?'✓':i===step?'●':'○'}</i><span>${n}${DUR[i]&&i>=step?`<small>${DUR[i]}</small>`:''}</span></li>`).join('')}</ol></section>`}`;
   box.querySelectorAll('[data-zoom] img').forEach(i=>{const b=i.parentNode;i.onload=()=>b.classList.remove('vide');i.onerror=()=>{b.outerHTML='<p class="ko">La maquette ne s’affiche pas. Vérifie ton réseau, puis recharge la page.</p>'}});
   box.querySelectorAll('[data-pdf]').forEach(pdf)}
 

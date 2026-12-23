@@ -3,7 +3,7 @@
 const FFM = 'https://www.ffmoto.org/sites/default/files/documents/pdf/2026/01/R%C3%A8glement%20Technique%20Motocross%20-%202026.pdf';
 export const pagesEn = F => [
 {
-  slug: 'en/custom-motocross-gear', twin: 'creer-sa-tenue', nav: 'Custom motocross gear', published: '2026-12-22', updated: '2026-12-22',
+  slug: 'en/custom-motocross-gear', twin: 'creer-sa-tenue', nav: 'Custom motocross gear', published: '2026-12-22', updated: '2026-12-23',
   title: 'Custom Youth Motocross Gear: How It Works, Price | MAAX',
   desc: `How to design a custom motocross gear set for your kid: idea, name, number, sponsors, final proof. ${F.pack} for jersey, pants and gloves, ages 4 to 16.`,
   h1: 'How to design custom motocross gear for your kid',
@@ -18,7 +18,8 @@ ${F.soon}
 <li>Add the name, the number and your sponsors. There are 20 fonts, and you can move every piece of text.</li>
 <li>See it worn on a mannequin. You don't have to upload a photo of your child.</li>
 <li>Choose the pieces, and the size from <a href="/en/youth-motocross-gear-size-chart/">your kid's height</a>.</li>
-<li>Once you order, we send the final proof ${F.bat}: the gear laid flat, exactly as it will print. ${F.rev} rounds of corrections are included.</li>
+<li>Once you order, we send the final proof: the gear laid flat, exactly as it will print. ${F.rev} rounds of corrections are included.</li>
+<li>Approve the colors on a photo of a printed sample. Production starts after that.</li>
 </ol>
 <h2>What it costs</h2>
 <div class="g-t"><table><thead><tr><th>Item</th><th>Price, tax included</th></tr></thead><tbody>
@@ -29,7 +30,9 @@ ${F.soon}
 </tbody></table></div>
 <p>The final proof is included with the full set. If you order separate pieces, it adds ${F.eur(F.C.BAT_PRICE)} once per order. Sponsor logos don't cost extra.</p>
 <h2>How long it takes</h2>
-<p>Allow ${F.weeks} from order to delivery, proof included. If you have a race date, work back from it and answer the proof quickly: production only starts when you say yes.</p>
+<p>Delivery time starts on the day you have approved everything, not on the day you order. Here is what happens, in order.</p>
+${F.etapes}
+<p>Got a race date? Approve everything at least ${F.C.DELAYS.afterMax} days before it, and answer the proof and the color photo quickly.</p>
 <h2>Custom gear or a printed jersey?</h2>
 <p>If your kid already loves their jersey and only wants a name on the back, a local print shop will be faster and cheaper. Custom gear makes sense when you want the whole design to be theirs, sleeves and legs included. Ours is sublimated: the ink goes into the fabric before the panels are sewn, so there is no print layer to peel.</p>
 <h2>Characters and big brands</h2>
