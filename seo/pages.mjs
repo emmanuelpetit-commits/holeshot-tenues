@@ -1,8 +1,8 @@
-/* Textes des pages de contenu. Les chiffres viennent de config.js (F.pack, F.weeks…) : ne pas les écrire en dur. */
+/* Textes des pages de contenu. Les chiffres viennent de config.js (F.pack, F.after…) : ne pas les écrire en dur. */
 const FFM = 'https://www.ffmoto.org/sites/default/files/documents/pdf/2026/01/R%C3%A8glement%20Technique%20Motocross%20-%202026.pdf';
 export const pages = F => [
 {
-  slug: 'creer-sa-tenue', twin: 'en/custom-motocross-gear', nav: 'Comment créer sa tenue', published: '2026-12-22', updated: '2026-12-22',
+  slug: 'creer-sa-tenue', twin: 'en/custom-motocross-gear', nav: 'Comment créer sa tenue', published: '2026-12-22', updated: '2026-12-23',
   title: 'Créer une tenue de motocross personnalisée : le guide | MAAX',
   desc: `Idée, prénom, numéro, sponsors, maquette : comment créer une tenue de motocross personnalisée pour ton enfant, étape par étape.`,
   h1: 'Comment créer une tenue de motocross personnalisée',
@@ -16,9 +16,10 @@ export const pages = F => [
 <li>Ajoute le prénom, le numéro et les logos des sponsors. Il y a 20 polices, et chaque texte se déplace.</li>
 <li>Regarde la tenue portée par un mannequin. Aucune photo de ton enfant n'est nécessaire.</li>
 <li>Choisis les pièces et la taille d'après la <a href="/guide-des-tailles/">hauteur de ton enfant en cm</a>.</li>
-<li>Après la commande, tu reçois ${F.bat} la maquette finale, l'image de la tenue telle qu'elle sera imprimée. ${F.rev} corrections sont incluses.</li>
+<li>Après la commande, tu reçois la maquette finale, l'image de la tenue telle qu'elle sera imprimée. ${F.rev} corrections sont incluses.</li>
+<li>Approuve les couleurs sur la photo d'un échantillon imprimé. La fabrication démarre ensuite.</li>
 </ol>
-<p>Tu commences gratuitement et sans compte. Il faut compter ${F.weeks} entre la commande et la réception, maquette comprise. Le détail est sur la page <a href="/prix-et-delais/">prix et délais</a>.</p>
+<p>Tu commences gratuitement et sans compte. Une fois que tu as tout validé, la tenue arrive ${F.after} plus tard. Le détail de chaque étape est sur la page <a href="/prix-et-delais/">prix et délais</a>.</p>
 ${F.soon}
 <h2>Une bonne idée tient en une phrase</h2>
 <p>Un sujet, deux couleurs, une ambiance. « Un tigre qui rugit, orange et noir, feuilles de jungle » donne un meilleur résultat que dix idées mélangées. Si ton enfant hésite, demande-lui son animal préféré et la couleur de sa moto.</p>
@@ -59,11 +60,11 @@ ${F.soon}
 <p>Un maillot imprimé au prénom de ton enfant ne peut pas être revendu à un autre, et la loi ne prévoit pas de droit de rétractation pour les articles personnalisés. C'est pour ça que la taille est rappelée sur la maquette : relis-la avant de valider. Si la tenue arrive avec un défaut, c'est différent : la garantie légale s'applique.</p>`
 },
 {
-  slug: 'prix-et-delais', nav: 'Prix et délais', published: '2026-12-22', updated: '2026-12-22', product: true,
+  slug: 'prix-et-delais', nav: 'Prix et délais', published: '2026-12-22', updated: '2026-12-23', product: true,
   title: `Prix d'une tenue motocross personnalisée enfant | MAAX`,
-  desc: `${F.pack} la tenue motocross enfant personnalisée (maillot, pantalon, gants), livraison en France offerte. Compte ${F.weeks}, maquette comprise.`,
+  desc: `${F.pack} la tenue motocross enfant personnalisée (maillot, pantalon, gants), livraison en France offerte. Reçue ${F.after} après ta dernière validation.`,
   h1: 'Combien coûte une tenue motocross personnalisée ?',
-  lead: `Chez MAAX, la tenue complète est à ${F.pack} : maillot, pantalon et gants assortis, avec le prénom, le numéro et les logos. La livraison en France est offerte. Compte ${F.weeks} entre la commande et la réception.`,
+  lead: `Chez MAAX, la tenue complète est à ${F.pack} : maillot, pantalon et gants assortis, avec le prénom, le numéro et les logos. La livraison en France est offerte. Tu la reçois ${F.after} après avoir validé ta maquette et tes couleurs.`,
   cta: ['Crée ta tenue gratuitement', '/#studio'],
   body: `
 ${F.soon}
@@ -83,19 +84,14 @@ ${F.C.PIECES.map(p => `<tr><td>${p[1]}</td><td>${F.eur(p[2])}</td></tr>`).join('
 </ul>
 <p>Le casque, les bottes et les protections ne sont pas compris. Si ton enfant débute, regarde d'abord <a href="/debuter-motocross-enfant/">ce qu'il lui faut pour rouler</a>.</p>
 <h2>Combien de temps faut-il ?</h2>
-<div class="g-t"><table><thead><tr><th>Étape</th><th>Durée</th></tr></thead><tbody>
-<tr><td>Tu reçois la maquette</td><td>${F.bat}</td></tr>
-<tr><td>Tu valides, ou tu demandes une correction</td><td>ça dépend de toi</td></tr>
-<tr><td>Fabrication</td><td>${F.fab}</td></tr>
-<tr><td>Livraison</td><td>${F.ship}</td></tr>
-<tr><td><b>En tout</b></td><td><b>${F.weeks}</b></td></tr>
-</tbody></table></div>
-<p>Pour une course à date fixe, commande au moins cinq semaines avant. Réponds vite à la maquette : une correction demandée trois jours plus tard, c'est trois jours de plus.</p>
+<p>Le délai de livraison part du jour où tu as tout validé, pas du jour de la commande. Voici ce qui se passe, dans l'ordre.</p>
+${F.etapes}
+<p>Tu as une course à date fixe ? Il faut avoir tout validé au moins ${F.C.DELAYS.afterMax} jours avant. Réponds vite à la maquette et à la photo des couleurs : chaque jour gagné là, c'est un jour gagné à l'arrivée.</p>
 <h2>Et si la maquette ne me plaît pas ?</h2>
 <p>Tu demandes une correction, ${F.rev} sont comprises. Si le résultat ne te va toujours pas, on te rembourse, puisque rien n'a encore été fabriqué.</p>`
 },
 {
-  slug: 'clubs', nav: 'Clubs et teams', published: '2026-12-22', updated: '2026-12-22',
+  slug: 'clubs', nav: 'Clubs et teams', published: '2026-12-22', updated: '2026-12-23',
   title: 'Tenue motocross personnalisée pour club et team | MAAX',
   desc: `Un même design pour tout le club, avec le prénom, le numéro et la taille de chaque pilote. Comment préparer la commande de ta team, sans rien oublier.`,
   h1: 'Des tenues de motocross pour ton club ou ta team',
@@ -114,7 +110,7 @@ ${F.soon}
 <h2>La liste des pilotes</h2>
 <p>C'est là que les commandes de club dérapent. Fais une seule liste, avec une ligne par enfant : prénom tel qu'il doit être imprimé (accents compris), numéro, hauteur en cm. Demande la hauteur plutôt que la taille de vêtement, puis reporte-toi au <a href="/guide-des-tailles/">tableau des tailles</a>. Fais relire sa ligne à chaque famille avant d'envoyer.</p>
 <h2>Prix et délai</h2>
-<p>Le prix dépend du nombre de tenues et des pièces choisies, il est donc donné sur devis. Pour une tenue commandée seule, le prix public est de ${F.pack}, et il faut compter ${F.weeks}. Pour un groupe, demande la date dans le devis et prévois de la marge : une seule famille qui tarde à répondre retarde tout le monde.</p>`
+<p>Le prix dépend du nombre de tenues et des pièces choisies, il est donc donné sur devis. Pour une tenue commandée seule, le prix public est de ${F.pack}, et la tenue arrive ${F.after} après la dernière validation. Pour un groupe, demande la date dans le devis et prévois de la marge : une seule famille qui tarde à répondre retarde tout le monde.</p>`
 },
 {
   slug: 'debuter-motocross-enfant', nav: 'Débuter en motocross', published: '2026-12-22', updated: '2026-12-22',
@@ -200,7 +196,7 @@ ${F.gallery}
 <p>Ton idée est trouvée ? Voici <a href="/creer-sa-tenue/">comment créer la tenue</a>, étape par étape.</p>`
 },
 {
-  slug: 'flocage-ou-sublimation', nav: 'Flocage ou sublimation', published: '2026-12-22', updated: '2026-12-22',
+  slug: 'flocage-ou-sublimation', nav: 'Flocage ou sublimation', published: '2026-12-22', updated: '2026-12-23',
   title: 'Flocage ou sublimation pour une tenue motocross ? | MAAX',
   desc: `Floquer un maillot, recolorer un modèle ou faire dessiner une tenue : les trois façons de personnaliser une tenue de motocross, et laquelle choisir.`,
   h1: 'Flocage ou sublimation : comment personnaliser une tenue de motocross',
@@ -221,11 +217,11 @@ ${F.gallery}
 <h3>2. Changer les couleurs d'un modèle</h3>
 <p>Certains sites proposent des modèles à recolorer dans un configurateur, puis impriment la tenue avec le nom et le numéro. Le résultat est propre et tu vois vite ce que ça donne. Les lignes du dessin, elles, sont communes à tous ceux qui ont pris ce modèle.</p>
 <h3>3. Faire dessiner la tenue</h3>
-<p>Tu pars d'une idée, d'une photo ou d'un dessin, et la tenue est créée pour ton enfant. C'est ce que fait MAAX, avec une impression par sublimation. Il faut accepter d'attendre : compte ${F.weeks}, maquette comprise.</p>
+<p>Tu pars d'une idée, d'une photo ou d'un dessin, et la tenue est créée pour ton enfant. C'est ce que fait MAAX, avec une impression par sublimation. Il faut accepter d'attendre : compte ${F.after} après ta dernière validation, plus le temps de préparer la maquette et l'échantillon.</p>
 <h2>Que choisir ?</h2>
 <div class="g-t"><table><thead><tr><th>Ta situation</th><th>Notre conseil</th></tr></thead><tbody>
 <tr><td>Il a déjà une tenue et veut son prénom dessus</td><td>Flocage</td></tr>
-<tr><td>La course est dans moins de trois semaines</td><td>Flocage</td></tr>
+<tr><td>La course est dans moins de deux mois</td><td>Flocage</td></tr>
 <tr><td>Il débute et grandit vite</td><td>Une tenue simple, sans personnalisation pour l'instant</td></tr>
 <tr><td>Il a une idée précise en tête</td><td>Tenue dessinée pour lui, en sublimation</td></tr>
 <tr><td>Il y a six logos de sponsors à placer</td><td>Sublimation, pour éviter d'empiler les marquages</td></tr>

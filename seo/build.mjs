@@ -9,6 +9,10 @@ import {pagesEn} from './pages-en.mjs';
 const ROOT = new URL('../', import.meta.url), file = p => new URL(p, ROOT), read = p => rd(file(p), 'utf8');
 const ctx = {window: {}}; vm.runInNewContext(read('config.js'), ctx);
 const C = ctx.window.HK_CONFIG, D = C.DELAYS, app = read('app.js');
+if (C.SHOPIFY.OPEN && !D.before) throw new Error('Ventes ouvertes sans délai de maquette ou d’échantillon : remplir DELAYS.bat et DELAYS.sample dans config.js (obligatoire avant l’achat).');
+/* les étapes après la commande, les mêmes que sur l'accueil (etapes.js) ; l'anglais vient de en/, fabriqué par i18n/build.js */
+const etapes = f => { const x = {window: {HK_CONFIG: C}}; vm.runInNewContext(read(f), x); return x.window.HKEtapes };
+const ET = etapes('etapes.js'), ETEN = etapes('en/etapes.js');
 const SIZE_CM = vm.runInNewContext(app.match(/const SIZE_CM=(\[\[.*?\]\]);/)[1]);
 const GLOVES = vm.runInNewContext(app.match(/const GLOVES=(\[.*?\]);/)[1]);
 const AGE = vm.runInNewContext(read('extras.js').match(/const AGE=(\[.*?\]);/)[1]);
@@ -22,8 +26,8 @@ const gallery = (list, alt) => `<div class="g-gal">${list.map(t => `<figure><img
 
 const F = {
   C, D, eur, SIZE_CM, open: C.SHOPIFY.OPEN,
-  pack: eur(C.PACK_PRICE), rev: C.MAX_BAT_REVISIONS, bat: `sous ${D.bat * 24}${NB}h`,
-  fab: `${D.fabMin} à ${D.fabMax} jours`, ship: `${D.shipMin} à ${D.shipMax} jours`, weeks: D.totalTxt,
+  pack: eur(C.PACK_PRICE), rev: C.MAX_BAT_REVISIONS,
+  after: `${D.afterMin} à ${D.afterMax} jours`, etapes: `<div class="g-et">${ET.list()}<h3>Le calcul</h3>${ET.sum()}</div>`,
   price: k => eur(C.PIECES.find(p => p[0] === k)[2]),
   sum: ks => eur(ks.reduce((t, k) => t + C.PIECES.find(p => p[0] === k)[2], 0)),
   maxCm: SIZE_CM.at(-1)[1] - 1,
@@ -40,7 +44,7 @@ const eurEn = n => '€' + (Number.isInteger(n) ? n : n.toFixed(2)), ft = cm => 
 const themesEn = THEMES.map(t => [t[0], en(t[1]), en(t[2])]), countries = Object.keys(C.SHIPPING);
 if (C.SHIPPING.FR === undefined || countries.length > 1) console.warn('Livraison ouverte ailleurs qu’en France : relire la phrase « soon » de build.mjs et pages-en.mjs.');
 const FE = {
-  ...F, eur: eurEn, ft, pack: eurEn(C.PACK_PRICE), bat: `within ${D.bat * 24} hours`, weeks: en(D.totalTxt),
+  ...F, eur: eurEn, ft, pack: eurEn(C.PACK_PRICE), after: `${D.afterMin} to ${D.afterMax} days`, etapes: `<div class="g-et">${ETEN.list()}<h3>The math</h3>${ETEN.sum()}</div>`,
   price: k => eurEn(C.PIECES.find(p => p[0] === k)[2]), sizeFor: cm => en(F.sizeFor(cm)).replace('Age', 'size'),
   sizes: `<table><thead><tr><th>Size</th><th>Height</th><th>In cm</th><th>Gloves</th></tr></thead><tbody>${SIZE_CM.map((r, i) => `<tr><td><b>${en(r[2])}</b></td><td>${i ? `${ft(r[0])} to ${ft(r[1] - 1)}` : `up to ${ft(r[1] - 1)}`}</td><td>${i ? `${r[0]} to ${r[1] - 1}` : `up to ${r[1] - 1}`}</td><td>${gloves(i)}</td></tr>`).join('')}</tbody></table>`,
   themes: themesEn, gallery: gallery(themesEn, n => 'Youth motocross gear idea, ' + n + ': jersey, pants and gloves, front and back'),
@@ -59,7 +63,7 @@ const frDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', {day:
 /* une offre n'est déclarée que si on peut vraiment l'acheter ; jamais de note ni d'avis inventé */
 const product = {'@type': 'Product', '@id': SITE + '/prix-et-delais/#tenue', name: 'Tenue motocross enfant personnalisée MAAX : maillot, pantalon et gants', description: 'Tenue de motocross pour enfant de 4 à 16 ans, dessinée à la demande, avec prénom, numéro et logos des sponsors.', image: [SITE + '/img/final.jpg'], brand: {'@type': 'Brand', name: C.BRAND},
   offers: {'@type': 'Offer', url: SITE + '/prix-et-delais/', price: C.PACK_PRICE, priceCurrency: 'EUR', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: {'@id': SITE + '/#maax'},
-    shippingDetails: Object.entries(C.SHIPPING).map(([cc, v]) => ({'@type': 'OfferShippingDetails', shippingDestination: {'@type': 'DefinedRegion', addressCountry: cc}, shippingRate: {'@type': 'MonetaryAmount', value: v[1], currency: 'EUR'}, deliveryTime: {'@type': 'ShippingDeliveryTime', handlingTime: {'@type': 'QuantitativeValue', minValue: D.totalMin - D.shipMin, maxValue: D.totalMax - D.shipMax, unitCode: 'DAY'}, transitTime: {'@type': 'QuantitativeValue', minValue: D.shipMin, maxValue: D.shipMax, unitCode: 'DAY'}}})),
+    shippingDetails: Object.entries(C.SHIPPING).map(([cc, v]) => ({'@type': 'OfferShippingDetails', shippingDestination: {'@type': 'DefinedRegion', addressCountry: cc}, shippingRate: {'@type': 'MonetaryAmount', value: v[1], currency: 'EUR'}, deliveryTime: {'@type': 'ShippingDeliveryTime', handlingTime: {'@type': 'QuantitativeValue', minValue: D.fabMin, maxValue: D.before + D.fabMax + D.departMax, unitCode: 'DAY'}, transitTime: {'@type': 'QuantitativeValue', minValue: D.shipMin + D.homeMin, maxValue: D.shipMax + D.homeMax, unitCode: 'DAY'}}})),
     hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: Object.keys(C.SHIPPING), returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'}}};
 
 const T_FR = {home: '/', hm: 'Accueil', logo: 'MAAXRACING.COM, accueil', cta: 'Créer ta tenue', more: 'À lire aussi', by: d => `Page mise à jour le ${frDate(d)} par l'équipe MAAX.`,
@@ -154,8 +158,11 @@ put(/(<b class="dSib">)[^<]*(<\/b>)/, eur(C.SECOND_PACK_PRICE));
 put(/(<ul class="rows2" id="pxRows">)[\s\S]*?(<\/ul>)/, C.PIECES.map(p => `<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join(''));
 put(/(<div class="sizes" id="sizeTable">)[\s\S]*?(<\/div>)/, F.sizes);
 const stepsSrc = app.match(/const STEPS=(\[\[[\s\S]*?\]\]);/)[1];
-const steps = vm.runInNewContext(stepsSrc, {C, D, batTxt: () => F.bat});
+const steps = vm.runInNewContext(stepsSrc, {C, D, afterTxt: () => F.after});
 put(/(<ol id="steps">)[\s\S]*?(<\/ol>)/, steps.map(s => `<li><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></li>`).join(''));
+put(/(<div id="etList">)[\s\S]*?(<\/div>\n\s*<div class="et-c">)/, ET.list());
+put(/(<div id="etSum">)[\s\S]*?(<\/div><\/div>\n)/, ET.sum());
+h = h.replace(/(<(i|span) class="dAfter[^"]*">)[^<]*(<\/\2>)/g, (m, a, t, b) => a + F.after + b);
 /* pied de page : de vrais liens vers les pages, à la place des ancres de l'accueil */
 const foot = {comment: 'creer-sa-tenue', prix: 'prix-et-delais', tailles: 'guide-des-tailles', clubs: 'clubs'};
 h = h.replace(/<footer>[\s\S]*?<\/footer>/, f => {

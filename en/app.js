@@ -27,14 +27,14 @@ const D=C.DELAYS;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmtDay=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'long'});
 const fmt=d=>new Date(d).toLocaleString('en-US',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-/* UNE seule source pour tous les délais du site : C.DELAYS (+ C.EXPRESS si l'atelier le garantit) */
+/* UNE seule source pour tous les délais du site : C.DELAYS (+ C.EXPRESS si l'atelier le garantit). « from » = le jour de la dernière validation du client */
 const EXP=C.EXPRESS&&C.EXPRESS.days>0?C.EXPRESS:null;
 const exDays=ex=>ex&&EXP?EXP.days:0;
-const etaMin=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+2,D.totalMin-exDays(ex)));
-const etaMax=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+3,D.totalMax-exDays(ex)));
+const etaMin=(from,ex)=>addDays(from||Date.now(),Math.max(1,D.afterMin-exDays(ex)));
+const etaMax=(from,ex)=>addDays(from||Date.now(),Math.max(2,D.afterMax-exDays(ex)));
 const etaTxt=(from,ex)=>`between ${fmtDay(etaMin(from,ex))} and ${fmtDay(etaMax(from,ex))}`;
-const batTxt=()=>`within ${D.bat*24} hours`;
-const weeksTxt=()=>D.totalTxt;
+const batTxt=()=>D.bat?`within ${D.bat} days`:'';
+const afterTxt=ex=>`${Math.max(1,D.afterMin-exDays(ex))} to ${Math.max(2,D.afterMax-exDays(ex))} days`;
 
 const PROPS=[{img:'../img/prop1.jpg',name:'Miami neon',bg:['#ff3ea5','#18d2ff'],base:'#16161c'},{img:'../img/prop2.jpg',name:'Stars & stripes',bg:['#0b2a6b','#d0102b'],base:'#0b2a6b'},{img:'../img/prop3.jpg',name:'Red camo',bg:['#8f0d14','#1b1b1b'],base:'#3a0a0e'}];
 const THEMES=['Video game','Movie','Superhero','Space','USA','Camo','British flag','Flames','Checkered','Fluo','Black and gold'];
@@ -117,7 +117,7 @@ const sc=d=>{const el=$('#chain');el.scrollBy({left:d*(el.firstElementChild.offs
 $('#cPrev').addEventListener('click',()=>sc(-1));$('#cNext').addEventListener('click',()=>sc(1));
 const STEPS=[['Imagine','A photo, a game screenshot or a few words. The studio draws you 3 full gear sets and you pick your favorite.','Free, no account needed'],
   ['Customize','Name, number, 20 fonts, colors, your sponsors\' logos. See the gear being worn before you order.','You stay in control'],
-  ['Approve and receive',`You see your gear ${batTxt()}, before it's made. Something to change? We fix it, up to ${C.MAX_BAT_REVISIONS} times, for free. Then: ${D.fabMin} to ${D.fabMax} days to make, ${D.shipMin} to ${D.shipMax} days to deliver.`,'Nothing is made until you say so']];
+  ['Approve and receive',`You approve your proof, then the photo of your printed colors. Your gear arrives ${afterTxt()} after your last approval. <a href="#etapes">See every step</a>`,'Nothing is made until you say so']];
 $('#steps').innerHTML=STEPS.map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></li>`).join('');
 $$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));
 $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join('');
@@ -340,7 +340,7 @@ function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSma
 
 const payPills=()=>`<div class="pills" aria-label="Payment methods">${(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('')}<span class="lock">Secure payment</span></div>`;
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
-  return `<h2>Delivery and payment</h2><p class="sub">No account, no sign-up. You check, you pay, and you see your gear ${batTxt()}, before it's made. Nothing is made until you say yes.</p>
+  return `<h2>Delivery and payment</h2><p class="sub">No account, no sign-up. You check, you pay, and you see your gear before it's made. Nothing is made until you say yes.</p>
     ${HKVeste.todo()}${window.HKEquip?HKEquip():''}${HKPreuves.recap()}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'No first name')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'flag '+esc(HKFlags.name(S.flag)):'no flag'}</small></div><button type="button" class="lnk" data-go="5">Edit</button></div>${HKVeste.mini()}
       ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div><span>Subtotal</span><span>${eur(t.sub)}</span></div><div class="ds"><span>Jersey + pants + gloves set discount</span><span>−${eur(t.disc)}</span></div>`:''}
       ${sb.map((x,i)=>`<div><span>Set ${i+2} · ${esc(x.name||'first name to enter')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)}</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
@@ -349,11 +349,11 @@ function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b>: ${EXP.days} days sooner</span><span>+${eur(EXP.price)}</span></label>`:''}
       ${t.gen?`<div class="ds"><span>Code received with your extra designs</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Gift card ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
       <div class="tt"><span>Total incl. tax and shipping</span><span>${eur(t.tot)}</span></div>${t.disc?`<p class="ok" style="margin:0">You save ${eur(t.disc)} with the full set.</p>`:''}
-      <p class="eta" style="margin:0">Estimated delivery <b>${etaTxt(null,S.express)}</b></p></div>
+      <p class="eta" style="margin:0">You receive it <b>${afterTxt(S.express)} after your last approval</b></p></div>
     <div class="box"><b>When will you get it?</b>
-      <div class="frise"><div><b>Final proof</b><span>${batTxt()}</span></div><div><b>Your approval</b><span>in 1 click</span></div><div><b>Production</b><span>${D.fabMin} to ${D.fabMax} days</span></div><div><b>Delivery</b><span>${D.shipMin} to ${D.shipMax} days</span></div></div>
+      <ol class="et-s"><li><b>You approve your proof</b><span>${D.bat?`Ready ${batTxt()} of your order.`:'A real person prepares it, and we email you as soon as it\'s ready.'} ${C.MAX_BAT_REVISIONS} corrections gratuites.</span></li><li><b>You approve your colors</b><span>On a photo of a printed sample${D.sample?`, ${HKEtapes.sous(D.sample)} of your proof`:''}.</span></li><li><b>You receive your gear</b><span>${afterTxt(S.express)} after your last approval, production and delivery included.</span></li></ol><p class="note" style="margin:0">The sooner you answer, the sooner it arrives. <a href="#etapes" target="_blank" rel="noopener">Every step in detail</a></p>
       <label class="f">Date of your next race (optional) <input type="date" id="race" value="${esc(race)}"></label>
-      ${race?`<p class="eta" style="margin:0">${etaMin(null,S.express)>new Date(race)?`<span class="ko">Too late for the race on ${fmtDay(race)}: aim for the next one</span>`:etaMax(null,S.express)>new Date(race)?`<span class="ko">Tight for the race on ${fmtDay(race)}: approve the final proof as soon as you get it</span>`:`<span class="ok">In time for the race on ${fmtDay(race)}</span>`}</p>`:''}</div>
+      ${race?`<p class="eta" style="margin:0">${(x=>x.state==='non'?`<span class="ko">Too late for the race on ${fmtDay(race)}: aim for the next one</span>`:x.state==='juste'?`<span class="ko">Too tight for the race on ${fmtDay(race)}: it may arrive after it</span>`:`<span class="ok">For the race on ${fmtDay(race)}, approve your proof and your colors before ${fmtDay(x.last)}</span>`)(HKEtapes.race(race))}</p>`:''}</div>
 ${shop?'':`    <div class="box"><b>Delivery address</b>
       <div class="two"><label class="f">First name <input type="text" id="a_first" autocomplete="given-name" value="${esc(a.first)}"></label><label class="f">Last name <input type="text" id="a_last" autocomplete="family-name" value="${esc(a.last)}"></label></div>
       <label class="f">Address <input type="text" id="a_line" autocomplete="street-address" value="${esc(a.line)}"></label>
@@ -874,15 +874,16 @@ async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).ge
   S=Object.assign(clone(DEF),{addr:clone(S.addr),mail:S.mail});save();
   location.hash='merci/'+o.id}
 function adv(o,why){if(o.step>=OST.length-1)return;o.step++;const t=Date.now();if(why)o.log.push({w:'me',t,m:why});
-  const M={2:['at','Got it! We\'re preparing your final proof.'],3:['at',`Final proof${o.v>1?' (version '+o.v+')':''} attached as a PDF. Please check it before production.`],4:['sys',`Final proof approved. Production started: ${D.fabMin} to ${D.fabMax} days.`],5:['at',`Package shipped. Delivery in ${D.shipMin} to ${D.shipMax} days.`],6:['sys','Package delivered. Have a great race!']};
+  const M={2:['at','Got it! We\'re preparing your final proof.'],3:['at',`Final proof${o.v>1?' (version '+o.v+')':''} attached as a PDF. Please check it before production.`],4:['sys',`Final proof approved. Production started: ${D.fabMin} to ${D.fabMax} days.`],5:['at',`Gear finished and shipped from the workshop. It reaches you in ${D.shipMin+D.homeMin} to ${D.shipMax+D.homeMax} days.`],6:['sys','Package delivered. Have a great race!']};
+  if(o.step===4)o.valide=t;
   if(o.step===5)o.tn='LP'+Math.floor(1e8+Math.random()*9e8)+'PK';
   const m=M[o.step];if(m)o.log.push({w:m[0],t,m:m[1],mail:o.step===4?followMail(o,'ok'):undefined});saveO();if($('#v-suivi').classList.contains('on'))renderOrders();if($('#v-atelier').classList.contains('on'))renderAtelier()}
 function auto(o){if(timers[o.id]||o.step<1||o.step>2)return;timers[o.id]=setTimeout(()=>{timers[o.id]=null;adv(o);auto(o)},o.step===1?2500:4000)}
 
 function renderMerci(id){const o=orders.find(x=>x.id===id);if(!o){location.hash='suivi';return}const c=o.cfg;
   $('#merci').innerHTML=`<span class="tag">Order ${esc(o.id)}</span><h2 style="margin-top:14px">Thank you! ${esc((c.name||'your rider').trim())}'s gear is on its way.</h2>
-  <p class="sub">Payment received. Your order has just been sent automatically to the workshop, which will send you your final proof ${batTxt()} to <b>${esc(c.mail)}</b>.</p>
-  <div class="box"><div class="frise"><div class="ok"><b>Paid</b><span>✓</span></div><div class="ok"><b>Sent to the workshop</b><span>✓</span></div><div><b>Final proof</b><span>${batTxt()}</span></div><div><b>Delivery</b><span>${fmtDay(etaMin(o.created,c.express))} – ${fmtDay(etaMax(o.created,c.express))}</span></div></div></div>
+  <p class="sub">Payment received. Your order has just been sent automatically to the workshop, which is preparing your final proof. You will receive it at <b>${esc(c.mail)}</b>.</p>
+  <div class="box"><div class="frise"><div class="ok"><b>Paid</b><span>✓</span></div><div class="ok"><b>Sent to the workshop</b><span>✓</span></div><div><b>Final proof</b><span>${batTxt()||'in progress'}</span></div><div><b>Delivery</b><span>${afterTxt(c.express)} after your last approval</span></div></div></div>
   <div class="box"><span class="lbl">The email the workshop received</span>${mailHTML(o.log.find(l=>l.mail).mail,true)}<p class="note" style="margin:0">Demo: the email is not actually sent.</p></div>
   <div class="nav2"><a class="btn g sm nx" href="#studio">Create another gear set</a><a class="btn" href="#suivi">Track my order</a></div>`;
   auto(o)}
@@ -891,14 +892,14 @@ function renderOrders(){
   if(!sel||!orders.find(o=>o.id===sel))sel=orders[0].id;
   $('#olist').innerHTML=orders.map(o=>`<button type="button" class="oi${o.id===sel?' on':''}" data-o="${o.id}"><img src="${thumbOf(o.cfg)}" alt=""><div><b>${esc(o.cfg.wantName?o.cfg.name:'No first name')} ${o.cfg.wantNum?'#'+esc(o.cfg.num):''}</b><small>${o.id}${o.demo?' (example)':''} · ${OST[o.step]}</small></div></button>`).join('');
   const o=orders.find(x=>x.id===sel),c=o.cfg;let body='';
-  if(o.step<3)body=`<h3>${o.step===2?'The workshop is preparing your final proof':'Sending to the workshop…'}</h3><p class="eta" style="margin:0">Final proof ${batTxt()} · estimated delivery <b>${etaTxt(o.created,c.express)}</b></p><p style="color:#d8cdbf">The workshop has received order ${o.id} by email: the HD views (front, back, sleeves), each logo as a separate file and the spec sheet. It prepares the panels for printing and sends you your final proof as a PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
+  if(o.step<3)body=`<h3>${o.step===2?'The workshop is preparing your final proof':'Sending to the workshop…'}</h3><p class="eta" style="margin:0">You will receive your gear <b>${afterTxt(c.express)} after your last approval</b></p><p style="color:#d8cdbf">The workshop has received order ${o.id} by email: the HD views (front, back, sleeves), each logo as a separate file and the spec sheet. It prepares the panels for printing and sends you your final proof as a PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
   else if(o.step===3)body=`<h3>Your final proof is here${o.v>1?' (version '+o.v+')':''}</h3><p class="note" style="margin:0">Received from the workshop as a PDF · <a href="../img/bat.jpg" target="_blank" rel="noopener">Open the PDF</a> (demo: picture)</p><img class="batimg" src="../img/bat.jpg" alt="Final proof: the gear laid flat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="The gear approved in the studio"><figcaption class="note">Your gear in the studio</figcaption></figure><p class="note">Demo: the proof shown is an example. In real life, it's the PDF the workshop sends for your gear.</p></div>
     <div class="two"><div class="chk"><b>To check</b><ul><li>First name: <b>${c.wantName?esc(c.name.trim().toUpperCase()):'none'}</b></li><li>Number: <b>${c.wantNum?esc(c.num):'none'}</b></li><li>Fonts: ${esc(fontsTxt(c))}</li><li>Size: <b>${esc(c.size)}</b>${c.pieces.includes('pantalon')?' · pants <b>'+esc(c.pSize||c.size)+'</b>':''}${hasVest(c)?' · vest <b>'+esc(c.vSize||c.size)+'</b>':''}${c.pieces.includes('gants')?' · gloves '+esc(c.glove.split(' ')[0]):''}</li>${sibsOf(c).map((x,i)=>`<li>Set ${i+2}: <b>${esc(x.name.trim().toUpperCase())}</b> #${esc(x.num||'—')} · ${esc(x.size)}</li>`).join('')}<li>${spOf(c).length} sponsor logo${spOf(c).length>1?'s':''}</li></ul></div>
     <div><button class="btn" type="button" id="ok">Oui, on fabrique</button>
     ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Ask for a change <textarea id="req" placeholder="e.g. The Turbo Garage logo a bit bigger."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Send the change</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`Something to change? We fix it, up to ${C.MAX_BAT_REVISIONS} times, for free`:`You can still ask for ${revLeft(o)} free change${revLeft(o)>1?'s':''}`}.</p>`
       :`<p class="note" style="margin-top:14px">Your ${C.MAX_BAT_REVISIONS} free changes are done. If the proof still isn't right for you, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] Maquette finale')}">write to us</a>: we find a solution or refund you.</p>`}</div></div>`;
-  else if(o.step===4)body=`<h3>In production</h3><p style="color:#d8cdbf">Sublimation printing, cutting, sewing and quality control, based on the proof you approved. Allow ${D.fabMin} to ${D.fabMax} days, then ${D.shipMin} to ${D.shipMax} days for delivery.</p><p class="eta" style="margin:0">Estimated delivery <b>${etaTxt(o.created,c.express)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
-  else if(o.step===5)body=`<h3>Shipped</h3><div class="two"><div><span class="lbl">Tracking</span><p class="d" style="font-size:30px">${esc(o.tn)}</p></div><div><span class="lbl">Estimated delivery</span><p class="d" style="font-size:30px">${D.shipMin} to ${D.shipMax} days</p></div></div><p class="note">Made-up number and carrier.</p>`;
+  else if(o.step===4)body=`<h3>In production</h3><p style="color:#d8cdbf">Sublimation printing, cutting, sewing and quality control, based on the proof you approved. Allow ${D.fabMin} to ${D.fabMax} days, then the group shipment and delivery.</p><p class="eta" style="margin:0">Estimated delivery <b>${etaTxt(o.valide,c.express)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
+  else if(o.step===5)body=`<h3>Shipped</h3><div class="two"><div><span class="lbl">Tracking</span><p class="d" style="font-size:30px">${esc(o.tn)}</p></div><div><span class="lbl">Estimated delivery</span><p class="d" style="font-size:30px">${D.shipMin+D.homeMin} to ${D.shipMax+D.homeMax} days</p></div></div><p class="note">Made-up number and carrier.</p>`;
   else body=`<h3>Delivered. Have a great race ${esc((c.name||'').trim())}!</h3><img src="../img/hero.jpg" alt=""><div><a class="btn" href="#studio">Create another gear set</a></div>`;
   $('#odetail').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><span class="note">Order ${o.id}${o.demo?' (example)':''} · ${fmt(o.created)}</span><h2 style="font-size:42px">${esc(c.wantName?c.name:'No first name')} ${c.wantNum?'#'+esc(c.num):''}</h2></div><span class="d" style="font-size:30px">${eur(total(c).tot)}</span></div>
     <div class="tl">${OST.map((s,i)=>`<div class="${i<o.step?'done':i===o.step?'cur':''}">${s}</div>`).join('')}</div>${body}

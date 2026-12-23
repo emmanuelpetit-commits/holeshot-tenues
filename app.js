@@ -26,14 +26,14 @@ const D=C.DELAYS;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmtDay=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long'});
 const fmt=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-/* UNE seule source pour tous les délais du site : C.DELAYS (+ C.EXPRESS si l'atelier le garantit) */
+/* UNE seule source pour tous les délais du site : C.DELAYS (+ C.EXPRESS si l'atelier le garantit). « from » = le jour de la dernière validation du client */
 const EXP=C.EXPRESS&&C.EXPRESS.days>0?C.EXPRESS:null;
 const exDays=ex=>ex&&EXP?EXP.days:0;
-const etaMin=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+2,D.totalMin-exDays(ex)));
-const etaMax=(from,ex)=>addDays(from||Date.now(),Math.max(D.bat+3,D.totalMax-exDays(ex)));
+const etaMin=(from,ex)=>addDays(from||Date.now(),Math.max(1,D.afterMin-exDays(ex)));
+const etaMax=(from,ex)=>addDays(from||Date.now(),Math.max(2,D.afterMax-exDays(ex)));
 const etaTxt=(from,ex)=>`entre le ${fmtDay(etaMin(from,ex))} et le ${fmtDay(etaMax(from,ex))}`;
-const batTxt=()=>`sous ${D.bat*24} h`;
-const weeksTxt=()=>D.totalTxt;
+const batTxt=()=>D.bat?`sous ${D.bat} jours`:'';
+const afterTxt=ex=>`${Math.max(1,D.afterMin-exDays(ex))} à ${Math.max(2,D.afterMax-exDays(ex))} jours`;
 
 const PROPS=[{img:'img/prop1.jpg',name:'Miami néon',bg:['#ff3ea5','#18d2ff'],base:'#16161c'},{img:'img/prop2.jpg',name:'Stars & stripes',bg:['#0b2a6b','#d0102b'],base:'#0b2a6b'},{img:'img/prop3.jpg',name:'Camo rouge',bg:['#8f0d14','#1b1b1b'],base:'#3a0a0e'}];
 const THEMES=['Jeu vidéo','Film','Super-héros','Espace','USA','Camo','Drapeau français','Flammes','Damier','Fluo','Noir et or'];
@@ -116,7 +116,7 @@ const sc=d=>{const el=$('#chain');el.scrollBy({left:d*(el.firstElementChild.offs
 $('#cPrev').addEventListener('click',()=>sc(-1));$('#cNext').addEventListener('click',()=>sc(1));
 const STEPS=[['Imagine','Une photo, une capture de jeu ou quelques mots. Le studio te dessine 3 tenues complètes, tu choisis celle qui te plaît.','Gratuit, sans compte'],
   ['Personnalise','Prénom, numéro, 20 polices, couleurs, logos de tes sponsors. Tu vois ta tenue portée avant de commander.','Tu gardes la main'],
-  ['Valide et reçois',`Tu vois ta tenue ${batTxt()}, avant qu’on la fabrique. Un détail à changer ? On la corrige, jusqu’à ${C.MAX_BAT_REVISIONS} fois, gratuitement. Ensuite : fabrication ${D.fabMin} à ${D.fabMax} jours, livraison ${D.shipMin} à ${D.shipMax} jours.`,'Rien n’est fabriqué sans ton accord']];
+  ['Valide et reçois',`Tu valides ta maquette, puis la photo de tes couleurs imprimées. Ta tenue arrive ${afterTxt()} après ta dernière validation. <a href="#etapes">Voir toutes les étapes</a>`,'Rien n’est fabriqué sans ton accord']];
 $('#steps').innerHTML=STEPS.map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></li>`).join('');
 $$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));
 $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join('');
@@ -339,7 +339,7 @@ function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSma
 
 const payPills=()=>`<div class="pills" aria-label="Moyens de paiement">${(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('')}<span class="lock">Paiement sécurisé</span></div>`;
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
-  return `<h2>Livraison et paiement</h2><p class="sub">Sans compte, sans inscription. Tu vérifies, tu paies, et tu vois ta tenue ${batTxt()}, avant qu’on la fabrique. Rien n’est fabriqué tant que tu n’as pas dit oui.</p>
+  return `<h2>Livraison et paiement</h2><p class="sub">Sans compte, sans inscription. Tu vérifies, tu paies, et tu vois ta tenue avant qu’on la fabrique. Rien n’est fabriqué tant que tu n’as pas dit oui.</p>
     ${HKVeste.todo()}${window.HKEquip?HKEquip():''}${HKPreuves.recap()}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'drapeau '+esc(HKFlags.name(S.flag)):'sans drapeau'}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>${HKVeste.mini()}
       ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div><span>Sous-total</span><span>${eur(t.sub)}</span></div><div class="ds"><span>Réduction pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
       ${sb.map((x,i)=>`<div><span>Tenue ${i+2} · ${esc(x.name||'prénom à saisir')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)}</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
@@ -348,11 +348,11 @@ function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b> : ${EXP.days} jours plus tôt</span><span>+${eur(EXP.price)}</span></label>`:''}
       ${t.gen?`<div class="ds"><span>Code reçu avec tes générations</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Carte cadeau ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
       <div class="tt"><span>Total TTC, livraison comprise</span><span>${eur(t.tot)}</span></div>${t.disc?`<p class="ok" style="margin:0">Tu économises ${eur(t.disc)} avec le pack.</p>`:''}
-      <p class="eta" style="margin:0">Réception estimée <b>${etaTxt(null,S.express)}</b></p></div>
+      <p class="eta" style="margin:0">Tu la reçois <b>${afterTxt(S.express)} après ta dernière validation</b></p></div>
     <div class="box"><b>Quand vas-tu la recevoir&nbsp;?</b>
-      <div class="frise"><div><b>Maquette finale</b><span>${batTxt()}</span></div><div><b>Ta validation</b><span>en 1 clic</span></div><div><b>Fabrication</b><span>${D.fabMin} à ${D.fabMax} jours</span></div><div><b>Livraison</b><span>${D.shipMin} à ${D.shipMax} jours</span></div></div>
+      <ol class="et-s"><li><b>Tu valides ta maquette</b><span>${D.bat?`Prête ${batTxt()} après ta commande.`:'Une vraie personne la prépare, on t’écrit dès qu’elle est prête.'} ${C.MAX_BAT_REVISIONS} corrections gratuites.</span></li><li><b>Tu approuves tes couleurs</b><span>Sur la photo d’un échantillon imprimé${D.sample?`, ${HKEtapes.sous(D.sample)} après ta maquette`:''}.</span></li><li><b>Tu reçois ta tenue</b><span>${afterTxt(S.express)} après ta dernière validation, fabrication et livraison comprises.</span></li></ol><p class="note" style="margin:0">Plus tu réponds vite, plus vite elle arrive. <a href="#etapes" target="_blank" rel="noopener">Toutes les étapes en détail</a></p>
       <label class="f">Date de ta prochaine course (facultatif) <input type="date" id="race" value="${esc(race)}"></label>
-      ${race?`<p class="eta" style="margin:0">${etaMin(null,S.express)>new Date(race)?`<span class="ko">Trop tard pour la course du ${fmtDay(race)} : vise la suivante</span>`:etaMax(null,S.express)>new Date(race)?`<span class="ko">Juste pour la course du ${fmtDay(race)} : valide la maquette finale dès que tu la reçois</span>`:`<span class="ok">À temps pour la course du ${fmtDay(race)}</span>`}</p>`:''}</div>
+      ${race?`<p class="eta" style="margin:0">${(x=>x.state==='non'?`<span class="ko">Trop tard pour la course du ${fmtDay(race)} : vise la suivante</span>`:x.state==='juste'?`<span class="ko">Trop juste pour la course du ${fmtDay(race)} : elle peut arriver après</span>`:`<span class="ok">Pour la course du ${fmtDay(race)}, valide ta maquette et tes couleurs avant le ${fmtDay(x.last)}</span>`)(HKEtapes.race(race))}</p>`:''}</div>
 ${shop?'':`    <div class="box"><b>Adresse de livraison</b>
       <div class="two"><label class="f">Prénom <input type="text" id="a_first" autocomplete="given-name" value="${esc(a.first)}"></label><label class="f">Nom <input type="text" id="a_last" autocomplete="family-name" value="${esc(a.last)}"></label></div>
       <label class="f">Adresse <input type="text" id="a_line" autocomplete="street-address" value="${esc(a.line)}"></label>
@@ -860,15 +860,16 @@ async function newOrder(){const t=Date.now(),cfg=clone(S);cfg.genDed=total(S).ge
   S=Object.assign(clone(DEF),{addr:clone(S.addr),mail:S.mail});save();
   location.hash='merci/'+o.id}
 function adv(o,why){if(o.step>=OST.length-1)return;o.step++;const t=Date.now();if(why)o.log.push({w:'me',t,m:why});
-  const M={2:['at','Bien reçu ! On prépare ta maquette finale.'],3:['at',`Maquette finale${o.v>1?' (version '+o.v+')':''} en PDF en pièce jointe. Merci de vérifier avant fabrication.`],4:['sys',`Maquette finale validée. Fabrication lancée : ${D.fabMin} à ${D.fabMax} jours.`],5:['at',`Colis expédié. Livraison en ${D.shipMin} à ${D.shipMax} jours.`],6:['sys','Colis livré. Bonne course !']};
+  const M={2:['at','Bien reçu ! On prépare ta maquette finale.'],3:['at',`Maquette finale${o.v>1?' (version '+o.v+')':''} en PDF en pièce jointe. Merci de vérifier avant fabrication.`],4:['sys',`Maquette finale validée. Fabrication lancée : ${D.fabMin} à ${D.fabMax} jours.`],5:['at',`Tenue terminée, partie de l’atelier. Elle arrive chez toi dans ${D.shipMin+D.homeMin} à ${D.shipMax+D.homeMax} jours.`],6:['sys','Colis livré. Bonne course !']};
+  if(o.step===4)o.valide=t;
   if(o.step===5)o.tn='LP'+Math.floor(1e8+Math.random()*9e8)+'PK';
   const m=M[o.step];if(m)o.log.push({w:m[0],t,m:m[1],mail:o.step===4?followMail(o,'ok'):undefined});saveO();if($('#v-suivi').classList.contains('on'))renderOrders();if($('#v-atelier').classList.contains('on'))renderAtelier()}
 function auto(o){if(timers[o.id]||o.step<1||o.step>2)return;timers[o.id]=setTimeout(()=>{timers[o.id]=null;adv(o);auto(o)},o.step===1?2500:4000)}
 
 function renderMerci(id){const o=orders.find(x=>x.id===id);if(!o){location.hash='suivi';return}const c=o.cfg;
   $('#merci').innerHTML=`<span class="tag">Commande ${esc(o.id)}</span><h2 style="margin-top:14px">Merci&nbsp;! La tenue de ${esc((c.name||'ton pilote').trim())} est lancée.</h2>
-  <p class="sub">Paiement reçu. Ta commande vient de partir automatiquement chez l'atelier, qui t’enverra ta maquette finale ${batTxt()} à <b>${esc(c.mail)}</b>.</p>
-  <div class="box"><div class="frise"><div class="ok"><b>Payée</b><span>✓</span></div><div class="ok"><b>Envoyée à l'atelier</b><span>✓</span></div><div><b>Maquette finale</b><span>${batTxt()}</span></div><div><b>Réception</b><span>${fmtDay(etaMin(o.created,c.express))} – ${fmtDay(etaMax(o.created,c.express))}</span></div></div></div>
+  <p class="sub">Paiement reçu. Ta commande vient de partir automatiquement chez l'atelier, qui prépare ta maquette finale. Tu la recevras à <b>${esc(c.mail)}</b>.</p>
+  <div class="box"><div class="frise"><div class="ok"><b>Payée</b><span>✓</span></div><div class="ok"><b>Envoyée à l'atelier</b><span>✓</span></div><div><b>Maquette finale</b><span>${batTxt()||'en préparation'}</span></div><div><b>Réception</b><span>${afterTxt(c.express)} après ta dernière validation</span></div></div></div>
   <div class="box"><span class="lbl">Le mail reçu par l'atelier</span>${mailHTML(o.log.find(l=>l.mail).mail,true)}<p class="note" style="margin:0">Démo : le mail n'est pas réellement envoyé.</p></div>
   <div class="nav2"><a class="btn g sm nx" href="#studio">Créer une autre tenue</a><a class="btn" href="#suivi">Suivre ma commande</a></div>`;
   auto(o)}
@@ -877,14 +878,14 @@ function renderOrders(){
   if(!sel||!orders.find(o=>o.id===sel))sel=orders[0].id;
   $('#olist').innerHTML=orders.map(o=>`<button type="button" class="oi${o.id===sel?' on':''}" data-o="${o.id}"><img src="${thumbOf(o.cfg)}" alt=""><div><b>${esc(o.cfg.wantName?o.cfg.name:'Sans prénom')} ${o.cfg.wantNum?'#'+esc(o.cfg.num):''}</b><small>${o.id}${o.demo?' (exemple)':''} · ${OST[o.step]}</small></div></button>`).join('');
   const o=orders.find(x=>x.id===sel),c=o.cfg;let body='';
-  if(o.step<3)body=`<h3>${o.step===2?'L’atelier prépare ta maquette finale':'Envoi à l’atelier…'}</h3><p class="eta" style="margin:0">Maquette finale ${batTxt()} · réception estimée <b>${etaTxt(o.created,c.express)}</b></p><p style="color:#d8cdbf">L'atelier a reçu par mail la commande ${o.id} : les visuels HD (face, dos, manches), chaque logo en fichier séparé et la fiche récap. Il prépare les panneaux pour l'impression et t’envoie ta maquette finale en PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
+  if(o.step<3)body=`<h3>${o.step===2?'L’atelier prépare ta maquette finale':'Envoi à l’atelier…'}</h3><p class="eta" style="margin:0">Tu recevras ta tenue <b>${afterTxt(c.express)} après ta dernière validation</b></p><p style="color:#d8cdbf">L'atelier a reçu par mail la commande ${o.id} : les visuels HD (face, dos, manches), chaque logo en fichier séparé et la fiche récap. Il prépare les panneaux pour l'impression et t’envoie ta maquette finale en PDF.</p><div class="bar"><i style="width:${o.step===2?60:25}%"></i></div>`;
   else if(o.step===3)body=`<h3>Ta maquette finale est arrivée${o.v>1?' (version '+o.v+')':''}</h3><p class="note" style="margin:0">Reçu de l’atelier en PDF · <a href="img/bat.jpg" target="_blank" rel="noopener">Ouvrir le PDF</a> (démo : image)</p><img class="batimg" src="img/bat.jpg" alt="Maquette finale : la tenue à plat"><div class="two"><figure style="margin:0"><img src="${thumbOf(c)}" alt="La tenue validée dans le studio"><figcaption class="note">Ta tenue dans le studio</figcaption></figure><p class="note">Démo : la maquette affichée est un exemple. En vrai, c’est le PDF envoyé par l’atelier pour ta tenue.</p></div>
     <div class="two"><div class="chk"><b>À vérifier</b><ul><li>Prénom : <b>${c.wantName?esc(c.name.trim().toUpperCase()):'aucun'}</b></li><li>Numéro : <b>${c.wantNum?esc(c.num):'aucun'}</b></li><li>Polices : ${esc(fontsTxt(c))}</li><li>Taille : <b>${esc(c.size)}</b>${c.pieces.includes('pantalon')?' · pantalon <b>'+esc(c.pSize||c.size)+'</b>':''}${hasVest(c)?' · veste <b>'+esc(c.vSize||c.size)+'</b>':''}${c.pieces.includes('gants')?' · gants '+esc(c.glove.split(' ')[0]):''}</li>${sibsOf(c).map((x,i)=>`<li>Tenue ${i+2} : <b>${esc(x.name.trim().toUpperCase())}</b> #${esc(x.num||'—')} · ${esc(x.size)}</li>`).join('')}<li>${spOf(c).length} logo${spOf(c).length>1?'s':''} sponsor${spOf(c).length>1?'s':''}</li></ul></div>
     <div><button class="btn" type="button" id="ok">Oui, on fabrique</button>
     ${revLeft(o)>0?`<label class="f" style="margin-top:16px">Demander une correction <textarea id="req" placeholder="ex. Le logo Turbo Garage un peu plus grand."></textarea></label><button class="btn g sm" type="button" id="fix" style="margin-top:8px">Envoyer la correction</button><p class="note">${revLeft(o)===C.MAX_BAT_REVISIONS?`Un détail à changer ? On la corrige, jusqu’à ${C.MAX_BAT_REVISIONS} fois, gratuitement`:`Tu peux encore demander ${revLeft(o)} correction${revLeft(o)>1?'s':''} gratuite${revLeft(o)>1?'s':''}`}.</p>`
       :`<p class="note" style="margin-top:14px">Tes ${C.MAX_BAT_REVISIONS} corrections gratuites sont faites. Si la maquette ne te convient toujours pas, <a href="mailto:${esc(C.SHOP_EMAIL)}?subject=${encodeURIComponent('['+o.id+'] Maquette finale')}">écris-nous</a> : on trouve une solution ou on te rembourse.</p>`}</div></div>`;
-  else if(o.step===4)body=`<h3>En fabrication</h3><p style="color:#d8cdbf">Impression par sublimation, découpe, couture et contrôle qualité, d’après la maquette que tu as validée. Compte ${D.fabMin} à ${D.fabMax} jours, puis ${D.shipMin} à ${D.shipMax} jours de livraison.</p><p class="eta" style="margin:0">Réception estimée <b>${etaTxt(o.created,c.express)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
-  else if(o.step===5)body=`<h3>Expédiée</h3><div class="two"><div><span class="lbl">Suivi</span><p class="d" style="font-size:30px">${esc(o.tn)}</p></div><div><span class="lbl">Livraison estimée</span><p class="d" style="font-size:30px">${D.shipMin} à ${D.shipMax} jours</p></div></div><p class="note">Numéro et transporteur fictifs.</p>`;
+  else if(o.step===4)body=`<h3>En fabrication</h3><p style="color:#d8cdbf">Impression par sublimation, découpe, couture et contrôle qualité, d’après la maquette que tu as validée. Compte ${D.fabMin} à ${D.fabMax} jours, puis l’envoi groupé et la livraison.</p><p class="eta" style="margin:0">Réception estimée <b>${etaTxt(o.valide,c.express)}</b></p><div class="bar"><i style="width:55%"></i></div>`;
+  else if(o.step===5)body=`<h3>Expédiée</h3><div class="two"><div><span class="lbl">Suivi</span><p class="d" style="font-size:30px">${esc(o.tn)}</p></div><div><span class="lbl">Livraison estimée</span><p class="d" style="font-size:30px">${D.shipMin+D.homeMin} à ${D.shipMax+D.homeMax} jours</p></div></div><p class="note">Numéro et transporteur fictifs.</p>`;
   else body=`<h3>Livrée. Bonne course ${esc((c.name||'').trim())}&nbsp;!</h3><img src="img/hero.jpg" alt=""><div><a class="btn" href="#studio">Créer une autre tenue</a></div>`;
   $('#odetail').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><span class="note">Commande ${o.id}${o.demo?' (exemple)':''} · ${fmt(o.created)}</span><h2 style="font-size:42px">${esc(c.wantName?c.name:'Sans prénom')} ${c.wantNum?'#'+esc(c.num):''}</h2></div><span class="d" style="font-size:30px">${eur(total(c).tot)}</span></div>
     <div class="tl">${OST.map((s,i)=>`<div class="${i<o.step?'done':i===o.step?'cur':''}">${s}</div>`).join('')}</div>${body}

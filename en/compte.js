@@ -115,7 +115,8 @@ function order(o){
   /* sans réponse de l'atelier, on s'en tient à ce que Shopify sait */
   const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?6:0,label=dead?'Cancelled':s?s.label||NAMES[step]:kit?NAMES[step]:'Paid';
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=+new Date(o.processedAt||NaN),D=C.DELAYS;
-  const max=eta+D.totalMax*864e5,when=kit&&!dead&&!(step>=7)&&max>Date.now()?`<p class="note">Estimated delivery between ${day(eta+D.totalMin*864e5)} and ${day(max)}.</p>`:'';
+  /* le délai part de la dernière validation (s.valide, donnée par l'atelier), jamais de la commande */
+  const ok=s&&+s.valide,max=ok+D.afterMax*864e5,when=!kit||dead||step>=7?'':ok?max>Date.now()?`<p class="note">Estimated delivery between ${day(ok+D.afterMin*864e5)} and ${day(max)}.</p>`:'':!step||step<4?`<p class="note">Your gear arrives ${D.afterMin} to ${D.afterMax} days after your last approval.</p>`:'';
   /* sa page de commande : maquette en grand, validation, correction, suivi */
   const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',teinte=page&&s.status==='ech_client',photo=s&&web(s.photo);
   return `<section class="od${bat||teinte?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Your gear':lines[0]?lines[0].name:'Order'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('en-US',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>

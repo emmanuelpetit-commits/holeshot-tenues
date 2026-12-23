@@ -1,7 +1,6 @@
 /* Fabriqué par i18n/build.js, ne pas modifier. Traduit les textes de config.js, qui reste commun aux deux langues. */
 (()=>{const M={
  "img/logo-maaxracing-print.png": "../img/logo-maaxracing-print.png",
- "3 semaines à 1 mois": "3 weeks to 1 month",
  "Maillot": "Jersey",
  "Pantalon": "Pants",
  "Gants assortis": "Matching gloves",
