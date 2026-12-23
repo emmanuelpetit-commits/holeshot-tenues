@@ -23,6 +23,7 @@ ${F.soon}
 <h2>What it costs</h2>
 <div class="g-t"><table><thead><tr><th>Item</th><th>Price, tax included</th></tr></thead><tbody>
 <tr><td><b>Full gear set</b> (jersey, pants, gloves)</td><td><b>${F.pack}</b></td></tr>
+<tr><td>Another full set, same design (sibling, teammate)</td><td>${F.eur(F.C.SECOND_PACK_PRICE)}</td></tr>
 <tr><td>Jersey only</td><td>${F.price('maillot')}</td></tr>
 <tr><td>Pants only</td><td>${F.price('pantalon')}</td></tr>
 <tr><td>Gloves only</td><td>${F.price('gants')}</td></tr>

@@ -70,6 +70,7 @@ ${F.soon}
 <h2>Les prix</h2>
 <div class="g-t"><table><thead><tr><th>Article</th><th>Prix TTC</th></tr></thead><tbody>
 <tr><td><b>Tenue complète</b> (maillot, pantalon, gants)</td><td><b>${F.pack}</b></td></tr>
+<tr><td>Tenue complète en plus, même design (frère, sœur, coéquipier)</td><td>${F.eur(F.C.SECOND_PACK_PRICE)}</td></tr>
 ${F.C.PIECES.map(p => `<tr><td>${p[1]}</td><td>${F.eur(p[2])}</td></tr>`).join('\n')}
 <tr><td>Livraison en France</td><td>${F.C.SHIPPING.FR[1] ? F.eur(F.C.SHIPPING.FR[1]) : 'offerte'}</td></tr>
 </tbody></table></div>

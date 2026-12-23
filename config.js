@@ -41,9 +41,9 @@ window.HK_CONFIG = {
     ['sac',       'Sac personnalisé',     null, false, false],
     ['gourde',    'Gourde personnalisée', null, false, false]
   ],
-  PACK_PRICE: 139,                   // maillot + pantalon + gants, BAT inclus
+  PACK_PRICE: 149,                   // maillot + pantalon + gants, BAT inclus (tailles enfant)
   BAT_PRICE: 10,                     // BAT, ajouté une fois par commande sans pack
-  SECOND_KIT_DISCOUNT: 0,            // tenue en plus : même prix, pas de remise (0.10 = −10 %)
+  SECOND_PACK_PRICE: 129,            // tenue complète en plus, même design. Les pièces à l'unité gardent leur prix
 
   /* Générateur d'images IA (Google Gemini « Nano Banana »).
      AI_PROXY_URL : URL du Cloudflare Worker (voir worker/README.md) qui garde
@@ -72,8 +72,8 @@ window.HK_CONFIG = {
   GEN_PACK: 10,          // générations débloquées par achat, une génération = 3 propositions
   GEN_PACK_IMAGES: 30,   // soit ce nombre d'images
   GEN_PACK_PRICE: 5,     // prix du pack en euros (paiement simulé pour l'instant)
-  /* Clubs et teams : remise par nombre de tenues (valeurs de démo, à valider avec l'atelier) */
-  CLUB_TIERS: [[5, 0.10], [10, 0.15], [20, 0.20]],
+  /* Clubs et teams : [à partir de N tenues, prix € de la tenue complète], même design pour tous */
+  CLUB_TIERS: [[5, 129], [10, 125], [20, 119]],
   CLUB_REPLY_H: 48,      // délai de réponse annoncé à un club, en heures
   /* Pays livrés et frais de port : [libellé, prix €]. Lancement en France seule (22/12). Pour ajouter un pays,
      activer aussi son marché dans Shopify, au même prix : sinon le paiement ne s'ouvre pas. */
@@ -87,7 +87,7 @@ window.HK_CONFIG = {
   /* Paiement Shopify (voir checkout.js). Tant qu'une valeur manque, le paiement reste simulé.
      PRODUCT et EXTRA_PRODUCT : adresse (« handle ») des deux articles dans Shopify, la tenue et la tenue en plus. Leurs variantes
      sont reconnues par leur SKU : MAAX-PACK, MAAX-MAILLOT… et MAAX-PLUS-PACK, MAAX-PLUS-MAILLOT…, aux prix de PIECES et PACK_PRICE
-     (tenue en plus : moins SECOND_KIT_DISCOUNT).
+     (MAAX-PLUS-PACK : SECOND_PACK_PRICE).
      BAT_PRODUCT : l'article BAT (MAAX-BAT, au prix BAT_PRICE).
      Un prix changé ici doit l'être aussi dans Shopify : en cas d'écart, le studio refuse d'ouvrir le paiement.
      Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
