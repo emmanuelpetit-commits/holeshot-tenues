@@ -26,3 +26,6 @@
 .g-gal h3{margin:14px 0 4px;font-size:20px}
 .g-main article .g-gal p{font-size:15.5px;line-height:1.45;margin:0;color:var(--mut)}
 .g-main blockquote{margin:18px 0;padding:2px 0 2px 18px;border-left:3px solid var(--line)}
+/* étapes après la commande (etapes.js) */
+.g-main .g-et h3{margin:34px 0 8px}.g-main article .etl li{margin:0;grid-template-columns:40px minmax(0,1fr) 170px}.g-main article .etl p{font-size:17px}.g-main article .et-go b,.g-main article .et-go span{color:var(--k)}
+@media(max-width:760px){.g-main article .etl li{grid-template-columns:34px minmax(0,1fr)}.g-main .et-go{margin-left:0;margin-right:0}}

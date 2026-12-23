@@ -1,6 +1,6 @@
 /* Idées reprises des concurrents (rapport 15 parents sur 2F + analyse Impulse Racing) :
-   coups de cœur pour démarrer, date de réception, guide des tailles, date de course, clubs et teams.
-   Chargé après app.js : utilise ses données (S, DEF, SIZES, SIZE_CM, GLOVES, etaMax…). */
+   coups de cœur pour démarrer, guide des tailles, clubs et teams. (Délais et date de course : etapes.js.)
+   Chargé après app.js : utilise ses données (S, DEF, SIZES, SIZE_CM, GLOVES…). */
 (()=>{
 /* ---------- coups de cœur : un point de départ pour les indécis ---------- */
 const CDC=[
@@ -30,18 +30,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-cdc]
   S.text=c[2];S.themes=[];S.step=0;resumeAsked=true;save();
   if(location.hash==='#studio')renderStudio();else location.hash='studio';
   setTimeout(()=>{const g=$('#doProp');if(g){g.classList.add('pulse');g.scrollIntoView({block:'center',behavior:'smooth'})}toast(`${c[1]} : touche « Créer mes 3 propositions »`)},120)});
-
-/* ---------- date de réception, partout la même ---------- */
-const day=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-$$('.etaMax').forEach(x=>x.textContent=day(etaMax()));
-
-/* ---------- date de course : jouable ou trop juste ---------- */
-const rd=$('#raceDate');
-if(rd){rd.min=new Date().toISOString().slice(0,10);rd.addEventListener('change',()=>{const m=$('#raceMsg');if(!rd.value){m.className='race-msg';m.innerHTML=`Commandée aujourd'hui, ta tenue arrive au plus tard le <b>${day(etaMax())}</b>.`;return}
-  const race=new Date(rd.value+'T12:00:00'),max=etaMax(),last=addDays(race,-D.totalMax),ok=race>=max;
-  m.className='race-msg '+(ok?'ok':'ko');
-  m.innerHTML=ok?`C'est jouable : commande avant le <b>${day(last)}</b> et valide ta maquette rapidement. Tu indiqueras la date de course à la commande, l'atelier la voit.`
-    :`Trop juste pour être sûr : commandée aujourd'hui, elle arrive au plus tard le <b>${day(max)}</b> (au plus tôt le ${day(etaMin())}). Valide ta maquette le jour même pour gagner du temps.`})}
 
 /* ---------- guide des tailles ---------- */
 const AGE=['4-5 ans','6-7 ans','8-9 ans','10-11 ans','12-13 ans','14-15 ans','16 ans'];

@@ -856,3 +856,24 @@ body:not(.home) .lgp{display:none}
 .pvl{display:grid;gap:1px}.pvl button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:8px 14px;background:var(--k3);border:0;color:var(--w);font:inherit;text-align:left;cursor:pointer}.pvl button:hover,.pvl button:focus-visible{background:#54483a}.pvl b{overflow-wrap:anywhere}.pvl small{color:#cbbfae;flex:none}
 .pvf,.pvf details[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.pvf p{margin:0}.pvf summary{cursor:pointer;padding:8px 0}.pvf input[type=email],.pvf input[type=text],.pvf input[type=file]{width:100%;min-height:48px;background:var(--k2);border:1px solid #6b5c4b;color:var(--w);padding:10px 12px;font-size:16px}
 .pvs{font-size:16px}.pvm{border-left:3px solid var(--r);padding-left:10px;white-space:pre-wrap;overflow-wrap:anywhere}.pve{color:#ffb199;font-weight:700}.pvok{margin:0;font-weight:700}.pvr{display:grid;gap:10px;border-color:var(--r2)}.pvr p{margin:0}.pvc:not([hidden]){display:grid;gap:10px}.pvc p{margin:0}
+/* ===== après la commande : étapes, délais, calcul (etapes.js) ===== */
+#etapes h3{font-size:24px;margin:54px 0 6px}
+.etl{list-style:none;margin:0;padding:0}
+.etl li{display:grid;grid-template-columns:46px minmax(0,1fr) 210px;gap:0 24px;padding:24px 0;border-top:1px solid #54483a}
+.et-n{font:800 expanded 30px/1 Archivo,Arial,sans-serif;color:#8d7c69}
+.toi .et-n,.etl .toi .et-d span{color:var(--r2)}
+.etl h4{font:750 expanded 20px/1.25 Archivo,Arial,sans-serif;margin:0 0 6px;text-transform:none;letter-spacing:0}
+.etl p{margin:0;max-width:620px;color:#d8cdbf;font-size:17px}
+.etl .et-r{margin-top:10px;color:var(--w)}
+.etl .et-d{text-align:right}.et-d b{display:block;color:var(--w);font-size:17px}.et-d span{font-size:15px;color:var(--mut)}
+.tbc{font-style:normal;color:#ffb27a;border-bottom:2px dotted #ffb27a}
+.et-go{background:var(--r);color:var(--k);padding:24px 26px;margin:14px 0 0}
+.et-go b{display:block;font:800 expanded clamp(22px,2.6vw,34px)/1.12 Archivo,Arial,sans-serif;letter-spacing:-.02em}.et-go span{display:block;margin-top:6px;font-size:18px;font-weight:600}
+.et-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7vw;margin-top:20px}
+.et-c h3{margin-bottom:16px!important;text-wrap:wrap}.et-c input{background:var(--k);border:1px solid #54483a;padding:10px 12px;min-height:48px;max-width:260px}
+.et-m{font-size:22px;line-height:1.35;margin:14px 0 30px}.et-c .race-msg{margin-top:12px}
+.et-t{font-size:18px;border-bottom:0!important}.et-t b{color:var(--r2);white-space:nowrap;flex:none}
+.et-s{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}.et-s li{display:grid;grid-template-columns:28px minmax(0,1fr);counter-increment:s}
+.et-s li:before{content:counter(s);grid-row:1/3;font-weight:800;color:var(--r2)}.et-s span{color:#d8cdbf;font-size:15px}
+.m-lap li a{color:inherit}
+@media(max-width:760px){.etl li{grid-template-columns:34px minmax(0,1fr);gap:0 10px;padding:20px 0}.et-n{font-size:22px;line-height:25px}.etl .et-d{grid-column:2;text-align:left;margin-top:12px;display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline}.et-d b{display:inline}.et-c{grid-template-columns:minmax(0,1fr);gap:0}.et-go{margin-left:-20px;margin-right:-20px;padding:22px 20px}.et-m{font-size:20px}}

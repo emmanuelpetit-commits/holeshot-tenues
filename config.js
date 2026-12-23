@@ -16,9 +16,17 @@ window.HK_CONFIG = {
   ORDER_DIGITS: 4,
   MAX_BAT_REVISIONS: 2,              // allers-retours de modification inclus
 
-  /* délais en jours. bat, fab, ship : étapes, annoncées par l'atelier.
-     totalMin à totalMax : de la commande à la réception, BAT et corrections compris. C'est ce que le client voit (totalTxt) et ce qui calcule les dates. */
-  DELAYS: { bat: 3, fabMin: 6, fabMax: 9, shipMin: 6, shipMax: 9, totalMin: 21, totalMax: 30, totalTxt: '3 semaines à 1 mois' },
+  /* Délais, en jours : le SEUL endroit où les changer. Le délai de livraison part de la dernière validation du client
+     (maquette, puis couleurs de l'échantillon), jamais de la commande.
+     null = pas encore donné par l'atelier : le site écrit « durée bientôt confirmée ». À remplir avant d'ouvrir les ventes
+     (seo/build.mjs refuse de tourner si OPEN vaut true et qu'il en manque un).
+       bat     maquette, de la commande à son envoi au client, au plus tard      À DEMANDER À L'ATELIER
+       sample  échantillon, de la maquette validée à la photo, au plus tard      À DEMANDER À L'ATELIER
+       fab     fabrication (dit par l'atelier)
+       depart  attente du prochain envoi groupé, un toutes les 2 semaines (décision du 23/12)
+       ship    transport jusqu'en France (dit par l'atelier)
+       home    renvoi chez le client par la poste (ESTIMATION, à confirmer) */
+  DELAYS: { bat: null, sample: null, fabMin: 6, fabMax: 9, departMax: 14, shipMin: 9, shipMax: 12, homeMin: 2, homeMax: 4 },
 
   /* pièces : [clé, libellé, prix €, dans le pack] */
   PIECES: [
@@ -150,3 +158,9 @@ window.HK_CONFIG = {
   /* Carte cadeau : montant libre entre min et max, en euros */
   GIFT: { min: 20, max: 500 }
 };
+/* totaux calculés, ne rien écrire ici. after : de la dernière validation à la réception. before : maquette + échantillon, null si l'un manque */
+(D => {
+  D.afterMin = D.fabMin + D.shipMin + D.homeMin;
+  D.afterMax = D.fabMax + D.departMax + D.shipMax + D.homeMax;
+  D.before = D.bat && D.sample ? D.bat + D.sample : null;
+})(window.HK_CONFIG.DELAYS);

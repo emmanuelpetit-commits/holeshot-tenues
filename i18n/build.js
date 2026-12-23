@@ -27,6 +27,8 @@ function tr(raw,file,strict){
   if(!core)return null;
   const ph=[...core.matchAll(phRe)].map(m=>m[0]);let n=0;const key=norm(core.replace(phRe,()=>'${'+(n++)+'}'));
   const own=(D.files[file]||{})[key];
+  /* un nombre écrit en dur (délais déjà posés dans index.html) : la phrase avec ${0}, ${1}… suffit, rien à retraduire quand config.js change */
+  if(own===undefined&&ALL[key]===undefined&&!ph.length&&/\d/.test(key)){const nb=[];const k=key.replace(/\d+/g,x=>'${'+(nb.push(x)-1)+'}');if(ALL[k]!==undefined){used.add(k);return lead+ALL[k].replace(/\$\{(\d+)\}/g,(m,i)=>nb[i])+tail}}
   if(own===undefined&&ALL[key]===undefined&&!hasWord(core))return / :(?=\s|$)/.test(raw)&&!/[?{;]/.test(raw)?raw.replace(/ :(?=\s|$)/g,':'):null;                 // « nom : valeur » sans espace avant les deux-points
   if(own!==undefined)used.add(file+'|'+key);
   else if(ALL[key]===undefined){
