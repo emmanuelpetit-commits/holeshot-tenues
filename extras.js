@@ -51,7 +51,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')sm.classList.remove('on')});
 /* ---------- clubs et teams ---------- */
 const T=C.CLUB_TIERS||[];
 $$('.clubFrom').forEach(x=>x.textContent=T.length?`dès ${T[0][0]} tenues`:'');
-const ct=$('#clubTiers');if(ct)ct.innerHTML=T.map((t,i)=>`<div><b>−${Math.round(t[1]*100)} %</b><span>${T[i+1]?`de ${t[0]} à ${T[i+1][0]-1} tenues`:`${t[0]} tenues et plus`}</span></div>`).join('');
+const ct=$('#clubTiers');if(ct)ct.innerHTML=T.map((t,i)=>`<div><b>${eur(t[1])}</b><span>${T[i+1]?`de ${t[0]} à ${T[i+1][0]-1} tenues`:`${t[0]} tenues et plus`}</span></div>`).join('');
 const cr=$('#clReply');if(cr)cr.textContent=`On te répond sous ${C.CLUB_REPLY_H||48} h avec un devis et une première proposition de design.`;
 const cp=$('#clPieces');if(cp)cp.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
 const cf=$('#clubForm');

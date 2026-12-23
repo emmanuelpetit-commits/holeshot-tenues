@@ -154,6 +154,7 @@ const block = `<!-- seo:debut (seo/build.mjs) -->\n${og(T, DS, SITE + '/')}\n${l
 if (h.includes('<!-- seo:debut')) h = h.replace(/<!-- seo:debut[\s\S]*?<!-- seo:fin -->/, () => block); else h = h.replace('</head>', () => block + '\n</head>');
 h = h.replace(/(<(b|h2)\b[^>]*class="[^"]*\bpxPack\b[^"]*"[^>]*>)[^<]*(<\/\2>)/g, (m, a, t, b) => a + eur(C.PACK_PRICE) + b);
 put(/(<span class="dBatPx">)[^<]*(<\/span>)/, eur(C.BAT_PRICE));
+put(/(<b class="dSib">)[^<]*(<\/b>)/, eur(C.SECOND_PACK_PRICE));
 put(/(<ul class="rows2" id="pxRows">)[\s\S]*?(<\/ul>)/, C.PIECES.map(p => `<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join(''));
 put(/(<div class="sizes" id="sizeTable">)[\s\S]*?(<\/div>)/, F.sizes);
 const stepsSrc = app.match(/const STEPS=(\[\[[\s\S]*?\]\]);/)[1];

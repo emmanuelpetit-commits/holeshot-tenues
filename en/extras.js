@@ -52,7 +52,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')sm.classList.remove('on')});
 /* ---------- clubs et teams ---------- */
 const T=C.CLUB_TIERS||[];
 $$('.clubFrom').forEach(x=>x.textContent=T.length?`from ${T[0][0]} sets`:'');
-const ct=$('#clubTiers');if(ct)ct.innerHTML=T.map((t,i)=>`<div><b>−${Math.round(t[1]*100)}%</b><span>${T[i+1]?`${t[0]} to ${T[i+1][0]-1} sets`:`${t[0]} sets or more`}</span></div>`).join('');
+const ct=$('#clubTiers');if(ct)ct.innerHTML=T.map((t,i)=>`<div><b>${eur(t[1])}</b><span>${T[i+1]?`${t[0]} to ${T[i+1][0]-1} sets`:`${t[0]} sets or more`}</span></div>`).join('');
 const cr=$('#clReply');if(cr)cr.textContent=`We reply within ${C.CLUB_REPLY_H||48} hours with a quote and a first design.`;
 const cp=$('#clPieces');if(cp)cp.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
 const cf=$('#clubForm');

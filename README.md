@@ -14,7 +14,7 @@ Nom de marque provisoire ; prix et délais de démonstration, à valider avec l'
 3. **Personnalisation** : prénom, nom, surnom, numéro, team ; police, couleur, contour, taille, inclinaison, effet et emplacements réglables pour chacun.
 4. **Sponsors** : logos d'origine posés tels quels, un ou plusieurs emplacements, taille, rotation, fond uni retirable, déclaration signée.
 5. **« Voir mon pilote avec »** (facultatif, offert) : 2-3 photos de l'enfant, accord parental, photos jamais enregistrées.
-6. **Pièces et tailles** : pack à 139 €, BAT inclus, taille conseillée d'après la taille en cm, taille des gants, tenue en plus au même prix.
+6. **Pièces et tailles** : pack à 149 €, BAT inclus, taille conseillée d'après la taille en cm, taille des gants, tenue complète en plus, même design, à 129 €.
 7. **Livraison et paiement** (simulé) : adresse, e-mail pour le BAT, date de réception avant de payer, alerte date de course, facture entreprise.
 8. **Envoi automatique à l'atelier** : un mail avec un numéro unique dans l'objet (`[HK-0002] …`), visuels HD face/dos/manches, chaque logo en fichier séparé, fiche récap (pièces, tailles, police, couleurs, textes exacts, adresse). Le mail est affiché, copiable et ouvrable dans sa messagerie.
 9. **BAT** : l'atelier répond avec le BAT en PDF ; le parent valide en un clic ou demande une correction (**2 allers-retours maximum**), chaque correction part aussi par mail.

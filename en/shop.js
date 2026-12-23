@@ -7,14 +7,13 @@
    - carte cadeau, partage de la tenue, zoom par vue, liste de pilotes pour les clubs
    - avis, photos portées et fiche matière : affichés seulement quand config.js en contient */
 (()=>{
-const pct=x=>Math.round(x*100)+'%';
 const day=d=>new Date(d).toLocaleDateString('en-US',{day:'numeric',month:'long'});
 
 /* ---------- 1. délais et frais de port : une seule source, config.js ---------- */
 const fill=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
 fill('.dAfter',afterTxt());
 const fp=$('#footPay');if(fp)fp.innerHTML=(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('');
-fill('.dBatPx',eur(C.BAT_PRICE));fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib',C.SECOND_KIT_DISCOUNT?'−'+pct(C.SECOND_KIT_DISCOUNT):'same price');
+fill('.dBatPx',eur(C.BAT_PRICE));fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib',eur(C.SECOND_PACK_PRICE));
 const SH=Object.entries(C.SHIPPING);
 const shipLine=([k,v])=>`<li><span>Shipping ${esc(v[0])}</span><b>${v[1]?eur(v[1]):'free'}</b></li>`;
 const so=$('#shipOpts');if(so)so.innerHTML=SH.map(shipLine).join('')+(EXP?`<li><span>Express (${EXP.days} days sooner)</span><b>+${eur(EXP.price)}</b></li>`:'');
