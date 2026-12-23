@@ -124,7 +124,7 @@ window.HK_CONFIG = {
     address: '196 B rue Raymond Losserand, 75014 Paris',  // siège
     director: 'Emmanuel Petit',  // directeur de la publication
     mediator: '',       // médiateur de la consommation : nom + site (obligatoire pour vendre aux particuliers)
-    updated: '22/12/2026'
+    updated: '23/12/2026'
   },
   /* Mesures de l'atelier par taille, en cm. null = colonne masquée tant que l'atelier ne les a pas fournies. */
   SIZE_MEASURES: {
