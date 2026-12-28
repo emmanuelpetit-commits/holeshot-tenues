@@ -2591,6 +2591,27 @@
   "Tenue adulte : me prévenir": "Adult kit: let me know",
   "Prévenez-moi quand les commandes adultes ouvrent. Mon e-mail :": "Let me know when adult orders open. My email:",
   "Jusqu’à la même date, la tenue complète adulte est à ${0}, gants compris. Ensuite, elle passe à ${1}.": "Until the same date, the full adult kit is ${0}, gloves included. After that, it goes to ${1}.",
-  "Pour une tenue adulte, tu choisis toi-même ta taille, du XS au 3XL.": "For an adult kit, you choose your own size, from XS to 3XL."
+  "Pour une tenue adulte, tu choisis toi-même ta taille, du XS au 3XL.": "For an adult kit, you choose your own size, from XS to 3XL.",
+  "Elle est comprise dans le prix. On vérifie ta tenue, on te l'envoie, et tu reçois ton numéro de suivi.": "It’s included in the price. We check your gear, ship it to you, and you get your tracking number.",
+  "Tes questions": "Your questions",
+  "Combien ça coûte ?": "How much is it?",
+  "La tenue complète enfant est à": "The full youth set is",
+  ", la tenue adulte à": ", the adult set is",
+  ": maillot, pantalon, gants, maquette et livraison en France compris.": ": jersey, pants, gloves, proof and delivery in France included.",
+  "C'est le prix de lancement, jusqu'au": "This is the launch price, until",
+  ". Ensuite, elles passent à": ". After that, they go to",
+  "En combien de temps je la reçois ?": "How long until I get it?",
+  "Compte jusqu'à": "Allow up to",
+  "pour recevoir ta maquette. Une fois que tu l'as validée, ta tenue arrive": "to get your proof. Once you approve it, your gear arrives",
+  "plus tard.": "later.",
+  "Quelles tailles existent ?": "What sizes are there?",
+  "De 4 à 16 ans pour les enfants, du XS au 3XL pour les adultes.": "Ages 4 to 16 for kids, XS to 3XL for adults.",
+  "Les commandes adultes ouvrent bientôt : tu peux déjà créer ta tenue.": "Adult orders open soon: you can already create your gear.",
+  "Alors, elle est pour qui ?": "So, who is it for?",
+  "Tenues de motocross personnalisées, enfants et adultes. Paiement sécurisé, livraison en France offerte.": "Custom motocross gear for kids and adults. Secure payment, free delivery in France.",
+  "Choisis d’abord : enfant ou adulte": "First choose: kid or adult",
+  "Commencer pour un enfant": "Start for a kid",
+  "Commencer pour un adulte": "Start for an adult",
+  "Un enfant et un adulte en tenue, debout côte à côte": "A kid and an adult in their gear, standing side by side"
  }
 }

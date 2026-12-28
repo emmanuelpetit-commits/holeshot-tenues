@@ -29,6 +29,7 @@ Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUP
 
 ## Section adulte (`/adulte/`)
 Le choix est allumé ; la vente adulte n'est pas encore ouverte. Le site enfant ne change pas : le choix « Un enfant / Un adulte » se place juste avant, une fois par visite, jamais sur un lien direct ni en anglais.
+- Tant que rien n'est choisi, l'accueil ne montre que les parties générales (classe `tous` : étapes, livraison, garanties, questions), puis le choix une deuxième fois en bas. `tous-o` = seulement sans choix, `tous-x` = jamais sans choix. Un lien vers une partie enfant (`#prix`, `#studio`…) ramène au choix.
 - Studio adulte : `/?pour=adulte#studio`. Mêmes étapes, brouillon à part (`hk1_draft_adulte`), consignes de dessin adultes (`VARA`, `GROWN`, `CALMA` dans `app.js`), prix `ADULT` de `config.js`. Tant que `ADULT.OPEN` vaut false, on y choisit ses tailles mais la commande reste fermée.
 - Nom et numéro sur la photo de dos : `adulte/dos.js`.
 - Film du virage en haut de la page : `img/adulte/virage-l.webp` et `virage-p.webp`, lus par `film.js` comme les films de l'accueil (72 images).

@@ -899,6 +899,14 @@ html.choix .cx{display:flex;position:relative;height:100vh;height:100svh;min-hei
 .cx i{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--r);color:var(--k)}.cx>a:hover i{background:var(--r2)}.cx i svg{width:28px;height:28px}
 .cx>a:focus-visible{outline:none}.cx>a:focus-visible i{outline:3px solid var(--w);outline-offset:4px}
 .cx-q{position:absolute;z-index:6;left:50%;top:46px;transform:translate(-50%,-50%);margin:0;padding:13px 20px;border-radius:3px;background:var(--k);font-size:clamp(19px,2.2vw,32px);line-height:1.2;white-space:nowrap}
+/* sans choix : seulement les parties générales */
+html.choix #v-accueil>:not(.cx,.tous),html.choix .faq details:not(.tous),html.choix .tous-x,html:not(.choix) .tous-o{display:none!important}
+html.choix #etList .etl:last-child li:last-child .et-i{background:url(img/adulte/duo-s.webp) 50%/cover}html.choix #etList .etl:last-child li:last-child img{opacity:0}
+/* le choix, une deuxième fois tout en bas : chaque bouton sous sa silhouette */
+.cx-fin{background:var(--k);padding-top:clamp(64px,8vw,110px);text-align:center}.cx-fin h2{padding:0 18px}.cx-fin p{margin:0;padding:18px;font-size:14px;color:var(--mut)}
+.cx-duo{position:relative;margin-top:34px}.cx-duo img{display:block;width:100%;height:min(56vw,86vh);object-fit:cover;object-position:50% 70%}
+.cx-duo a{position:absolute;bottom:34px;right:calc(50% + 10px);min-width:min(300px,42vw)}.cx-duo a+a{right:auto;left:calc(50% + 10px)}
+@media(max-width:760px){.cx-duo{display:grid;gap:10px;padding:0 18px}.cx-duo img{width:calc(100% + 36px);max-width:none;margin:0 -18px 6px;height:auto;aspect-ratio:1;object-position:51% 50%}.cx-duo a,.cx-duo a+a{position:static;width:100%}}
 html.choix header nav{display:none}html.choix .lgp{left:auto;right:16px;top:16px;bottom:auto}
 .cx.z-enfant .cx-a,.cx.z-adulte .cx-e{flex-grow:0;border:0}.cx[class*=z-] :is(.cx-q,a>span){opacity:0}
 html[lang=fr].ad-on .cx-sw{display:flex;position:absolute;z-index:6;top:78px;right:5vw;margin:0;padding:3px;border-radius:3px;background:#15110db8;font-weight:700;font-size:15px}

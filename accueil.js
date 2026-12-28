@@ -12,7 +12,8 @@ const saut=MaaxFilm($('#film'),'img/mx/saut',72,ask),terre=MaaxFilm($('#filmDos'
 let raf=0,pj=null,pt=null;
 const suivre=(cur,but)=>cur===null||Math.abs(but-cur)<.0008?but:cur+(but-cur)*.22;
 function draw(){raf=0;const on=home.classList.contains('on'),vh=innerHeight,flat=still.matches||eco,small=innerWidth<760;
-  document.body.classList.toggle('home',on);document.body.classList.toggle('scr',scene.getBoundingClientRect().bottom<vh*.75);if(!on)return;
+  document.body.classList.toggle('home',on);/* sans choix, le film est caché : le haut de page, ce sont les deux photos */const haut=document.documentElement.classList.contains('choix')?$('#choix'):scene;
+  document.body.classList.toggle('scr',haut.getBoundingClientRect().bottom<vh*.75);if(!on)return;
   scene.classList.toggle('flat',flat);dos.classList.toggle('flat',flat);$('#film').hidden=$('#filmDos').hidden=flat;
   moving.forEach(n=>{if(still.matches){n.style.transform='';return}const b=n.closest('section').getBoundingClientRect();if(b.bottom<-200||b.top>vh+200)return;
     const t=clamp((b.top+b.height/2-vh/2)/(vh/2+b.height/2),-1,1);n.style.transform=`translate3d(0,${(-t*n.dataset.p*(small?.55:1)).toFixed(1)}px,0)`});
@@ -26,11 +27,15 @@ function ask(){if(!raf)raf=requestAnimationFrame(draw)}
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('hashchange',ask);still.addEventListener('change',ask);tall.addEventListener('change',ask);draw();
 
 /* choix à l'arrivée : la photo touchée prend tout l'écran, puis « enfant » laisse la place au saut, « adulte » ouvre sa page */
-{const cx=$('#choix'),H=document.documentElement;$$('.pxAd').forEach(e=>e.textContent=eur(C.LAUNCH?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));
-const fini=()=>{H.classList.remove('choix');cx.classList.remove('z-enfant','z-adulte');scrollTo(0,0);ask()};
+{const cx=$('#choix'),H=document.documentElement;$$('.pxAd').forEach(e=>e.textContent=eur(C.LAUNCH?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));$$('.pxAdApres').forEach(e=>e.textContent=eur(C.ADULT.PACK_PRICE));$$('.adSoon').forEach(e=>e.hidden=C.ADULT.OPEN);
+const fini=()=>{H.classList.remove('choix');cx.classList.remove('z-enfant','z-adulte');scrollTo({top:0,behavior:'instant'});ask()};
 cx.addEventListener('click',e=>{const a=e.target.closest('[data-pour]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const k=a.dataset.pour;cx.classList.add('z-'+k);
   if(k==='enfant')try{sessionStorage.mx_pour=k}catch(_){}
   setTimeout(()=>k==='enfant'?fini():location.assign(a.href),still.matches?0:650)});
+$$('.cx-duo [data-pour=enfant]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();try{sessionStorage.mx_pour='enfant'}catch(_){}fini()}));
+/* rien de choisi : un lien vers le studio ou vers une partie enfant (#prix, #tailles…) ramène d'abord au choix */
+document.addEventListener('click',e=>{const a=H.classList.contains('choix')&&e.target.closest('a[href^="#"]');if(!a||a.dataset.pour)return;const h=a.getAttribute('href').slice(1),t=h&&$('#v-accueil #'+h);
+  if(h!=='studio'&&(!t||t.classList.contains('tous')))return;e.preventDefault();if(!home.classList.contains('on'))location.hash='accueil';scrollTo({top:0,behavior:still.matches?'auto':'smooth'});toast('Choisis d’abord : enfant ou adulte')});
 /* retour arrière depuis la page adulte : on remet les deux photos en place */
 addEventListener('pageshow',()=>cx.classList.remove('z-enfant','z-adulte'))}
 
