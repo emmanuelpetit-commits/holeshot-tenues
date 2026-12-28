@@ -22,13 +22,12 @@ window.HK_CONFIG = {
      (maquette, puis couleurs de l'échantillon), jamais de la commande.
      null = pas encore donné par l'atelier : le site écrit « durée bientôt confirmée ». À remplir avant d'ouvrir les ventes
      (seo/build.mjs refuse de tourner si OPEN vaut true et qu'il en manque un).
-       bat     maquette, de la commande à son envoi au client, au plus tard      À DEMANDER À L'ATELIER
-       sample  échantillon, de la maquette validée à la photo, au plus tard      À DEMANDER À L'ATELIER
+       bat     maquette, de la commande à son envoi au client, au plus tard (« 1 semaine », décision du 28/12)
        fab     fabrication (dit par l'atelier)
        depart  attente du prochain envoi groupé, un toutes les 2 semaines (décision du 23/12)
        ship    transport jusqu'en France (dit par l'atelier)
        home    renvoi chez le client par la poste (ESTIMATION, à confirmer) */
-  DELAYS: { bat: null, fabMin: 6, fabMax: 9, departMax: 14, shipMin: 9, shipMax: 12, homeMin: 2, homeMax: 4 },
+  DELAYS: { bat: 7, fabMin: 6, fabMax: 9, departMax: 14, shipMin: 9, shipMax: 12, homeMin: 2, homeMax: 4 },
 
   /* pièces : [clé, libellé, prix €, dans le pack] */
   PIECES: [

@@ -218,7 +218,7 @@ ${F.gallery}
 <h3>2. Changer les couleurs d'un modèle</h3>
 <p>Certains sites proposent des modèles à recolorer dans un configurateur, puis impriment la tenue avec le nom et le numéro. Le résultat est propre et tu vois vite ce que ça donne. Les lignes du dessin, elles, sont communes à tous ceux qui ont pris ce modèle.</p>
 <h3>3. Faire dessiner la tenue</h3>
-<p>Tu pars d'une idée, d'une photo ou d'un dessin, et la tenue est créée pour ton enfant. C'est ce que fait MAAX, avec une impression par sublimation. Il faut accepter d'attendre : compte ${F.after} après ta validation, plus le temps de préparer la maquette.</p>
+<p>Tu pars d'une idée, d'une photo ou d'un dessin, et la tenue est créée pour ton enfant. C'est ce que fait MAAX, avec une impression par sublimation. Il faut accepter d'attendre : compte ${F.after} après ta validation, plus ${F.C.DELAYS.bat} jours au maximum pour préparer la maquette.</p>
 <h2>Que choisir ?</h2>
 <div class="g-t"><table><thead><tr><th>Ta situation</th><th>Notre conseil</th></tr></thead><tbody>
 <tr><td>Il a déjà une tenue et veut son prénom dessus</td><td>Flocage</td></tr>
