@@ -62,8 +62,13 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const v=id=>($('#'+id)
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('clMail'))){toast('Check your email address');$('#clMail').focus();return}
   const req={club:v('clName'),count:v('clCount'),date:v('clDate'),pieces:$$('#clPieces .chip.on').map(b=>b.dataset.v),idea:v('clIdea'),at:Date.now()};
   const all=store.get('hk1_clubs',[]);all.push(req);store.set('hk1_clubs',all);
+  /* pas de serveur pour les devis : la demande part par la messagerie du club, déjà remplie */
+  const pil=$$('#clRoster .sibrow').map(r=>[...r.querySelectorAll('[data-ro]')].map(x=>x.value.trim()).filter(Boolean).join(' · ')).filter(Boolean);
+  const body=[`Club: ${req.club}`,`Riders: ${req.count}`,req.date?`Needed by: ${req.date}`:'',`Pieces: ${req.pieces.join(', ')}`,req.idea?`Idea: ${req.idea}`:'',pil.length?`Rider list: ${pil.join('\n')}`:'',`${v('clWho')} · ${v('clMail')}${v('clTel')?' · '+v('clTel'):''}`].filter(Boolean).join('\n');
+  const href=`mailto:${C.CONTACT.email}?subject=${encodeURIComponent('Team quote: '+req.club)}&body=${encodeURIComponent(body)}`;
   cf.hidden=true;
-  $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Not sent yet</span><h3>Thank you ${esc(v('clWho'))}!</h3><p>Team requests are not open yet: yours stays on this device and nobody has received it. Come back when sales open to send it.</p><p class="note">In the meantime, you can already start the team design: its name will go big on the gear.</p><button class="btn" type="button" id="clStudio">Create the team design</button></div>`});
+  $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Last step</span><h3>Thank you ${esc(v('clWho'))}!</h3><p>Your request is ready in your email app: press Send so it reaches us. Nothing opened? Write to us at <a href="${esc(href)}">${esc(C.CONTACT.email)}</a>.</p><p class="note">In the meantime, you can already start the team design: its name will go big on the gear.</p><button class="btn" type="button" id="clStudio">Create the team design</button></div>`;
+  location.href=href});
 document.addEventListener('click',async e=>{if(e.target.id!=='clStudio')return;const club=($('#clName').value||'').trim(),idea=($('#clIdea').value||'').trim();
   if(!await askNew('Start the club design?','Start the club design'))return;
   if(S.gen&&S.gen.prop)newKit();

@@ -60,7 +60,8 @@ async function cart(input,want){
   if(!p||!p.cart||p.userErrors.length)throw new Error(JSON.stringify(r.errors||(p&&p.userErrors)));
   const got=p.cart.cost.subtotalAmount;
   if(got.currencyCode!=='EUR'||Math.abs(+got.amount-want)>.005)throw new Error(`price mismatch: Shopify ${got.amount} ${got.currencyCode}, studio ${want}`);
-  if(!EN)return p.cart.checkoutUrl;const u=new URL(p.cart.checkoutUrl);u.searchParams.set('locale','en');return u.href}
+  /* sans locale, Shopify affiche la page de paiement en anglais, même à un navigateur français */
+  const u=new URL(p.cart.checkoutUrl);u.searchParams.set('locale',EN?'en':'fr');return u.href}
 
 /* pack d'images : payé dans un autre onglet pour garder le studio ouvert. Shopify prévient le relais (worker/packs.js),
    qui crédite le jeton de l'appareil ; ici on relit le solde jusqu'à voir le pack arriver. */

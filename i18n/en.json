@@ -292,7 +292,9 @@
   "gmodal pmodal",
   "and the",
   "Rien à placer",
-  "Recompose the motocross kit design of image 1. This is a MOVE operation, not a delete operation. ${0}${1}${2} Names, a number and logos will be printed later by another tool at exact places, given as boxes [top, left, bottom, right] on a 0 to 1000 scale of the whole image: ${3}. Recompose the design AROUND these places on the ${4}: inside them only calm fabric in the background colour of that garment remains, while the illustrations stand beside, above or below them, complete and at a good size, and the lines, waves and speed marks bend around the places, frame them and lead the eye to them, as if the design had been made for them from the start. Any illustration standing in a place is relocated to the free fabric next to it, scaled down only if needed. The background flows on organically: never a hole, a rectangle, an oval, a frame, an outline or a patch showing where a place is. Do not add any new illustration. Everything outside the ${5} stays identical. ${6} ${7}"
+  "Recompose the motocross kit design of image 1. This is a MOVE operation, not a delete operation. ${0}${1}${2} Names, a number and logos will be printed later by another tool at exact places, given as boxes [top, left, bottom, right] on a 0 to 1000 scale of the whole image: ${3}. Recompose the design AROUND these places on the ${4}: inside them only calm fabric in the background colour of that garment remains, while the illustrations stand beside, above or below them, complete and at a good size, and the lines, waves and speed marks bend around the places, frame them and lead the eye to them, as if the design had been made for them from the start. Any illustration standing in a place is relocated to the free fabric next to it, scaled down only if needed. The background flows on organically: never a hole, a rectangle, an oval, a frame, an outline or a patch showing where a place is. Do not add any new illustration. Everything outside the ${5} stays identical. ${6} ${7}",
+  "Google Pay",
+  "Klarna"
  ],
  "files": {
   "checkout.js": {
@@ -2476,6 +2478,21 @@
   "plus tard. Avant, compte jusqu'à": "later. Before that, allow up to",
   "pour recevoir ta maquette :": "to get your proof:",
   "${0} jours": "${0} days",
-  "7 jours": "7 days"
+  "7 jours": "7 days",
+  "Tenues de motocross personnalisées pour enfants. Paiement sécurisé, livraison en France offerte.": "Custom motocross kits for kids. Secure payment, free delivery in France.",
+  "${0} est exploité par ${1}. Contact : ${2}${3}.": "${0} is operated by ${1}. Contact: ${2}${3}.",
+  "${0} est édité par ${1}.${2} Contact : ${3}${4}.": "${0} is published by ${1}.${2} Contact: ${3}${4}.",
+  "Contacte-nous d’abord : on cherche une solution. Tu peux aussi recourir gratuitement au médiateur de la consommation${0}. Ces conditions sont soumises au droit français.": "Contact us first: we will look for a solution. You can also turn to the consumer mediator free of charge${0}. These terms are governed by French law.",
+  ", dont les coordonnées seront publiées ici": ", whose contact details will be published here",
+  "Dernière étape": "Last step",
+  "Ta demande est prête dans ta messagerie : appuie sur Envoyer pour qu’elle nous arrive. Rien ne s’est ouvert ? Écris-nous à": "Your request is ready in your email app: press Send so it reaches us. Nothing opened? Write to us at",
+  "Club : ${0}": "Club: ${0}",
+  "Pilotes : ${0}": "Riders: ${0}",
+  "Pour le : ${0}": "Needed by: ${0}",
+  "Pièces : ${0}": "Pieces: ${0}",
+  "Idée : ${0}": "Idea: ${0}",
+  "Liste des pilotes : ${0}": "Rider list: ${0}",
+  "Devis club :": "Team quote:",
+  "Prix TTC, sans rien à ajouter au moment de payer.": "Tax included, nothing to add at checkout."
  }
 }
