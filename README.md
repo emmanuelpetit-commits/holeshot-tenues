@@ -27,6 +27,13 @@ Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et
 ## Configuration
 Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUPPLIER_EMAIL`), préfixe des numéros de commande, nombre de corrections, délais, prix des pièces, remises, frais de port.
 
+## Section adulte (`/adulte/`)
+Éteinte pour l'instant. Essai : `/?adulte=1` (garde l'essai le temps de l'onglet). Le site enfant ne change pas : le choix « Un enfant / Un adulte » se place juste avant, une fois par visite, jamais sur un lien direct ni en anglais.
+- Studio adulte : `/?pour=adulte#studio`. Mêmes étapes, brouillon à part (`hk1_draft_adulte`), consignes de dessin adultes (`VARA`, `GROWN`, `CALMA` dans `app.js`), prix `ADULT` de `config.js`. Les commandes y sont bloquées à l'étape des tailles.
+- Nom et numéro sur la photo de dos : `adulte/dos.js`.
+- **Montrer le choix à tout le monde** : ajouter `class="ad-on"` sur `<html>` dans `index.html`, puis `node i18n/build.js`.
+- **Ouvrir la vente adulte** : tailles adultes et article de paiement en place, puis retirer le blocage des tailles (`sizeIssue` dans `app.js`), `noindex` et `.a-soon` dans `adulte/index.html`, et ajouter `/adulte/` au plan du site (`seo/build.mjs`).
+
 ## Pages pour Google et les IA (`seo/`)
 Neuf pages françaises et quatre pages anglaises (sous `/en/`) en vrai HTML, `sitemap.xml` et `robots.txt`. Les textes sont dans `seo/pages.mjs` et `seo/pages-en.mjs`, le modèle dans `seo/build.mjs`. Une page et sa traduction se citent par `twin`.
 Après un changement de prix, de délai, de tailles ou de texte : `node i18n/build.js`, `node seo/build.mjs`, puis encore `node i18n/build.js` (les pages anglaises lisent `en/etapes.js`, et l'accueil anglais est tiré de `index.html`). Le script met aussi à jour, dans `index.html`, le titre, l'aperçu de partage et le contenu écrit d'habitude par le JavaScript.

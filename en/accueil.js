@@ -40,6 +40,15 @@ function draw(){raf=0;const on=home.classList.contains('on'),vh=innerHeight,flat
 function ask(){if(!raf)raf=requestAnimationFrame(draw)}
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('hashchange',ask);still.addEventListener('change',ask);tall.addEventListener('change',ask);draw();
 
+/* choix à l'arrivée : la caméra s'approche, puis « enfant » laisse la place au saut, « adulte » ouvre sa page */
+{const cx=$('#choix'),H=document.documentElement;$$('.pxAd').forEach(e=>e.textContent=eur(C.LAUNCH?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));
+const fini=()=>{H.classList.remove('choix');cx.classList.remove('z-enfant','z-adulte');scrollTo(0,0);ask()};
+cx.addEventListener('click',e=>{const a=e.target.closest('[data-pour]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const k=a.dataset.pour;cx.classList.add('z-'+k);
+  if(k==='enfant')try{sessionStorage.mx_pour=k}catch(_){}
+  setTimeout(()=>k==='enfant'?fini():location.assign(a.href),still.matches?0:650)});
+/* retour arrière depuis la page adulte : on remet la caméra en place */
+addEventListener('pageshow',()=>cx.classList.remove('z-enfant','z-adulte'))}
+
 /* « Voir ce qu'ils verront » : une tenue déjà dessinée s'ouvre en grand sur le dos du maillot, sinon on va la créer */
 $('#dosBtn').addEventListener('click',e=>{if(!S.gen.prop||!curImg(3)||!window.HKViewer)return;e.preventDefault();HKViewer.dos()});
 

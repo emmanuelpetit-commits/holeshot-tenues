@@ -5,6 +5,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ENG=window.HK_LANG==='en';/* version anglaise : i18n/build.js traduit les textes de ce fichier, seul le reste se règle ici */
 const eur=n=>{const v=Math.round(n*100)/100,t=v.toLocaleString('fr-FR',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2});return ENG?'€'+t:t+' €'};
 const PLANG=ENG?'English':'French';/* langue du parent, dite au générateur */
+/* tenue adulte : le studio ouvert avec ?pour=adulte (page /adulte/). Son brouillon est à part, celui de l'enfant ne bouge jamais.
+   Prix de C.ADULT, thèmes et consignes de dessin propres. Commande bloquée tant que l'atelier n'a pas donné les tailles adultes. */
+const ADU=!ENG&&!HKRefaire.on&&new URLSearchParams(location.search).get('pour')==='adulte';
+if(ADU){C.PACK_PRICE=C.LAUNCH?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE;if(C.LAUNCH)C.LAUNCH.AFTER=C.ADULT.PACK_PRICE}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 let tT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -35,7 +39,7 @@ const batTxt=()=>D.bat?`sous ${D.bat} jours`:'';
 const afterTxt=ex=>`${Math.max(1,D.afterMin-exDays(ex))} à ${Math.max(2,D.afterMax-exDays(ex))} jours`;
 
 const PROPS=[{img:'img/prop1.jpg',name:'Miami néon',bg:['#ff3ea5','#18d2ff'],base:'#16161c'},{img:'img/prop2.jpg',name:'Stars & stripes',bg:['#0b2a6b','#d0102b'],base:'#0b2a6b'},{img:'img/prop3.jpg',name:'Camo rouge',bg:['#8f0d14','#1b1b1b'],base:'#3a0a0e'}];
-const THEMES=['Jeu vidéo','Film','Super-héros','Espace','USA','Camo','Drapeau français','Flammes','Damier','Fluo','Noir et or'];
+const THEMES=ADU?['Années 70','Années 90','Noir sur noir','Lignes fines','Usine','Camo','Topographie','Japon','Damier','Noir et or','Couleurs de ma moto']:['Jeu vidéo','Film','Super-héros','Espace','USA','Camo','Drapeau français','Flammes','Damier','Fluo','Noir et or'];
 /* polices gratuites (Google Fonts, licence OFL ou Apache 2.0 : usage commercial autorisé) */
 const F=(id,label,cat,fam,fw,fs,lic)=>({id,label,cat,ff:`"${fam}"`,fam,fw:fw||400,fs:fs||'normal',lic:lic||'OFL'});
 const FONTS=[F('racing','Racing','Racing','Barlow Condensed',900,'italic'),F('speed','Speed','Racing','Racing Sans One'),F('faster','Vitesse','Racing','Faster One'),F('teko','Sport','Racing','Teko',700),
@@ -53,11 +57,11 @@ const COLORS=KCOLS.map(c=>[c[0],c[1]]);
 const MOTOCOLS=[['Rouge Honda','#cc0000','deep racing red (#CC0000)'],['Orange KTM','#ff6600','bright racing orange (#FF6600)'],['Vert Kawasaki','#66cc00','lime racing green (#66CC00)'],['Bleu Yamaha','#0033a0','deep racing blue (#0033A0)'],['Jaune Suzuki','#ffd200','racing yellow (#FFD200)'],['Rouge GasGas','#d4001a','bright red (#D4001A)'],['Bleu Husqvarna','#00205b','navy blue (#00205B)'],['Blanc Husqvarna','#f4f4f4','clean white (#F4F4F4)'],['Bleu Sherco','#1d4ea8','medium blue (#1D4EA8)'],['Rouge Beta','#e30613','signal red (#E30613)'],['Jaune Husqvarna','#ffcd00','golden yellow (#FFCD00)'],['Noir mat','#1a1a1a','matte black (#1A1A1A)']];
 const ALLCOLS=KCOLS.concat(MOTOCOLS);
 const QUIZ=[
- {k:'who',q:'Elle est pour qui, cette tenue ? (plusieurs possibles)',o:['Un petit garçon','Une petite fille','Un ado','Une ado'],multi:true},
- {k:'mood',q:'Quelle ambiance ? (plusieurs possibles)',o:['Agressive','Fun','Classe','Rétro','Futuriste','Sobre'],multi:true},
+ {k:'who',q:'Elle est pour qui, cette tenue ? (plusieurs possibles)',o:ADU?['Un homme','Une femme']:['Un petit garçon','Une petite fille','Un ado','Une ado'],multi:true},
+ {k:'mood',q:'Quelle ambiance ? (plusieurs possibles)',o:ADU?['Agressive','Classe','Rétro','Futuriste','Sobre']:['Agressive','Fun','Classe','Rétro','Futuriste','Sobre'],multi:true},
  {k:'base',q:'Plutôt une tenue… (plusieurs possibles)',o:['Foncée','Claire','Très colorée'],multi:true},
  {k:'cols',q:'Tes 3 couleurs ?',cols:true},
- {k:'mot',q:'Des motifs ? (plusieurs possibles)',o:['Flammes','Camo','Damier','Rayures','Éclairs','Étoiles','Graffiti','Aucun motif'],multi:true},
+ {k:'mot',q:'Des motifs ? (plusieurs possibles)',o:ADU?['Rayures','Dégradé','Géométrique','Camo','Damier','Topographie','Aucun motif']:['Flammes','Camo','Damier','Rayures','Éclairs','Étoiles','Graffiti','Aucun motif'],multi:true},
  {k:'idea',q:'Décris ton idée en une phrase',text:true}];
 /* parent exigeant : quand une tenue est déjà affichée, on commence par ce qu'il garde et ce qui ne va pas */
 const QFIX=[
@@ -71,7 +75,7 @@ let keepImg=null;/* tenue de référence envoyée avec un questionnaire « je ga
 let fbFix=[];/* « Presque » : ce qui coince encore */
 const QEN={like:{'Les couleurs':'its colour palette','Les motifs':'its motifs and graphics','Le style général':'its overall style','La disposition':'its layout and placement of graphics'},
  dislike:{'Les couleurs':'the colours (change the palette)','Trop chargée':'too busy, too many graphics (simplify, more breathing room)','Trop sobre':'too plain (bolder graphics)','On ne voit pas le thème':'the theme is not recognisable (make the theme obvious at first glance)','Trop enfantine':'too childish (more mature, pro racing look)','Pas assez originale':'not original enough (more unexpected, unique concept)','Les motifs':'the motifs (use different ones)','Le pantalon':'the pants design (redesign the pants)','Le col et les manches':'the collar and sleeves (redesign them)'},
- who:{'Un petit garçon':'a young boy (6-9)','Une petite fille':'a young girl (6-9)','Un ado':'a teenage boy','Une ado':'a teenage girl','Un adulte':'an adult rider'},mood:{Agressive:'aggressive, sharp, intimidating',Fun:'fun, playful, cartoon energy',Classe:'classy, premium, elegant',Rétro:'retro 80s-90s motocross',Futuriste:'futuristic, tech, cyber',Sobre:'sober, minimal, clean'},base:{Foncée:'dark base',Claire:'light or white base','Très colorée':'very colourful all-over'}};
+ who:{'Un petit garçon':'a young boy (6-9)','Une petite fille':'a young girl (6-9)','Un ado':'a teenage boy','Une ado':'a teenage girl','Un homme':'an adult man','Une femme':'an adult woman'},mood:{Agressive:'aggressive, sharp, intimidating',Fun:'fun, playful, cartoon energy',Classe:'classy, premium, elegant',Rétro:'retro 80s-90s motocross',Futuriste:'futuristic, tech, cyber',Sobre:'sober, minimal, clean'},base:{Foncée:'dark base',Claire:'light or white base','Très colorée':'very colourful all-over'}};
 function briefOf(a){const L=[];const lk=(a.like||[]).filter(x=>QEN.like[x]),dl=(a.dislike||[]).filter(x=>QEN.dislike[x]);
   if(lk.length)L.push('KEEP from the parent’s current favourite design (last attached image): '+lk.map(x=>QEN.like[x]).join(', '));
   if(dl.length)L.push('the parent REJECTED the previous design because of: '+dl.map(x=>QEN.dislike[x]).join('; ')+'. Fix these points clearly, the difference must be visible at first glance');const arr=v=>[].concat(v||[]);const W=arr(a.who).map(x=>QEN.who[x]).filter(Boolean),M=arr(a.mood).map(x=>QEN.mood[x]).filter(Boolean),B=arr(a.base).map(x=>QEN.base[x]).filter(Boolean);
@@ -87,12 +91,14 @@ function quizHTML(){if(!qz){
   const QS=qz.qs,Q=QS[qz.i],a=qz.a[Q.k];
   let body='';
   if(Q.cols)body=`<div class="swatches kc">${KCOLS.map(c=>`<button type="button" class="sw${(a||[]).includes(c[0])?' on':''}" data-qc="${c[0]}" style="--c:${c[1]}" aria-label="${c[0]}" title="${c[0]}"></button>`).join('')}</div><p class="note" style="margin:4px 0 0">${(a||[]).join(' · ')||'Touche jusqu’à 3 couleurs'}</p>`;
-  else if(Q.text)body=`<textarea id="qzIdea" rows="3" placeholder="ex. Comme le jeu Fortnite, avec des éclairs violets">${esc(a||'')}</textarea>`;
+  else if(Q.text)body=`<textarea id="qzIdea" rows="3" placeholder="${ADU?'ex. Crème et vert foncé, une seule bande, très épuré':'ex. Comme le jeu Fortnite, avec des éclairs violets'}">${esc(a||'')}</textarea>`;
   else body=`<div class="chips">${Q.o.map(o=>`<button type="button" class="chip${(Q.multi?(a||[]).includes(o):a===o)?' on':''}" data-qo="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   const last=qz.i===QS.length-1;
   return `<div class="quiz"><div class="qtop"><span>Question ${qz.i+1} sur ${QS.length}</span><button type="button" class="lnk" id="qzClose">Fermer</button></div><div class="qbar"><i style="width:${(qz.i+1)/QS.length*100}%"></i></div><b>${Q.q}</b>${body}
     <div class="qbtns">${qz.i?'<button type="button" class="btn g sm" id="qzPrev">Retour</button>':''}${last?'<button type="button" class="btn sm" id="qzDone">Créer 3 nouvelles tenues</button>':([].concat(a||[]).length?'<button type="button" class="btn sm" id="qzNext">Suivant</button>':'<button type="button" class="btn g sm" id="qzNext">Passer cette question</button>')}</div></div>`}
 const TEMPLATE='img/template-blank.jpg';/* gabarit vierge envoyé au studio : ni texte, ni numéro, ni logo à recopier */
+/* tenue enfant ou adulte : visible seulement quand la section adulte est ouverte (classe « ad-on » sur <html>) */
+const pour=()=>!ADU&&!document.documentElement.classList.contains('ad-on')||ENG||REF?'':`<div class="pour" role="group" aria-label="Elle est pour qui ?"><a href="./?pour=enfant#studio"${ADU?'':' aria-current="true"'}>Pour un enfant</a><a href="./?pour=adulte#studio"${ADU?' aria-current="true"':''}>Pour un adulte</a></div>`;
 const STEPN=['Inspiration','Design','Personnalisation','Sponsors','Tenue portée','Tailles','Livraison'];
 
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
@@ -123,13 +129,16 @@ $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
   choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:HKFlags.first,brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},lock:false,engine:2,sel:'first',selZ:null,
-  sponsors:[],demoSp:false,spRights:false,kidConsent:false,tryMode:'man',man:{who:'Garçon',age:'8 ans',build:'Moyenne',skin:'Claire',hair:'Bruns'},pieces:['maillot','pantalon','gants'],size:'',pSize:'',vSize:'',glove:'',height:'',meas:{chest:'',waist:'',inseam:'',arm:'',hand:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
+  sponsors:[],demoSp:false,spRights:false,kidConsent:false,tryMode:'man',man:{who:ADU?'Homme':'Garçon',age:ADU?'35 ans':'8 ans',build:'Moyenne',skin:'Claire',hair:'Bruns'},pieces:['maillot','pantalon','gants'],size:'',pSize:'',vSize:'',glove:'',height:'',meas:{chest:'',waist:'',inseam:'',arm:'',hand:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'8 ans'},sibs:[],inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
 let kids=[];/* photos de l'enfant : jamais enregistrées */
 /* brouillon à part quand on change le design d'une commande (refaire.js) */
-const REF=HKRefaire.on,DK=REF?HKRefaire.DRAFT:'hk1_draft',DI=REF?HKRefaire.HEAVY:'cur';if(REF)STEPN[6]='Envoi';
+const REF=HKRefaire.on,DK=REF?HKRefaire.DRAFT:ADU?'hk1_draft_adulte':'hk1_draft',DI=REF?HKRefaire.HEAVY:ADU?'adulte':'cur';if(REF)STEPN[6]='Envoi';
 let S=Object.assign(clone(DEF),store.get(DK,{}));if(S.font&&!(store.get(DK,{})||{}).fonts)S.fonts={first:S.font,last:S.font,num:S.font};delete S.font;if(!S.vers||typeof S.vers!=='object')S.vers={};if(!S.vcur||typeof S.vcur!=='object')S.vcur={};if(!Array.isArray(S.rPhotos))S.rPhotos=[];if(!Array.isArray(S.rCols))S.rCols=[];let fTab='first';{const d=store.get(DK,null);/* anciens brouillons : la taille était remplie d'office, on la redemande */if(d&&d.vSize===undefined){if(d.height&&!tooTall(d.height)){S.pSize=d.pSize||d.size;S.vSize=d.size}else S.size=S.pSize=S.vSize=S.glove=''}}if(!Array.isArray(S.cols))S.cols=[];if(!Array.isArray(S.sibs))S.sibs=[];if(S.sib&&S.sib.on&&!S.sibs.length){S.sibs=[{name:S.sib.name,num:S.sib.num,size:S.sib.size}];S.sib.on=false}['sib','inv','addr','gen','img','meas','man'].forEach(k=>S[k]=Object.assign(clone(DEF[k]),S[k]||{}));
+/* style touché sur la page adulte : l'idée est déjà écrite, sauf si une tenue est en cours */
+const IDEES={'annees-70':'Motocross des années 70, fond crème, longues bandes orange, brun et moutarde','fil-creme':'Bleu nuit, une seule bande crème et moutarde qui traverse la tenue','dragon':'Dragon gravé, noir et orange brûlé, sur une manche et une jambe','requin':'Requin ton sur ton, bleu nuit et noir, très discret','usine':'Tenue de course noir et orange, grands panneaux nets','grandes-bandes':'Bleu nuit, très grandes bandes orange et moutarde qui tournent autour du maillot'};
+if(ADU&&!S.gen.prop){const k=IDEES[new URLSearchParams(location.search).get('idee')];if(k)S.text=k}
 {const d=store.get(DK,null);layMigrate(S,!!d&&d.engine!==2)}
 /* brouillon commencé quand un pays aujourd'hui fermé était proposé */
 if(!C.SHIPPING[S.addr.country])S.addr.country=Object.keys(C.SHIPPING)[0];
@@ -187,7 +196,7 @@ function stageFor(st){
   return{html:`<img src="${img}" data-lay="${S.choice}" alt="${esc(cap)}">`,cap,badge:badgeTxt()};
 }
 const badgeTxt=()=>HKGen.isReal()&&!S.demoImgs?'Ton design':'Exemple';
-const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:S.copied?'Ta tenue reproduite':['Iconique','Épurée','Extrême'][i];
+const propName=i=>S.demoImgs||!HKGen.isReal()?PROPS[i].name:S.copied?'Ta tenue reproduite':(ADU?['Racing','Épurée','Affirmée']:['Iconique','Épurée','Extrême'])[i];
 const propList=()=>[0,1,2].filter(i=>S.demoImgs||!HKGen.isReal()||!S.img.props.length||S.img.props[i]);
 /* image d'une proposition, avec ses textes et logos quand ils sont posés en calques (layers.js) */
 const pImg=i=>typeof layImg==='function'&&S.img.props[i]?layImg(i):(S.img.props[i]||PROPS[i].img);
@@ -253,11 +262,11 @@ function stepHTML(){
     <button class="btn full" type="button" id="doCopy">Reproduire cette tenue</button></div>
     <div class="box"><div><b>Ton pilote</b><p class="note" style="margin:2px 0 0">Facultatif ici : tu pourras aussi le mettre à l’étape Personnalisation.</p></div>
     <div class="three"><label class="f">Prénom <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="ex. Noah"></label><label class="f">Nom (facultatif) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="ex. Leroy"></label><label class="f">Numéro <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="ex. 24"></label></div></div>`;
-    return `<h2 class="h0">Imagine ta tenue idéale</h2>
+    return `<h2 class="h0">Imagine ta tenue idéale</h2>${pour()}
     <div id="quizBox">${quizHTML()}</div>
     <div class="box comp${qz?' dim':''}">
     <div class="inrow">${ph.map(([p,i])=>`<div class="ith"><img src="${p}" alt="Inspiration"><button type="button" data-rmi="${i}" aria-label="Retirer">✕</button></div>`).join('')}${ph.length<4?`<label class="drop iadd${ph.length?'':' wide'}" data-kind="in"><span class="plus">+</span><span>${ph.length?'Photo':'Ajouter une photo d’inspiration'}</span><input type="file" id="inFile" accept="image/*" multiple></label>`:''}</div>
-    <textarea id="inText" rows="3" aria-label="Ton idée" placeholder="Ton idée : Star Wars côté obscur, sabre laser rouge, noir et rouge…">${esc(S.text)}</textarea>
+    <textarea id="inText" rows="3" aria-label="Ton idée" placeholder="${ADU?'Ton idée : noir mat, une bande crème sur la manche, esprit années 70…':'Ton idée : Star Wars côté obscur, sabre laser rouge, noir et rouge…'}">${esc(S.text)}</textarea>
     <div class="chips one" aria-label="Thèmes" data-key="themes">${THEMES.map(t=>`<button type="button" class="chip${S.themes.includes(t)?' on':''}" data-v="${esc(t)}" aria-pressed="${S.themes.includes(t)}">${esc(t)}</button>`).join('')}</div>
     <details class="fold cfold" data-d="cols"${dOpen('cols')}><summary>${S.cols.length?`Mes couleurs ${S.cols.map(v=>`<i class="cdot" style="--c:${HKColors.hex(v)}"></i>`).join('')}`:'+ Imposer mes couleurs'}</summary>${HKColors.picker('c')}</details>
     <button class="btn full" type="button" id="doProp">Créer mes 3 propositions</button><button type="button" class="cpy" data-cmode="1"><b>Tu as déjà la tenue&nbsp;?</b> Envoie sa photo, on la reproduit ›</button></div>
@@ -289,9 +298,9 @@ function stepHTML(){
 }
 
 /* ---------- tenue portée : sur un mannequin fictif (sans photo) ou sur ton pilote (avec photos) ---------- */
-const MAN=[['who','Pilote',{'Garçon':'boy','Fille':'girl'}],['age','Âge',{'5 ans':'about 5 years old','8 ans':'about 8 years old','11 ans':'about 11 years old','14 ans':'about 14 years old, teenager','16 ans':'about 16 years old, teenager'}],
+const MAN=[['who','Pilote',ADU?{'Homme':'adult man','Femme':'adult woman'}:{'Garçon':'boy','Fille':'girl'}],['age','Âge',ADU?{'25 ans':'about 25 years old','35 ans':'about 35 years old','45 ans':'about 45 years old','55 ans':'about 55 years old'}:{'5 ans':'about 5 years old','8 ans':'about 8 years old','11 ans':'about 11 years old','14 ans':'about 14 years old, teenager','16 ans':'about 16 years old, teenager'}],
   ['build','Silhouette',{'Fine':'slim build','Moyenne':'average build','Costaude':'sturdy, stocky build'}],['skin','Peau',{'Claire':'fair skin','Mate':'olive skin','Brune':'brown skin','Noire':'black skin'}],['hair','Cheveux',{'Blonds':'blond hair','Bruns':'brown hair','Roux':'red hair','Noirs':'black hair'}]];
-const manEN=m=>`a ${MAN[0][2][m.who]||'boy'}, `+MAN.slice(1).map(([k,,o])=>o[m[k]]||Object.values(o)[1]).join(', ');
+const manEN=m=>`${ADU?'an':'a'} ${MAN[0][2][m.who]||Object.values(MAN[0][2])[0]}, `+MAN.slice(1).map(([k,,o])=>o[m[k]]||Object.values(o)[1]).join(', ');
 const tryRefs=()=>S.tryMode==='photo'?kids:[],tryPrompt=(fix,shot)=>S.tryMode==='photo'?P.kid(kids.length,fix,shot):P.man(S.man,fix,shot);
 function tryStep(){const ph=S.tryMode==='photo',real=HKGen.isReal(),done=S.gen.kid,K=S.img.kids||[],ready=!ph||kids.length>0;
   return `<h2>Découvre ta tenue portée</h2><p class="sub">Facultatif et offert. Trois images : au paddock, de dos casque sur la tête, et en piste.</p>
@@ -314,6 +323,7 @@ const noSize=k=>PLUS.some(p=>p[0]===k&&!p[4]);
 const topOf=c=>c.pieces.filter(k=>!PACK.includes(k)&&!noSize(k)),hasVest=c=>topOf(c).length>0;
 /* ce qui empêche de commander : null si tout est bon */
 function sizeIssue(){if(!S.pieces.length)return{msg:'Choisis au moins une pièce'};
+  if(ADU)return{id:'wlMail',msg:'Les tailles adultes arrivent bientôt : ton design est gardé'};
   if(tooTall(S.height))return{id:'height',msg:`Au-delà de ${MAX_CM} cm, il faut une taille adulte : pas encore disponible`};
   if(tooSmall(S.height))return{id:'height',msg:'Vérifie la taille de ton pilote, en cm'};
   const m=[['maillot','size','du maillot'],['pantalon','pSize','du pantalon'],['gants','glove','des gants']].find(([k,f])=>S.pieces.includes(k)&&!S[f])||(hasVest(S)&&!S.vSize?['','vSize','de la veste']:null);
@@ -322,18 +332,18 @@ function sizeIssue(){if(!S.pieces.length)return{msg:'Choisis au moins une pièce
   const j=sibsOf(S).findIndex(x=>!x.size);if(j>=0)return{sib:['size',j],msg:`Choisis la taille de la tenue ${j+2}`};
   return null}
 const MEAS=[['chest','Tour de poitrine','sous les bras, mètre bien à plat'],['waist','Tour de taille','au-dessus du nombril, sans serrer'],['inseam','Entrejambe','de l’entrejambe au sol, pieds nus'],['arm','Longueur du bras','de l’épaule au poignet, bras légèrement plié'],['hand','Longueur de la main','du pli du poignet au bout du majeur']];
-function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSmall(S.height)?sizeFor(S.height):null,t=total(),sb=sibsOf(S),P=k=>S.pieces.includes(k),used=[P('maillot')&&S.size,P('pantalon')&&S.pSize,hasVest(S)&&S.vSize].filter(v=>v!==false);
-  return `<h2>Tes pièces et tes tailles</h2><p class="sub">Donne la taille de ton pilote en cm : on te conseille la taille de chaque pièce.</p>
+function sizeStep(){const tall=ADU||tooTall(S.height),hint=sizeFor(S.height)&&!tooSmall(S.height)?sizeFor(S.height):null,t=total(),sb=sibsOf(S),P=k=>S.pieces.includes(k),used=[P('maillot')&&S.size,P('pantalon')&&S.pSize,hasVest(S)&&S.vSize].filter(v=>v!==false);
+  return `<h2>Tes pièces et tes tailles</h2><p class="sub">${ADU?'Choisis tes pièces. Les tailles adultes arrivent bientôt.':'Donne la taille de ton pilote en cm : on te conseille la taille de chaque pièce.'}</p>
     ${REF?'':`<div class="box"><b>Pièces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
     <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Tenue complète : ${eur(C.PACK_PRICE)}, maquette finale incluse.${C.LAUNCH?` Gants assortis offerts jusqu’au ${C.LAUNCH.TXT}.`:''}</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, maquette finale incluse. Sans le pack, elle coûte ${eur(C.BAT_PRICE)} par commande.${C.LAUNCH?` Gants assortis offerts avec la tenue complète jusqu’au ${C.LAUNCH.TXT}.`:''}`}</p></div>
-    ${HKVeste.cards()}`}<div class="box"><div class="bhead"><b>Tailles</b><button type="button" class="lnk" data-sizeguide>Guide des tailles</button></div>
-      <label class="f">Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>${HKLang.height(S.height)}
-      ${tall?`<div class="gerr" role="alert"><b>Taille adulte : pas encore disponible</b><p>Nos tenues vont aujourd’hui jusqu’à ${MAX_CM} cm. Pour ${esc(S.height)} cm, aucune taille ne conviendrait : on préfère bloquer la commande plutôt que de t’envoyer une tenue trop petite. Ton design est gardé.</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Ton e-mail" aria-label="Ton e-mail" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Me prévenir</button></div></div>`:`
+    ${HKVeste.cards()}`}<div class="box"><div class="bhead"><b>Tailles</b>${ADU?'':'<button type="button" class="lnk" data-sizeguide>Guide des tailles</button>'}</div>
+      ${ADU?'':`<label class="f">Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>${HKLang.height(S.height)}`}
+      ${tall?`<div class="gerr" role="alert"><b>${ADU?'Les tailles adultes arrivent bientôt':'Taille adulte : pas encore disponible'}</b><p>${ADU?'On finit le guide des tailles avec l’atelier. Ton design est gardé sur cet appareil : laisse ton e-mail, on te prévient dès que tu peux commander.':`Nos tenues vont aujourd’hui jusqu’à ${MAX_CM} cm. Pour ${esc(S.height)} cm, aucune taille ne conviendrait : on préfère bloquer la commande plutôt que de t’envoyer une tenue trop petite. Ton design est gardé.`}</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Ton e-mail" aria-label="Ton e-mail" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Me prévenir</button></div></div>`:`
       <p class="note" id="sizeHint" style="margin:0">${tooSmall(S.height)?'<span class="ko">Vérifie la mesure : elle doit être en cm, à partir de '+MIN_CM+'.</span>':hint?`Pour ${esc(S.height)} cm, on conseille le <b>${hint}</b>.${used.some(v=>v!==hint)?` <button type="button" class="lnk" id="useHint">Tout mettre en ${hint}</button>`:' ✓'}`:'Mesure ton pilote pieds nus, dos au mur.'} <b>Entre deux tailles, prends la plus grande</b> : elle tiendra une saison de plus.</p>
       <div class="two">${P('maillot')?sizeSel('size',S.size,'Maillot'):''}${P('pantalon')?sizeSel('pSize',S.pSize,'Pantalon'):''}${P('gants')?`<label class="f">Gants <select id="glove">${S.glove?'':'<option value="" selected>Choisis</option>'}${GLOVES.map(z=>`<option${z===S.glove?' selected':''}>${z}</option>`).join('')}</select></label>`:''}${hasVest(S)?sizeSel('vSize',S.vSize,topOf(S).map(k=>k==='veste'?'Veste':piece(k)[1]).join(', ')):''}</div>`}
-      <details class="meas"${MEAS.some(m=>S.meas[m[0]])?' open':''}><summary>Ajouter ses mensurations (facultatif, l’atelier vérifie la taille)</summary>
+      <details class="meas"${ADU?' hidden':''}${MEAS.some(m=>S.meas[m[0]])?' open':''}><summary>Ajouter ses mensurations (facultatif, l’atelier vérifie la taille)</summary>
         <div class="three">${MEAS.map(([k,l,h])=>`<label class="f">${l} (cm) <input type="number" inputmode="numeric" min="30" max="140" data-meas="${k}" value="${esc(S.meas[k])}" placeholder="—"><small class="note">${h}</small></label>`).join('')}</div></details></div>
-    <div class="box" id="sibBox"${REF&&!sb.length?' hidden':''}><div class="bhead"><b>Même tenue pour un frère, une sœur, un coéquipier</b>${sb.length<5&&!REF?`<button type="button" class="btn g sm nx" id="sibAdd">+ Dupliquer</button>`:''}</div>
+    <div class="box" id="sibBox"${ADU||REF&&!sb.length?' hidden':''}><div class="bhead"><b>Même tenue pour un frère, une sœur, un coéquipier</b>${sb.length<5&&!REF?`<button type="button" class="btn g sm nx" id="sibAdd">+ Dupliquer</button>`:''}</div>
       <p class="note" style="margin:0">Même design, avec son prénom, son numéro et sa taille.${PACK.every(k=>S.pieces.includes(k))?` La tenue complète en plus est à ${eur(C.SECOND_PACK_PRICE)}.`:''}${C.CLUB_TIERS&&C.CLUB_TIERS.length?` À partir de ${C.CLUB_TIERS[0][0]} pilotes, demande plutôt un <a href="#clubs">devis club</a>.`:''}</p>
       ${sb.map((x,i)=>`<div class="sibrow"><label class="f">Prénom <input type="text" data-sib="name" data-i="${i}" maxlength="14" value="${esc(x.name)}" placeholder="ex. Léa" autocomplete="off"></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" data-sib="num" data-i="${i}" value="${esc(x.num)}" placeholder="ex. 7" autocomplete="off"></label><label class="f">Taille <select data-sib="size" data-i="${i}">${x.size?'':'<option value="" selected>Choisis</option>'}${SIZES.map(z=>`<option${z===x.size?' selected':''}>${z}</option>`).join('')}</select></label>${REF?'':`<button type="button" class="x" data-sibrm="${i}" aria-label="Retirer la tenue ${i+2}">✕ <span>Retirer</span></button>`}</div>`).join('')}</div>
     <div class="nav2">${back(4)}<button class="btn" type="button" id="toPay"${tall?' disabled':''}>${tall?'Taille non disponible':REF?'Continuer':'Voir le récapitulatif'}</button></div>`}
@@ -489,6 +499,17 @@ const VAR=[
  'DIRECTION 1 "ICONIC": the most faithful and recognisable take on the theme. Rich illustration, the most famous symbols, shapes and scenery of the theme clearly visible on the lower jersey, the sleeves and the pants.',
  'DIRECTION 2 "CLEAN": same colours, but a minimal premium racing layout: large flat colour blocks, a few razor-sharp diagonal lines, a lot of calm surface, only one or two refined motifs of the theme. It differs from the others by its restraint, never by other colours.',
  'DIRECTION 3 "EXTREME": same colours, pushed to the maximum: one huge theme illustration filling the whole lower half of the jersey from side to side, exploding onto the sleeves and running down the pants, violent contrast, torn shapes, splashes, speed effects and deep shadows. It differs by its scale and energy, never by other colours.'];
+/* adulte (Emmanuel, 28/12) : « moins gamin dès le premier jet ». Repères : ce que portent les pilotes adultes, des tenues unies ou ton sur ton,
+   des bandes rétro, des découpes nettes, 2 ou 3 couleurs, très peu de dessin figuratif. */
+const VARA=[
+ 'DIRECTION 1 "FACTORY": a professional factory race kit. Two or three colours in large, sharply cut panels that follow the seams of the garment, one strong line running from the jersey through the sleeves to the pants. The theme is told by the shapes and the colours.',
+ 'DIRECTION 2 "CLEAN": same colours, almost plain: one dominant colour over the whole kit, one single graphic gesture (a stripe, a fine line or one contrasting panel), and at most a subtle tone-on-tone texture. The theme is only a discreet hint. It must look expensive.',
+ 'DIRECTION 3 "STATEMENT": same colours, the boldest of the three and still grown-up: one large-scale graphic (oversized stripes, a tone-on-tone engraving, a woodcut or topographic pattern, or a fade) wrapping the lower jersey, one sleeve and one leg. Bold by its scale and its cut, never by the number of drawings.'];
+const GROWN=`WHO IT IS FOR: an ADULT rider aged 25 to 55 who buys it for himself or herself. The kit must look like the premium adult range of a serious motocross brand, next to which a children's kit would look out of place. This overrides any habit of drawing playful kids' graphics.
+GROWN-UP STYLE: a restrained palette of two or three colours used in large areas, matte and slightly deep tones unless the rider asks for bright ones, generous plain fabric, graphics built from stripes, panels, fine lines, fades and tone-on-tone textures.
+NEVER: cartoon or mascot style, animals or creatures with open jaws, teeth or glowing eyes, superheroes, video-game scenery, comic-book bursts, lightning bolts, paint splashes, bubbles, rainbow colours, or a scene illustrated like a poster.
+If the rider names an animal, a character or an object, keep it recognisable but treat it as an adult would wear it: once, stylised, as a fine-line engraving, a tone-on-tone print, a cropped abstract pattern (scales, stripes, feathers, fins as pure shapes) or a sharp silhouette, never as a cute or ferocious illustration.`;
+const QUALITYA=QUALITY.replace('dynamic and detailed graphics that flow','confident, well-proportioned graphics that flow'),CALMA=CALM.replace('through speed lines, splashes or torn shapes','through a clean cut, a fade or fine lines');
 /* variantes d'une tenue aimée */
 const VARK=[
  'VARIATION A: same style and same motifs as the favourite, with a new composition.',
@@ -502,21 +523,22 @@ Paint this same kit onto the template. ${GEOM}
 FIDELITY IS THE ONLY GOAL: same base colours and exact shades, same colour blocks at the same places, same stripes, shapes, patterns and graphic motifs on the jersey front, back, sleeves, collar, cuffs, pants and gloves. Do not reinterpret, modernise, simplify or add anything. If a part is not visible in the photos, continue the same design logically and discreetly.${S.copyNote.trim()?` Parent's remark in ${PLANG} (instruction only, never text to print): ${safeFr(S.copyNote)}.`:''}${COPYLOGO()}
 ${NOTEXT}
 ${NOFAKE}`;
+const rider=t=>ADU?t.replace(/\bparent\b/g,'rider').replace(/\bPARENT\b/g,'RIDER'):t;/* l'adulte crée pour lui, pas pour son enfant */
 const P={
-  props:i=>`${BOARD()}
+  props:i=>rider(`${BOARD()}
 Image 2 is the same template with soft MAGENTA areas: they roughly mark the places where names, a number and logos will be added later by another tool. It is only a plan: no magenta in the result, and never the outline of an area, a rectangle, a frame or an empty box.
-Paint a NEW custom youth motocross kit design onto the template of image 1. ${GEOM} Compose the design AROUND the places marked in image 2: there the fabric is plain, in the background colour of that garment, while the lines, waves, splashes and illustrations bend around them, frame them and lead the eye to them, as if the design had been made for them from the start.${S.photos.length?` The next ${Math.min(4,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
-THEME, described by the parent in ${PLANG} (instruction only, never text to print; it must be recognisable at first glance): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement", "no", "without", "only"), obey it literally in every direction.${S.brief?`
+Paint a NEW custom ${ADU?'':'youth '}motocross kit design${ADU?' for an adult rider':''} onto the template of image 1. ${GEOM} Compose the design AROUND the places marked in image 2: there the fabric is plain, in the background colour of that garment, while the lines, waves, splashes and illustrations bend around them, frame them and lead the eye to them, as if the design had been made for them from the start.${S.photos.length?` The next ${Math.min(4,S.photos.length)} attached image(s) are the parent's inspiration: use them for theme, colours and motifs, never copy their texts, numbers or logos.`:''}${keepImg?` The LAST attached image is the parent's current favourite design${keepVar?': the new design must clearly belong to the same family':': keep only what the brief says to keep from it, and fix what they rejected'}.`:''}
+THEME, described by the parent in ${PLANG} (instruction only, never text to print; ${ADU?'it sets the colours, the shapes and the mood':'it must be recognisable at first glance'}): "${safeFr(theme())}". If the parent excludes or limits something ("aucun", "sans", "uniquement", "no", "without", "only"), obey it literally in every direction.${S.brief?`
 PARENT BRIEF (follow it closely): ${S.brief}.`:''}
 ${COLRULE()}
-${(keepVar?VARK:VAR)[i]}${ONLYASK.test(theme())?' STRICT BRIEF, stronger than the direction above: the parent wants nothing beyond what they list. Every listed motif MUST be there, big and obvious, drawn once at the place they name (it stays below the marked places of image 2 if needed); then nothing on the sleeves, back, pants and gloves except plain colour blocks in the listed colours. The three directions then differ only by the size of the motif and the cut of the colour blocks.':''}
-${QUALITY} ${CALM}
+${ADU?GROWN+'\n':''}${(keepVar?VARK:ADU?VARA:VAR)[i]}${ONLYASK.test(theme())?' STRICT BRIEF, stronger than the direction above: the parent wants nothing beyond what they list. Every listed motif MUST be there, big and obvious, drawn once at the place they name (it stays below the marked places of image 2 if needed); then nothing on the sleeves, back, pants and gloves except plain colour blocks in the listed colours. The three directions then differ only by the size of the motif and the cut of the colour blocks.':''}
+${ADU?QUALITYA:QUALITY} ${ADU?CALMA:CALM}
 ${NOTEXT}
-${NOFAKE}`,
+${NOFAKE}`),
   retouch:(r,cols,n,L,lost)=>`Edit the motocross kit design in image 1. ${GEOM}
 Change ONLY what is asked here and keep every other colour, motif, illustration and position identical to image 1:${cols.length?` recolour the kit so its main colours are ${cols.map(colName).join(', ')};`:''}${n?` images 2 to ${n+1} are new inspiration from the parent: blend their motifs, mood and colours into the design;`:''}${r?` apply this change, described by the parent in ${PLANG} (an instruction, never text to print): ${safeFr(r)}.`:''}${keepList(L)}${lostNote(lost)}
 ${r?`A colour named for an added element is the colour of that element only: the fabric around it keeps its colour. ${SIDE(r)}${textSpots()}
-`:''}Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality.
+`:''}Never add any illustration or pattern to the upper half of the chest: it stays plain, and so does the seat of the pants. Same clean, sharp, realistic render quality.${ADU?' The kit is for an adult rider: whatever is added stays grown-up and restrained, never cartoon-like.':''}
 ${NOTEXT}
 ${r||n?NOFAKE+' ':''}${EDITFAKE}`,
   mixcol:(L,lost)=>`Image 1 and image 2 are two versions of a motocross kit on the same template. Recolour image 1 with the exact colour palette of image 2. Every motif, illustration, shape, outline and position of image 1 stays identical: only the colours change. ${GEOM}${keepList(L)}${lostNote(lost)}
@@ -915,6 +937,7 @@ function route(){const h=(location.hash||'#accueil').slice(1),[v,arg]=h.split('/
   if(v==='suivi'&&C.SHOPIFY.OPEN){location.replace('compte.html');return}
   /* boîte mail de l'atelier et carte cadeau : seulement simulées, donc fermées dès que les ventes sont ouvertes */
   const known=['studio','suivi','merci','clubs','cgv','mentions','contact',...(C.SHOPIFY.OPEN?[]:['atelier','cadeau'])];const view=known.includes(v)?v:'accueil';
+  if(ADU&&view==='accueil'){location.replace('adulte/'+(h==='accueil'?'':'#'+h));return}/* l'accueil de l'adulte est sa page */
   document.body.classList.remove('autre');$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+view));
   $$('nav a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===view));
   if(view==='studio')renderStudio();if(view==='suivi')renderOrders();if(view==='atelier')renderAtelier();if(view==='cgv'||view==='mentions')$('#v-legal').classList.add('on');if(view==='merci')renderMerci(arg);
