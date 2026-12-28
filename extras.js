@@ -61,8 +61,13 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const v=id=>($('#'+id)
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('clMail'))){toast('Vérifie ton e-mail');$('#clMail').focus();return}
   const req={club:v('clName'),count:v('clCount'),date:v('clDate'),pieces:$$('#clPieces .chip.on').map(b=>b.dataset.v),idea:v('clIdea'),at:Date.now()};
   const all=store.get('hk1_clubs',[]);all.push(req);store.set('hk1_clubs',all);
+  /* pas de serveur pour les devis : la demande part par la messagerie du club, déjà remplie */
+  const pil=$$('#clRoster .sibrow').map(r=>[...r.querySelectorAll('[data-ro]')].map(x=>x.value.trim()).filter(Boolean).join(' · ')).filter(Boolean);
+  const body=[`Club : ${req.club}`,`Pilotes : ${req.count}`,req.date?`Pour le : ${req.date}`:'',`Pièces : ${req.pieces.join(', ')}`,req.idea?`Idée : ${req.idea}`:'',pil.length?`Liste des pilotes :\n${pil.join('\n')}`:'',`${v('clWho')} · ${v('clMail')}${v('clTel')?' · '+v('clTel'):''}`].filter(Boolean).join('\n');
+  const href=`mailto:${C.CONTACT.email}?subject=${encodeURIComponent('Devis club : '+req.club)}&body=${encodeURIComponent(body)}`;
   cf.hidden=true;
-  $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Pas encore envoyée</span><h3>Merci ${esc(v('clWho'))} !</h3><p>Les demandes de club ne sont pas encore ouvertes : la tienne reste sur cet appareil, personne ne l’a reçue. Reviens à l’ouverture des ventes pour l’envoyer.</p><p class="note">En attendant, tu peux déjà lancer le design du club : son nom sera posé en grand sur la tenue.</p><button class="btn" type="button" id="clStudio">Créer le design du club</button></div>`});
+  $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Dernière étape</span><h3>Merci ${esc(v('clWho'))} !</h3><p>Ta demande est prête dans ta messagerie : appuie sur Envoyer pour qu’elle nous arrive. Rien ne s’est ouvert&nbsp;? Écris-nous à <a href="${esc(href)}">${esc(C.CONTACT.email)}</a>.</p><p class="note">En attendant, tu peux déjà lancer le design du club : son nom sera posé en grand sur la tenue.</p><button class="btn" type="button" id="clStudio">Créer le design du club</button></div>`;
+  location.href=href});
 document.addEventListener('click',async e=>{if(e.target.id!=='clStudio')return;const club=($('#clName').value||'').trim(),idea=($('#clIdea').value||'').trim();
   if(!await askNew('Commencer le design du club ?','Commencer le design du club'))return;
   if(S.gen&&S.gen.prop)newKit();

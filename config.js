@@ -104,7 +104,7 @@ window.HK_CONFIG = {
      Un prix changé ici doit l'être aussi dans Shopify : en cas d'écart, le studio refuse d'ouvrir le paiement.
      Les frais de port se règlent dans Shopify, aux mêmes montants que SHIPPING. */
   SHOPIFY: {
-    OPEN: false,         // true = ventes ouvertes. false = commande simulée pour tout le monde, sauf avec ?paiement=1 dans l'adresse (essai)
+    OPEN: true,          // true = ventes ouvertes. false = commande simulée pour tout le monde, sauf avec ?paiement=1 dans l'adresse (essai)
     DOMAIN: 'gjffpc-6i.myshopify.com',
     API_VERSION: '2026-10',
     PUBLIC_TOKEN: 'ebc66053a02f25d33276a9ec18369623',    // jeton PUBLIC du canal Headless (jamais le privé) : nécessaire tant que la boutique a un mot de passe
@@ -120,11 +120,11 @@ window.HK_CONFIG = {
   ACCOUNT: { OPEN: true, SHOP_ID: '108360335708', CLIENT_ID: '675b28f8-9da4-43a6-92f3-3b7f4cb3093b', STATUS_URL: 'https://maax-atelier.emmanuelpetit-travail.workers.dev/compte' },
   /* Preuves d'accord des grandes marques (preuves.js), Worker maax-atelier. Vide = recherche de marque et bandeau éteints */
   PREUVES_URL: 'https://maax-atelier.emmanuelpetit-travail.workers.dev/preuves',
-  /* Moyens de paiement affichés (aucun paiement réel branché pour l'instant) */
-  PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'PayPal'],
+  /* Moyens de paiement affichés : ceux activés dans Shopify, à garder égaux */
+  PAY_METHODS: ['Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal', 'Klarna'],
 
   /* Contact affiché sur le site. Vide = non affiché (le formulaire de contact reste disponible). */
-  CONTACT: { email: 'emmanuel.p@maaxracing.com', phone: '', whatsapp: '' },
+  CONTACT: { email: 'emmanuel.p@maaxracing.com', phone: '01 72 60 73 18', whatsapp: '' },
   /* Société qui vend. Affichée seulement dans les mentions légales et les CGV (obligatoire) : ne pas remettre l'adresse ailleurs.
      Vide = « à compléter ». Source : registre officiel, capital donné par le gérant, 22/12/2026. */
   LEGAL: {
@@ -136,7 +136,7 @@ window.HK_CONFIG = {
     address: '196 B rue Raymond Losserand, 75014 Paris',  // siège
     director: 'Emmanuel Petit',  // directeur de la publication
     mediator: '',       // médiateur de la consommation : nom + site (obligatoire pour vendre aux particuliers)
-    updated: '23/12/2026'
+    updated: '28/12/2026'
   },
   /* Mesures de l'atelier par taille, en cm. null = colonne masquée tant que l'atelier ne les a pas fournies. */
   SIZE_MEASURES: {
