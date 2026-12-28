@@ -11,7 +11,7 @@ function lecteur(cv,nom,nb){const cx=cv.getContext('2d'),sets={};let shown='';
   const load=k=>{if(sets[k])return sets[k];const a=sets[k]=Array(nb).fill(null),order=[];
     for(const s of[8,4,2,1])for(let i=0;i<nb;i+=s)if(!order.includes(i))order.push(i);
     const pose=(o,i)=>{const im=new Image();im.onload=()=>{a[i]=im;shown='';ask()};im.src=URL.createObjectURL(new Blob([o],{type:'image/webp'}))};
-    (async()=>{try{const r=await fetch(`img/mx/${nom}-${k}.webp?v=1`);if(!r.ok)return;const rd=r.body.getReader();let buf=new Uint8Array(0),n=0;
+    (async()=>{try{const r=await fetch(`img/mx/${nom}-${k}.webp?v=2`);if(!r.ok)return;const rd=r.body.getReader();let buf=new Uint8Array(0),n=0;
       for(;;){const{done,value}=await rd.read();if(done)break;const t=new Uint8Array(buf.length+value.length);t.set(buf);t.set(value,buf.length);buf=t;
         for(;buf.length>8;){const len=new DataView(buf.buffer,buf.byteOffset).getUint32(4,true)+8;if(buf.length<len)break;pose(buf.slice(0,len),order[n++]);buf=buf.slice(len)}}}catch(e){}})();
     return a};
