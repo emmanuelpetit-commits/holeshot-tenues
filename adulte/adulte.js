@@ -2,7 +2,7 @@
 (()=>{
 const C=window.HK_CONFIG,$=s=>document.querySelector(s),D=C.DELAYS,L=C.LAUNCH;
 const eur=n=>n.toFixed(Number.isInteger(n)?0:2).replace('.',',')+'\u00a0€',put=(s,t)=>document.querySelectorAll(s).forEach(e=>e.textContent=t);
-put('.pxAd',eur(L?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));put('.pxAdApres',eur(C.ADULT.PACK_PRICE));put('.dRev',C.MAX_BAT_REVISIONS);put('.dAfter',`${D.afterMin} à ${D.afterMax} jours`);
+put('.pxAd',eur(L?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));put('.pxAdApres',eur(C.ADULT.PACK_PRICE));put('.dRev',C.MAX_BAT_REVISIONS);put('.dBat',`${D.bat} jours`);put('.dAfter',`${D.afterMin} à ${D.afterMax} jours`);
 document.querySelectorAll('.a-soon').forEach(e=>e.hidden=C.ADULT.OPEN);
 if(L)put('.lanEnd',L.TXT);else document.querySelectorAll('.lanOn').forEach(e=>e.hidden=true);
 /* le film du virage avance avec le défilement, comme le saut de l'accueil enfant */
@@ -13,6 +13,9 @@ function draw(){raf=0;const s=sc.getBoundingClientRect();document.body.classList
   const but=ramp(-s.top/(s.height-sc.firstElementChild.offsetHeight),0,1);pj=pj===null||Math.abs(but-pj)<.0008?but:pj+(but-pj)*.22;
   film(ramp(pj,0,.94));$('#fondu').style.opacity=ramp(pj,.93,1);const o=ramp(pj,.1,.24);ti.style.opacity=1-o;ti.style.transform=`translate3d(0,${-o*40}px,0)`;if(pj!==but)ask()}
 sc.classList.toggle('flat',flat);cv.hidden=flat;addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);draw();
+/* l'idée et la tenue : un curseur ; les images de la chaîne : deux flèches */
+const ba=$('#ba'),cur=ba.querySelector('input'),glisse=()=>ba.style.setProperty('--x',cur.value+'%');cur.addEventListener('input',glisse);glisse();
+const ch=$('#chain'),pas=n=>ch.scrollBy({left:n*(ch.firstElementChild.offsetWidth+22),behavior:'smooth'});$('#cPrev').addEventListener('click',()=>pas(-1));$('#cNext').addEventListener('click',()=>pas(1));
 /* brouillon du studio adulte : le même que dans app.js (hk1_draft_adulte) */
 const KEY='hk1_draft_adulte',lire=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const nom=$('#dNom'),num=$('#dNum'),d=lire(),ecrire=MaaxDos($('#dosCv'),'../img/adulte/dos.webp','../img/logo-maax-racing-une-encre.png');

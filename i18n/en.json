@@ -2612,6 +2612,10 @@
   "Choisis d’abord : enfant ou adulte": "First choose: kid or adult",
   "Commencer pour un enfant": "Start for a kid",
   "Commencer pour un adulte": "Start for an adult",
-  "Un enfant et un adulte en tenue, debout côte à côte": "A kid and an adult in their gear, standing side by side"
+  "Un enfant et un adulte en tenue, debout côte à côte": "A kid and an adult in their gear, standing side by side",
+  "Le prix": "The price",
+  "Il dépend du nombre de tenues. On te l’envoie avec le devis.": "It depends on how many kits you need. We'll send it with your quote.",
+  "Tenues adultes": "Adult kits",
+  "Adultes et enfants dans la même commande": "Adults and kids in the same order"
  }
 }

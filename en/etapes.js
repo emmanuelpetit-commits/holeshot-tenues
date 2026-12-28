@@ -19,7 +19,9 @@ const APRES=[
   [0,'fabriquer.webp','We make your gear','Printing, cutting, sewing.',range(D.fabMin,D.fabMax)],
   [0,'voyage.svg','It travels to us','A group shipment leaves every 2 weeks.',range(...TRIP)],
   [0,'recevoir.webp','We send it to you','We check it, then you get your tracking number.',range(D.homeMin,D.homeMax)]];
-const li=(s,i,n)=>`<li${s[0]?' class="toi"':''}><div class="et-i"><img src="/img/etapes/${s[1]}" alt="" width="800" height="640" loading="lazy" decoding="async"><span><i>${n+i}</i>${s[0]?'You':'Us'}</span></div><div class="et-x"><h4>${s[2]}</h4><p>${s[3]}</p><b>${s[4]}</b></div></li>`;
+/* la page adulte montre la même chose sur une tenue adulte */
+const DIR=typeof document!=='undefined'&&document.body.classList.contains('adu')?'/img/adulte/etapes/':'/img/etapes/',vis=f=>(f.endsWith('.svg')?'/img/etapes/':DIR)+f;
+const li=(s,i,n)=>`<li${s[0]?' class="toi"':''}><div class="et-i"><img src="${vis(s[1])}" alt="" width="800" height="640" loading="lazy" decoding="async"><span><i>${n+i}</i>${s[0]?'You':'Us'}</span></div><div class="et-x"><h4>${s[2]}</h4><p>${s[3]}</p><b>${s[4]}</b></div></li>`;
 const list=()=>`<h3>First, you say yes</h3><ol class="etl">${AVANT.map((s,i)=>li(s,i,1)).join('')}</ol>
 <div class="et-go"><span>Your yes starts the clock. At your door in</span><b>${after}</b></div>
 <h3>Then we take care of everything</h3><ol class="etl" start="${AVANT.length+1}">${APRES.map((s,i)=>li(s,i,AVANT.length+1)).join('')}</ol>`;
