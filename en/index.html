@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Fabriqué par i18n/build.js à partir du site français : ne pas modifier ici. -->
-<html lang="en">
+<html lang="en" class="ad-on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -28,7 +28,7 @@
 <body class="home">
 <!-- L'accueil est affiché dès le HTML, sans attendre app.js : sinon toute la page saute au chargement. Même liste que route() dans app.js. -->
 <script>if(/^#(studio|suivi|atelier|merci|clubs|cgv|mentions|contact|cadeau)\b/.test(location.hash))document.body.className='autre'</script>
-<!-- Section adulte : choix enfant ou adulte à l'arrivée. Éteinte tant que <html> n'a pas la classe « ad-on » (essai : ?adulte=1), voir README.md.
+<!-- Section adulte : choix enfant ou adulte à l'arrivée. Allumée par la classe « ad-on » sur <html> (l'enlever pour l'éteindre), voir README.md.
      Jamais montré avec un lien direct (#studio, #prix…), ni après avoir choisi. Le site enfant reste tel quel juste dessous. -->
 <script>(h=>{const q=location.search;if(h.lang!=='fr')return;let vu=0;try{const s=sessionStorage;if(/[?&]adulte=1/.test(q))s.mx_adulte=1;if(s.mx_adulte)h.classList.add('ad-on');if(/[?&]pour=enfant/.test(q))s.mx_pour='enfant';vu=s.mx_pour}catch(e){}
 if(/[?&]pour=adulte/.test(q)&&!/^#(studio|suivi|atelier|merci|clubs|cgv|mentions|contact|cadeau)\b/.test(location.hash))location.replace('adulte/'+location.hash);
