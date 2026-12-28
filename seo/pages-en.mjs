@@ -19,7 +19,7 @@ ${F.soon}
 <li>See it worn on a mannequin. You don't have to upload a photo of your child.</li>
 <li>Choose the pieces, and the size from <a href="/en/youth-motocross-gear-size-chart/">your kid's height</a>.</li>
 <li>Once you order, we send the final proof: the gear laid flat, exactly as it will print. ${F.rev} rounds of corrections are included.</li>
-<li>Approve the colors on a photo of a printed sample. Production starts after that.</li>
+<li>Approve the proof. Production starts after that.</li>
 </ol>
 <h2>What it costs</h2>
 <div class="g-t"><table><thead><tr><th>Item</th><th>Price, tax included</th></tr></thead><tbody>
@@ -32,9 +32,9 @@ ${F.launch ? `<tr><td><b>Full gear set</b> (jersey, pants), free matching gloves
 </tbody></table></div>
 <p>The final proof is included with the full set. If you order separate pieces, it adds ${F.eur(F.C.BAT_PRICE)} once per order. Sponsor logos don't cost extra.</p>
 <h2>How long it takes</h2>
-<p>Delivery time starts on the day you have approved everything, not on the day you order. Here is what happens, in order.</p>
+<p>Delivery time starts on the day you approve your proof, not on the day you order. Here is what happens, in order.</p>
 ${F.etapes}
-<p>Got a race date? Approve everything at least ${F.C.DELAYS.afterMax} days before it, and answer the proof and the color photo quickly.</p>
+<p>Got a race date? Approve your proof at least ${F.C.DELAYS.afterMax} days before it.</p>
 <h2>Custom gear or a printed jersey?</h2>
 <p>If your kid already loves their jersey and only wants a name on the back, a local print shop will be faster and cheaper. Custom gear makes sense when you want the whole design to be theirs, sleeves and legs included. Ours is sublimated: the ink goes into the fabric before the panels are sewn, so there is no print layer to peel.</p>
 <h2>Characters and big brands</h2>

@@ -26,7 +26,7 @@ window.HK_CONFIG = {
        depart  attente du prochain envoi groupé, un toutes les 2 semaines (décision du 23/12)
        ship    transport jusqu'en France (dit par l'atelier)
        home    renvoi chez le client par la poste (ESTIMATION, à confirmer) */
-  DELAYS: { bat: null, sample: null, fabMin: 6, fabMax: 9, departMax: 14, shipMin: 9, shipMax: 12, homeMin: 2, homeMax: 4 },
+  DELAYS: { bat: null, fabMin: 6, fabMax: 9, departMax: 14, shipMin: 9, shipMax: 12, homeMin: 2, homeMax: 4 },
 
   /* pièces : [clé, libellé, prix €, dans le pack] */
   PIECES: [
@@ -161,11 +161,11 @@ window.HK_CONFIG = {
   /* Carte cadeau : montant libre entre min et max, en euros */
   GIFT: { min: 20, max: 500 }
 };
-/* totaux calculés, ne rien écrire ici. after : de la dernière validation à la réception. before : maquette + échantillon, null si l'un manque */
+/* totaux calculés, ne rien écrire ici. after : de la validation de la maquette à la réception. before : la maquette, null si inconnue */
 (D => {
   D.afterMin = D.fabMin + D.shipMin + D.homeMin;
   D.afterMax = D.fabMax + D.departMax + D.shipMax + D.homeMax;
-  D.before = D.bat && D.sample ? D.bat + D.sample : null;
+  D.before = D.bat;
 })(window.HK_CONFIG.DELAYS);
 /* offre de lancement, calculée au chargement, ne rien écrire ici : en cours = PACK_PRICE devient le prix de l'offre, AFTER garde le prix normal,
    TXT la date de fin en toutes lettres. Finie ou absente = LAUNCH vaut null. */
