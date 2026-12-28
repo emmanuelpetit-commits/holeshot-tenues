@@ -54,6 +54,9 @@ window.HK_CONFIG = {
   /* Offre de lancement : la tenue complète au prix PRICE, gants offerts, jusqu'au jour END inclus (heure de Paris).
      Le lendemain, le site repasse seul au prix PACK_PRICE : changer aussi MAAX-PACK dans Shopify ce jour-là. null = pas d'offre. */
   LAUNCH: { PRICE: 129.90, END: '2027-02-15' },
+  /* Tenue adulte (page /adulte/ et studio avec ?pour=adulte), prix décidés le 28/12. LAUNCH_PRICE court jusqu'à LAUNCH.END, puis PACK_PRICE.
+     Section éteinte : pour l'ouvrir, voir « Section adulte » dans README.md. */
+  ADULT: { PACK_PRICE: 169.90, LAUNCH_PRICE: 149.90 },
   BAT_PRICE: 10,                     // BAT, ajouté une fois par commande sans pack
   SECOND_PACK_PRICE: 129,            // tenue complète en plus, même design. Les pièces à l'unité gardent leur prix
 

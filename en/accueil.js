@@ -6,22 +6,8 @@ const home=$('#v-accueil'),scene=$('#scene');if(!home||!scene)return;
 const still=matchMedia('(prefers-reduced-motion: reduce)'),tall=matchMedia('(max-aspect-ratio:4/5)'),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(v,a,b)=>clamp((v-a)/(b-a));
 const moving=$$('#v-accueil [data-p]'),dos=$('#unique'),eco=!!(navigator.connection&&navigator.connection.saveData);
 
-/* 1. Un film = un fichier par format (l écrans larges, p téléphones) où les images webp se suivent, une sur 8 d'abord, puis les autres.
-   On le lit au fil de l'eau : le film avance dès les premières images, puis gagne en finesse. */
-function lecteur(cv,nom,nb){const cx=cv.getContext('2d'),sets={};let shown='';
-  const load=k=>{if(sets[k])return sets[k];const a=sets[k]=Array(nb).fill(null),order=[];
-    for(const s of[8,4,2,1])for(let i=0;i<nb;i+=s)if(!order.includes(i))order.push(i);
-    const pose=(o,i)=>{const im=new Image();im.onload=()=>{a[i]=im;shown='';ask()};im.src=URL.createObjectURL(new Blob([o],{type:'image/webp'}))};
-    (async()=>{try{const r=await fetch(`../img/mx/${nom}-${k}.webp?v=2`);if(!r.ok)return;const rd=r.body.getReader();let buf=new Uint8Array(0),n=0;
-      for(;;){const{done,value}=await rd.read();if(done)break;const t=new Uint8Array(buf.length+value.length);t.set(buf);t.set(value,buf.length);buf=t;
-        for(;buf.length>8;){const len=new DataView(buf.buffer,buf.byteOffset).getUint32(4,true)+8;if(buf.length<len)break;pose(buf.slice(0,len),order[n++]);buf=buf.slice(len)}}}catch(e){}})();
-    return a};
-  return p=>{const k=tall.matches?'p':'l',a=load(k),want=Math.round(p*(nb-1));let i=-1;
-    for(let d=0;d<nb&&i<0;d++){if(a[want-d])i=want-d;else if(a[want+d])i=want+d}if(i<0)return;
-    const w=cv.clientWidth,h=cv.clientHeight,key=[k,i,w,h].join();if(key===shown)return;shown=key;
-    const q=Math.min(devicePixelRatio||1,w<800?2:1.5),W=Math.round(w*q),H=Math.round(h*q);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-    const im=a[i],r=Math.max(W/im.width,H/im.height);cx.drawImage(im,(W-im.width*r)/2,(H-im.height*r)/2,im.width*r,im.height*r)}}
-const saut=lecteur($('#film'),'saut',72),terre=lecteur($('#filmDos'),'terre',48);
+/* 1. Les deux films (lecture : film.js) */
+const saut=MaaxFilm($('#film'),'../img/mx/saut',72,ask),terre=MaaxFilm($('#filmDos'),'../img/mx/terre',48,ask);
 
 /* 2. La boucle : l'image rattrape le défilement en douceur, puis s'arrête */
 let raf=0,pj=null,pt=null;
@@ -39,6 +25,15 @@ function draw(){raf=0;const on=home.classList.contains('on'),vh=innerHeight,flat
   if(again)ask()}
 function ask(){if(!raf)raf=requestAnimationFrame(draw)}
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('hashchange',ask);still.addEventListener('change',ask);tall.addEventListener('change',ask);draw();
+
+/* choix à l'arrivée : la photo touchée prend tout l'écran, puis « enfant » laisse la place au saut, « adulte » ouvre sa page */
+{const cx=$('#choix'),H=document.documentElement;$$('.pxAd').forEach(e=>e.textContent=eur(C.LAUNCH?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));
+const fini=()=>{H.classList.remove('choix');cx.classList.remove('z-enfant','z-adulte');scrollTo(0,0);ask()};
+cx.addEventListener('click',e=>{const a=e.target.closest('[data-pour]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const k=a.dataset.pour;cx.classList.add('z-'+k);
+  if(k==='enfant')try{sessionStorage.mx_pour=k}catch(_){}
+  setTimeout(()=>k==='enfant'?fini():location.assign(a.href),still.matches?0:650)});
+/* retour arrière depuis la page adulte : on remet les deux photos en place */
+addEventListener('pageshow',()=>cx.classList.remove('z-enfant','z-adulte'))}
 
 /* « Voir ce qu'ils verront » : une tenue déjà dessinée s'ouvre en grand sur le dos du maillot, sinon on va la créer */
 $('#dosBtn').addEventListener('click',e=>{if(!S.gen.prop||!curImg(3)||!window.HKViewer)return;e.preventDefault();HKViewer.dos()});
