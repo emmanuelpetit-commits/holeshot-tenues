@@ -109,6 +109,8 @@ const HEAD='Fabriqué par i18n/build.js à partir du site français : ne pas mod
 /* page française → page anglaise équivalente, ou ancre de l'accueil quand elle n'existe pas en anglais */
 const LIENS={'creer-sa-tenue':'/en/custom-motocross-gear/','flocage-ou-sublimation':'/en/custom-motocross-gear/','guide-des-tailles':'/en/youth-motocross-gear-size-chart/','maillot-motocross-personnalise':'/en/custom-motocross-jersey/','idees-tenue-motocross':'/en/motocross-gear-ideas/','prix-et-delais':'#prix',clubs:'#clubs'};
 function page(f){let s=fs.readFileSync(path.join(ROOT,f),'utf8');
+  /* la fiche produit adulte reste sur la page française, comme celle de l'enfant */
+  if(f===ADULTE)s=s.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/,'');
   /* on met de côté scripts, styles et commentaires */
   const box=[];const hold=x=>{box.push(x);return '\u0000'+(box.length-1)+'\u0000'};
   s=s.replace(/<!--[\s\S]*?-->/g,hold)

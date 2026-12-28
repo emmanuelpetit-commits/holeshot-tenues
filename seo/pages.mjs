@@ -29,7 +29,7 @@ ${F.few}
 <h2>Quelle taille choisir ?</h2>
 <p>Mesure ton enfant en centimètres : les tailles vont jusqu'à ${F.maxCm} cm et sont dans le <a href="/guide-des-tailles/">guide des tailles</a>. Une tenue imprimée à son prénom ne s'échange pas pour une erreur de taille, alors prends deux minutes pour vérifier.</p>
 <h2>Et pour un adulte ?</h2>
-<p>Pas encore. Nos coupes s'arrêtent à ${F.maxCm} cm et on ne vend que des tenues enfant pour l'instant.</p>
+<p>Oui, du XS au 3XL, à ${F.adulte}, gants et livraison en France compris. Tout est sur la page <a href="/adulte/">tenue de motocross personnalisée pour adulte</a>.</p>
 <h2>Une tenue moto cross protège-t-elle ?</h2>
 <p>Non, une tenue de cross est un vêtement. Le casque, les bottes, la dorsale et les genouillères s'achètent à part : voici <a href="/debuter-motocross-enfant/">la liste pour débuter</a>.</p>
 <h2>Vous êtes plusieurs ?</h2>
@@ -79,7 +79,7 @@ ${F.soon}
 <h2>Tableau des tailles, de 4 à 16 ans</h2>
 <div class="sizes">${F.sizes}</div>
 <p class="note">Tailles des tenues MAAX. D'une marque à l'autre, un « 8 ans » ne mesure pas la même chose : regarde toujours le tableau de la marque que tu achètes.</p>
-<p>Les tailles vont jusqu'à ${F.maxCm} cm. Au-delà, il faut une coupe adulte, et on n'en propose pas encore.</p>
+<p>Les tailles vont jusqu'à ${F.maxCm} cm. Au-delà, il faut une <a href="/adulte/#tailles">taille adulte</a>, du XS au 3XL.</p>
 <h2>Comment le mesurer</h2>
 <ol>
 <li>Pieds nus, dos au mur, talons collés au mur.</li>
