@@ -18,9 +18,9 @@ Nom de marque provisoire ; prix et délais de démonstration, à valider avec l'
 7. **Livraison et paiement** (simulé) : adresse, e-mail pour le BAT, date de réception avant de payer, alerte date de course, facture entreprise.
 8. **Envoi automatique à l'atelier** : un mail avec un numéro unique dans l'objet (`[HK-0002] …`), visuels HD face/dos/manches, chaque logo en fichier séparé, fiche récap (pièces, tailles, police, couleurs, textes exacts, adresse). Le mail est affiché, copiable et ouvrable dans sa messagerie.
 9. **BAT** : l'atelier répond avec le BAT en PDF ; le parent valide en un clic ou demande une correction (**2 allers-retours maximum**), chaque correction part aussi par mail.
-10. **Échantillon** (photo des couleurs à approuver) → **fabrication** → **envoi groupé** → **suivi** jusqu'à la livraison.
+10. **Fabrication** → **envoi groupé** → **suivi** jusqu'à la livraison.
 
-Délais : ils partent de la dernière validation du client, pas de la commande. Toutes les durées sont dans `DELAYS` (`config.js`), affichées par `etapes.js`. `bat` et `sample` à `null` = pas encore connus, le site l'écrit ; `seo/build.mjs` refuse de tourner si les ventes sont ouvertes sans eux.
+Délais : ils partent du jour où le client valide sa maquette, pas de la commande. Toutes les durées sont dans `DELAYS` (`config.js`), affichées par `etapes.js`. `bat` à `null` = pas encore connu, le site l'écrit ; `seo/build.mjs` refuse de tourner si les ventes sont ouvertes sans lui.
 
 Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et permet de simuler ses réponses.
 
