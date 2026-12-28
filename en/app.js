@@ -7,9 +7,12 @@ const ENG=window.HK_LANG==='en';/* version anglaise : i18n/build.js traduit les 
 const eur=n=>{const v=Math.round(n*100)/100,t=v.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2});return ENG?'€'+t:t+' €'};
 const PLANG=ENG?'English':'French';/* langue du parent, dite au générateur */
 /* tenue adulte : le studio ouvert avec ?pour=adulte (page /adulte/). Son brouillon est à part, celui de l'enfant ne bouge jamais.
-   Prix de C.ADULT, thèmes et consignes de dessin propres. Commande bloquée tant que l'atelier n'a pas donné les tailles adultes. */
-const ADU=!ENG&&!HKRefaire.on&&new URLSearchParams(location.search).get('pour')==='adulte';
-if(ADU){C.PACK_PRICE=C.LAUNCH?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE;if(C.LAUNCH)C.LAUNCH.AFTER=C.ADULT.PACK_PRICE}
+   Prix de C.ADULT, thèmes, tailles et consignes de dessin propres. Vendue seulement en tenue complète : les pièces seules, les vestes
+   et la tenue en plus n'ont pas de prix adulte. Commande fermée tant que C.ADULT.OPEN vaut false. */
+const ADU=!ENG&&(HKRefaire.on?HKRefaire.adulte:new URLSearchParams(location.search).get('pour')==='adulte');
+const ADU_ON=!ENG&&(C.ADULT.OPEN||!!new URLSearchParams(location.search).get('paiement'));
+const KID={px:C.PACK_PRICE,after:C.LAUNCH&&C.LAUNCH.AFTER};/* prix enfant, pour les conditions de vente lues depuis le studio adulte */
+if(ADU){C.PIECES=C.PIECES.filter(p=>p[3]);C.PIECES_PLUS=[];C.PACK_PRICE=C.LAUNCH?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE;if(C.LAUNCH)C.LAUNCH.AFTER=C.ADULT.PACK_PRICE}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 let tT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -18,14 +21,14 @@ const slug=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 /* ---------- données ---------- */
 const PLUS=(C.PIECES_PLUS||[]).filter(p=>p[3]&&p[2]>0),PIECES=C.PIECES.concat(PLUS.map(p=>[p[0],p[1],p[2],false])),piece=k=>PIECES.find(p=>p[0]===k);
 const PACK=PIECES.filter(p=>p[3]).map(p=>p[0]);
-const SIZES=['Age 4','Age 6','Age 8','Age 10','Age 12','Age 14','Age 16'];
+const SIZES=ADU?['XS','S','M','L','XL','2XL','3XL']:['Age 4','Age 6','Age 8','Age 10','Age 12','Age 14','Age 16'];
 const SIZE_CM=[[0,110,'Age 4'],[110,122,'Age 6'],[122,134,'Age 8'],[134,146,'Age 10'],[146,158,'Age 12'],[158,166,'Age 14'],[166,177,'Age 16']];
 const sizeFor=cm=>{cm=+cm;if(!cm)return null;const r=SIZE_CM.find(x=>cm>=x[0]&&cm<x[1]);return r?r[2]:null};
-/* au-delà de la plus grande taille : tenue adulte, pas encore proposée */
+/* au-delà de la plus grande taille enfant : tenue adulte */
 const MAX_CM=SIZE_CM[SIZE_CM.length-1][1]-1,MIN_CM=90;
 const tooTall=h=>+h>MAX_CM,tooSmall=h=>h!==''&&+h<MIN_CM;
 const GLOVES=['3XS (ages 4-5)','2XS (ages 6-7)','XS (ages 8-9)','S (ages 10-11)','M (ages 12-13)','L (ages 14-16)'];
-const gloveFor=s=>!s?'':GLOVES[Math.max(0,Math.min(5,SIZES.indexOf(s)))];
+const gloveFor=s=>!s?'':ADU?s:GLOVES[Math.max(0,Math.min(5,SIZES.indexOf(s)))];
 const D=C.DELAYS;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmtDay=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'long'});
@@ -140,6 +143,7 @@ let S=Object.assign(clone(DEF),store.get(DK,{}));if(S.font&&!(store.get(DK,{})||
 /* style touché sur la page adulte : l'idée est déjà écrite, sauf si une tenue est en cours */
 const IDEES={'annees-70':'1970s motocross, cream background, long orange, brown and mustard stripes','fil-creme':'Midnight blue, a single cream and mustard stripe running across the kit','dragon':'Engraved dragon, black and burnt orange, on one sleeve and one leg','requin':'Tone-on-tone shark, midnight blue and black, very subtle','usine':'Black and orange race kit, large clean panels','grandes-bandes':'Midnight blue, very large orange and mustard stripes wrapping around the jersey'};
 if(ADU&&!S.gen.prop){const k=IDEES[new URLSearchParams(location.search).get('idee')];if(k)S.text=k}
+if(ADU&&!REF)S.pieces=PACK.slice();
 {const d=store.get(DK,null);layMigrate(S,!!d&&d.engine!==2)}
 /* brouillon commencé quand un pays aujourd'hui fermé était proposé */
 if(!C.SHIPPING[S.addr.country])S.addr.country=Object.keys(C.SHIPPING)[0];
@@ -245,7 +249,7 @@ function genCreditAvail(){const c=Object.assign({used:0,paid:0,packs:0,deducted:
 /* prix des articles d'une tenue : le pack compte pour un seul article, comme dans Shopify (checkout.js) */
 const unitPrices=(ps,pack=C.PACK_PRICE)=>{const pk=PACK.every(k=>ps.includes(k));return (pk?[pack]:[]).concat(ps.filter(k=>!(pk&&PACK.includes(k))).map(k=>piece(k)[2]))};
 /* prix affiché en face d'une pièce : dans une tenue complète, il est déjà compté */
-const piecePx=(k,pack)=>pack&&PACK.includes(k)?(k==='gants'&&C.LAUNCH?'free':'included'):eur(piece(k)[2]);
+const piecePx=(k,pack)=>pack&&PACK.includes(k)?(k==='gants'&&C.LAUNCH&&!ADU?'free':'included'):eur(piece(k)[2]);
 const shopOn=()=>!!(window.HKCheckout&&HKCheckout.on);
 function total(c){c=c||S;const pack=PACK.every(k=>c.pieces.includes(k)),one=unitPrices(c.pieces).reduce((a,v)=>a+v,0);const bat=pack?0:C.BAT_PRICE;/* BAT déjà compris dans le pack */
   const sib=(Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[])).length*unitPrices(c.pieces,C.SECOND_PACK_PRICE).reduce((a,v)=>a+v,0);const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const ex=c.express&&EXP?EXP.price:0;const gen=Math.min(c.genDed!=null?c.genDed:(c===S&&!shopOn()?genCreditAvail():0),one+sib+bat);const gift=Math.min(c.giftDed!=null?c.giftDed:(c===S&&!shopOn()&&window.HKGift?HKGift.value(c.gift):0),one+sib+bat+ship+ex-gen);return{pack,one,sib,bat,ship,ex,gen,gift,tot:one+sib+bat+ship+ex-gen-gift}}
@@ -324,8 +328,8 @@ const noSize=k=>PLUS.some(p=>p[0]===k&&!p[4]);
 const topOf=c=>c.pieces.filter(k=>!PACK.includes(k)&&!noSize(k)),hasVest=c=>topOf(c).length>0;
 /* ce qui empêche de commander : null si tout est bon */
 function sizeIssue(){if(!S.pieces.length)return{msg:'Choose at least one piece'};
-  if(ADU)return{id:'wlMail',msg:'Adult sizes are coming soon: your design is saved'};
-  if(tooTall(S.height))return{id:'height',msg:`Over ${MAX_CM} cm, you need an adult size: not available yet`};
+  if(ADU&&!REF&&!ADU_ON)return{id:'wlMail',msg:'Adult orders open soon: your design is saved'};
+  if(!ADU&&tooTall(S.height))return{id:'height',msg:`Over ${MAX_CM} cm, you need an adult size: not available yet`};
   if(tooSmall(S.height))return{id:'height',msg:'Check your rider\'s height, in cm'};
   const m=[['maillot','size','jersey'],['pantalon','pSize','pants'],['gants','glove','glove']].find(([k,f])=>S.pieces.includes(k)&&!S[f])||(hasVest(S)&&!S.vSize?['','vSize','vest']:null);
   if(m)return{id:m[1],msg:`Choose the ${m[2]} size`};
@@ -333,21 +337,21 @@ function sizeIssue(){if(!S.pieces.length)return{msg:'Choose at least one piece'}
   const j=sibsOf(S).findIndex(x=>!x.size);if(j>=0)return{sib:['size',j],msg:`Choose the size for set ${j+2}`};
   return null}
 const MEAS=[['chest','Chest','under the arms, tape measure flat'],['waist','Waist','above the belly button, not too tight'],['inseam','Inseam','from the crotch to the floor, barefoot'],['arm','Arm length','from shoulder to wrist, arm slightly bent'],['hand','Hand length','from the wrist crease to the tip of the middle finger']];
-function sizeStep(){const tall=ADU||tooTall(S.height),hint=sizeFor(S.height)&&!tooSmall(S.height)?sizeFor(S.height):null,t=total(),sb=sibsOf(S),P=k=>S.pieces.includes(k),used=[P('maillot')&&S.size,P('pantalon')&&S.pSize,hasVest(S)&&S.vSize].filter(v=>v!==false);
-  return `<h2>Your pieces and sizes</h2><p class="sub">${ADU?'Pick your pieces. Adult sizes are coming soon.':'Enter your rider\'s height and we\'ll recommend a size for each piece.'}</p>
-    ${REF?'':`<div class="box"><b>Pieces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
+function sizeStep(){const shut=ADU&&!REF&&!ADU_ON,tall=!ADU&&tooTall(S.height),hint=sizeFor(S.height)&&!tooSmall(S.height)?sizeFor(S.height):null,t=total(),sb=sibsOf(S),P=k=>S.pieces.includes(k),used=[P('maillot')&&S.size,P('pantalon')&&S.pSize,hasVest(S)&&S.vSize].filter(v=>v!==false);
+  return `<h2>Your pieces and sizes</h2><p class="sub">${ADU?'Your usual sizes, one for each piece.':'Enter your rider\'s height and we\'ll recommend a size for each piece.'}</p>
+    ${REF?'':ADU?`<div class="box"><b>Full set</b><p class="note" style="margin:0">Maillot, pantalon et gants : ${eur(C.PACK_PRICE)}, maquette finale incluse.</p></div>`:`<div class="box"><b>Pieces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
     <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Full set: ${eur(C.PACK_PRICE)}, final proof included.${C.LAUNCH?` Free matching gloves until ${C.LAUNCH.TXT}.`:''}</span>`:`Jersey + pants + gloves together: ${eur(C.PACK_PRICE)}, final proof included. Without the full set, the proof is ${eur(C.BAT_PRICE)} per order.${C.LAUNCH?` Free matching gloves with the full set until ${C.LAUNCH.TXT}.`:''}`}</p></div>
     ${HKVeste.cards()}`}<div class="box"><div class="bhead"><b>Sizes</b>${ADU?'':'<button type="button" class="lnk" data-sizeguide>Size guide</button>'}</div>
       ${ADU?'':`<label class="f">Your rider's height, in cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="e.g. 138"></label>${HKLang.height(S.height)}`}
-      ${tall?`<div class="gerr" role="alert"><b>${ADU?'Adult sizes are coming soon':'Adult size: not available yet'}</b><p>${ADU?'We are finishing the size chart with the workshop. Your design is saved on this device: leave your email and we\'ll let you know as soon as you can order.':`Our gear currently goes up to ${MAX_CM} cm. At ${esc(S.height)} cm, no size would fit: we'd rather block the order than send you gear that's too small. Your design is saved.`}</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Your email" aria-label="Your email" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Let me know</button></div></div>`:`
-      <p class="note" id="sizeHint" style="margin:0">${tooSmall(S.height)?'<span class="ko">Check the measurement: it must be in cm, starting from '+MIN_CM+'.</span>':hint?`For ${esc(S.height)} cm, we recommend <b>${hint}</b>.${used.some(v=>v!==hint)?` <button type="button" class="lnk" id="useHint">Set everything to ${hint}</button>`:' ✓'}`:'Measure your rider barefoot, back against a wall.'} <b>Between two sizes, go for the bigger one</b>: it will last another season.</p>
-      <div class="two">${P('maillot')?sizeSel('size',S.size,'Jersey'):''}${P('pantalon')?sizeSel('pSize',S.pSize,'Pants'):''}${P('gants')?`<label class="f">Gloves <select id="glove">${S.glove?'':'<option value="" selected>Choose</option>'}${GLOVES.map(z=>`<option${z===S.glove?' selected':''}>${z}</option>`).join('')}</select></label>`:''}${hasVest(S)?sizeSel('vSize',S.vSize,topOf(S).map(k=>k==='veste'?'Vest':piece(k)[1]).join(', ')):''}</div>`}
+      ${tall?`<div class="gerr" role="alert"><b>${C.ADULT.OPEN&&!ENG?'An adult size is needed':'Adult size: not available yet'}</b><p>${C.ADULT.OPEN&&!ENG?`Youth gear goes up to ${MAX_CM} cm. Above that, create an <a href="./?pour=adulte#studio">adult kit</a>, from XS to 3XL. Your design here is saved.`:`Our gear currently goes up to ${MAX_CM} cm. At ${esc(S.height)} cm, no size would fit: we'd rather block the order than send you gear that's too small. Your design is saved.`}</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Your email" aria-label="Your email" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Let me know</button></div></div>`:`
+      ${ADU?'':`<p class="note" id="sizeHint" style="margin:0">${tooSmall(S.height)?'<span class="ko">Check the measurement: it must be in cm, starting from '+MIN_CM+'.</span>':hint?`For ${esc(S.height)} cm, we recommend <b>${hint}</b>.${used.some(v=>v!==hint)?` <button type="button" class="lnk" id="useHint">Set everything to ${hint}</button>`:' ✓'}`:'Measure your rider barefoot, back against a wall.'} <b>Between two sizes, go for the bigger one</b>: it will last another season.</p>`}
+      <div class="two">${P('maillot')?sizeSel('size',S.size,'Jersey'):''}${P('pantalon')?sizeSel('pSize',S.pSize,'Pants'):''}${P('gants')?`<label class="f">Gloves <select id="glove">${S.glove?'':'<option value="" selected>Choose</option>'}${(ADU?SIZES:GLOVES).map(z=>`<option${z===S.glove?' selected':''}>${z}</option>`).join('')}</select></label>`:''}${hasVest(S)?sizeSel('vSize',S.vSize,topOf(S).map(k=>k==='veste'?'Vest':piece(k)[1]).join(', ')):''}</div>${shut?`<div class="gerr" role="status"><b>Adult orders open soon</b><p>Your design and sizes are saved on this device. Leave your email and we’ll let you know as soon as you can order.</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Your email" aria-label="Your email" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Let me know</button></div></div>`:''}`}
       <details class="meas"${ADU?' hidden':''}${MEAS.some(m=>S.meas[m[0]])?' open':''}><summary>Add measurements in cm (optional, 1 inch = 2.54 cm, the workshop checks the size)</summary>
         <div class="three">${MEAS.map(([k,l,h])=>`<label class="f">${l} (cm) <input type="number" inputmode="numeric" min="30" max="140" data-meas="${k}" value="${esc(S.meas[k])}" placeholder="—"><small class="note">${h}</small></label>`).join('')}</div></details></div>
     <div class="box" id="sibBox"${ADU||REF&&!sb.length?' hidden':''}><div class="bhead"><b>Same gear for a brother, a sister, a teammate</b>${sb.length<5&&!REF?`<button type="button" class="btn g sm nx" id="sibAdd">+ Add a set</button>`:''}</div>
       <p class="note" style="margin:0">Same design, with their own name, number and size.${PACK.every(k=>S.pieces.includes(k))?` Each extra full set is ${eur(C.SECOND_PACK_PRICE)}.`:''}${C.CLUB_TIERS&&C.CLUB_TIERS.length?` From ${C.CLUB_TIERS[0][0]} riders, ask for a <a href="#clubs">team quote</a>.`:''}</p>
       ${sb.map((x,i)=>`<div class="sibrow"><label class="f">First name <input type="text" data-sib="name" data-i="${i}" maxlength="14" value="${esc(x.name)}" placeholder="e.g. Mia" autocomplete="off"></label><label class="f">Number <input type="text" inputmode="numeric" maxlength="3" data-sib="num" data-i="${i}" value="${esc(x.num)}" placeholder="e.g. 7" autocomplete="off"></label><label class="f">Size <select data-sib="size" data-i="${i}">${x.size?'':'<option value="" selected>Choose</option>'}${SIZES.map(z=>`<option${z===x.size?' selected':''}>${z}</option>`).join('')}</select></label>${REF?'':`<button type="button" class="x" data-sibrm="${i}" aria-label="Remove set ${i+2}">✕ <span>Remove</span></button>`}</div>`).join('')}</div>
-    <div class="nav2">${back(4)}<button class="btn" type="button" id="toPay"${tall?' disabled':''}>${tall?'Size not available':REF?'Continue':'See the summary'}</button></div>`}
+    <div class="nav2">${back(4)}<button class="btn" type="button" id="toPay"${tall||shut?' disabled':''}>${tall?'Size not available':shut?'Orders open soon':REF?'Continue':'See the summary'}</button></div>`}
 
 const payPills=()=>`<div class="pills" aria-label="Payment methods">${(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('')}<span class="lock">Secure payment</span></div>`;
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
@@ -359,7 +363,7 @@ function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(
       <div class="shiprow"><label for="a_country">Delivery</label><select id="a_country">${Object.entries(C.SHIPPING).map(([k,v])=>`<option value="${k}"${k===a.country?' selected':''}>${v[0]} · ${v[1]?eur(v[1]):'free'}</option>`).join('')}</select><span>${t.ship?eur(t.ship):'free'}</span></div>
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b>: ${EXP.days} days sooner</span><span>+${eur(EXP.price)}</span></label>`:''}
       ${t.gen?`<div class="ds"><span>Code received with your extra designs</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Gift card ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
-      <div class="tt"><span>Total incl. tax and shipping</span><span>${eur(t.tot)}</span></div>${t.pack&&C.LAUNCH?`<p class="ok" style="margin:0">Launch offer: free matching gloves until ${C.LAUNCH.TXT}.</p>`:''}
+      <div class="tt"><span>Total incl. tax and shipping</span><span>${eur(t.tot)}</span></div>${t.pack&&C.LAUNCH&&!ADU?`<p class="ok" style="margin:0">Launch offer: free matching gloves until ${C.LAUNCH.TXT}.</p>`:''}
       <p class="eta" style="margin:0">You receive it <b>${afterTxt(S.express)} after your approval</b></p></div>
     <div class="box"><b>When will you get it?</b>
       <ol class="et-s"><li><b>You approve your proof</b><span>${D.bat?`Ready ${batTxt()} of your order.`:'A real person prepares it, and we email you as soon as it\'s ready.'} ${C.MAX_BAT_REVISIONS} free corrections.</span></li><li><b>You receive your gear</b><span>${afterTxt(S.express)} after your approval, production and delivery included.</span></li></ol><p class="note" style="margin:0">The sooner you answer, the sooner it arrives. <a href="#etapes" target="_blank" rel="noopener">Every step in detail</a></p>
@@ -726,7 +730,8 @@ document.addEventListener('click',e=>{
   if(t.id==='modGo'||t.id==='modX'){modOn=t.id==='modGo'?!modOn:false;renderStudio();const m=$('#modBox');if(m)m.scrollIntoView({block:'start',behavior:'smooth'});return}
   if(t.id==='wlGo'){const v=($('#wlMail')||{}).value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Check your email address');$('#wlMail').focus();return}
     const l=store.get('hk1_adult',[]);l.push({mail:v,cm:S.height,at:Date.now()});store.set('hk1_adult',l);
-    if(C.CONTACT.email){location.href=`mailto:${C.CONTACT.email}?subject=${encodeURIComponent('Adult sizes: let me know')}&body=${encodeURIComponent('Rider height: '+S.height+' cm. My email: '+v)}`;return}
+    if(C.CONTACT.email){if(ADU){location.href=`mailto:${C.CONTACT.email}?subject=${encodeURIComponent('Adult kit: let me know')}&body=${encodeURIComponent('Let me know when adult orders open. My email: '+v)}`;return}
+      location.href=`mailto:${C.CONTACT.email}?subject=${encodeURIComponent('Adult sizes: let me know')}&body=${encodeURIComponent('Rider height: '+S.height+' cm. My email: '+v)}`;return}
     t.closest('.wl').innerHTML='<p class="note" style="margin:0">Saved on this device. Demo site: emails are not sent yet.</p>';return}
   if(t.dataset.go!==undefined){if(!t.disabled)go(+t.dataset.go);return}
   if(t.id==='backBtn'){if(S.step>0)go(S.step-1);return}
@@ -844,7 +849,7 @@ const revLeft=o=>C.MAX_BAT_REVISIONS-o.rev;
 
 /* fiche atelier (pièces, textes exacts, logos), sans les coordonnées : sert au mail et à la commande Shopify */
 function orderSheet(c){const sp=spOf(c),L=[];
-  L.push(`ITEMS AND SIZES`);c.pieces.forEach(k=>L.push(`- ${piece(k)[1]}: ${szOf(c,k)}`));if(c.height)L.push(`  (rider height: ${c.height} cm)`);
+  L.push(`ITEMS AND SIZES`);c.pieces.forEach(k=>L.push(`- ${piece(k)[1]}: ${ADU?'Adult ':''}${szOf(c,k)}`));if(c.height)L.push(`  (rider height: ${c.height} cm)`);
   const ms=c.meas||{},mt=[['chest','chest'],['waist','waist'],['inseam','inseam'],['arm','arm length'],['hand','hand length']].filter(([k])=>ms[k]).map(([k,l])=>`${l} ${ms[k]} cm`);if(mt.length)L.push(`  Measurements given by the parent: ${mt.join(', ')}. Please check the size.`);
   if(c.express&&EXP)L.push(`  EXPRESS paid: ${EXP.days} days sooner.`);
   sibsOf(c).forEach((x,i)=>L.push(`- Set ${i+2}, same design: first name « ${x.name.trim().toUpperCase()} », number ${x.num||'—'}, size ${x.size} (same items)`));

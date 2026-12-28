@@ -11,6 +11,8 @@ const C=window.HK_CONFIG,KEY='mx_refaire',DRAFT='hk1_refaire',HEAVY='refaire';
 const SIZE={Jersey:'size',Pants:'pSize',Gloves:'glove','Sleeveless jacket':'vSize',Windbreaker:'vSize'},PIECE={Jersey:'maillot',Pants:'pantalon',Gloves:'gants','Sleeveless jacket':'veste',Windbreaker:'coupevent'};
 const API=()=>new URL(C.ACCOUNT.STATUS_URL).origin+'/commande/';
 let on=null;try{on=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
+/* tenue adulte : la commande porte « Adulte M », le studio affiche « M » */
+const AD='Adult ',nu=z=>String(z||'').replace(AD,''),adulte=!!on&&on.kits.some(k=>k.items.some(([,z])=>String(z).startsWith(AD)));
 const close=()=>{try{sessionStorage.removeItem(KEY);localStorage.removeItem(DRAFT)}catch(e){}};
 const back=()=>{const u='commande.html#'+on.tok;close();location.href=u};
 
@@ -31,7 +33,7 @@ async function open(d){
   const s=Object.assign({engine:2,vSize:''},e&&e.s),k=d.kits[0]||{items:[]};
   /* ce qui est dans la commande fait foi : pièces payées, prénoms, numéros et tailles, même changés depuis */
   Object.assign(s,{pieces:k.items.map(([w])=>PIECE[w]).filter(Boolean),name:k.name||'',num:k.num||'',wantName:!!k.name||!e,wantNum:!!k.num||!e,step:e?1:0,max:e?6:0});
-  k.items.forEach(([w,z])=>{if(SIZE[w])s[SIZE[w]]=z});if(!s.size)s.size=s.vSize||s.pSize||'';
+  k.items.forEach(([w,z])=>{if(SIZE[w])s[SIZE[w]]=nu(z)});if(!s.size)s.size=s.vSize||s.pSize||'';
   if(d.preuves&&d.preuves.jeton)s.preuves=d.preuves.jeton;
   s.sibs=d.kits.slice(1).map(x=>({name:x.name||'',num:x.num||'',size:(x.items.find(([w])=>w!=='Gloves')||[])[1]||''}));
   localStorage.setItem(DRAFT,JSON.stringify(s));
@@ -47,7 +49,7 @@ const step=()=>`<h2>Send your new design</h2><p class="sub">It replaces the old 
   <div class="nav2"><button class="btn g nx" type="button" data-go="5">Back</button><button class="btn" type="button" id="rfSend">Send my new design</button></div>`;
 /* prénom, numéro et tailles, tenue par tenue, tels qu'au studio */
 const infos=()=>on.kits.map((k,i)=>{const x=i?sibsOf(S)[i-1]:null;
-  return{kit:k.kit,name:x?x.name.trim():S.wantName?S.name.trim():'',num:x?x.num:S.wantNum?S.num:'',sizes:Object.fromEntries(k.items.map(([w,z])=>[w,x?(w==='Gloves'?z:x.size):S[SIZE[w]]||z]))}});
+  return{kit:k.kit,name:x?x.name.trim():S.wantName?S.name.trim():'',num:x?x.num:S.wantNum?S.num:'',sizes:Object.fromEntries(k.items.map(([w,z])=>[w,x?(w==='Gloves'?z:x.size):S[SIZE[w]]?(adulte?AD:'')+S[SIZE[w]]:z]))}});
 let sending=false;
 async function send(){
   if(sending)return;if(!HKVeste.ready()||!HKPreuves.signee())return;
@@ -64,5 +66,5 @@ async function send(){
     back()
   }catch(e){console.error('New design',e);sending=false;b.disabled=false;b.textContent='Send my new design';toast('Your design wasn\'t sent. It\'s saved here: try again in a moment.')}}
 if(on)document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rfBack')back();else if(b.id==='rfSend')send()});
-return{on,DRAFT,HEAVY,etat,open,bar,step}
+return{on,adulte,DRAFT,HEAVY,etat,open,bar,step}
 })();
