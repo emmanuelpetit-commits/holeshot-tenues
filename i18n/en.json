@@ -2526,6 +2526,8 @@
   "À régler : ${0}": "To sort out: ${0}",
   "Un logo de marque attend ta signature, ou il est en pause. On fabrique ta tenue dès que c’est réglé.": "A brand logo is waiting for your signature, or it is on hold. We make your gear as soon as this is settled.",
   "Voir quoi faire": "See what to do",
-  "Ceux du club, du garage, de la famille… à condition d'avoir l'accord du sponsor. Pour une grande marque, cherche son nom dans le studio : avant de payer, tu signes que tu as son autorisation. Envoie de préférence un PNG à fond transparent ou un SVG.": "Your club, local shop, family business… as long as the sponsor agrees. For a big brand, search its name in the studio: before paying, you sign that you have its permission. A transparent PNG or an SVG works best."
+  "Ceux du club, du garage, de la famille… à condition d'avoir l'accord du sponsor. Pour une grande marque, cherche son nom dans le studio : avant de payer, tu signes que tu as son autorisation. Envoie de préférence un PNG à fond transparent ou un SVG.": "Your club, local shop, family business… as long as the sponsor agrees. For a big brand, search its name in the studio: before paying, you sign that you have its permission. A transparent PNG or an SVG works best.",
+  "Crée la tenue de motocross de ton enfant : design, prénom, numéro, sponsors. De ${0} à ${1} ans. ${2},${3} €, gants offerts jusqu'au ${4} février ${5}, puis ${6},${7} €.": "Design your kid's custom motocross kit: artwork, name, number and sponsors. Ages ${0} to ${1}. €${2}.${3} with free gloves until February ${4}, ${5}, then €${6}.${7}.",
+  "Crée la tenue de motocross de ton enfant : design, prénom, numéro, sponsors. De ${0} à ${1} ans. Maillot, pantalon et gants, ${2},${3} €.": "Design your kid's custom motocross kit: artwork, name, number and sponsors. Ages ${0} to ${1}. Jersey, pants and gloves, €${2}.${3}."
  }
 }

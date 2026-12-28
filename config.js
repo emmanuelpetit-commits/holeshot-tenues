@@ -50,10 +50,10 @@ window.HK_CONFIG = {
     ['sac',       'Sac personnalisé',     null, false, false],
     ['gourde',    'Gourde personnalisée', null, false, false]
   ],
-  PACK_PRICE: 169,                   // maillot + pantalon + gants, BAT inclus (tailles enfant). Prix normal, hors offre
+  PACK_PRICE: 149.90,                // maillot + pantalon + gants, BAT inclus (tailles enfant). Prix normal, hors offre
   /* Offre de lancement : la tenue complète au prix PRICE, gants offerts, jusqu'au jour END inclus (heure de Paris).
      Le lendemain, le site repasse seul au prix PACK_PRICE : changer aussi MAAX-PACK dans Shopify ce jour-là. null = pas d'offre. */
-  LAUNCH: { PRICE: 129, END: '2027-02-15' },
+  LAUNCH: { PRICE: 129.90, END: '2027-02-15' },
   BAT_PRICE: 10,                     // BAT, ajouté une fois par commande sans pack
   SECOND_PACK_PRICE: 129,            // tenue complète en plus, même design. Les pièces à l'unité gardent leur prix
 
