@@ -13,7 +13,6 @@ const slug=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 /* ---------- données ---------- */
 const PLUS=(C.PIECES_PLUS||[]).filter(p=>p[3]&&p[2]>0),PIECES=C.PIECES.concat(PLUS.map(p=>[p[0],p[1],p[2],false])),piece=k=>PIECES.find(p=>p[0]===k);
 const PACK=PIECES.filter(p=>p[3]).map(p=>p[0]);
-const packFull=PIECES.filter(p=>p[3]).reduce((a,p)=>a+p[2],0);
 const SIZES=['4 ans','6 ans','8 ans','10 ans','12 ans','14 ans','16 ans'];
 const SIZE_CM=[[0,110,'4 ans'],[110,122,'6 ans'],[122,134,'8 ans'],[134,146,'10 ans'],[146,158,'12 ans'],[158,166,'14 ans'],[166,177,'16 ans']];
 const sizeFor=cm=>{cm=+cm;if(!cm)return null;const r=SIZE_CM.find(x=>cm>=x[0]&&cm<x[1]);return r?r[2]:null};
@@ -118,7 +117,7 @@ const STEPS=[['Imagine','Une photo, une capture de jeu ou quelques mots. Le stud
   ['Personnalise','Prénom, numéro, 20 polices, couleurs, logos de tes sponsors. Tu vois ta tenue portée avant de commander.','Tu gardes la main'],
   ['Valide et reçois',`Tu valides ta maquette, puis la photo de tes couleurs imprimées. Ta tenue arrive ${afterTxt()} après ta dernière validation. <a href="#etapes">Voir toutes les étapes</a>`,'Rien n’est fabriqué sans ton accord']];
 $('#steps').innerHTML=STEPS.map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></li>`).join('');
-$$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));
+$$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));if(!C.LAUNCH)$$('.lanOn').forEach(e=>{e.hidden=true});
 $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join('');
 
 /* ---------- studio : état ---------- */
@@ -235,9 +234,11 @@ const back=n=>`<button class="btn g sm nx" type="button" data-go="${n}">Retour</
 function genCreditAvail(){const c=Object.assign({used:0,paid:0,packs:0,deducted:0},store.get('hk1_cred',{}));return Math.max(0,(c.packs||0)*(C.GEN_PACK_PRICE||5)-(c.deducted||0))}
 /* prix des articles d'une tenue : le pack compte pour un seul article, comme dans Shopify (checkout.js) */
 const unitPrices=(ps,pack=C.PACK_PRICE)=>{const pk=PACK.every(k=>ps.includes(k));return (pk?[pack]:[]).concat(ps.filter(k=>!(pk&&PACK.includes(k))).map(k=>piece(k)[2]))};
+/* prix affiché en face d'une pièce : dans une tenue complète, il est déjà compté */
+const piecePx=(k,pack)=>pack&&PACK.includes(k)?(k==='gants'&&C.LAUNCH?'offerts':'inclus'):eur(piece(k)[2]);
 const shopOn=()=>!!(window.HKCheckout&&HKCheckout.on);
-function total(c){c=c||S;const sub=c.pieces.reduce((a,k)=>a+piece(k)[2],0);const pack=PACK.every(k=>c.pieces.includes(k));const disc=pack?packFull-C.PACK_PRICE:0;const one=sub-disc;const bat=pack?0:C.BAT_PRICE;/* BAT déjà compris dans le pack */
-  const sib=(Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[])).length*unitPrices(c.pieces,C.SECOND_PACK_PRICE).reduce((a,v)=>a+v,0);const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const ex=c.express&&EXP?EXP.price:0;const gen=Math.min(c.genDed!=null?c.genDed:(c===S&&!shopOn()?genCreditAvail():0),one+sib+bat);const gift=Math.min(c.giftDed!=null?c.giftDed:(c===S&&!shopOn()&&window.HKGift?HKGift.value(c.gift):0),one+sib+bat+ship+ex-gen);return{sub,disc,one,sib,bat,ship,ex,gen,gift,tot:one+sib+bat+ship+ex-gen-gift}}
+function total(c){c=c||S;const pack=PACK.every(k=>c.pieces.includes(k)),one=unitPrices(c.pieces).reduce((a,v)=>a+v,0);const bat=pack?0:C.BAT_PRICE;/* BAT déjà compris dans le pack */
+  const sib=(Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[])).length*unitPrices(c.pieces,C.SECOND_PACK_PRICE).reduce((a,v)=>a+v,0);const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const ex=c.express&&EXP?EXP.price:0;const gen=Math.min(c.genDed!=null?c.genDed:(c===S&&!shopOn()?genCreditAvail():0),one+sib+bat);const gift=Math.min(c.giftDed!=null?c.giftDed:(c===S&&!shopOn()&&window.HKGift?HKGift.value(c.gift):0),one+sib+bat+ship+ex-gen);return{pack,one,sib,bat,ship,ex,gen,gift,tot:one+sib+bat+ship+ex-gen-gift}}
 const thumbOf=c=>(c===S?curImg():c.img&&(c.img.final||c.img.base))||(c.gen.sp?'img/final.jpg':c.gen.txt?'img/number.jpg':PROPS[c.choice].img);
 
 function stepHTML(){
@@ -324,7 +325,7 @@ const MEAS=[['chest','Tour de poitrine','sous les bras, mètre bien à plat'],['
 function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSmall(S.height)?sizeFor(S.height):null,t=total(),sb=sibsOf(S),P=k=>S.pieces.includes(k),used=[P('maillot')&&S.size,P('pantalon')&&S.pSize,hasVest(S)&&S.vSize].filter(v=>v!==false);
   return `<h2>Tes pièces et tes tailles</h2><p class="sub">Donne la taille de ton pilote en cm : on te conseille la taille de chaque pièce.</p>
     ${REF?'':`<div class="box"><b>Pièces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
-    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Pack maillot + pantalon + gants : tu économises ${eur(t.disc)}, maquette finale incluse</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, maquette finale incluse. Sans le pack, elle coûte ${eur(C.BAT_PRICE)} par commande.`}</p></div>
+    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Tenue complète : ${eur(C.PACK_PRICE)}, maquette finale incluse.${C.LAUNCH?` Gants assortis offerts jusqu’au ${C.LAUNCH.TXT}.`:''}</span>`:`Maillot + pantalon + gants ensemble : ${eur(C.PACK_PRICE)}, maquette finale incluse. Sans le pack, elle coûte ${eur(C.BAT_PRICE)} par commande.${C.LAUNCH?` Gants assortis offerts avec la tenue complète jusqu’au ${C.LAUNCH.TXT}.`:''}`}</p></div>
     ${HKVeste.cards()}`}<div class="box"><div class="bhead"><b>Tailles</b><button type="button" class="lnk" data-sizeguide>Guide des tailles</button></div>
       <label class="f">Taille de ton pilote, en cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="ex. 138"></label>${HKLang.height(S.height)}
       ${tall?`<div class="gerr" role="alert"><b>Taille adulte : pas encore disponible</b><p>Nos tenues vont aujourd’hui jusqu’à ${MAX_CM} cm. Pour ${esc(S.height)} cm, aucune taille ne conviendrait : on préfère bloquer la commande plutôt que de t’envoyer une tenue trop petite. Ton design est gardé.</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Ton e-mail" aria-label="Ton e-mail" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Me prévenir</button></div></div>`:`
@@ -341,13 +342,13 @@ const payPills=()=>`<div class="pills" aria-label="Moyens de paiement">${(C.PAY_
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
   return `<h2>Livraison et paiement</h2><p class="sub">Sans compte, sans inscription. Tu vérifies, tu paies, et tu vois ta tenue avant qu’on la fabrique. Rien n’est fabriqué tant que tu n’as pas dit oui.</p>
     ${HKVeste.todo()}${window.HKEquip?HKEquip():''}${HKPreuves.recap()}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'Sans prénom')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'drapeau '+esc(HKFlags.name(S.flag)):'sans drapeau'}</small></div><button type="button" class="lnk" data-go="5">Modifier</button></div>${HKVeste.mini()}
-      ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div><span>Sous-total</span><span>${eur(t.sub)}</span></div><div class="ds"><span>Réduction pack maillot + pantalon + gants</span><span>−${eur(t.disc)}</span></div>`:''}
+      ${t.pack?`<div><span>Tenue complète</span><span>${eur(C.PACK_PRICE)}</span></div>`:''}${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${piecePx(k,t.pack)}</span></div>`).join('')}
       ${sb.map((x,i)=>`<div><span>Tenue ${i+2} · ${esc(x.name||'prénom à saisir')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)}</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
       <div><span>Maquette finale à valider</span><span>${t.bat?eur(t.bat):'incluse'}</span></div>
       <div class="shiprow"><label for="a_country">Livraison</label><select id="a_country">${Object.entries(C.SHIPPING).map(([k,v])=>`<option value="${k}"${k===a.country?' selected':''}>${v[0]} · ${v[1]?eur(v[1]):'offerte'}</option>`).join('')}</select><span>${t.ship?eur(t.ship):'offerte'}</span></div>
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b> : ${EXP.days} jours plus tôt</span><span>+${eur(EXP.price)}</span></label>`:''}
       ${t.gen?`<div class="ds"><span>Code reçu avec tes générations</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Carte cadeau ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
-      <div class="tt"><span>Total TTC, livraison comprise</span><span>${eur(t.tot)}</span></div>${t.disc?`<p class="ok" style="margin:0">Tu économises ${eur(t.disc)} avec le pack.</p>`:''}
+      <div class="tt"><span>Total TTC, livraison comprise</span><span>${eur(t.tot)}</span></div>${t.pack&&C.LAUNCH?`<p class="ok" style="margin:0">Offre de lancement : gants assortis offerts jusqu’au ${C.LAUNCH.TXT}.</p>`:''}
       <p class="eta" style="margin:0">Tu la reçois <b>${afterTxt(S.express)} après ta dernière validation</b></p></div>
     <div class="box"><b>Quand vas-tu la recevoir&nbsp;?</b>
       <ol class="et-s"><li><b>Tu valides ta maquette</b><span>${D.bat?`Prête ${batTxt()} après ta commande.`:'Une vraie personne la prépare, on t’écrit dès qu’elle est prête.'} ${C.MAX_BAT_REVISIONS} corrections gratuites.</span></li><li><b>Tu approuves tes couleurs</b><span>Sur la photo d’un échantillon imprimé${D.sample?`, ${HKEtapes.sous(D.sample)} après ta maquette`:''}.</span></li><li><b>Tu reçois ta tenue</b><span>${afterTxt(S.express)} après ta dernière validation, fabrication et livraison comprises.</span></li></ol><p class="note" style="margin:0">Plus tu réponds vite, plus vite elle arrive. <a href="#etapes" target="_blank" rel="noopener">Toutes les étapes en détail</a></p>

@@ -3,11 +3,11 @@
 const FFM = 'https://www.ffmoto.org/sites/default/files/documents/pdf/2026/01/R%C3%A8glement%20Technique%20Motocross%20-%202026.pdf';
 export const pagesEn = F => [
 {
-  slug: 'en/custom-motocross-gear', twin: 'creer-sa-tenue', nav: 'Custom motocross gear', published: '2026-12-22', updated: '2026-12-23',
+  slug: 'en/custom-motocross-gear', twin: 'creer-sa-tenue', nav: 'Custom motocross gear', published: '2026-12-22', updated: '2026-12-28',
   title: 'Custom Youth Motocross Gear: How It Works, Price | MAAX',
-  desc: `How to design a custom motocross gear set for your kid: idea, name, number, sponsors, final proof. ${F.pack} for jersey, pants and gloves, ages 4 to 16.`,
+  desc: `How to design a custom motocross gear set for your kid: idea, name, number, sponsors, final proof. ${F.launch ? `${F.pack} with free matching gloves until ${F.launch}, then ${F.later}` : `${F.pack} for jersey, pants and gloves`}. Ages 4 to 16.`,
   h1: 'How to design custom motocross gear for your kid',
-  lead: `You need an idea, a name and a number. Describe the gear in the MAAX studio or upload a picture, and you get 3 designs to choose from and change. The full set (jersey, pants and gloves) is ${F.pack}, and nothing is made until you approve the final proof.`,
+  lead: `You need an idea, a name and a number. Describe the gear in the MAAX studio or upload a picture, and you get 3 designs to choose from and change. The full set (jersey, pants and gloves) is ${F.pack}. ${F.launch ? `For our launch, the matching gloves are free until ${F.launch}. After that, the set is ${F.later}. ` : ''}Nothing is made until you approve the final proof.`,
   cta: ['Design your gear for free', '/en/#studio'],
   body: `
 ${F.soon}
@@ -23,7 +23,8 @@ ${F.soon}
 </ol>
 <h2>What it costs</h2>
 <div class="g-t"><table><thead><tr><th>Item</th><th>Price, tax included</th></tr></thead><tbody>
-<tr><td><b>Full gear set</b> (jersey, pants, gloves)</td><td><b>${F.pack}</b></td></tr>
+${F.launch ? `<tr><td><b>Full gear set</b> (jersey, pants), free matching gloves until ${F.launch}</td><td><b>${F.pack}</b></td></tr>
+<tr><td>Full gear set (jersey, pants, gloves), after that date</td><td>${F.later}</td></tr>` : `<tr><td><b>Full gear set</b> (jersey, pants, gloves)</td><td><b>${F.pack}</b></td></tr>`}
 <tr><td>Another full set, same design (sibling, teammate)</td><td>${F.eur(F.C.SECOND_PACK_PRICE)}</td></tr>
 <tr><td>Jersey only</td><td>${F.price('maillot')}</td></tr>
 <tr><td>Pants only</td><td>${F.price('pantalon')}</td></tr>
@@ -67,11 +68,11 @@ ${F.etapes}
 <p>Gear printed with your kid's name can't be sold to anyone else, so it can't be returned because of the size. That is why the size is shown on the final proof: check it before you approve. Defects are a different matter, and you are covered for those.</p>`
 },
 {
-  slug: 'en/custom-motocross-jersey', twin: 'maillot-motocross-personnalise', nav: 'Custom jersey', published: '2026-12-22', updated: '2026-12-22',
+  slug: 'en/custom-motocross-jersey', twin: 'maillot-motocross-personnalise', nav: 'Custom jersey', published: '2026-12-22', updated: '2026-12-28',
   title: 'Custom Motocross Jersey for Kids, Name and Number | MAAX',
   desc: `A youth motocross jersey with your kid's name, number and sponsors, designed from your idea. ${F.price('maillot')}, ages 4 to 16. Where to put what so it reads from the fence.`,
   h1: 'Custom motocross jersey with name and number',
-  lead: `A long-sleeve jersey designed from your kid's idea, with their name, number and logos printed into the fabric. It is ${F.price('maillot')} on its own, or part of the full gear set at ${F.pack}. Ages 4 to 16.`,
+  lead: `A long-sleeve jersey designed from your kid's idea, with their name, number and logos printed into the fabric. It is ${F.price('maillot')} on its own, or part of the full gear set, ${F.now}. Ages 4 to 16.`,
   cta: ['Design a jersey for free', '/en/#studio'],
   body: `
 ${F.soon}
@@ -94,7 +95,7 @@ ${F.soon}
 <h2>Racing? Check your rulebook</h2>
 <p>Back number rules depend on the organizer. The <a href="${FFM}" hreflang="fr" rel="noopener">French federation's 2026 motocross rules</a>, for instance, ask for a back number at least 20 cm tall (about 8 in) that matches the bike and contrasts with the background at national championship level. Read your own series' rules before you approve the proof.</p>
 <h2>Jersey or full set?</h2>
-<p>A jersey is enough if your kid already has plain pants in good shape. Pick a design that shares a color with them. On its own it is ${F.price('maillot')}, plus ${F.eur(F.C.BAT_PRICE)} for the final proof. With matching pants and gloves, the set is ${F.pack} and the proof is included. See <a href="/en/custom-motocross-gear/">how the whole process works</a>.</p>`
+<p>A jersey is enough if your kid already has plain pants in good shape. Pick a design that shares a color with them. On its own it is ${F.price('maillot')}, plus ${F.eur(F.C.BAT_PRICE)} for the final proof. With matching pants and gloves, the set is ${F.now} and the proof is included. See <a href="/en/custom-motocross-gear/">how the whole process works</a>.</p>`
 },
 {
   slug: 'en/motocross-gear-ideas', twin: 'idees-tenue-motocross', nav: 'Gear design ideas', published: '2026-12-22', updated: '2026-12-22',

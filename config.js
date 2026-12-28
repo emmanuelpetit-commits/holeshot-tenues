@@ -49,7 +49,10 @@ window.HK_CONFIG = {
     ['sac',       'Sac personnalisé',     null, false, false],
     ['gourde',    'Gourde personnalisée', null, false, false]
   ],
-  PACK_PRICE: 149,                   // maillot + pantalon + gants, BAT inclus (tailles enfant)
+  PACK_PRICE: 169,                   // maillot + pantalon + gants, BAT inclus (tailles enfant). Prix normal, hors offre
+  /* Offre de lancement : la tenue complète au prix PRICE, gants offerts, jusqu'au jour END inclus (heure de Paris).
+     Le lendemain, le site repasse seul au prix PACK_PRICE : changer aussi MAAX-PACK dans Shopify ce jour-là. null = pas d'offre. */
+  LAUNCH: { PRICE: 149, END: '2027-02-15' },
   BAT_PRICE: 10,                     // BAT, ajouté une fois par commande sans pack
   SECOND_PACK_PRICE: 129,            // tenue complète en plus, même design. Les pièces à l'unité gardent leur prix
 
@@ -164,3 +167,11 @@ window.HK_CONFIG = {
   D.afterMax = D.fabMax + D.departMax + D.shipMax + D.homeMax;
   D.before = D.bat && D.sample ? D.bat + D.sample : null;
 })(window.HK_CONFIG.DELAYS);
+/* offre de lancement, calculée au chargement, ne rien écrire ici : en cours = PACK_PRICE devient le prix de l'offre, AFTER garde le prix normal,
+   TXT la date de fin en toutes lettres. Finie ou absente = LAUNCH vaut null. */
+(C => {
+  const L = C.LAUNCH, paris = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  if (!L || paris > L.END) { C.LAUNCH = null; return; }
+  L.AFTER = C.PACK_PRICE; C.PACK_PRICE = L.PRICE;
+  L.TXT = new Date(L.END + 'T12:00:00Z').toLocaleDateString(window.HK_LANG === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+})(window.HK_CONFIG);

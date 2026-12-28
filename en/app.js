@@ -14,7 +14,6 @@ const slug=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 /* ---------- données ---------- */
 const PLUS=(C.PIECES_PLUS||[]).filter(p=>p[3]&&p[2]>0),PIECES=C.PIECES.concat(PLUS.map(p=>[p[0],p[1],p[2],false])),piece=k=>PIECES.find(p=>p[0]===k);
 const PACK=PIECES.filter(p=>p[3]).map(p=>p[0]);
-const packFull=PIECES.filter(p=>p[3]).reduce((a,p)=>a+p[2],0);
 const SIZES=['Age 4','Age 6','Age 8','Age 10','Age 12','Age 14','Age 16'];
 const SIZE_CM=[[0,110,'Age 4'],[110,122,'Age 6'],[122,134,'Age 8'],[134,146,'Age 10'],[146,158,'Age 12'],[158,166,'Age 14'],[166,177,'Age 16']];
 const sizeFor=cm=>{cm=+cm;if(!cm)return null;const r=SIZE_CM.find(x=>cm>=x[0]&&cm<x[1]);return r?r[2]:null};
@@ -119,7 +118,7 @@ const STEPS=[['Imagine','A photo, a game screenshot or a few words. The studio d
   ['Customize','Name, number, 20 fonts, colors, your sponsors\' logos. See the gear being worn before you order.','You stay in control'],
   ['Approve and receive',`You approve your proof, then the photo of your printed colors. Your gear arrives ${afterTxt()} after your last approval. <a href="#etapes">See every step</a>`,'Nothing is made until you say so']];
 $('#steps').innerHTML=STEPS.map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></li>`).join('');
-$$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));
+$$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));if(!C.LAUNCH)$$('.lanOn').forEach(e=>{e.hidden=true});
 $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join('');
 
 /* ---------- studio : état ---------- */
@@ -236,9 +235,11 @@ const back=n=>`<button class="btn g sm nx" type="button" data-go="${n}">Back</bu
 function genCreditAvail(){const c=Object.assign({used:0,paid:0,packs:0,deducted:0},store.get('hk1_cred',{}));return Math.max(0,(c.packs||0)*(C.GEN_PACK_PRICE||5)-(c.deducted||0))}
 /* prix des articles d'une tenue : le pack compte pour un seul article, comme dans Shopify (checkout.js) */
 const unitPrices=(ps,pack=C.PACK_PRICE)=>{const pk=PACK.every(k=>ps.includes(k));return (pk?[pack]:[]).concat(ps.filter(k=>!(pk&&PACK.includes(k))).map(k=>piece(k)[2]))};
+/* prix affiché en face d'une pièce : dans une tenue complète, il est déjà compté */
+const piecePx=(k,pack)=>pack&&PACK.includes(k)?(k==='gants'&&C.LAUNCH?'free':'included'):eur(piece(k)[2]);
 const shopOn=()=>!!(window.HKCheckout&&HKCheckout.on);
-function total(c){c=c||S;const sub=c.pieces.reduce((a,k)=>a+piece(k)[2],0);const pack=PACK.every(k=>c.pieces.includes(k));const disc=pack?packFull-C.PACK_PRICE:0;const one=sub-disc;const bat=pack?0:C.BAT_PRICE;/* BAT déjà compris dans le pack */
-  const sib=(Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[])).length*unitPrices(c.pieces,C.SECOND_PACK_PRICE).reduce((a,v)=>a+v,0);const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const ex=c.express&&EXP?EXP.price:0;const gen=Math.min(c.genDed!=null?c.genDed:(c===S&&!shopOn()?genCreditAvail():0),one+sib+bat);const gift=Math.min(c.giftDed!=null?c.giftDed:(c===S&&!shopOn()&&window.HKGift?HKGift.value(c.gift):0),one+sib+bat+ship+ex-gen);return{sub,disc,one,sib,bat,ship,ex,gen,gift,tot:one+sib+bat+ship+ex-gen-gift}}
+function total(c){c=c||S;const pack=PACK.every(k=>c.pieces.includes(k)),one=unitPrices(c.pieces).reduce((a,v)=>a+v,0);const bat=pack?0:C.BAT_PRICE;/* BAT déjà compris dans le pack */
+  const sib=(Array.isArray(c.sibs)?c.sibs:(c.sib&&c.sib.on?[c.sib]:[])).length*unitPrices(c.pieces,C.SECOND_PACK_PRICE).reduce((a,v)=>a+v,0);const ship=(C.SHIPPING[c.addr.country]||C.SHIPPING.FR)[1];const ex=c.express&&EXP?EXP.price:0;const gen=Math.min(c.genDed!=null?c.genDed:(c===S&&!shopOn()?genCreditAvail():0),one+sib+bat);const gift=Math.min(c.giftDed!=null?c.giftDed:(c===S&&!shopOn()&&window.HKGift?HKGift.value(c.gift):0),one+sib+bat+ship+ex-gen);return{pack,one,sib,bat,ship,ex,gen,gift,tot:one+sib+bat+ship+ex-gen-gift}}
 const thumbOf=c=>(c===S?curImg():c.img&&(c.img.final||c.img.base))||(c.gen.sp?'../img/final.jpg':c.gen.txt?'../img/number.jpg':PROPS[c.choice].img);
 
 function stepHTML(){
@@ -325,7 +326,7 @@ const MEAS=[['chest','Chest','under the arms, tape measure flat'],['waist','Wais
 function sizeStep(){const tall=tooTall(S.height),hint=sizeFor(S.height)&&!tooSmall(S.height)?sizeFor(S.height):null,t=total(),sb=sibsOf(S),P=k=>S.pieces.includes(k),used=[P('maillot')&&S.size,P('pantalon')&&S.pSize,hasVest(S)&&S.vSize].filter(v=>v!==false);
   return `<h2>Your pieces and sizes</h2><p class="sub">Enter your rider's height and we'll recommend a size for each piece.</p>
     ${REF?'':`<div class="box"><b>Pieces</b><div class="pieces">${PIECES.map(p=>`<label><input type="checkbox" data-pc="${p[0]}"${S.pieces.includes(p[0])?' checked':''}> ${p[1]}<span>${eur(p[2])}</span></label>`).join('')}</div>
-    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Jersey + pants + gloves set: you save ${eur(t.disc)}, final proof included</span>`:`Jersey + pants + gloves together: ${eur(C.PACK_PRICE)}, final proof included. Without the full set, it costs ${eur(C.BAT_PRICE)} per order.`}</p></div>
+    <p class="note" style="margin:0">${PACK.every(k=>S.pieces.includes(k))?`<span class="ok">Full set: ${eur(C.PACK_PRICE)}, final proof included.${C.LAUNCH?` Free matching gloves until ${C.LAUNCH.TXT}.`:''}</span>`:`Jersey + pants + gloves together: ${eur(C.PACK_PRICE)}, final proof included. Without the full set, the proof is ${eur(C.BAT_PRICE)} per order.${C.LAUNCH?` Free matching gloves with the full set until ${C.LAUNCH.TXT}.`:''}`}</p></div>
     ${HKVeste.cards()}`}<div class="box"><div class="bhead"><b>Sizes</b><button type="button" class="lnk" data-sizeguide>Size guide</button></div>
       <label class="f">Your rider's height, in cm <input type="number" inputmode="numeric" id="height" min="90" max="185" value="${esc(S.height)}" placeholder="e.g. 138"></label>${HKLang.height(S.height)}
       ${tall?`<div class="gerr" role="alert"><b>Adult size: not available yet</b><p>Our gear currently goes up to ${MAX_CM} cm. At ${esc(S.height)} cm, no size would fit: we'd rather block the order than send you gear that's too small. Your design is saved.</p><div class="wl"><input type="email" id="wlMail" autocomplete="email" placeholder="Your email" aria-label="Your email" value="${esc(S.mail)}"><button type="button" class="btn sm nx" id="wlGo">Let me know</button></div></div>`:`
@@ -342,13 +343,13 @@ const payPills=()=>`<div class="pills" aria-label="Payment methods">${(C.PAY_MET
 function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(S),gs=S.pieces.includes('gants'),tops=S.pieces.filter(k=>k!=='pantalon'&&k!=='gants');
   return `<h2>Delivery and payment</h2><p class="sub">No account, no sign-up. You check, you pay, and you see your gear before it's made. Nothing is made until you say yes.</p>
     ${HKVeste.todo()}${window.HKEquip?HKEquip():''}${HKPreuves.recap()}<div class="box recap" id="recap"><div class="rhead"><img src="${thumbOf(S)}" alt=""><div><b>${esc(S.wantName&&S.name.trim()?S.name:'No first name')} ${S.wantNum&&S.num.trim()?'#'+esc(S.num):''}</b><small>${esc(propName(S.choice))} · ${sponsorsAll().length} sponsor${sponsorsAll().length>1?'s':''} · ${HKFlags.name(S.flag)?'flag '+esc(HKFlags.name(S.flag)):'no flag'}</small></div><button type="button" class="lnk" data-go="5">Edit</button></div>${HKVeste.mini()}
-      ${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${eur(piece(k)[2])}</span></div>`).join('')}${t.disc?`<div><span>Subtotal</span><span>${eur(t.sub)}</span></div><div class="ds"><span>Jersey + pants + gloves set discount</span><span>−${eur(t.disc)}</span></div>`:''}
+      ${t.pack?`<div><span>Full set</span><span>${eur(C.PACK_PRICE)}</span></div>`:''}${S.pieces.map(k=>`<div><span>${piece(k)[1]} · ${esc(k==='gants'?S.glove.split(' ')[0]:szOf(S,k))}</span><span>${piecePx(k,t.pack)}</span></div>`).join('')}
       ${sb.map((x,i)=>`<div><span>Set ${i+2} · ${esc(x.name||'first name to enter')}${x.num?' #'+esc(x.num):''} · ${esc(x.size)}</span><span>${eur(t.sib/sb.length)}</span></div>`).join('')}
       <div><span>Final proof to approve</span><span>${t.bat?eur(t.bat):'included'}</span></div>
       <div class="shiprow"><label for="a_country">Delivery</label><select id="a_country">${Object.entries(C.SHIPPING).map(([k,v])=>`<option value="${k}"${k===a.country?' selected':''}>${v[0]} · ${v[1]?eur(v[1]):'free'}</option>`).join('')}</select><span>${t.ship?eur(t.ship):'free'}</span></div>
       ${EXP?`<label class="sib exp"><input type="checkbox" id="express"${S.express?' checked':''}> <span><b>Express</b>: ${EXP.days} days sooner</span><span>+${eur(EXP.price)}</span></label>`:''}
       ${t.gen?`<div class="ds"><span>Code received with your extra designs</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Gift card ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
-      <div class="tt"><span>Total incl. tax and shipping</span><span>${eur(t.tot)}</span></div>${t.disc?`<p class="ok" style="margin:0">You save ${eur(t.disc)} with the full set.</p>`:''}
+      <div class="tt"><span>Total incl. tax and shipping</span><span>${eur(t.tot)}</span></div>${t.pack&&C.LAUNCH?`<p class="ok" style="margin:0">Launch offer: free matching gloves until ${C.LAUNCH.TXT}.</p>`:''}
       <p class="eta" style="margin:0">You receive it <b>${afterTxt(S.express)} after your last approval</b></p></div>
     <div class="box"><b>When will you get it?</b>
       <ol class="et-s"><li><b>You approve your proof</b><span>${D.bat?`Ready ${batTxt()} of your order.`:'A real person prepares it, and we email you as soon as it\'s ready.'} ${C.MAX_BAT_REVISIONS} corrections gratuites.</span></li><li><b>You approve your colors</b><span>On a photo of a printed sample${D.sample?`, ${HKEtapes.sous(D.sample)} of your proof`:''}.</span></li><li><b>You receive your gear</b><span>${afterTxt(S.express)} after your last approval, production and delivery included.</span></li></ol><p class="note" style="margin:0">The sooner you answer, the sooner it arrives. <a href="#etapes" target="_blank" rel="noopener">Every step in detail</a></p>

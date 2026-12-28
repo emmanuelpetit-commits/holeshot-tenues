@@ -879,3 +879,5 @@ body:not(.home) .lgp{display:none}
 .et-s li:before{content:counter(s);grid-row:1/3;font-weight:800;color:var(--r2)}.et-s span{color:#d8cdbf;font-size:15px}
 .m-lap li a{color:inherit}
 @media(max-width:760px){.etl li{grid-template-columns:34px minmax(0,1fr);gap:0 10px;padding:20px 0}.et-n{font-size:22px;line-height:25px}.etl .et-d{grid-column:2;text-align:left;margin-top:12px;display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline}.et-d b{display:inline}.et-c{grid-template-columns:minmax(0,1fr);gap:0}.et-go{margin-left:-20px;margin-right:-20px;padding:22px 20px}.et-m{font-size:20px}}
+/* offre de lancement, sous le prix */
+.lan{border-left:4px solid var(--r);padding:2px 0 2px 14px;margin:18px 0 22px;font-size:17px;line-height:1.45;max-width:34em}.lan strong{display:block}.m-off p.lan{font-size:16px;margin:14px 0 0}.lan span{white-space:nowrap}.lan[hidden]{display:none}
