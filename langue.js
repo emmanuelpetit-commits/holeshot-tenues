@@ -6,7 +6,7 @@ window.HK_LANG=document.documentElement.lang==='en'?'en':'fr';
 window.HKLang=(()=>{
 const EN=window.HK_LANG==='en',KEY='hk1_lang';
 const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const page=location.pathname.split('/').pop(),other=()=>(EN?'../'+page:'en/'+page)+location.search+location.hash;
+const page=location.pathname.split('/').pop(),AD=/\/adulte?\/[^/]*$/.test(location.pathname),other=()=>(AD?EN?'../../adulte/':'../en/adult/':EN?'../'+page:'en/'+page)+location.search+location.hash;/* la page adulte a son dossier */
 
 /* l'anglais a été choisi avant : l'accueil français s'ouvre en anglais. Sans choix enregistré (moteurs de recherche compris), rien ne bouge. */
 if(!EN&&mem.get(KEY)==='en')location.replace(other());

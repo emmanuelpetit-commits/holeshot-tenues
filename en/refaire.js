@@ -12,7 +12,7 @@ const SIZE={Jersey:'size',Pants:'pSize',Gloves:'glove','Sleeveless jacket':'vSiz
 const API=()=>new URL(C.ACCOUNT.STATUS_URL).origin+'/commande/';
 let on=null;try{on=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
 /* tenue adulte : la commande porte « Adulte M », le studio affiche « M » */
-const AD='Adult ',nu=z=>String(z||'').replace(AD,''),adulte=!!on&&on.kits.some(k=>k.items.some(([,z])=>String(z).startsWith(AD)));
+const AD='Adult ',nu=z=>String(z||'').replace(/^Adulte? /,''),adulte=!!on&&on.kits.some(k=>k.items.some(([,z])=>/^Adulte? /.test(z)));
 const close=()=>{try{sessionStorage.removeItem(KEY);localStorage.removeItem(DRAFT)}catch(e){}};
 const back=()=>{const u='commande.html#'+on.tok;close();location.href=u};
 

@@ -12,8 +12,10 @@ const ROOT=path.join(__dirname,'..'),OUT='en',CHECK=process.argv.includes('--che
 const D=JSON.parse(fs.readFileSync(path.join(__dirname,'en.json'),'utf8'));
 const KEEP=new Set(D.keep),ALL=Object.assign({},D.texts,D.data);
 /* pages et scripts traduits ; config.js reste commun aux deux langues (prix, délais), voir langueConfig() */
-const PAGES=['index.html','vote.html','compte.html','commande.html','preuve.html'].filter(f=>fs.existsSync(path.join(ROOT,f)));
+const PAGES=['index.html','vote.html','compte.html','commande.html','preuve.html','adulte/index.html'].filter(f=>fs.existsSync(path.join(ROOT,f)));
 const SHARED=['config.js','langue.js'];
+/* la page adulte a son dossier : adulte/ en français, en/adult/ en anglais */
+const ADULTE='adulte/index.html',dest=f=>`${OUT}/${f.replace(/^adulte\//,'adult/')}`;
 const used=new Set(),missing=new Map();
 const PH=0xE000,phRe=/[\uE000-\uF8FF]/g;                                   // une valeur ${…} = un caractère privé
 const isPh=c=>c>='\uE000'&&c<='\uF8FF';
@@ -116,8 +118,9 @@ function page(f){let s=fs.readFileSync(path.join(ROOT,f),'utf8');
       if(c.trim())return hold(`<script${a}>${js(c,f)}</script>`);
       return hold(m.replace(/src="([\w-]+\.js)(\?[^"]*)?"/,(x,n,q='')=>SHARED.includes(n)||/^i18n/.test(n)?`src="../${n}${q}"`:`src="${n}${q}"`).replace('src="i18n/','src="../i18n/').replace(/(<script src="\.\.\/config\.js(\?[^"]*)?"><\/script>)/,(x,y,q='')=>`${y}\n<script src="config-en.js${q}"></script>`))});
   s=html(s,f,true);
+  if(f===ADULTE)return adulte(s).replace(/\u0000(\d+)\u0000/g,(m,i)=>adulte(box[i])).replace(/<!DOCTYPE html>/i,m=>`${m}\n<!-- ${HEAD} -->`);
   s=s.replace(/<html lang="fr"/,'<html lang="en"')
-    .replace(/(src|href)="(img\/|style\.css|favicon)/g,'$1="../$2').replace(/srcset="([^"]*)"/g,(m,v)=>`srcset="${v.replace(/(^|,\s*)img\//g,'$1../img/')}"`)
+    .replace(/(src|href)="(img\/|style\.css|favicon)/g,'$1="../$2').replace(/srcset="([^"]*)"/g,(m,v)=>`srcset="${v.replace(/(^|,\s*)img\//g,'$1../img/')}"`).replace(/href="adulte\//g,'href="adult/')
     .replace(/content="fr_FR"/g,'content="en_US"')
     .replace(/(<link rel="canonical" href="https:\/\/[^/"]+\/)/,'$1en/')
     .replace(/(<meta property="og:url" content="https:\/\/[^/"]+\/)/,'$1en/')
@@ -129,13 +132,21 @@ function page(f){let s=fs.readFileSync(path.join(ROOT,f),'utf8');
       return `<a href="${l==='fr'?'../'+p:'./'+p}" data-lang="${l}"${l==='en'?' aria-current="true"':''} ${at.trim()}>`});
   s=s.replace(/\u0000(\d+)\u0000/g,(m,i)=>box[i]);
   return s.replace(/<!DOCTYPE html>/i,m=>`${m}\n<!-- ${HEAD} -->`)}
+/* chemins de la page adulte, un dossier plus bas : images, styles et réglages communs à la racine, scripts traduits dans en/ */
+function adulte(s){return s.replace(/<html lang="fr"/,'<html lang="en"')
+  .replace(/(src|href)="\.\.\/(img\/|style\.css|favicon|config\.js|langue\.js)/g,'$1="../../$2').replace(/srcset="([^"]*)"/g,(m,v)=>`srcset="${v.replace(/(^|,\s*)\.\.\/img\//g,'$1../../img/')}"`)
+  .replace(/(src|href)="(adulte\.css|dos\.js)/g,'$1="../../adulte/$2').replace('src="config-en.js','src="../config-en.js')
+  .replace(/(<link rel="canonical" href="https:\/\/[^/"]+\/)adulte\//,'$1en/adult/')
+  .replace(/(\d+(?:,\d+)?)(?: |\u00a0|&nbsp;)€/g,(m,n)=>'€'+n.replace(',','.'))
+  .replace(/<a ([^>]*)data-lang="(fr|en)"([^>]*)>/g,(m,a,l,b)=>`<a href="${l==='fr'?'../../adulte/':'./'}" data-lang="${l}"${l==='en'?' aria-current="true"':''} ${(a+b).replace(/\s*aria-current="true"/,'').replace(/\s*href="[^"]*"/,'').trim()}>`)}
 /* données structurées : mêmes règles, sur les valeurs */
 function ld(c,f){const w=o=>{for(const k in o){if(typeof o[k]==='string'){if(k==='inLanguage'){o[k]='en';continue}if(/^(@|url|logo|image|sameAs)/.test(k))continue;const t=tr(o[k],f,true);if(t!==null)o[k]=t}else if(o[k]&&typeof o[k]==='object')w(o[k])}return o};return JSON.stringify(w(JSON.parse(c)))}
 
 const out={};
 const scripts=new Set();
-for(const f of PAGES){out[`${OUT}/${f}`]=page(f);for(const m of fs.readFileSync(path.join(ROOT,f),'utf8').matchAll(/<script src="([\w-]+\.js)/g))if(!SHARED.includes(m[1]))scripts.add(m[1])}
+for(const f of PAGES){out[dest(f)]=page(f);if(f===ADULTE)continue;for(const m of fs.readFileSync(path.join(ROOT,f),'utf8').matchAll(/<script src="([\w-]+\.js)/g))if(!SHARED.includes(m[1]))scripts.add(m[1])}
 for(const f of scripts){const s=js(fs.readFileSync(path.join(ROOT,f),'utf8'),f);new Function(s);out[`${OUT}/${f}`]=`/* ${HEAD} */\n`+s}
+{const f='adulte/adulte.js',s=js(fs.readFileSync(path.join(ROOT,f),'utf8'),f).replace(/'\.\.\/img\//g,"'../../img/");new Function(s);out[dest(f)]=`/* ${HEAD} */\n`+s}
 out[`${OUT}/config-en.js`]=langueConfig();
 out['i18n/paires.js']=`/* Fabriqué par i18n/build.js, ne pas modifier. Choix enregistrés dans le brouillon : [français, anglais]. */\nwindow.HK_PAIRES=${JSON.stringify(Object.entries(D.data).filter(([a,b])=>a!==b))};\n`;
 

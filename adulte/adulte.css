@@ -1,6 +1,6 @@
 /* Page /adulte/ : mêmes couleurs et mêmes boutons que le site (style.css), mise en page propre. */
 body.adu header{position:fixed;left:0;right:0;background:none;border-color:transparent;backdrop-filter:none;transition:background .25s}body.adu.scr header{background:#15110df0}
-html[lang=fr] body.adu .cx-sw{display:flex;position:absolute;z-index:6;top:78px;right:5vw;margin:0;padding:3px;border-radius:3px;background:#15110db8;font-weight:700;font-size:15px}
+html body.adu .cx-sw{display:flex;position:absolute;z-index:6;top:78px;right:5vw;margin:0;padding:3px;border-radius:3px;background:#15110db8;font-weight:700;font-size:15px}
 .a-ht{position:absolute;z-index:5;left:5vw;right:5vw;bottom:30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:5vw;align-items:end;text-shadow:0 1px 14px #15110d}
 .a-ht h1{font-size:clamp(34px,min(5.4vw,11svh),96px);line-height:.95}.a-ht h1+p{font-size:18px;font-weight:500;margin:14px 0 0;max-width:460px}
 .a-go{display:flex;width:100%;background:var(--r);color:var(--k);text-shadow:none;font:800 expanded clamp(23px,2.4vw,36px)/1.08 Archivo,Arial,sans-serif;letter-spacing:-.025em;padding:20px 22px}.a-go:hover{background:var(--r2)}
@@ -22,7 +22,7 @@ html[lang=fr] body.adu .cx-sw{display:flex;position:absolute;z-index:6;top:78px;
 .a-fin{position:relative;overflow:hidden;padding:140px 5vw 70px}.a-fin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5)}.a-fin>*:not(img){position:relative}
 .a-fin h2{font-size:clamp(40px,7.4vw,112px);max-width:9em;margin-bottom:30px}.a-fin .a-go{width:max-content;max-width:100%}.a-fin p{margin:60px 0 0;font-size:14px;color:#ddd2c4;max-width:70ch}
 @media(max-width:760px){
-html[lang=fr] body.adu .cx-sw{right:16px;top:74px}
+html body.adu .cx-sw{right:16px;top:74px}
 .a-ht{grid-template-columns:minmax(0,1fr);gap:14px;left:18px;right:18px;bottom:20px}.a-ht h1+p{font-size:16px;margin-top:8px}.a-off b{font-size:min(18vw,78px);margin:14px 0 8px -.04em}
 .a-facts{flex-direction:column;padding:22px 18px}.a-dos,.a-duo,.a-prx,.a-tai{grid-template-columns:minmax(0,1fr)}.a-dtx{padding:44px 18px 60px}.a-duo div{padding:40px 18px 60px}
 .a-gal{grid-template-columns:repeat(2,minmax(0,1fr))}.a-prx h2{font-size:min(18vw,78px)}.a-fin{padding:110px 18px 50px}.a-fin .a-go{width:100%}}

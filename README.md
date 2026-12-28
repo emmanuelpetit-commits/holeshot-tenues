@@ -28,7 +28,9 @@ Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et
 Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUPPLIER_EMAIL`), préfixe des numéros de commande, nombre de corrections, délais, prix des pièces, remises, frais de port.
 
 ## Section adulte (`/adulte/`)
-Le choix est allumé ; la vente adulte n'est pas encore ouverte. Le site enfant ne change pas : le choix « Un enfant / Un adulte » se place juste avant, une fois par visite, jamais sur un lien direct ni en anglais.
+Le choix est allumé ; la vente adulte n'est pas encore ouverte. Le site enfant ne change pas : le choix « Un enfant / Un adulte » se place juste avant, une fois par visite, jamais sur un lien direct.
+- La page adulte suit l'ordre de la page enfant : une partie ajoutée d'un côté s'ajoute de l'autre. Ses images d'étapes sont dans `img/adulte/etapes/`, la tenue d'exemple dans `img/adulte/exemple/`.
+- En anglais : `/en/adult/`, fabriquée par `i18n/build.js` à partir de `adulte/index.html` et `adulte/adulte.js`. Studio : `/en/?pour=adulte#studio`.
 - Tant que rien n'est choisi, l'accueil ne montre que les parties générales (classe `tous` : étapes, livraison, garanties, questions), puis le choix une deuxième fois en bas. `tous-o` = seulement sans choix, `tous-x` = jamais sans choix. Un lien vers une partie enfant (`#prix`, `#studio`…) ramène au choix.
 - Studio adulte : `/?pour=adulte#studio`. Mêmes étapes, brouillon à part (`hk1_draft_adulte`), consignes de dessin adultes (`VARA`, `GROWN`, `CALMA` dans `app.js`), prix `ADULT` de `config.js`. Tant que `ADULT.OPEN` vaut false, on y choisit ses tailles mais la commande reste fermée.
 - Nom et numéro sur la photo de dos : `adulte/dos.js`.
@@ -40,7 +42,7 @@ Le choix est allumé ; la vente adulte n'est pas encore ouverte. Le site enfant 
   1. outil atelier (holeshot-studio) qui reconnaît `MAAX-ADULTE-PACK`, en ligne ;
   2. article Shopify `tenue-maax-adulte`, variante `MAAX-ADULTE-PACK`, au prix `ADULT.LAUNCH_PRICE`, visible sur le canal Headless ;
   3. essai sans rien ouvrir : `/?pour=adulte&paiement=1#studio`, jusqu'à la page de paiement ;
-  4. `ADULT.OPEN: true` dans `config.js`, puis les scripts de la partie suivante : ils retirent `noindex` et ajoutent `/adulte/` au plan du site. Les conditions de vente et la ligne « Les commandes ouvrent bientôt » suivent seules ;
+  4. `ADULT.OPEN: true` dans `config.js`, puis les scripts de la partie suivante : ils retirent `noindex` et ajoutent `/adulte/` et `/en/adult/` au plan du site. Les conditions de vente et la ligne « Les commandes ouvrent bientôt » suivent seules ;
   5. phrases « on n'en propose pas encore » : accueil (sous le tableau des tailles) et guide des tailles (`seo/pages.mjs`).
 
 ## Pages pour Google et les IA (`seo/`)
