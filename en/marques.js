@@ -9,12 +9,12 @@ const F={moto:'Manufacturer',boisson:'Drinks',huile:'Oil and care',pneu:'Tires',
    « - » : le logo d'origine est déjà tout noir. Marque absente : MAAX n'a pas encore son logo. */
 const V={'100':'-',akrapovic:'rouge#dc0432',alpinestars:'-',bell:'rouge#d52f33',beta:'rouge#ed1c24',bridgestone:'rouge#e60012',castrol:'rouge#f00023,vert#009343',ducati:'rouge#e32431',dunlop:'orange#e83d23',fantic:'',fmf:'jaune#ffd100,rouge#ec0826',fox:'-',
 honda:'',husqvarna:'',ipone:'rouge#e1251b',kawasaki:'',kenny:'-',ktm:'orange#f27620',libertyrider:'',maxima:'rouge#ed1c24',maxxis:'',michelin:'bleu#27509b',monster:'vert#90c03c',motul:'rouge#ed252f',oakley:'-',pirelli:'rouge#ed1c24,jaune#fee102',
-polisport:'bleu#0066a6',redbull:'rouge#d2003c',renthal:'rouge#da1828',scott:'-',suzuki:'rouge#de0039,bleu#00368f',tld:'rouge#e8212d',triumph:'-',twinair:'orange#fb702a',wp:'rouge#e3000f',yamaha:'',yoshimura:'rouge#cf102d'};
+polisport:'bleu#0066a6',redbull:'rouge#d2003c',renthal:'rouge#da1828',rfn:'rouge#cd332e',scott:'-',suzuki:'rouge#de0039,bleu#00368f',tld:'rouge#e8212d',triumph:'-',twinair:'orange#fb702a',wp:'rouge#e3000f',yamaha:'',yoshimura:'rouge#cf102d'};
 const teintes=id=>{const v=V[id];return v===undefined?null:[...(v==='-'?[]:[['noir','#000000']]),['blanc','#ffffff'],...v.replace('-','').split(',').filter(Boolean).map(x=>{const i=x.indexOf('#');return[x.slice(0,i),x.slice(i)]})]};
 const L=[
 ['ktm','KTM','moto',['ktm factory','ready to race']],['yamaha','Yamaha','moto',['yamalube','blu cru']],['honda','Honda','moto',['hrc','honda racing']],['kawasaki','Kawasaki','moto',['kawa','krt']],
 ['husqvarna','Husqvarna','moto',['husky']],['gasgas','GASGAS','moto',['gas gas']],['suzuki','Suzuki','moto',[]],['ducati','Ducati','moto',['ducati corse']],
-['triumph','Triumph','moto',[],1],['beta','Beta','moto',['betamotor'],1],['fantic','Fantic','moto',[]],['tm','TM Moto','moto',['tm racing','tm'],1],
+['triumph','Triumph','moto',[],1],['beta','Beta','moto',['betamotor'],1],['fantic','Fantic','moto',[]],['rfn','RFN','moto',['rfn motors']],['tm','TM Moto','moto',['tm racing','tm'],1],
 ['redbull','Red Bull','boisson',['redbull']],['monster','Monster Energy','boisson',['monster'],1],['rockstar','Rockstar Energy','boisson',['rockstar'],1],
 ['motul','Motul','huile',[]],['motorex','Motorex','huile',[]],['ipone','Ipone','huile',[]],['castrol','Castrol','huile',[]],['maxima','Maxima','huile',['maxima racing oils'],1],
 ['pirelli','Pirelli','pneu',[]],['dunlop','Dunlop','pneu',[]],['michelin','Michelin','pneu',[]],['bridgestone','Bridgestone','pneu',[]],['maxxis','Maxxis','pneu',[]],
