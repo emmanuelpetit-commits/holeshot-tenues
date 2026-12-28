@@ -30,12 +30,13 @@
   </div>
 </header>
 <main>
-  <section class="a-hero">
-    <div class="a-cam"><picture><source media="(max-width:760px)" srcset="../img/adulte/duo-p.webp"><img src="../img/adulte/duo-l.webp" fetchpriority="high" alt="Un pilote adulte en tenue noire à fines lignes dorées, au bord de la piste" width="1900" height="1073"></picture></div>
+  <div class="m-sc" id="scene"><section class="m-hero">
+    <picture><source media="(max-aspect-ratio:4/5)" srcset="../img/adulte/virage-p-0.webp"><img class="m-ly" src="../img/adulte/virage-l-0.webp" fetchpriority="high" alt="Un pilote adulte en tenue rouge et noire penche sa moto dans un virage, la terre gicle" width="1280" height="720"></picture>
+    <canvas class="m-ly" id="film" aria-hidden="true"></canvas><div class="m-fondu" id="fondu"></div>
     <p class="cx-sw"><a href="../?pour=enfant">Enfant</a><span aria-current="true">Adulte</span></p>
-    <div class="a-ht"><div><h1>Roule avec une tenue que personne d'autre n'a.</h1><p>Donne une idée, on dessine 3 tenues rien qu'à toi.</p></div>
+    <div class="a-ht"><div id="heroTxt"><h1>Roule avec une tenue que personne d'autre n'a.</h1><p>Donne une idée, on dessine 3 tenues rien qu'à toi.</p></div>
       <div class="a-off"><a class="btn a-go" href="../?pour=adulte#studio">Crée ta tenue personnalisée</a><b class="d pxAd">149,90&nbsp;€</b><p><strong>Maillot, pantalon et gants.</strong> <span class="lanOn">Jusqu'au <span class="lanEnd">15 février 2027</span>, puis <span class="nb pxAdApres">169,90&nbsp;€</span>.</span> Livraison en France comprise.</p><p class="a-soon">Tu peux déjà créer ta tenue. Les commandes ouvrent bientôt.</p></div></div>
-  </section>
+  </section></div>
   <p class="a-facts"><span>Gratuit jusqu'à la commande</span><span>Sans compte</span><span>Tu vois ta tenue avant qu'on la fabrique</span><span>Chez toi <span class="dAfter">17 à 39 jours</span> après ta validation</span></p>
   <section class="a-dos" id="dos">
     <div class="a-dim"><canvas id="dosCv" role="img" aria-label="Un pilote adulte de dos, ton nom entre les épaules et ton numéro en grand dessous" width="1200" height="1500"></canvas></div>
@@ -65,6 +66,7 @@
   </div>
 </footer>
 <script src="../config.js?v=20270123"></script>
+<script src="../film.js?v=20270123"></script>
 <script src="dos.js?v=20270123"></script>
 <script src="adulte.js?v=20270123"></script>
 </body>

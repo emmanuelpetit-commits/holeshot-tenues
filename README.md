@@ -31,6 +31,7 @@ Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUP
 Éteinte pour l'instant. Essai : `/?adulte=1` (garde l'essai le temps de l'onglet). Le site enfant ne change pas : le choix « Un enfant / Un adulte » se place juste avant, une fois par visite, jamais sur un lien direct ni en anglais.
 - Studio adulte : `/?pour=adulte#studio`. Mêmes étapes, brouillon à part (`hk1_draft_adulte`), consignes de dessin adultes (`VARA`, `GROWN`, `CALMA` dans `app.js`), prix `ADULT` de `config.js`. Les commandes y sont bloquées à l'étape des tailles.
 - Nom et numéro sur la photo de dos : `adulte/dos.js`.
+- Film du virage en haut de la page : `img/adulte/virage-l.webp` et `virage-p.webp`, lus par `film.js` comme les films de l'accueil (72 images).
 - **Montrer le choix à tout le monde** : ajouter `class="ad-on"` sur `<html>` dans `index.html`, puis `node i18n/build.js`.
 - **Ouvrir la vente adulte** : tailles adultes et article de paiement en place, puis retirer le blocage des tailles (`sizeIssue` dans `app.js`), `noindex` et `.a-soon` dans `adulte/index.html`, et ajouter `/adulte/` au plan du site (`seo/build.mjs`).
 

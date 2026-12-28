@@ -4,7 +4,14 @@ const C=window.HK_CONFIG,$=s=>document.querySelector(s),D=C.DELAYS,L=C.LAUNCH;
 const eur=n=>n.toFixed(Number.isInteger(n)?0:2).replace('.',',')+'\u00a0€',put=(s,t)=>document.querySelectorAll(s).forEach(e=>e.textContent=t);
 put('.pxAd',eur(L?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));put('.pxAdApres',eur(C.ADULT.PACK_PRICE));put('.dRev',C.MAX_BAT_REVISIONS);put('.dAfter',`${D.afterMin} à ${D.afterMax} jours`);
 if(L)put('.lanEnd',L.TXT);else document.querySelectorAll('.lanOn').forEach(e=>e.hidden=true);
-const scr=()=>document.body.classList.toggle('scr',scrollY>innerHeight*.5);addEventListener('scroll',scr,{passive:true});scr();
+/* le film du virage avance avec le défilement, comme le saut de l'accueil enfant */
+const sc=$('#scene'),cv=$('#film'),ti=$('#heroTxt'),flat=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData);
+const ramp=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));let raf=0,pj=null;
+const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)},film=MaaxFilm(cv,'../img/adulte/virage',72,ask);
+function draw(){raf=0;const s=sc.getBoundingClientRect();document.body.classList.toggle('scr',s.bottom<innerHeight*.75);if(flat||!s.height||s.bottom<-50)return;
+  const but=ramp(-s.top/(s.height-sc.firstElementChild.offsetHeight),0,1);pj=pj===null||Math.abs(but-pj)<.0008?but:pj+(but-pj)*.22;
+  film(ramp(pj,0,.94));$('#fondu').style.opacity=ramp(pj,.93,1);const o=ramp(pj,.1,.24);ti.style.opacity=1-o;ti.style.transform=`translate3d(0,${-o*40}px,0)`;if(pj!==but)ask()}
+sc.classList.toggle('flat',flat);cv.hidden=flat;addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);draw();
 /* brouillon du studio adulte : le même que dans app.js (hk1_draft_adulte) */
 const KEY='hk1_draft_adulte',lire=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const nom=$('#dNom'),num=$('#dNum'),d=lire(),ecrire=MaaxDos($('#dosCv'),'../img/adulte/dos.webp','../img/logo-maax-racing-une-encre.png');
