@@ -53,9 +53,9 @@ const FE = {
   soon: `<p class="g-soon">${C.SHOPIFY.OPEN ? '' : 'Orders open soon. The design studio is already open. '}For now, we only deliver to France.</p>`
 };
 
-const org = {'@type': 'Organization', '@id': SITE + '/#maax', name: C.BRAND, alternateName: ['MAAX Racing', 'maaxracing.com'], url: SITE + '/', logo: SITE + '/img/logo-maax-carre.png'};
+const org = {'@type': 'Organization', '@id': SITE + '/#maax', name: 'MAAX RACING', alternateName: ['MAAX', 'maaxracing.com'], url: SITE + '/', logo: SITE + '/img/logo-maax-carre.png'};
 const ld = g => `<script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@graph': g}).replace(/</g, '\\u003c')}</script>`;
-const og = (t, d, u, en) => `<meta property="og:type" content="website"><meta property="og:site_name" content="MAAX"><meta property="og:locale" content="${en ? 'en_US' : 'fr_FR'}">
+const og = (t, d, u, en) => `<meta property="og:type" content="website"><meta property="og:site_name" content="MAAX RACING"><meta property="og:locale" content="${en ? 'en_US' : 'fr_FR'}">
 <meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:url" content="${u}">
 <meta property="og:image" content="${SITE}/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${en ? 'A young motocross rider in pink, orange and turquoise custom gear' : 'Un jeune pilote de motocross dans une tenue personnalisée rose, orange et turquoise'}">
 <meta name="twitter:card" content="summary_large_image">`;
@@ -100,7 +100,10 @@ for (const [list, L, isEn] of [[nav, T_FR, false], [navEn, T_EN, true]]) for (co
 <meta name="description" content="${desc}">
 <link rel="canonical" href="${url}">${alt(p)}
 ${og(title, desc, url, isEn)}
-<link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/img/favicon.svg?v=2" sizes="any" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -152,7 +155,7 @@ const T = 'Tenue motocross enfant personnalisée, prénom et numéro | MAAX';
 const DS = attr(`Crée la tenue de motocross de ton enfant : design, prénom, numéro, sponsors. De 4 à 16 ans. ${LAN ? `${eur(C.PACK_PRICE)}, gants offerts jusqu'au ${LAN.TXT}, puis ${eur(LAN.AFTER)}.` : `Maillot, pantalon et gants, ${eur(C.PACK_PRICE)}.`}`);
 put(/(<title>)[^<]*(<\/title>)/, T);
 put(/(<meta name="description" content=")[^"]*(">)/, DS);
-const block = `<!-- seo:debut (seo/build.mjs) -->\n${og(T, DS, SITE + '/')}\n${ld([org, {'@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'MAAX', alternateName: 'MAAX Racing', publisher: {'@id': org['@id']}, inLanguage: 'fr'}])}\n<!-- seo:fin -->`;
+const block = `<!-- seo:debut (seo/build.mjs) -->\n${og(T, DS, SITE + '/')}\n${ld([org, {'@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'MAAX RACING', alternateName: ['MAAX', 'maaxracing.com'], publisher: {'@id': org['@id']}, inLanguage: 'fr'}])}\n<!-- seo:fin -->`;
 if (h.includes('<!-- seo:debut')) h = h.replace(/<!-- seo:debut[\s\S]*?<!-- seo:fin -->/, () => block); else h = h.replace('</head>', () => block + '\n</head>');
 h = h.replace(/(<(b|h2)\b[^>]*class="[^"]*\bpxPack\b[^"]*"[^>]*>)[^<]*(<\/\2>)/g, (m, a, t, b) => a + eur(C.PACK_PRICE) + b);
 if (LAN) h = h.replace(/(<span class="lanEnd">)[^<]*/g, (m, a) => a + LAN.TXT).replace(/(<span class="pxAfter">)[^<]*/g, (m, a) => a + eur(LAN.AFTER));
