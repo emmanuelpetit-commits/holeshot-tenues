@@ -40,6 +40,7 @@ function onto(it,k){const G=K[k],arm=SLEEVES.includes(it.z);
   if(it.cy>480)return null;/* pantalon et gants */
   const p=it.cx<520?'f':'b',[cx,y0,s]=G[p],r={cx:cx+(it.cx-MID[p])*s,cy:y0+(it.cy-TOP[p])*s,w:it.w*s,h:it.h*s,rot:it.rot||0};
   if(it.k==='maax'&&it.z==='Signature'&&it.w<100)r.cx+=r.w/2+12;/* la petite signature se pose à côté du zip, pas dessous */
+  else if(it.k==='maax'&&it.z==='Signature'){const w=112*s-ZIP-6;r.h*=w/r.w;r.w=w;r.cx=cx+ZIP+6+w/2}/* en grand : entier côté cœur, le zip ne coupe jamais le logo */
   return r}
 /* le zip ne coupe jamais un logo de sponsor ni le numéro : deux par ligne, un de chaque côté. Seul, il va côté cœur.
    Un élément que le client a déplacé lui-même reste où il l'a mis. */
