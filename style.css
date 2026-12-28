@@ -918,3 +918,16 @@ html[lang=fr].ad-on .cx-sw{display:flex;position:absolute;z-index:6;top:78px;rig
 .cx-q{top:50%}.cx>a>span{left:18px;right:18px;bottom:16px}.cx>.cx-e>span{bottom:40px}.cx i{width:52px;height:52px}.cx small{margin-top:4px;font-size:16px}
 html[lang=fr].ad-on .cx-sw{right:16px;top:74px}}
 @media(prefers-reduced-motion:reduce){.cx>a,.cx img{transition:none}}
+/* logo du haut agrandi une fois et demie ; celui du pied de page garde sa taille */
+header .logo img,.top .logo img,main>.logo img{height:66px}
+@media(min-width:901px){header .wrap{min-height:84px}html{scroll-padding-top:92px}.lgp{top:100px}html[lang=fr].ad-on .cx-sw{top:98px}}
+@media(max-width:900px){header .logo img,.top .logo img,main>.logo img{height:42px}}
+@media(max-width:380px){header .logo img,.top .logo img,main>.logo img{height:36px}}
+@media(max-width:350px){header .logo img,.top .logo img,main>.logo img{height:31.5px}}
+@media(max-width:330px){header .logo img,.top .logo img,main>.logo img{height:28.5px}}
+/* sur téléphone, « Mon compte » devient une silhouette : la place va au logo */
+@media(max-width:480px){header nav a[href$="compte.html"]{display:grid;place-items:center;width:40px;height:44px;padding:5px 0 0;font-size:0!important}
+header nav a[href$="compte.html"]:before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--moi) 50%/contain no-repeat;mask:var(--moi) 50%/contain no-repeat;--moi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4.3'/%3E%3Cpath d='M3.5 21c.8-4.6 4-7 8.5-7s7.7 2.4 8.5 7'/%3E%3C/svg%3E")}}
+@media(max-width:760px){html.choix .lgp{top:74px}}
+/* tablette : le logo ramène déjà à l'accueil, le lien « Accueil » laisse sa place */
+@media(min-width:761px) and (max-width:900px){header nav a.hm:first-child{display:none}}
