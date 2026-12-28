@@ -311,7 +311,7 @@ async function plan(c){
 /* le plan ne doit jamais se retrouver sur la tenue */
 async function hasMagenta(src){const im=await load(src),k=cv(128),x=k.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,128,128);const d=x.getImageData(0,0,128,128).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<70&&d[i+2]>200)n++;return n>25}
 
-const nameOf=it=>it.k==='sp'?'the logo '+it.sp.name:it.k==='maax'?'the logo '+(C.SITE||C.BRAND):{first:'the first name',last:'the last name',nick:'the nickname',num:'the number',team:'the team',flag:'the flag'}[it.k];
+const nameOf=it=>it.k==='sp'?'the logo '+it.sp.name:it.k==='maax'?'the logo '+(C.LOGO_NAME||C.BRAND):{first:'the first name',last:'the last name',nick:'the nickname',num:'the number',team:'the team',flag:'the flag'}[it.k];
 /* ---------- alertes : chevauchements et débordements ---------- */
 const corners=it=>{const t=it.rot*Math.PI/180,c=Math.cos(t),s=Math.sin(t),w=it.w/2,h=it.h/2;return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[it.cx+x*c-y*s,it.cy+x*s+y*c])};
 function hit(a,b){const A=corners(a),B=corners(b);for(const P of[A,B])for(let i=0;i<2;i++){const n=[P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]],q=Math.hypot(...n)||1,pr=Q=>{const v=Q.map(p=>(p[0]*n[0]+p[1]*n[1])/q);return[Math.min(...v),Math.max(...v)]};const[u,v]=pr(A),[w,z]=pr(B);if(Math.min(v,z)-Math.max(u,w)<4)return false}return true}
@@ -533,5 +533,5 @@ function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (
   for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l}: none`);continue}
     const f=fontOf((c.fonts||{})[el]);L.push(`- ${l}: « ${t} » · ${z.join(', ')}`,`    font ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italic':''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · color ${nm(s.color)}${s.outline?` · outline ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · no outline'}${s.k!==1?` · size ${Math.round(s.k*100)}%`:''}${s.slant?` · slant ${s.slant}°`:''}${s.fx?` · effect ${s.fx==='ombre'?'drop shadow':'double outline'}`:''}`)}
   L.push(HKFlags.name(c.flag)?`- Flag on the collar, back: ${HKFlags.name(c.flag)} (${c.flag})`:'- Flag on the collar: none');
-  if(c.pos)L.push(`- ${C.SITE||C.BRAND} logo: ${LAY.brandItems(c).some(x=>x.w>100)?'large on the chest'+(LAY.signBack()?' and small signature '+LAY.signBack():''):'small signature '+LAY.signTxt()}; small logo on the back of the pants, below the belt (nothing else there)`);
+  if(c.pos)L.push(`- ${C.LOGO_NAME||C.BRAND} logo (full color on the jersey, single ink on the pants): ${LAY.brandItems(c).some(x=>x.w>100)?'large on the chest'+(LAY.signBack()?' and small signature '+LAY.signBack():''):'small signature '+LAY.signTxt()}; small logo on the back of the pants, below the belt (nothing else there)`);
   L.push('- Print nothing else: no extra number, text or brand.');return L}

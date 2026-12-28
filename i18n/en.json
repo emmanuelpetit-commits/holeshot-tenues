@@ -881,7 +881,7 @@
   "double contour": "double outline",
   "- Drapeau au col, au dos : ${0} (${1})": "- Flag on the collar, back: ${0} (${1})",
   "- Drapeau au col : aucun": "- Flag on the collar: none",
-  "- Logo ${0} : ${1} ; petit logo sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)": "- ${0} logo: ${1}; small logo on the back of the pants, below the belt (nothing else there)",
+  "- Logo ${0} (en couleur sur le maillot, une seule encre sur le pantalon) : ${1} ; petit logo sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)": "- ${0} logo (full color on the jersey, single ink on the pants): ${1}; small logo on the back of the pants, below the belt (nothing else there)",
   "en grand sur la poitrine": "large on the chest",
   "et petite signature": "and small signature",
   "petite signature": "small signature",
