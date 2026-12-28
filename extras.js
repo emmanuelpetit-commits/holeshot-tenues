@@ -52,6 +52,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape')sm.classList.remove('on')});
 const T=C.CLUB_TIERS||[];
 $$('.clubFrom').forEach(x=>x.textContent=T.length?`dès ${T[0][0]} tenues`:'');
 const ct=$('#clubTiers');if(ct)ct.innerHTML=T.map((t,i)=>`<div><b>${eur(t[1])}</b><span>${T[i+1]?`de ${t[0]} à ${T[i+1][0]-1} tenues`:`${t[0]} tenues et plus`}</span></div>`).join('');
+/* pas de tarif club adulte affiché : il est donné au devis */
+if(ct&&ADU)ct.parentElement.innerHTML='<b class="d" style="font-size:24px">Le prix</b><p style="margin:0">Il dépend du nombre de tenues. On te l’envoie avec le devis.</p>',$$('.clubs-why .ticks li')[3].textContent='Adultes et enfants dans la même commande';
 const cr=$('#clReply');if(cr)cr.textContent=`On te répond sous ${C.CLUB_REPLY_H||48} h avec un devis et une première proposition de design.`;
 const cp=$('#clPieces');if(cp)cp.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
 const cf=$('#clubForm');
@@ -63,7 +65,7 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const v=id=>($('#'+id)
   const all=store.get('hk1_clubs',[]);all.push(req);store.set('hk1_clubs',all);
   /* pas de serveur pour les devis : la demande part par la messagerie du club, déjà remplie */
   const pil=$$('#clRoster .sibrow').map(r=>[...r.querySelectorAll('[data-ro]')].map(x=>x.value.trim()).filter(Boolean).join(' · ')).filter(Boolean);
-  const body=[`Club : ${req.club}`,`Pilotes : ${req.count}`,req.date?`Pour le : ${req.date}`:'',`Pièces : ${req.pieces.join(', ')}`,req.idea?`Idée : ${req.idea}`:'',pil.length?`Liste des pilotes :\n${pil.join('\n')}`:'',`${v('clWho')} · ${v('clMail')}${v('clTel')?' · '+v('clTel'):''}`].filter(Boolean).join('\n');
+  const body=[`Club : ${req.club}`,ADU?'Tenues adultes':'',`Pilotes : ${req.count}`,req.date?`Pour le : ${req.date}`:'',`Pièces : ${req.pieces.join(', ')}`,req.idea?`Idée : ${req.idea}`:'',pil.length?`Liste des pilotes :\n${pil.join('\n')}`:'',`${v('clWho')} · ${v('clMail')}${v('clTel')?' · '+v('clTel'):''}`].filter(Boolean).join('\n');
   const href=`mailto:${C.CONTACT.email}?subject=${encodeURIComponent('Devis club : '+req.club)}&body=${encodeURIComponent(body)}`;
   cf.hidden=true;
   $('#clubDone').innerHTML=`<div class="box"><span class="lbl">Dernière étape</span><h3>Merci ${esc(v('clWho'))} !</h3><p>Ta demande est prête dans ta messagerie : appuie sur Envoyer pour qu’elle nous arrive. Rien ne s’est ouvert&nbsp;? Écris-nous à <a href="${esc(href)}">${esc(C.CONTACT.email)}</a>.</p><p class="note">En attendant, tu peux déjà lancer le design du club : son nom sera posé en grand sur la tenue.</p><button class="btn" type="button" id="clStudio">Créer le design du club</button></div>`;

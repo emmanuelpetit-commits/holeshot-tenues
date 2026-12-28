@@ -18,7 +18,9 @@ const APRES=[
   [0,'fabriquer.webp','On fabrique ta tenue','Impression, découpe, couture.',range(D.fabMin,D.fabMax)],
   [0,'voyage.svg','Elle voyage jusqu’à nous','Un départ groupé toutes les 2 semaines.',range(...TRIP)],
   [0,'recevoir.webp','On te l’envoie','On la vérifie, puis tu reçois ton numéro de suivi.',range(D.homeMin,D.homeMax)]];
-const li=(s,i,n)=>`<li${s[0]?' class="toi"':''}><div class="et-i"><img src="/img/etapes/${s[1]}" alt="" width="800" height="640" loading="lazy" decoding="async"><span><i>${n+i}</i>${s[0]?'À toi':'À nous'}</span></div><div class="et-x"><h4>${s[2]}</h4><p>${s[3]}</p><b>${s[4]}</b></div></li>`;
+/* la page adulte montre la même chose sur une tenue adulte */
+const DIR=typeof document!=='undefined'&&document.body.classList.contains('adu')?'/img/adulte/etapes/':'/img/etapes/',vis=f=>(f.endsWith('.svg')?'/img/etapes/':DIR)+f;
+const li=(s,i,n)=>`<li${s[0]?' class="toi"':''}><div class="et-i"><img src="${vis(s[1])}" alt="" width="800" height="640" loading="lazy" decoding="async"><span><i>${n+i}</i>${s[0]?'À toi':'À nous'}</span></div><div class="et-x"><h4>${s[2]}</h4><p>${s[3]}</p><b>${s[4]}</b></div></li>`;
 const list=()=>`<h3>D’abord, tu dis oui</h3><ol class="etl">${AVANT.map((s,i)=>li(s,i,1)).join('')}</ol>
 <div class="et-go"><span>Ton oui lance le délai. Elle est chez toi en</span><b>${after}</b></div>
 <h3>Ensuite, on s’occupe de tout</h3><ol class="etl" start="${AVANT.length+1}">${APRES.map((s,i)=>li(s,i,AVANT.length+1)).join('')}</ol>`;

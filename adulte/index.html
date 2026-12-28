@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- Accueil de l'adulte. Prix et délais : config.js. Ventes ouvertes ou non : ADULT.OPEN dans config.js, puis node seo/build.mjs, qui règle « noindex » (voir README.md). -->
+<!-- Accueil de l'adulte. Prix et délais : config.js. Ventes ouvertes ou non : ADULT.OPEN dans config.js, puis node seo/build.mjs, qui règle « noindex » (voir README.md). -->
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Barlow+Condensed:ital,wght@1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20270126">
-<link rel="stylesheet" href="adulte.css?v=20270126">
+<link rel="stylesheet" href="../style.css?v=20270127">
+<link rel="stylesheet" href="adulte.css?v=20270127">
 </head>
 <body class="adu">
 <header>
@@ -25,6 +25,8 @@
       <a href="#comment" class="hm">Comment ça marche</a>
       <a href="#styles" class="hm">Styles</a>
       <a href="#prix" class="hm">Tarif</a>
+      <a href="#etapes" class="hm">Livraison</a>
+      <a href="#questions" class="hm">Questions</a>
       <a class="btn sm" href="../?pour=adulte#studio">Créer ta tenue</a>
     </nav>
   </div>
@@ -43,7 +45,18 @@
     <div class="a-dtx"><h2>Mets ton nom dans le dos.</h2><p class="a-lead">Écris-le, regarde la photo.</p>
       <form id="dosF"><label>Nom <input id="dNom" maxlength="12" autocomplete="off" placeholder="Bastien"></label><label>Numéro <input id="dNum" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="27"></label><button class="btn a-go" type="submit">Crée ta tenue personnalisée</button></form></div>
   </section>
-  <section class="a-b" id="styles"><div class="wrap"><h2>Du discret au très voyant.</h2><p class="a-lead">Touche un style&nbsp;: le studio t'en dessine 3 versions rien qu'à toi.</p>
+  <div class="m-dos flat" id="unique"><section class="m-full">
+    <img class="m-ph" src="../img/adulte/plein-gaz.webp" srcset="../img/adulte/plein-gaz-s.webp 1000w, ../img/adulte/plein-gaz.webp 1800w" sizes="(max-width:760px) 180vw, 100vw" loading="lazy" alt="Un pilote adulte vu de dos accélère, son nom et son numéro dans le dos, la roue arrière arrache la terre">
+    <div class="m-ftx"><h2>Tes concurrents vont connaître ton dos par cœur.</h2><p><strong>Tu vas trop vite pour qu'ils voient le reste. Autant leur offrir une belle vue.</strong></p><a class="btn" href="../?pour=adulte#studio">Crée ta tenue</a></div>
+  </section></div>
+  <section class="band" id="chaine"><div class="wrap">
+    <div class="m-duo"><div class="ba" id="ba"><img src="../img/adulte/exemple/tenue.webp" alt="La tenue dessinée par le studio" loading="lazy"><div class="ba-t"><img src="../img/adulte/exemple/idee.webp" alt="L'image d'inspiration, un vieux réservoir de moto à bandes orange" loading="lazy"></div><span class="ba-l">Ton idée</span><span class="ba-r">Ta tenue</span><input type="range" min="0" max="100" value="50" aria-label="Glisse pour comparer l'idée et la tenue"></div>
+    <div><h2>Un vieux réservoir, une tenue de course.</h2><p class="m-p">Glisse sur l'image pour passer de l'idée à la tenue. Une photo, un dessin ou trois mots suffisent pour démarrer.</p></div></div>
+    <div class="m-rh"><h3>De ton idée à la piste</h3><div class="arrows"><button type="button" id="cPrev" aria-label="Précédent">‹</button><button type="button" id="cNext" aria-label="Suivant">›</button></div></div>
+    <div class="chain" id="chain"><figure><img src="../img/adulte/exemple/idee.webp" alt="Ton inspiration" loading="lazy" decoding="async"><figcaption><b>Ton inspiration</b><span>Une photo, un dessin, quelques mots : « le réservoir de ma première moto ».</span></figcaption></figure><figure><img src="../img/adulte/exemple/planche.webp" alt="La planche" loading="lazy" decoding="async"><figcaption><b>La planche</b><span>Bleu nuit, grandes bandes orange et moutarde : maillot et pantalon, face et dos.</span></figcaption></figure><figure><img src="../img/adulte/exemple/nom.webp" alt="Ton nom" loading="lazy" decoding="async"><figcaption><b>Ton nom</b><span>Entre les épaules, dans la police choisie.</span></figcaption></figure><figure><img src="../img/adulte/exemple/numero.webp" alt="Ton numéro" loading="lazy" decoding="async"><figcaption><b>Ton numéro</b><span>Le 27, comme sur la plaque.</span></figcaption></figure><figure><img src="../img/adulte/exemple/tenue.webp" alt="Tes sponsors" loading="lazy" decoding="async"><figcaption><b>Tes sponsors</b><span>Le logo de ton garage, posé au propre.</span></figcaption></figure><figure><img src="../img/adulte/exemple/portee.webp" alt="La tenue portée" loading="lazy" decoding="async"><figcaption><b>La tenue portée</b><span>Tu te vois dedans avant de commander (option).</span></figcaption></figure><figure class="wide"><img src="../img/adulte/exemple/maquette.webp" alt="La maquette finale" loading="lazy" decoding="async"><figcaption><b>La maquette finale</b><span>Ta tenue à plat, comme elle sera imprimée. Tu dis oui, ou tu demandes un changement.</span></figcaption></figure><figure><img src="../img/adulte/exemple/piste.webp" alt="Sur la piste" loading="lazy" decoding="async"><figcaption><b>Sur la piste</b><span>Et personne d'autre n'a la même.</span></figcaption></figure></div>
+    <p class="note" style="margin-top:12px">Images de démonstration, créées par notre studio. Les photos des premières tenues livrées arriveront ici.</p>
+  </div></section>
+  <section class="a-b a-alt" id="styles"><div class="wrap"><h2>Pas d'idée&nbsp;? Choisis ton style.</h2><p class="a-lead">Du discret au très voyant. Touche une tenue&nbsp;: le studio t'en dessine 3 versions rien qu'à toi.</p>
     <div class="a-gal">
       <a href="../?pour=adulte&amp;idee=annees-70#studio"><img src="../img/adulte/annees-70.webp" alt="Tenue crème à bandes orange, brunes et moutarde" loading="lazy" width="720" height="720"><b class="d">Années 70</b><span>Crème, longues bandes</span></a>
       <a href="../?pour=adulte&amp;idee=fil-creme#studio"><img src="../img/adulte/fil-creme.webp" alt="Tenue bleu nuit avec une seule bande crème et moutarde" loading="lazy" width="720" height="720"><b class="d">Un seul trait</b><span>Bleu nuit, presque uni</span></a>
@@ -52,15 +65,55 @@
       <a href="../?pour=adulte&amp;idee=usine#studio"><img src="../img/adulte/usine.webp" alt="Tenue de course noire à panneaux orange" loading="lazy" width="720" height="720"><b class="d">Pilote d'usine</b><span>Panneaux nets, noir et orange</span></a>
       <a href="../?pour=adulte&amp;idee=grandes-bandes#studio"><img src="../img/adulte/grandes-bandes.webp" alt="Tenue bleu nuit à très grandes bandes orange et moutarde" loading="lazy" width="720" height="720"><b class="d">Grandes bandes</b><span>Visible de loin</span></a>
     </div></div></section>
-  <section class="a-b a-alt" id="comment"><div class="wrap"><h2>De ton idée à la piste</h2><ol class="a-stp"><li><b class="d">Imagine</b><p>Une photo, un dessin ou trois mots. Le studio te dessine 3 tenues complètes.</p></li><li><b class="d">Personnalise</b><p>Nom, numéro, couleurs, logos de ton garage ou de tes sponsors.</p></li><li><b class="d">Valide et reçois</b><p>Tu vois la maquette avant la fabrication. Ta tenue arrive <span class="dAfter">17 à 39 jours</span> après ton accord.</p></li></ol></div></section>
-  <section class="a-b" id="prix"><div class="wrap a-prx"><div><h2 class="pxAd">149,90&nbsp;€</h2><h3>La tenue complète adulte<span class="lanOn">, jusqu'au <span class="lanEnd">15 février 2027</span></span>.</h3><p class="a-lead lanOn" style="margin:0">Ensuite, elle passe à <span class="nb pxAdApres">169,90&nbsp;€</span>.</p></div>
-    <div><ul><li>Maillot et pantalon</li><li class="lanOn">Gants assortis compris jusqu'au <span class="lanEnd">15 février 2027</span></li><li>Design sur mesure, nom et numéro</li><li>Logos de tes sponsors</li><li>Maquette à valider, <span class="dRev">2</span> corrections gratuites</li><li>Livraison offerte en France</li></ul><a class="btn a-go" href="../?pour=adulte#studio">Crée ta tenue personnalisée</a><p class="note" style="margin-top:14px">Tailles adultes du XS au 3XL.</p></div></div></section>
-  <section class="a-b a-alt" id="questions"><div class="wrap"><h2>Tes questions</h2><div class="faq a-faq">
+  <section class="m-lap" id="comment">
+    <div class="m-lapi"><img class="m-ph" src="../img/mx/circuit.webp" srcset="../img/mx/circuit-s.webp 900w, ../img/mx/circuit.webp 1800w" sizes="100vw" loading="lazy" alt="Un circuit de motocross vu du ciel"></div>
+    <h2>Un tour de piste, et elle est chez&nbsp;toi.</h2><ol><li><b>Imagine</b><p>Une photo, un dessin ou quelques mots. Le studio te dessine 3 tenues complètes, tu choisis celle qui te plaît.</p><small>Gratuit, sans compte</small></li><li><b>Personnalise</b><p>Nom, numéro, 20 polices, couleurs, logos de ton garage ou de tes sponsors. Tu vois ta tenue portée avant de commander.</p><small>Tu gardes la main</small></li><li><b>Valide et reçois</b><p>Tu valides ta maquette, et ta tenue arrive <span class="dAfter">17 à 39 jours</span> plus tard. <a href="#etapes">Voir toutes les étapes</a></p><small>Rien n'est fabriqué sans ton accord</small></li></ol>
+  </section>
+  <section class="m-two" id="projection">
+    <div class="m-im"><img class="m-ph" src="../img/adulte/pilote.webp" srcset="../img/adulte/pilote-s.webp 700w, ../img/adulte/pilote.webp 1100w" sizes="(max-width:860px) 100vw, 50vw" loading="lazy" alt="Un pilote adulte casqué, debout près de sa moto, dans une tenue bleu nuit à bandes orange"></div>
+    <div class="m-ttx"><h2>Vois-la portée avant de commander.</h2><p>Choisis un mannequin qui te ressemble, sans donner aucune photo, ou ajoute 2 ou 3 photos de toi. Tu vois la tenue au paddock, de dos et en piste, avant la fabrication. C'est offert.</p><a class="btn g" href="../?pour=adulte#studio">Essayer</a><p class="note">Facultatif. Tes photos servent uniquement à créer ces images, notre site ne les enregistre pas.</p></div>
+  </section>
+  <section class="a-b a-alt" id="prix"><div class="wrap a-prx"><div><h2 class="pxAd">149,90&nbsp;€</h2><h3>La tenue complète adulte<span class="lanOn">, jusqu'au <span class="lanEnd">15 février 2027</span></span>.</h3><p class="a-lead lanOn" style="margin:0">Ensuite, elle passe à <span class="nb pxAdApres">169,90&nbsp;€</span>.</p></div>
+    <div><ul><li>Maillot et pantalon</li><li class="lanOn">Gants assortis compris jusqu'au <span class="lanEnd">15 février 2027</span></li><li>Design sur mesure, nom, numéro, police au choix</li><li>Logos de tes sponsors posés par l'atelier</li><li>Ta tenue portée, en photos</li><li>Maquette à valider, <span class="dRev">2</span> corrections gratuites</li><li>Livraison offerte en France</li></ul><a class="btn a-go" href="../?pour=adulte#studio">Crée ta tenue personnalisée</a><p class="note" style="margin-top:14px">Prix TTC, sans rien à ajouter au moment de payer. Tailles du XS au 3XL.</p></div></div></section>
+  <section class="band" id="etapes"><div class="wrap">
+    <h2>Et après ta commande&nbsp;?</h2><p class="m-p">Tu valides ta maquette, on s'occupe du reste.</p>
+    <div id="etList"></div>
+    <div class="et-c">
+      <div><h3>Quand vas-tu la recevoir&nbsp;?</h3><label class="f">Le jour où tu dis oui <input type="date" id="validDate"></label><p id="validMsg" class="et-m" aria-live="polite"></p>
+        <label class="f">Une course bientôt&nbsp;? Indique sa date <input type="date" id="raceDate"></label><p id="raceMsg" class="race-msg" aria-live="polite"></p></div>
+      <div><h3>Le calcul</h3><div id="etSum"></div></div>
+    </div>
+  </div></section>
+  <section class="band" id="confiance"><div class="wrap">
+    <h2>Rien n'est fabriqué sans ton accord.</h2>
+    <dl class="m-dl">
+      <div><dt>Tu vois ta tenue avant</dt><dd>Après ta commande, tu reçois l'image exacte de ta tenue, celle qui sera imprimée. Un détail à changer&nbsp;? On la corrige, jusqu'à <span class="dRev">2</span> fois, gratuitement. On fabrique seulement quand tu dis oui.</dd></div>
+      <div><dt>Remboursé si elle ne te va pas</dt><dd>Si, même corrigée, la maquette finale ne te convient pas, on te rembourse. Rien n'a été fabriqué.</dd></div>
+      <div><dt>Livraison offerte en France</dt><dd>Elle est comprise dans le prix. On vérifie ta tenue, on te l'envoie, et tu reçois ton numéro de suivi.</dd></div>
+      <div><dt>Un délai clair avant de payer</dt><dd>Il part du jour où tu valides ta maquette, pas de ta commande&nbsp;: <span class="dAfter">17 à 39 jours</span>, fabrication et livraison comprises. Tu sais à tout moment à quelle étape tu en es.</dd></div>
+    </dl>
+  </div></section>
+  <section class="band" id="tailles"><div class="wrap a-tai">
+    <div><h2>Ta taille, tu la connais.</h2><p class="m-p">Prends celle que tu portes d'habitude. Le maillot, le pantalon et les gants se choisissent séparément.</p></div>
+    <div><ul class="a-siz" aria-label="Tailles adultes"><li>XS</li><li>S</li><li>M</li><li>L</li><li>XL</li><li>2XL</li><li>3XL</li></ul><p class="note">Tes tailles sont rappelées sur la maquette, avant la fabrication.</p></div>
+  </div></section>
+  <section class="band alt" id="team"><div class="wrap m-club"><h2>Toute la team dans le même design</h2><div><p class="m-p">Pour les clubs, les teams et les bandes de potes&nbsp;: un design commun, décliné avec le nom, le numéro et la taille de chacun. Une seule maquette à valider. Dis-nous combien vous êtes, on t'envoie un devis.</p><a class="btn g" href="../?pour=adulte#clubs">Demander un devis club</a></div></div></section>
+  <section class="band" id="questions"><div class="wrap" id="faq"><h2>Tes questions</h2><div class="faq">
+    <details><summary>Combien ça coûte&nbsp;?</summary><p>La tenue complète adulte est à <b class="pxAd">149,90&nbsp;€</b> : maillot, pantalon<span class="lanOn">, gants</span>, nom, numéro, logos, maquette et livraison en France compris.<span class="lanOn"> C'est le prix de lancement, jusqu'au <span class="lanEnd">15 février 2027</span>. Ensuite, elle passe à <span class="nb pxAdApres">169,90&nbsp;€</span>.</span></p></details>
+    <details><summary>En combien de temps je la reçois&nbsp;?</summary><p>Compte jusqu'à <span class="dBat">7 jours</span> pour recevoir ta maquette. Une fois que tu l'as validée, ta tenue arrive <span class="dAfter">17 à 39 jours</span> plus tard. <a href="#etapes">Voir toutes les étapes</a>.</p></details>
     <details><summary>Quelle taille choisir&nbsp;?</summary><p>Tes tailles habituelles, du XS au 3XL. Le maillot, le pantalon et les gants se choisissent séparément.</p></details>
-    <details><summary>Je vois ma tenue avant qu'elle soit fabriquée&nbsp;?</summary><p>Oui. On t'envoie une maquette et rien n'est fabriqué sans ton accord. <span class="dRev">2</span> corrections sont gratuites.</p></details>
-    <details><summary>Quand est-ce que je la reçois&nbsp;?</summary><p><span class="dAfter">17 à 39 jours</span> après avoir validé ta maquette, livraison en France comprise.</p></details>
-    <details><summary>Je peux mettre les logos de mes sponsors&nbsp;?</summary><p>Oui, sans supplément, si tu as leur autorisation. Tu la déclares avant de payer.</p></details>
+    <details><summary>Je peux prendre seulement un maillot&nbsp;?</summary><p>Pas pour l'instant. La tenue adulte se vend complète, maillot et pantalon assortis.</p></details>
+    <details><summary>Je n'ai pas d'idée de design, c'est grave&nbsp;?</summary><p>Non. Pars d'un <a href="#styles">style déjà dessiné</a>, ou choisis deux ou trois thèmes (années 70, lignes fines, camo…). Le studio te fait 3 propositions et tu retouches celle qui te plaît.</p></details>
+    <details><summary>Faut-il créer un compte&nbsp;?</summary><p>Non. Tu crées ta tenue sans compte ni mot de passe. Le prix, livraison comprise, et le délai s'affichent avant de payer. Le suivi de ta commande arrive par e-mail.</p></details>
+    <details><summary>J'ai déjà une tenue, on peut refaire la même&nbsp;?</summary><p>Oui&nbsp;: dans le studio, touche « J'ai déjà la tenue » et envoie une photo ou le fichier de ton club. On la reproduit au plus près, avec ton nom, ton numéro et tes propres sponsors. Jamais de contrefaçon&nbsp;: les marques et logos de la photo sont retirés.</p></details>
+    <details><summary>C'est quoi, la maquette finale&nbsp;?</summary><p>C'est l'image de ta tenue à plat, exactement comme elle sera imprimée. Tu la reçois après ta commande, et rien n'est fabriqué tant que tu n'as pas dit oui. Tu vérifies l'orthographe, le numéro, les logos et les couleurs avant la fabrication.</p></details>
+    <details><summary>Combien de corrections puis-je demander&nbsp;?</summary><p>Dans le studio, avant de commander, tu modifies ton design jusqu'à ce qu'il te plaise. Après la commande, tu reçois la maquette finale. Un détail à changer&nbsp;? On la corrige, jusqu'à <span class="dRev">2</span> fois, gratuitement.</p></details>
     <details><summary>Et si je change d'avis&nbsp;?</summary><p>Tant que tu n'as pas validé ta maquette, tu peux annuler et on te rembourse en entier. Ensuite, la tenue est faite pour toi&nbsp;: elle n'est ni reprise ni échangée, sauf si l'erreur ou le défaut vient de nous.</p></details>
+    <details><summary>Quels logos de sponsors puis-je mettre&nbsp;?</summary><p>Ceux de ton garage, de ton club, de ta boîte… sans supplément, à condition d'avoir l'accord du sponsor. Pour une grande marque, cherche son nom dans le studio&nbsp;: avant de payer, tu signes que tu as son autorisation. Envoie de préférence un PNG à fond transparent ou un SVG.</p></details>
+    <details><summary>En quoi c'est différent des autres sites&nbsp;?</summary><p>Ailleurs, tu changes les couleurs d'un modèle existant. Ici, le studio dessine un design neuf à partir de ton idée.</p></details>
+    <details><summary>On peut commander pour un club&nbsp;?</summary><p>Oui&nbsp;: un design commun décliné pour chaque pilote, et une seule maquette. <a href="../?pour=adulte#clubs">Demande ton devis club</a>.</p></details>
+    <details><summary>Que deviennent mes photos&nbsp;?</summary><p>Elles sont facultatives&nbsp;: tu peux voir la tenue sur un mannequin fictif, sans donner de photo. Si tu en ajoutes, elles servent uniquement à créer tes images « tenue portée », avec notre prestataire technique Google. Notre site ne les enregistre pas et rien n'est publié.</p></details>
+    <details><summary>Où est fabriquée la tenue&nbsp;?</summary><p>Chez notre atelier partenaire, spécialiste des tenues de motocross imprimées dans le tissu. Chaque commande est fabriquée et expédiée à part.</p></details>
   </div></div></section>
   <section class="a-duo"><img src="../img/adulte/duo-l.webp" alt="Un enfant et un adulte en tenue, côte à côte" loading="lazy" width="1900" height="1073"><div><h2>Et le petit, il roule en quoi&nbsp;?</h2><p class="a-lead">Crée aussi sa tenue, de 4 à 16 ans.</p><a class="btn" href="../?pour=enfant">Voir côté enfant</a></div></section>
   <section class="a-fin"><img src="../img/mx/terre.webp" alt="" loading="lazy"><h2>La piste t'attend.</h2><a class="btn a-go" href="../?pour=adulte#studio">Crée ta tenue</a><p>Images d'ambiance et exemples créés par notre studio. Ce ne sont pas des photos de clients ni de tenues livrées.</p></section>
@@ -72,9 +125,10 @@
     <div><a href="../#contact">Contact</a><a href="../#cgv">Conditions de vente</a><a href="../#mentions">Mentions légales</a></div>
   </div>
 </footer>
-<script src="../config.js?v=20270126"></script>
-<script src="../film.js?v=20270126"></script>
-<script src="dos.js?v=20270126"></script>
-<script src="adulte.js?v=20270126"></script>
+<script src="../config.js?v=20270127"></script>
+<script src="../film.js?v=20270127"></script>
+<script src="dos.js?v=20270127"></script>
+<script src="../etapes.js?v=20270127"></script>
+<script src="adulte.js?v=20270127"></script>
 </body>
 </html>
