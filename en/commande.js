@@ -83,7 +83,7 @@ function paint(){
   ${late?`<p class="box me">${typeof o.retard==='string'?esc(o.retard):'The workshop is running a little late. We\'re chasing it up, you don\'t need to do anything.'}</p>`:''}
   ${o.mot?`<section class="box me"><h2>Our answer</h2><p class="cite">${esc(o.mot)}</p></section>`:''}
   ${dead||hors||step===undefined?'':`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`}
-  ${o.preuves&&o.preuves.attente.length&&!dead?`<section class="box me"><h2>${o.preuves.attente.length>1?`We still need your proof of permission for ${esc(o.preuves.attente.join(', '))}`:`Your proof for ${esc(o.preuves.attente[0])} is missing`}</h2><p>Without the brand's permission, we can't print its logo.</p><a class="btn full" href="${esc(o.preuves.url)}">Send my proof</a></section>`:''}
+  ${o.preuves&&o.preuves.attente.length&&!dead?`<section class="box me"><h2>To sort out: ${esc(o.preuves.attente.join(', '))}</h2><p>A brand logo is waiting for your signature, or it is on hold. We make your gear as soon as this is settled.</p><a class="btn full" href="${esc(o.preuves.url)}">See what to do</a></section>`:''}
   ${o.suivi&&step>=5?`<section class="box me"><h2>Tracking</h2><p><b>${esc(o.suivi)}</b></p></section>`:''}
   ${o.fichiers.length&&!redo&&!dead?`<section class="box${ask?' me':''}"><h2>${ask?'Your final proof':step>=3?'The proof you approved':'Your final proof'}</h2>${proof()}</section>`:''}
   ${o.demande&&(redo||ask)?`<section class="box"><h2>${redo?'Your request':'You asked for'}</h2><p class="cite">${esc(o.demande)}</p></section>`:''}

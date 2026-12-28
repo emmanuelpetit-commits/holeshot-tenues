@@ -82,7 +82,7 @@ function paint(){
   ${late?`<p class="box me">${typeof o.retard==='string'?esc(o.retard):'L’atelier a un peu de retard. On le relance, tu n’as rien à faire.'}</p>`:''}
   ${o.mot?`<section class="box me"><h2>Notre réponse</h2><p class="cite">${esc(o.mot)}</p></section>`:''}
   ${dead||hors||step===undefined?'':`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`}
-  ${o.preuves&&o.preuves.attente.length&&!dead?`<section class="box me"><h2>${o.preuves.attente.length>1?`Il manque tes preuves pour ${esc(o.preuves.attente.join(', '))}`:`Il manque ta preuve pour ${esc(o.preuves.attente[0])}`}</h2><p>Sans l’accord de la marque, on ne peut pas imprimer son logo.</p><a class="btn full" href="${esc(o.preuves.url)}">Envoyer ma preuve</a></section>`:''}
+  ${o.preuves&&o.preuves.attente.length&&!dead?`<section class="box me"><h2>À régler : ${esc(o.preuves.attente.join(', '))}</h2><p>Un logo de marque attend ta signature, ou il est en pause. On fabrique ta tenue dès que c’est réglé.</p><a class="btn full" href="${esc(o.preuves.url)}">Voir quoi faire</a></section>`:''}
   ${o.suivi&&step>=5?`<section class="box me"><h2>Suivi du colis</h2><p><b>${esc(o.suivi)}</b></p></section>`:''}
   ${o.fichiers.length&&!redo&&!dead?`<section class="box${ask?' me':''}"><h2>${ask?'Ta maquette finale':step>=3?'La maquette que tu as validée':'Ta maquette finale'}</h2>${proof()}</section>`:''}
   ${o.demande&&(redo||ask)?`<section class="box"><h2>${redo?'Ta demande':'Tu avais demandé'}</h2><p class="cite">${esc(o.demande)}</p></section>`:''}
