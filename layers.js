@@ -310,7 +310,7 @@ async function plan(c){
 /* le plan ne doit jamais se retrouver sur la tenue */
 async function hasMagenta(src){const im=await load(src),k=cv(128),x=k.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,128,128);const d=x.getImageData(0,0,128,128).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<70&&d[i+2]>200)n++;return n>25}
 
-const nameOf=it=>it.k==='sp'?'le logo '+it.sp.name:it.k==='maax'?'le logo '+(C.SITE||C.BRAND):{first:'le prénom',last:'le nom',nick:'le surnom',num:'le numéro',team:'la team',flag:'le drapeau'}[it.k];
+const nameOf=it=>it.k==='sp'?'le logo '+it.sp.name:it.k==='maax'?'le logo '+(C.LOGO_NAME||C.BRAND):{first:'le prénom',last:'le nom',nick:'le surnom',num:'le numéro',team:'la team',flag:'le drapeau'}[it.k];
 /* ---------- alertes : chevauchements et débordements ---------- */
 const corners=it=>{const t=it.rot*Math.PI/180,c=Math.cos(t),s=Math.sin(t),w=it.w/2,h=it.h/2;return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[it.cx+x*c-y*s,it.cy+x*s+y*c])};
 function hit(a,b){const A=corners(a),B=corners(b);for(const P of[A,B])for(let i=0;i<2;i++){const n=[P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]],q=Math.hypot(...n)||1,pr=Q=>{const v=Q.map(p=>(p[0]*n[0]+p[1]*n[1])/q);return[Math.min(...v),Math.max(...v)]};const[u,v]=pr(A),[w,z]=pr(B);if(Math.min(v,z)-Math.max(u,w)<4)return false}return true}
@@ -532,5 +532,5 @@ function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (
   for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l} : aucun`);continue}
     const f=fontOf((c.fonts||{})[el]);L.push(`- ${l} : « ${t} » · ${z.join(', ')}`,`    police ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italique':''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · couleur ${nm(s.color)}${s.outline?` · contour ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · sans contour'}${s.k!==1?` · taille ${Math.round(s.k*100)} %`:''}${s.slant?` · inclinaison ${s.slant}°`:''}${s.fx?` · effet ${s.fx==='ombre'?'ombre portée':'double contour'}`:''}`)}
   L.push(HKFlags.name(c.flag)?`- Drapeau au col, au dos : ${HKFlags.name(c.flag)} (${c.flag})`:'- Drapeau au col : aucun');
-  if(c.pos)L.push(`- Logo ${C.SITE||C.BRAND} : ${LAY.brandItems(c).some(x=>x.w>100)?'en grand sur la poitrine'+(LAY.signBack()?' et petite signature '+LAY.signBack():''):'petite signature '+LAY.signTxt()} ; petit logo sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)`);
+  if(c.pos)L.push(`- Logo ${C.LOGO_NAME||C.BRAND} (en couleur sur le maillot, une seule encre sur le pantalon) : ${LAY.brandItems(c).some(x=>x.w>100)?'en grand sur la poitrine'+(LAY.signBack()?' et petite signature '+LAY.signBack():''):'petite signature '+LAY.signTxt()} ; petit logo sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)`);
   L.push('- Rien d’autre ne doit être imprimé : ni numéro, ni texte, ni marque en plus.');return L}

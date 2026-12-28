@@ -6,6 +6,7 @@
 window.HK_CONFIG = {
   BRAND: 'MAAX',                     // marque (validée le 20/12)
   SITE: 'MAAXRACING.COM',            // nom affiché (logo, signature des mails)
+  LOGO_NAME: 'MAAX RACING',          // nom du logo, écrit sur la fiche atelier
   BRAND_WORDS: ['MAAX', 'RACING'],   // mots du logo imprimé sur les tenues
   BRAND_LOGO: 'img/logo-maax-racing-print.png', // logo en couleur, posé sur chaque maillot
   BRAND_MONO: 'img/logo-maax-racing-une-encre.png', // le même à une seule encre (noir ou blanc selon le tissu), arrière du pantalon
