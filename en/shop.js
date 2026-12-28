@@ -11,7 +11,7 @@ const day=d=>new Date(d).toLocaleDateString('en-US',{day:'numeric',month:'long'}
 
 /* ---------- 1. délais et frais de port : une seule source, config.js ---------- */
 const fill=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
-fill('.dAfter',afterTxt());
+fill('.dAfter',afterTxt());if(D.bat)fill('.dBat',`${D.bat} days`);
 const fp=$('#footPay');if(fp)fp.innerHTML=(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('');
 fill('.dBatPx',eur(C.BAT_PRICE));fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib',eur(C.SECOND_PACK_PRICE));
 const SH=Object.entries(C.SHIPPING);
