@@ -11,7 +11,7 @@ const ctx = {window: {}}; vm.runInNewContext(read('config.js'), ctx);
 /* LAN = l'offre de lancement si elle court encore aujourd'hui, sinon null : les pages donnent toujours la date de fin et le prix d'après,
    pour rester vraies même si personne ne relance ce script le lendemain */
 const C = ctx.window.HK_CONFIG, LAN = C.LAUNCH, LEN = LAN && new Date(LAN.END + 'T12:00:00Z').toLocaleDateString('en-US', {day: 'numeric', month: 'long', year: 'numeric'}), D = C.DELAYS, app = read('app.js');
-if (C.SHOPIFY.OPEN && !D.before) throw new Error('Ventes ouvertes sans délai de maquette ou d’échantillon : remplir DELAYS.bat et DELAYS.sample dans config.js (obligatoire avant l’achat).');
+if (C.SHOPIFY.OPEN && !D.before) throw new Error('Ventes ouvertes sans délai de maquette : remplir DELAYS.bat dans config.js (obligatoire avant l’achat).');
 /* les étapes après la commande, les mêmes que sur l'accueil (etapes.js) ; l'anglais vient de en/, fabriqué par i18n/build.js */
 const etapes = f => { const x = {window: {HK_CONFIG: C}}; vm.runInNewContext(read(f), x); return x.window.HKEtapes };
 const ET = etapes('etapes.js'), ETEN = etapes('en/etapes.js');
