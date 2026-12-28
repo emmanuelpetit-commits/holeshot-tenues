@@ -2,7 +2,41 @@
 const FFM = 'https://www.ffmoto.org/sites/default/files/documents/pdf/2026/01/R%C3%A8glement%20Technique%20Motocross%20-%202026.pdf';
 export const pages = F => [
 {
-  slug: 'creer-sa-tenue', twin: 'en/custom-motocross-gear', nav: 'Comment créer sa tenue', published: '2026-12-22', updated: '2026-12-23',
+  slug: 'tenue-motocross-personnalisee', nav: 'Tenue personnalisée', published: '2026-12-28', updated: '2026-12-28', product: true,
+  title: 'Tenue motocross personnalisée enfant, nom et numéro | MAAX',
+  desc: `Maillot, pantalon et gants pour enfant de 4 à 16 ans, dessinés d'après ton idée avec son prénom, son numéro et ses sponsors. ${F.now}.`,
+  h1: 'Tenue de motocross personnalisée pour enfant',
+  lead: `Maillot, pantalon et gants assortis, dessinés d'après l'idée de ton enfant, avec son prénom, son numéro et ses sponsors. La tenue complète coûte ${F.now}, livraison en France comprise. Une seule tenue suffit pour commander, de 4 à 16 ans.`,
+  cta: ['Crée ta tenue gratuitement', '/#studio'],
+  body: `
+<p class="g-cta"><a class="btn" href="/#studio">Crée ta tenue gratuitement</a></p>
+${F.soon}
+<h2>Quelques tenues dessinées dans le studio</h2>
+<p class="note">Des exemples dessinés par le studio, pas des photos de tenues déjà fabriquées. Le prénom et le numéro viennent après.</p>
+${F.few}
+<p>Il y en a d'autres sur la page <a href="/idees-tenue-motocross/">${F.themes.length} idées de tenues</a>, chacune avec la phrase à recopier. Ton enfant peut aussi partir de son propre dessin ou d'une photo.</p>
+<h2>Ce que tu peux personnaliser</h2>
+<ul>
+<li>Le dessin entier : les couleurs, l'animal, l'ambiance. Tu ne pars pas d'un modèle du commerce où on ajoute un nom.</li>
+<li>Le prénom, le nom ou un surnom, dans 20 polices.</li>
+<li>Le numéro, devant et dans le dos.</li>
+<li>Les logos des sponsors, de la team ou du club, sans supplément par logo.</li>
+</ul>
+<p>Les pièces se commandent aussi une par une, par exemple un <a href="/maillot-motocross-personnalise/">maillot de motocross personnalisé</a> à ${F.price('maillot')} si le pantalon est encore bon.</p>
+<h2>Combien ça coûte, et en combien de temps ?</h2>
+<p>La tenue complète est à ${F.now}, maquette et livraison en France comprises. Une tenue en plus avec le même design, pour un frère ou un coéquipier, est à ${F.eur(F.C.SECOND_PACK_PRICE)}.</p>
+<p>Après la commande, tu reçois une maquette et tu peux demander ${F.rev} corrections. Rien n'est fabriqué avant ton accord. La tenue arrive ${F.after} après ta validation. Le détail est sur la page <a href="/prix-et-delais/">prix et délais</a>.</p>
+<h2>Quelle taille choisir ?</h2>
+<p>Mesure ton enfant en centimètres : les tailles vont jusqu'à ${F.maxCm} cm et sont dans le <a href="/guide-des-tailles/">guide des tailles</a>. Une tenue imprimée à son prénom ne s'échange pas pour une erreur de taille, alors prends deux minutes pour vérifier.</p>
+<h2>Et pour un adulte ?</h2>
+<p>Pas encore. Nos coupes s'arrêtent à ${F.maxCm} cm et on ne vend que des tenues enfant pour l'instant.</p>
+<h2>Une tenue moto cross protège-t-elle ?</h2>
+<p>Non, une tenue de cross est un vêtement. Le casque, les bottes, la dorsale et les genouillères s'achètent à part : voici <a href="/debuter-motocross-enfant/">la liste pour débuter</a>.</p>
+<h2>Vous êtes plusieurs ?</h2>
+<p>Pour un club ou une team, le même dessin se décline avec le prénom et le numéro de chacun. Regarde la page <a href="/clubs/">clubs et teams</a>.</p>`
+},
+{
+  slug: 'creer-sa-tenue', twin: 'en/custom-motocross-gear', nav: 'Comment créer sa tenue', published: '2026-12-22', updated: '2026-12-28',
   title: 'Créer une tenue de motocross personnalisée : le guide | MAAX',
   desc: `Idée, prénom, numéro, sponsors, maquette : comment créer une tenue de motocross personnalisée pour ton enfant, étape par étape.`,
   h1: 'Comment créer une tenue de motocross personnalisée',
@@ -19,6 +53,7 @@ export const pages = F => [
 <li>Après la commande, tu reçois la maquette finale, l'image de la tenue telle qu'elle sera imprimée. ${F.rev} corrections sont incluses.</li>
 <li>Tu valides la maquette. La fabrication démarre ensuite.</li>
 </ol>
+<p>Tu veux d'abord voir ce qu'on vend ? Tout est sur la page <a href="/tenue-motocross-personnalisee/">tenue de motocross personnalisée</a>.</p>
 <p>Tu commences gratuitement et sans compte. Une fois la maquette validée, la tenue arrive ${F.after} plus tard. Le détail de chaque étape est sur la page <a href="/prix-et-delais/">prix et délais</a>.</p>
 ${F.soon}
 <h2>Une bonne idée tient en une phrase</h2>
@@ -60,7 +95,7 @@ ${F.soon}
 <p>Un maillot imprimé au prénom de ton enfant ne peut pas être revendu à un autre, et la loi ne prévoit pas de droit de rétractation pour les articles personnalisés. C'est pour ça que la taille est rappelée sur la maquette : relis-la avant de valider. Si la tenue arrive avec un défaut, c'est différent : la garantie légale s'applique.</p>`
 },
 {
-  slug: 'prix-et-delais', nav: 'Prix et délais', published: '2026-12-22', updated: '2026-12-28', product: true,
+  slug: 'prix-et-delais', nav: 'Prix et délais', published: '2026-12-22', updated: '2026-12-28',
   title: `Prix d'une tenue motocross personnalisée enfant | MAAX`,
   desc: `Tenue motocross enfant personnalisée : ${F.launch ? `${F.pack}, gants offerts jusqu'au ${F.launch}, puis ${F.later}` : `${F.pack} avec les gants`}. Livraison en France offerte. Reçue ${F.after} après ta validation.`,
   h1: 'Combien coûte une tenue motocross personnalisée ?',
@@ -111,7 +146,7 @@ ${F.soon}
 <h2>La liste des pilotes</h2>
 <p>C'est là que les commandes de club dérapent. Fais une seule liste, avec une ligne par enfant : prénom tel qu'il doit être imprimé (accents compris), numéro, hauteur en cm. Demande la hauteur plutôt que la taille de vêtement, puis reporte-toi au <a href="/guide-des-tailles/">tableau des tailles</a>. Fais relire sa ligne à chaque famille avant d'envoyer.</p>
 <h2>Prix et délai</h2>
-<p>Le prix dépend du nombre de tenues et des pièces choisies, il est donc donné sur devis. Pour une tenue commandée seule, le prix public est de ${F.now}, et la tenue arrive ${F.after} après la validation de la maquette. Pour un groupe, demande la date dans le devis et prévois de la marge : une seule famille qui tarde à répondre retarde tout le monde.</p>`
+<p>Le prix dépend du nombre de tenues et des pièces choisies, il est donc donné sur devis. Pour une <a href="/tenue-motocross-personnalisee/">tenue personnalisée</a> commandée seule, le prix public est de ${F.now}, et la tenue arrive ${F.after} après la validation de la maquette. Pour un groupe, demande la date dans le devis et prévois de la marge : une seule famille qui tarde à répondre retarde tout le monde.</p>`
 },
 {
   slug: 'debuter-motocross-enfant', nav: 'Débuter en motocross', published: '2026-12-22', updated: '2026-12-22',
@@ -170,7 +205,7 @@ ${F.soon}
 <h2>Prénom, nom ou surnom ?</h2>
 <p>Un prénom court passe en grand. « Maximilien » devra être plus petit que « Léo » pour tenir sur la même largeur, et un diminutif peut régler le problème. Écris-le avec ses accents : « Zoé » et « Zoe », ce n'est pas pareil pour l'intéressée.</p>
 <h2>Maillot seul ou tenue complète ?</h2>
-<p>Le maillot seul suffit si ton enfant a déjà un pantalon uni en bon état : choisis un dessin qui reprend la couleur du pantalon. Compte ${F.price('maillot')}, plus ${F.eur(F.C.BAT_PRICE)} pour la maquette finale, facturée une seule fois par commande. Avec le pantalon et les gants assortis, la tenue est à ${F.now}, maquette comprise. Tout est détaillé dans <a href="/prix-et-delais/">les prix et délais</a>.</p>
+<p>Le maillot seul suffit si ton enfant a déjà un pantalon uni en bon état : choisis un dessin qui reprend la couleur du pantalon. Compte ${F.price('maillot')}, plus ${F.eur(F.C.BAT_PRICE)} pour la maquette finale, facturée une seule fois par commande. Avec le pantalon et les gants assortis, la <a href="/tenue-motocross-personnalisee/">tenue de motocross personnalisée</a> complète est à ${F.now}, maquette comprise. Tout est détaillé dans <a href="/prix-et-delais/">les prix et délais</a>.</p>
 <h2>La bonne taille</h2>
 <p>Mesure ton enfant en centimètres et regarde le <a href="/guide-des-tailles/">tableau des tailles</a>. S'il porte sa protection dorsale et pectorale sous le maillot, garde de la marge.</p>`
 },

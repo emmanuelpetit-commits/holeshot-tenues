@@ -122,7 +122,7 @@ function page(f){let s=fs.readFileSync(path.join(ROOT,f),'utf8');
     .replace(/(<link rel="canonical" href="https:\/\/[^/"]+\/)/,'$1en/')
     .replace(/(<meta property="og:url" content="https:\/\/[^/"]+\/)/,'$1en/')
     /* pages de contenu, en français seulement pour l'instant : l'accueil anglais garde ses ancres */
-    .replace(/<a href="\/debuter-motocross-enfant\/">[^<]*<\/a>/,'').replace(/href="\/([a-z-]+)\/"/g,(m,k)=>LIENS[k]?`href="${LIENS[k]}"`:m)
+    .replace(/<a href="\/(?:debuter-motocross-enfant|tenue-motocross-personnalisee)\/">[^<]*<\/a>/g,'').replace(/href="\/([a-z-]+)\/"/g,(m,k)=>LIENS[k]?`href="${LIENS[k]}"`:m)
     .replace(/(\d+(?:,\d+)?)(?: |\u00a0|&nbsp;)€/g,(m,n)=>'€'+n.replace(',','.'))
     /* sélecteur : la langue en cours et l'autre échangent leur rôle */
     .replace(/<a ([^>]*)data-lang="(fr|en)"([^>]*)>/g,(m,a,l,b)=>{const at=(a+b).replace(/\s*aria-current="true"/,'').replace(/\s*href="[^"]*"/,'');const p=f==='index.html'?'':f;

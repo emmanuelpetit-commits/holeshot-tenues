@@ -37,6 +37,7 @@ const F = {
   sizes: `<table><thead><tr><th>Taille</th><th>Enfant</th><th>Âge</th><th>Gants</th></tr></thead><tbody>${SIZE_CM.map((r, i) => `<tr><td><b>${r[2]}</b></td><td>${i ? `${r[0]} à ${r[1] - 1} cm` : `jusqu’à ${r[1] - 1} cm`}</td><td>${AGE[i]}</td><td>${gloves(i)}</td></tr>`).join('')}</tbody></table>`,
   // Tant que SHOPIFY.OPEN vaut false : on le dit, et aucune offre n'est déclarée aux moteurs.
   themes: THEMES, gallery: gallery(THEMES, n => 'Tenue de motocross enfant, idée ' + n + ' : maillot, pantalon et gants, face et dos'),
+  few: gallery(THEMES.slice(0, 6), n => 'Tenue de motocross personnalisée pour enfant, idée ' + n + ', face et dos'),
   soon: C.SHOPIFY.OPEN ? '' : '<p class="g-soon">Les commandes ouvrent bientôt. Le studio, lui, est déjà ouvert.</p>'
 };
 
@@ -63,8 +64,8 @@ const attr = s => s.replace(/"/g, '&quot;');
 const frDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
 
 /* une offre n'est déclarée que si on peut vraiment l'acheter ; jamais de note ni d'avis inventé */
-const product = {'@type': 'Product', '@id': SITE + '/prix-et-delais/#tenue', name: 'Tenue motocross enfant personnalisée MAAX : maillot, pantalon et gants', description: 'Tenue de motocross pour enfant de 4 à 16 ans, dessinée à la demande, avec prénom, numéro et logos des sponsors.', image: [SITE + '/img/final.jpg'], brand: {'@type': 'Brand', name: C.BRAND},
-  offers: {'@type': 'Offer', url: SITE + '/prix-et-delais/', price: C.PACK_PRICE, priceCurrency: 'EUR', ...(LAN && {priceValidUntil: LAN.END}), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: {'@id': SITE + '/#maax'},
+const product = {'@type': 'Product', '@id': SITE + '/tenue-motocross-personnalisee/#tenue', name: 'Tenue motocross enfant personnalisée MAAX : maillot, pantalon et gants', description: 'Tenue de motocross pour enfant de 4 à 16 ans, dessinée à la demande, avec prénom, numéro et logos des sponsors.', image: [SITE + '/img/final.jpg'], brand: {'@type': 'Brand', name: C.BRAND},
+  offers: {'@type': 'Offer', url: SITE + '/tenue-motocross-personnalisee/', price: C.PACK_PRICE, priceCurrency: 'EUR', ...(LAN && {priceValidUntil: LAN.END}), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: {'@id': SITE + '/#maax'},
     shippingDetails: Object.entries(C.SHIPPING).map(([cc, v]) => ({'@type': 'OfferShippingDetails', shippingDestination: {'@type': 'DefinedRegion', addressCountry: cc}, shippingRate: {'@type': 'MonetaryAmount', value: v[1], currency: 'EUR'}, deliveryTime: {'@type': 'ShippingDeliveryTime', handlingTime: {'@type': 'QuantitativeValue', minValue: D.fabMin, maxValue: D.before + D.fabMax + D.departMax, unitCode: 'DAY'}, transitTime: {'@type': 'QuantitativeValue', minValue: D.shipMin + D.homeMin, maxValue: D.shipMax + D.homeMax, unitCode: 'DAY'}}})),
     hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: Object.keys(C.SHIPPING), returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'}}};
 
@@ -173,7 +174,7 @@ h = h.replace(/(<(i|span) class="dAfter[^"]*">)[^<]*(<\/\2>)/g, (m, a, t, b) => 
 const foot = {comment: 'creer-sa-tenue', prix: 'prix-et-delais', tailles: 'guide-des-tailles', clubs: 'clubs'};
 h = h.replace(/<footer>[\s\S]*?<\/footer>/, f => {
   for (const [k, v] of Object.entries(foot)) f = f.replace(`href="#${k}"`, `href="/${v}/"`);
-  for (const [k, t] of [['maillot-motocross-personnalise', 'Maillot personnalisé'], ['idees-tenue-motocross', 'Idées de tenues'], ['debuter-motocross-enfant', 'Débuter en motocross']])
+  for (const [k, t] of [['tenue-motocross-personnalisee', 'Tenue personnalisée'], ['maillot-motocross-personnalise', 'Maillot personnalisé'], ['idees-tenue-motocross', 'Idées de tenues'], ['debuter-motocross-enfant', 'Débuter en motocross']])
     if (!f.includes(`/${k}/`)) f = f.replace(/(<a href="\/debuter-motocross-enfant\/">|<a href="#faq">)/, `<a href="/${k}/">${t}</a>$1`);
   return f;
 });
