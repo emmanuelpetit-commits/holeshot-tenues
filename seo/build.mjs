@@ -28,7 +28,7 @@ const gallery = (list, alt) => `<div class="g-gal">${list.map(t => `<figure><img
 
 const F = {
   C, D, eur, SIZE_CM, open: C.SHOPIFY.OPEN,
-  pack: eur(C.PACK_PRICE), now: LAN ? `${eur(C.PACK_PRICE)} jusqu'au ${LAN.TXT} (${eur(LAN.AFTER)} ensuite)` : eur(C.PACK_PRICE), later: LAN && eur(LAN.AFTER), launch: LAN && LAN.TXT, rev: C.MAX_BAT_REVISIONS,
+  pack: eur(C.PACK_PRICE), now: LAN ? `${eur(C.PACK_PRICE)} jusqu'au ${LAN.TXT} (${eur(LAN.AFTER)} ensuite)` : eur(C.PACK_PRICE), later: LAN && eur(LAN.AFTER), launch: LAN && LAN.TXT, adulte: LAN ? `${eur(C.ADULT.LAUNCH_PRICE)} jusqu'au ${LAN.TXT} (${eur(C.ADULT.PACK_PRICE)} ensuite)` : eur(C.ADULT.PACK_PRICE), rev: C.MAX_BAT_REVISIONS,
   after: `${D.afterMin} à ${D.afterMax} jours`, etapes: `<div class="g-et">${ET.list()}<h3>Le calcul</h3>${ET.sum()}</div>`,
   price: k => eur(C.PIECES.find(p => p[0] === k)[2]),
   sum: ks => eur(ks.reduce((t, k) => t + C.PIECES.find(p => p[0] === k)[2], 0)),
@@ -184,6 +184,11 @@ writeFileSync(file('index.html'), h);
 const ADU = C.ADULT.OPEN, NOIDX = '<meta name="robots" content="noindex">\n';
 let ad = read('adulte/index.html').replace(NOIDX, '');
 if (!ADU) ad = ad.replace('<meta name="viewport"', NOIDX + '<meta name="viewport"');
+/* fiche produit adulte, à son prix à elle, seulement si on peut l'acheter */
+const productAd = {...product, '@id': SITE + '/adulte/#tenue', name: 'Tenue motocross adulte personnalisée MAAX : maillot, pantalon et gants', description: 'Tenue de motocross pour adulte, du XS au 3XL, dessinée à la demande, avec nom, numéro et logos des sponsors.', image: [SITE + '/img/adulte/plein-gaz.webp'],
+  offers: {...product.offers, url: SITE + '/adulte/', price: LAN ? C.ADULT.LAUNCH_PRICE : C.ADULT.PACK_PRICE}};
+ad = ad.replace(/<script type="application\/ld\+json">.*?<\/script>\n/s, '');
+if (ADU && C.SHOPIFY.OPEN) ad = ad.replace('</head>', () => ld([productAd]) + '\n</head>');
 if (ad.includes(NOIDX) === ADU) throw new Error('adulte/index.html : « noindex » pas réglé');
 writeFileSync(file('adulte/index.html'), ad);
 

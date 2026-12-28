@@ -28,22 +28,19 @@ Une page « Boîte mail atelier (démo) » montre ce que reçoit le fabricant et
 Tout se règle dans [`config.js`](config.js) : adresse e-mail de l'atelier (`SUPPLIER_EMAIL`), préfixe des numéros de commande, nombre de corrections, délais, prix des pièces, remises, frais de port.
 
 ## Section adulte (`/adulte/`)
-Le choix est allumé ; la vente adulte n'est pas encore ouverte. Le site enfant ne change pas : le choix « Un enfant / Un adulte » se place juste avant, une fois par visite, jamais sur un lien direct.
+Le choix est allumé et la vente adulte est ouverte. Le site enfant ne change pas : le choix « Un enfant / Un adulte » se place juste avant, une fois par visite, jamais sur un lien direct.
 - La page adulte suit l'ordre de la page enfant : une partie ajoutée d'un côté s'ajoute de l'autre. Ses images d'étapes sont dans `img/adulte/etapes/`, la tenue d'exemple dans `img/adulte/exemple/`.
 - En anglais : `/en/adult/`, fabriquée par `i18n/build.js` à partir de `adulte/index.html` et `adulte/adulte.js`. Studio : `/en/?pour=adulte#studio`.
 - Tant que rien n'est choisi, l'accueil ne montre que les parties générales (classe `tous` : étapes, livraison, garanties, questions), puis le choix une deuxième fois en bas. `tous-o` = seulement sans choix, `tous-x` = jamais sans choix. Un lien vers une partie enfant (`#prix`, `#studio`…) ramène au choix.
-- Studio adulte : `/?pour=adulte#studio`. Mêmes étapes, brouillon à part (`hk1_draft_adulte`), consignes de dessin adultes (`VARA`, `GROWN`, `CALMA` dans `app.js`), prix `ADULT` de `config.js`. Tant que `ADULT.OPEN` vaut false, on y choisit ses tailles mais la commande reste fermée.
+- Studio adulte : `/?pour=adulte#studio`. Mêmes étapes, brouillon à part (`hk1_draft_adulte`), consignes de dessin adultes (`VARA`, `GROWN`, `CALMA` dans `app.js`), prix `ADULT` de `config.js`. Si `ADULT.OPEN` vaut false, on y choisit ses tailles mais la commande reste fermée.
 - Nom et numéro sur la photo de dos : `adulte/dos.js`.
 - Film du virage en haut de la page : `img/adulte/virage-l.webp` et `virage-p.webp`, lus par `film.js` comme les films de l'accueil (72 images).
 - **Éteindre le choix** : enlever `class="ad-on"` sur `<html>` dans `index.html`, puis `node i18n/build.js`. Essai section éteinte : `/?adulte=1`.
 - Tailles : XS à 3XL, sans tableau de correspondance. Envoyées à l'atelier sous la forme « Adulte M » (`checkout.js`), pour ne pas les confondre avec les gants enfant.
 - Vendue en tenue complète seulement : pièces seules, vestes et tenue en plus n'ont pas de prix adulte.
-- **Ouvrir la vente adulte**, dans l'ordre :
-  1. outil atelier (holeshot-studio) qui reconnaît `MAAX-ADULTE-PACK`, en ligne ;
-  2. article Shopify `tenue-maax-adulte`, variante `MAAX-ADULTE-PACK`, au prix `ADULT.LAUNCH_PRICE`, visible sur le canal Headless ;
-  3. essai sans rien ouvrir : `/?pour=adulte&paiement=1#studio`, jusqu'à la page de paiement ;
-  4. `ADULT.OPEN: true` dans `config.js`, puis les scripts de la partie suivante : ils retirent `noindex` et ajoutent `/adulte/` et `/en/adult/` au plan du site. Les conditions de vente et la ligne « Les commandes ouvrent bientôt » suivent seules ;
-  5. phrases « on n'en propose pas encore » : accueil (sous le tableau des tailles) et guide des tailles (`seo/pages.mjs`).
+- **Vente adulte ouverte** le 28/12. La refermer : `ADULT.OPEN: false` dans `config.js`, puis les scripts de la partie suivante (`noindex` revient, `/adulte/` et `/en/adult/` sortent du plan du site). Reprendre alors les phrases « taille adulte » de l'accueil, du guide des tailles et de la page tenue personnalisée.
+- Shopify : article `tenue-maax-adulte`, variante `MAAX-ADULTE-PACK`, au même prix que `ADULT` (à changer à la fin de l'offre, avec `MAAX-PACK`), visible sur le canal Headless. L'outil atelier (holeshot-studio) reconnaît cette variante.
+- Essai : `/?pour=adulte#studio`, jusqu'à la page de paiement.
 
 ## Pages pour Google et les IA (`seo/`)
 Neuf pages françaises et quatre pages anglaises (sous `/en/`) en vrai HTML, `sitemap.xml` et `robots.txt`. Les textes sont dans `seo/pages.mjs` et `seo/pages-en.mjs`, le modèle dans `seo/build.mjs`. Une page et sa traduction se citent par `twin`.

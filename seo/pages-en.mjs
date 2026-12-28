@@ -53,7 +53,7 @@ ${F.etapes}
 <h2>Sizes for ages 4 to 16</h2>
 <div class="sizes">${F.sizes}</div>
 <p class="note">These are MAAX sizes. Inches are rounded, so if your kid is right on a line, go by the centimeters. We size by height, while many brands use a waist number for pants (22, 24, 26) and S to XL for jerseys, so check the chart of the brand you are buying.</p>
-<p>Sizes stop at ${F.ft(F.maxCm)} (${F.maxCm} cm). Taller riders need an adult cut, which we don't make yet.</p>
+<p>Sizes stop at ${F.ft(F.maxCm)} (${F.maxCm} cm). Taller riders need an <a href="/en/adult/#tailles">adult size</a>, from XS to 3XL.</p>
 <h2>How to measure</h2>
 <ol>
 <li>Shoes off, back and heels against a wall.</li>

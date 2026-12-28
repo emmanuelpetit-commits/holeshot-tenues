@@ -20,9 +20,10 @@ function draw(){raf=0;const on=home.classList.contains('on'),vh=innerHeight,flat
     const t=clamp((b.top+b.height/2-vh/2)/(vh/2+b.height/2),-1,1);n.style.transform=`translate3d(0,${(-t*n.dataset.p*(small?.55:1)).toFixed(1)}px,0)`});
   if(flat){$('#heroTxt').style.cssText='';$('#fondu').style.opacity=0;return}
   let again=false;const s=scene.getBoundingClientRect(),d=dos.getBoundingClientRect();
-  if(s.bottom>-50){const but=clamp(-s.top/(s.height-scene.firstElementChild.offsetHeight));pj=suivre(pj,but);again=pj!==but;saut(ramp(pj,0,.94));$('#fondu').style.opacity=ramp(pj,.93,1);
+  /* section cachée (choix pas encore fait) : hauteur 0, rien à calculer, sinon le film resterait bloqué une fois la section affichée */
+  if(s.height&&s.bottom>-50){const but=clamp(-s.top/(s.height-scene.firstElementChild.offsetHeight));pj=suivre(pj,but);again=pj!==but;saut(ramp(pj,0,.94));$('#fondu').style.opacity=ramp(pj,.93,1);
     const t=$('#heroTxt'),o=ramp(pj,.1,.24);t.style.opacity=1-o;t.style.transform=`translate3d(0,${-o*40}px,0)`}
-  if(d.top<vh*1.8&&d.bottom>-50){const but=clamp((vh*.35-d.top)/(d.height-vh*.65));pt=suivre(pt,but);again=again||pt!==but;terre(pt)}
+  if(d.height&&d.top<vh*1.8&&d.bottom>-50){const but=clamp((vh*.35-d.top)/(d.height-vh*.65));pt=suivre(pt,but);again=again||pt!==but;terre(pt)}
   if(again)ask()}
 function ask(){if(!raf)raf=requestAnimationFrame(draw)}
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('hashchange',ask);still.addEventListener('change',ask);tall.addEventListener('change',ask);draw();
