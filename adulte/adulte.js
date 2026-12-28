@@ -3,6 +3,7 @@
 const C=window.HK_CONFIG,$=s=>document.querySelector(s),D=C.DELAYS,L=C.LAUNCH;
 const eur=n=>n.toFixed(Number.isInteger(n)?0:2).replace('.',',')+'\u00a0€',put=(s,t)=>document.querySelectorAll(s).forEach(e=>e.textContent=t);
 put('.pxAd',eur(L?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));put('.pxAdApres',eur(C.ADULT.PACK_PRICE));put('.dRev',C.MAX_BAT_REVISIONS);put('.dAfter',`${D.afterMin} à ${D.afterMax} jours`);
+document.querySelectorAll('.a-soon').forEach(e=>e.hidden=C.ADULT.OPEN);
 if(L)put('.lanEnd',L.TXT);else document.querySelectorAll('.lanOn').forEach(e=>e.hidden=true);
 /* le film du virage avance avec le défilement, comme le saut de l'accueil enfant */
 const sc=$('#scene'),cv=$('#film'),ti=$('#heroTxt'),flat=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData);
