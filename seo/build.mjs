@@ -189,6 +189,6 @@ writeFileSync(file('adulte/index.html'), ad);
 
 /* ---------- sitemap ---------- */
 const last = [...nav, ...navEn].map(p => p.updated).sort().at(-1);
-const urls = [[SITE + '/', last], ...(existsSync(file('en/index.html')) ? [[SITE + '/en/', last]] : []), ...(ADU ? [[SITE + '/adulte/', last]] : []), ...[...nav, ...navEn].map(p => [`${SITE}/${p.slug}/`, p.updated])];
+const urls = [[SITE + '/', last], ...(existsSync(file('en/index.html')) ? [[SITE + '/en/', last]] : []), ...(ADU ? [[SITE + '/adulte/', last], [SITE + '/en/adult/', last]] : []), ...[...nav, ...navEn].map(p => [`${SITE}/${p.slug}/`, p.updated])];
 writeFileSync(file('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${u}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 console.log(nav.length + navEn.length + ' pages, sitemap de ' + urls.length + ' adresses');

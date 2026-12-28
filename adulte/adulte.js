@@ -1,7 +1,7 @@
 /* Page /adulte/ : prix et délais de config.js, nom et numéro sur la photo puis repris dans le studio adulte. */
 (()=>{
 const C=window.HK_CONFIG,$=s=>document.querySelector(s),D=C.DELAYS,L=C.LAUNCH;
-const eur=n=>n.toFixed(Number.isInteger(n)?0:2).replace('.',',')+'\u00a0€',put=(s,t)=>document.querySelectorAll(s).forEach(e=>e.textContent=t);
+const EN=document.documentElement.lang==='en',eur=n=>{const t=n.toFixed(Number.isInteger(n)?0:2);return EN?'€'+t:t.replace('.',',')+'\u00a0€'},put=(s,t)=>document.querySelectorAll(s).forEach(e=>e.textContent=t);
 put('.pxAd',eur(L?C.ADULT.LAUNCH_PRICE:C.ADULT.PACK_PRICE));put('.pxAdApres',eur(C.ADULT.PACK_PRICE));put('.dRev',C.MAX_BAT_REVISIONS);put('.dBat',`${D.bat} jours`);put('.dAfter',`${D.afterMin} à ${D.afterMax} jours`);
 document.querySelectorAll('.a-soon').forEach(e=>e.hidden=C.ADULT.OPEN);
 if(L)put('.lanEnd',L.TXT);else document.querySelectorAll('.lanOn').forEach(e=>e.hidden=true);

@@ -909,18 +909,18 @@ html.choix #etList .etl:last-child li:last-child .et-i{background:url(img/adulte
 @media(max-width:760px){.cx-duo{display:grid;gap:10px;padding:0 18px}.cx-duo img{width:calc(100% + 36px);max-width:none;margin:0 -18px 6px;height:auto;aspect-ratio:1;object-position:51% 50%}.cx-duo a,.cx-duo a+a{position:static;width:100%}}
 html.choix header nav{display:none}html.choix .lgp{left:auto;right:16px;top:16px;bottom:auto}
 .cx.z-enfant .cx-a,.cx.z-adulte .cx-e{flex-grow:0;border:0}.cx[class*=z-] :is(.cx-q,a>span){opacity:0}
-html[lang=fr].ad-on .cx-sw{display:flex;position:absolute;z-index:6;top:78px;right:5vw;margin:0;padding:3px;border-radius:3px;background:#15110db8;font-weight:700;font-size:15px}
+html.ad-on .cx-sw{display:flex;position:absolute;z-index:6;top:78px;right:5vw;margin:0;padding:3px;border-radius:3px;background:#15110db8;font-weight:700;font-size:15px}
 .cx-sw>*{display:grid;place-items:center;min-height:40px;padding:0 13px;border-radius:2px;color:var(--w);text-decoration:none}.cx-sw [aria-current]{background:var(--w);color:var(--k)}
 .pour{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:14px 0 4px;padding:3px;border-radius:3px;background:var(--k3)}
 .pour a{display:grid;place-items:center;min-height:44px;border-radius:2px;color:var(--w);text-decoration:none;font-weight:700}.pour [aria-current]{background:var(--w);color:var(--k)}
 @media(max-width:1000px){.cx-a img{object-position:59% 50%}}
 @media(max-width:760px){html.choix .cx{flex-direction:column}.cx>a{min-height:0}.cx>a+a{border:0;border-top:4px solid var(--k)}.cx-e img{object-position:50% 9%}.cx-a img{object-position:50% 6%}
 .cx-q{top:50%}.cx>a>span{left:18px;right:18px;bottom:16px}.cx>.cx-e>span{bottom:40px}.cx i{width:52px;height:52px}.cx small{margin-top:4px;font-size:16px}
-html[lang=fr].ad-on .cx-sw{right:16px;top:74px}}
+html.ad-on .cx-sw{right:16px;top:74px}}
 @media(prefers-reduced-motion:reduce){.cx>a,.cx img{transition:none}}
 /* logo du haut agrandi une fois et demie ; celui du pied de page garde sa taille */
 header .logo img,.top .logo img,main>.logo img{height:66px}
-@media(min-width:901px){header .wrap{min-height:84px}html{scroll-padding-top:92px}.lgp{top:100px}html[lang=fr].ad-on .cx-sw{top:98px}}
+@media(min-width:901px){header .wrap{min-height:84px}html{scroll-padding-top:92px}.lgp{top:100px}html.ad-on .cx-sw{top:98px}}
 @media(max-width:900px){header .logo img,.top .logo img,main>.logo img{height:42px}}
 @media(max-width:380px){header .logo img,.top .logo img,main>.logo img{height:36px}}
 @media(max-width:350px){header .logo img,.top .logo img,main>.logo img{height:31.5px}}
