@@ -68,10 +68,10 @@ const product = {'@type': 'Product', '@id': SITE + '/prix-et-delais/#tenue', nam
     shippingDetails: Object.entries(C.SHIPPING).map(([cc, v]) => ({'@type': 'OfferShippingDetails', shippingDestination: {'@type': 'DefinedRegion', addressCountry: cc}, shippingRate: {'@type': 'MonetaryAmount', value: v[1], currency: 'EUR'}, deliveryTime: {'@type': 'ShippingDeliveryTime', handlingTime: {'@type': 'QuantitativeValue', minValue: D.fabMin, maxValue: D.before + D.fabMax + D.departMax, unitCode: 'DAY'}, transitTime: {'@type': 'QuantitativeValue', minValue: D.shipMin + D.homeMin, maxValue: D.shipMax + D.homeMax, unitCode: 'DAY'}}})),
     hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: Object.keys(C.SHIPPING), returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'}}};
 
-const T_FR = {home: '/', hm: 'Accueil', logo: 'MAAXRACING.COM, accueil', cta: 'Créer ta tenue', more: 'À lire aussi', by: d => `Page mise à jour le ${frDate(d)} par l'équipe MAAX.`,
+const T_FR = {home: '/', hm: 'Accueil', logo: 'MAAX RACING, accueil', cta: 'Créer ta tenue', more: 'À lire aussi', by: d => `Page mise à jour le ${frDate(d)} par l'équipe MAAX.`,
   top: [['/', 'Accueil'], ['/creer-sa-tenue/', 'Comment ça marche'], ['/prix-et-delais/', 'Tarifs'], ['/clubs/', 'Clubs']],
   legal: [['#contact', 'Contact'], ['#cgv', 'Conditions de vente'], ['#mentions', 'Mentions légales']]};
-const T_EN = {home: '/en/', hm: 'Home', logo: 'MAAXRACING.COM, home', cta: 'Create your gear', more: 'Read next', by: d => `Updated ${new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {day: 'numeric', month: 'long', year: 'numeric'})} by the MAAX team.`,
+const T_EN = {home: '/en/', hm: 'Home', logo: 'MAAX RACING, home', cta: 'Create your gear', more: 'Read next', by: d => `Updated ${new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {day: 'numeric', month: 'long', year: 'numeric'})} by the MAAX team.`,
   top: [['/en/', 'Home'], ['/en/custom-motocross-gear/', 'How it works'], ['/en/youth-motocross-gear-size-chart/', 'Sizes'], ['/en/#clubs', 'Teams']],
   legal: [['#contact', 'Contact'], ['#cgv', 'Terms of sale'], ['#mentions', 'Legal notice']]};
 const links = (l, cls = '') => l.map(([h, t]) => `<a href="${h}"${cls}>${t}</a>`).join('');
@@ -100,7 +100,7 @@ for (const [list, L, isEn] of [[nav, T_FR, false], [navEn, T_EN, true]]) for (co
 <meta name="description" content="${desc}">
 <link rel="canonical" href="${url}">${alt(p)}
 ${og(title, desc, url, isEn)}
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -111,7 +111,7 @@ ${ld(g)}
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="${L.home}" aria-label="${L.logo}"><img src="/img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="58"></a>
+    <a class="logo" href="${L.home}" aria-label="${L.logo}"><img src="/img/logo-maax-racing.svg" alt="MAAX RACING" width="124" height="35"></a>
     <nav>
       ${links(L.top, ' class="hm"')}
       <span class="lg" role="group" aria-label="${isEn ? 'Language' : 'Langue'}">${[['fr', 'Français'], ['en', 'English']].map(([l, t]) => `<a href="${(l === 'en') === isEn ? '/' + p.slug + '/' : other}"${(l === 'en') === isEn ? ' aria-current="true"' : ''} hreflang="${l}" lang="${l}" title="${t}">${l.toUpperCase()}</a>`).join('')}</span>
@@ -132,7 +132,7 @@ ${ld(g)}
 </main>
 <footer>
   <div class="wrap">
-    <div><a class="logo" href="${L.home}" aria-label="${L.logo}"><img src="/img/logo-maaxracing-blanc.svg" alt="MAAXRACING.COM" width="96" height="58"></a></div>
+    <div><a class="logo" href="${L.home}" aria-label="${L.logo}"><img src="/img/logo-maax-racing.svg" alt="MAAX RACING" width="124" height="35"></a></div>
     <div><a href="${L.home}#studio">${L.cta}</a>${links(list.map(x => [`/${x.slug}/`, x.nav]))}</div>
     <div>${links(L.legal.map(([h, t]) => [L.home + h, t]))}</div>
   </div>

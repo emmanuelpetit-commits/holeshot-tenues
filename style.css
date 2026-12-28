@@ -25,14 +25,14 @@ button{cursor:pointer}
 header{position:sticky;top:0;z-index:40;background:rgba(21,17,13,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none}
-.logo img{display:block;height:46px;width:auto;max-width:none}
+.logo img{display:block;height:44px;width:auto;max-width:none}
 .logo b{font:750 expanded 20px/1 Archivo,Arial,sans-serif;}
 .logo span{background:var(--r);color:var(--k);font:650 13px/1 Archivo,Arial,sans-serif;padding:4px 6px 3px;}
 nav{display:flex;gap:2px;margin-left:auto;align-items:center}
 nav a{text-decoration:none;padding:10px 12px;font:650 14px/1.2 Archivo,Arial,sans-serif;color:#ddd2c4;white-space:nowrap}
 nav a:hover,nav a.on{color:var(--w);box-shadow:inset 0 -3px 0 var(--r)}
 #loginBtn{margin-left:6px}
-@media(max-width:760px){nav a.hm{display:none}nav a{padding:10px 7px;font-size:16px}.logo b{font-size:25px}.logo img{height:40px}.logo span{display:none}#loginBtn{padding:6px 12px;font-size:16px;min-height:40px}#loginBtn:after{content:none}}
+@media(max-width:760px){nav a.hm{display:none}nav a{padding:10px 7px;font-size:16px}.logo b{font-size:25px}.logo img{height:28px}.logo span{display:none}#loginBtn{padding:6px 12px;font-size:16px;min-height:40px}#loginBtn:after{content:none}}
 
 .view{display:none}.view.on{display:block}.autre #v-accueil{display:none}
 
@@ -810,7 +810,7 @@ input[type=text],input[type=number],input[type=email],input[type=tel],input[type
 .quiz,.resume{border:0;border-left:3px solid var(--r)}.mic,.snew{border:1px solid #8b7b68}.mic svg{color:var(--r)}.giftc{border:0;border-radius:4px}.guide{border:1px solid var(--line)}
 nav a:hover,nav a.on{box-shadow:inset 0 -2px 0 var(--r)}nav a.btn,nav a.btn:hover{box-shadow:none}
 @media(max-width:760px){nav a{font-size:14px}nav a.btn{font-size:14px;margin-left:4px;padding:4px 14px}}
-@media(max-width:380px){header .wrap{padding-left:14px;padding-right:14px}nav a{font-size:13px;padding:10px 4px}nav a.btn{font-size:13px;padding:4px 10px}.logo img{height:36px}}
+@media(max-width:380px){header .wrap{padding-left:14px;padding-right:14px}nav a{font-size:13px;padding:10px 4px}nav a.btn{font-size:13px;padding:4px 10px}.logo img{height:24px}}
 @media(max-width:760px){.obar .btn{font-size:14px;padding:6px 14px}.obar b{white-space:nowrap}}
 /* la gerbe de terre filmée derrière la roue */
 .m-dos canvas{position:absolute;inset:0;width:100%;height:100%}.m-dos{height:200vh}.m-dos.flat{height:auto}.m-dos .m-full{position:sticky;top:0;height:100vh;height:100svh;max-height:none}
@@ -825,7 +825,9 @@ footer a[data-lang][aria-current]{display:none}
 @media(max-width:430px){.mes{display:none}nav a[data-r=suivi]{text-transform:capitalize}}
 /* sur téléphone, la proposition de langue passe sous l'en-tête pour ne pas couvrir le bouton principal */
 @media(max-width:760px){.lgp{bottom:auto;top:74px}}
-@media(max-width:350px){.logo img{height:30px}header .wrap{gap:6px}}
+@media(max-width:350px){.logo img{height:21px}header .wrap{gap:6px}}
+@media(max-width:330px){.logo img{height:19px}}
+@media(min-width:761px) and (max-width:900px){.logo img{height:28px}}
 /* écrans de 320 à 350 px : l'en-tête et les grands titres tiennent dans la largeur */
 @media(max-width:350px){nav a[data-r=suivi]{font-size:12px;padding:10px 2px}nav a.btn{font-size:12px;margin-left:0;padding:4px 8px}#stepBox h2{font-size:26px}}
 /* tablette et téléphone couché : le titre garde sa colonne, la proposition de langue ne couvre plus rien */

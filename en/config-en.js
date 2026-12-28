@@ -1,6 +1,7 @@
 /* Fabriqué par i18n/build.js, ne pas modifier. Traduit les textes de config.js, qui reste commun aux deux langues. */
 (()=>{const M={
- "img/logo-maaxracing-print.png": "../img/logo-maaxracing-print.png",
+ "img/logo-maax-racing-print.png": "../img/logo-maax-racing-print.png",
+ "img/logo-maax-racing-une-encre.png": "../img/logo-maax-racing-une-encre.png",
  "Maillot": "Jersey",
  "Pantalon": "Pants",
  "Gants assortis": "Matching gloves",

@@ -85,11 +85,12 @@ function chestRows(Q){const T=Q.filter(x=>x.z==='Jersey front'&&(x.k==='num'||x.
     for(const x of S1){const a=Math.min(room/x.art.w,Math.min(H,52)/x.art.h)*(x.m||1);x.w=x.art.w*a;x.h=x.art.h*a}
     return{k:'row',z:'Jersey front',parts,w:parts.reduce((a,x)=>a+x.w+ROW.gap,-ROW.gap),h:Math.max(...parts.map(x=>x.h))}}),names)}
 /* signature de la marque : [centre x, centre y, largeur, hauteur], puis le bord du panneau qu'elle réserve */
-const SIGN={col:{at:[281,106,68,23],p:'jf',y0:124},nuque:{at:[768,60,56,19],p:'jb',y0:78},bas:{at:[372,436,68,23],p:'jf',y1:418}};
+const SIGN={col:{at:[281,106,81,23],p:'jf',y0:124},nuque:{at:[768,60,67,19],p:'jb',y0:78},bas:{at:[366,436,81,23],p:'jf',y1:418}};
 /* arrière du pantalon : toujours et seulement le logo de la marque, discret */
-const SEAT=[768,566,82,28];
+const SEAT=[768,566,92,28];
 const signsAt=()=>{const L=[].concat(C.BRAND_SIGN||[]).filter((s,i,a)=>SIGN[s]&&a.indexOf(s)===i);return L.length?L:['col']};
-const BIG=[281,130,178,61];
+const BIG=[281,130,205,58];
+const BRAND_R=1782/504;/* largeur / hauteur du logo */
 const RANK={team:1,first:2,last:3,nick:4,sp:5,num:6},RANKF=Object.assign({},RANK,{row:1.5});
 const kindOf=el=>/^sp:/.test(el)?'sp':el;
 const cache=new Map(),imgs=new Map();
@@ -114,12 +115,11 @@ async function textArt(c,el,col){const t=elPrint(c,el),s=Object.assign(styOf(c,e
   x.fillStyle=s.color;x.fillText(t,0,0);
   const o={c:k,w:k.width,h:k.height};arts.set(key,o);if(arts.size>80)arts.delete(arts.keys().next().value);return o}
 let brandC={};
-async function brandArt(col){if(brandC[col])return brandC[col];const i=await load(C.BRAND_LOGO),k=cv(i.naturalWidth,i.naturalHeight),x=k.getContext('2d');x.drawImage(i,0,0);
-  const d=x.getImageData(0,0,k.width,k.height),p=d.data,v=col==='white'?255:11;for(let j=0;j<p.length;j+=4){const l=(p[j]*.3+p[j+1]*.59+p[j+2]*.11)*p[j+3]/255+255-p[j+3];p[j]=p[j+1]=p[j+2]=v;p[j+3]=255-l}
-  x.putImageData(d,0,0);
-  /* fin liseré opposé : lisible même sur un dessin chargé */
-  const o=cv(k.width+24,k.height+24),y=o.getContext('2d'),e=cv(k.width,k.height),z=e.getContext('2d');z.fillStyle=col==='white'?'#0b0b0d':'#ffffff';z.fillRect(0,0,e.width,e.height);z.globalCompositeOperation='destination-in';z.drawImage(k,0,0);
-  for(let a=0;a<16;a++)y.drawImage(e,12+10*Math.cos(a*Math.PI/8),12+10*Math.sin(a*Math.PI/8));y.drawImage(k,12,12);return brandC[col]={c:o,w:o.width,h:o.height}}
+/* logo de la marque : en couleur sur le maillot (son contour noir et son filet blanc le détachent de tout tissu),
+   à une seule encre, noire ou blanche, à l'arrière du pantalon où il reste discret */
+async function brandArt(col){if(brandC[col])return brandC[col];if(col==='color'||!C.BRAND_MONO){const i=await load(C.BRAND_LOGO);return brandC[col]={c:i,w:i.naturalWidth,h:i.naturalHeight}}
+  const i=await load(C.BRAND_MONO),k=cv(i.naturalWidth,i.naturalHeight),x=k.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col==='white'?'#ffffff':'#0b0b0d';x.fillRect(0,0,k.width,k.height);
+  return brandC[col]={c:k,w:k.width,h:k.height}}
 /* logo d'un sponsor : il doit toujours se voir, et le fichier n'est jamais modifié. Réutilisable pour tout vêtement :
    const f=LAY.fabric(toile,{cx,cy,w,h,rot},N) puis const a=await LAY.sponsorArt({c:image,w,h},f) ; si a.gx existe, dessiner a.c en w*a.gx par h*a.gy.
    Tissu uni où une partie du logo se confond : contour. Tissu dessiné : fond découpé à la forme du logo, comme un autocollant,
@@ -162,7 +162,7 @@ function wanted(c){const L=[];
 /* déplacé par le client. Une place seulement figée (P sans m) garde les règles automatiques du dessin */
 const moved=(c,x)=>{const A=(c.adj||{})[x.el+'|'+x.z];return!!A&&!!(A.m||A.u||A.v)};
 const chestFree=c=>!wanted(c).some(x=>(x.z==='Jersey front'||x.z==='Lower front')&&/^(team|sp:)/.test(x.el));
-function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),mk=([cx,cy,w,h],z)=>{const k=Math.min(w/1024,h/347);return{el:'maax',k:'maax',z,cx,cy,w:1024*k,h:347*k,rot:0,base:0,bi:0}};
+function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
   const L=signsAt().map(s=>Object.assign(mk(big&&s==='col'?BIG:SIGN[s].at,SIGN[s].p==='jb'?'Back signature':'Signature'),{sg:s}));
   if(big&&!signsAt().includes('col'))L.unshift(mk(BIG,'Chest'));return L.concat(mk(SEAT,'Back of pants'))}
 /* un élément ajouté quand les autres sont figés : la place libre la plus proche de la sienne, en plus petit s'il le faut */
@@ -206,7 +206,7 @@ async function items(c,bgAt){const L=wanted(c);
   if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Collar',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0});const q=(P0({el:'flag',z:'Collar'})||[])[0];if(q)Object.assign(out[out.length-1],{cx:q.x,cy:q.y})}
   /* f : la place avant les réglages à la main, celle qu'on fige */
   for(const it of out){it.f={x:it.cx,y:it.cy,w:it.w,h:it.h,r:it.rot,a:it.base,m:ZP[it.z]||ZONE[it.z]?it.k==='flag'?1:mul(it):1};adjust(c,it)
-    if(it.k==='maax'){const b=bgAt?(await bgAt(it))[0]:'#000000';it.art=await brandArt(HKColors.contrast('#ffffff',b)>=Math.min(3.5,HKColors.contrast('#0b0b0d',b))?'white':'black')}}
+    if(it.k==='maax'&&it.z!=='Back of pants')it.art=await brandArt('color');else if(it.k==='maax'){const b=bgAt?(await bgAt(it))[0]:'#000000';it.art=await brandArt(HKColors.contrast('#ffffff',b)>=Math.min(3.5,HKColors.contrast('#0b0b0d',b))?'white':'black')}}
   /* couleur réelle de la tenue sous chaque texte : sert aux conseils, et au choix automatique du noir ou du blanc */
   /* textes du devant : un seul fond mesuré pour tout le bloc, donc une seule couleur automatique */
   const bloc=it=>{if(it.z!=='Jersey front')return it;const T=out.filter(x=>x.z===it.z&&EL_ZONES[x.k]&&x.k!=='sp'),x0=Math.min(...T.map(x=>x.cx-x.w/2)),x1=Math.max(...T.map(x=>x.cx+x.w/2)),y0=Math.min(...T.map(x=>x.cy-x.h/2)),y1=Math.max(...T.map(x=>x.cy+x.h/2));return{rot:0,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}};
