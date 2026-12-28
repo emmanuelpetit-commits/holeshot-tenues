@@ -14,7 +14,8 @@
  "Kit décoration moto": "Bike graphics kit",
  "Sac personnalisé": "Custom bag",
  "Gourde personnalisée": "Custom water bottle",
- "Carte bancaire": "Card"
+ "Carte bancaire": "Card",
+ "fr-FR": "en-US"
 };
 const w=o=>{for(const k in o){const v=o[k];if(typeof v==='string'){if(M[v]!==undefined)o[k]=M[v]}else if(v&&typeof v==='object')w(v)}};w(window.HK_CONFIG);
 const u=/^(\d+)\/(\d+)\/(\d+)$/.exec(window.HK_CONFIG.LEGAL.updated);if(u)window.HK_CONFIG.LEGAL.updated=new Date(+u[3],u[2]-1,+u[1]).toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'});

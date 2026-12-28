@@ -8,7 +8,9 @@ import {pagesEn} from './pages-en.mjs';
 
 const ROOT = new URL('../', import.meta.url), file = p => new URL(p, ROOT), read = p => rd(file(p), 'utf8');
 const ctx = {window: {}}; vm.runInNewContext(read('config.js'), ctx);
-const C = ctx.window.HK_CONFIG, D = C.DELAYS, app = read('app.js');
+/* LAN = l'offre de lancement si elle court encore aujourd'hui, sinon null : les pages donnent toujours la date de fin et le prix d'après,
+   pour rester vraies même si personne ne relance ce script le lendemain */
+const C = ctx.window.HK_CONFIG, LAN = C.LAUNCH, LEN = LAN && new Date(LAN.END + 'T12:00:00Z').toLocaleDateString('en-US', {day: 'numeric', month: 'long', year: 'numeric'}), D = C.DELAYS, app = read('app.js');
 if (C.SHOPIFY.OPEN && !D.before) throw new Error('Ventes ouvertes sans délai de maquette ou d’échantillon : remplir DELAYS.bat et DELAYS.sample dans config.js (obligatoire avant l’achat).');
 /* les étapes après la commande, les mêmes que sur l'accueil (etapes.js) ; l'anglais vient de en/, fabriqué par i18n/build.js */
 const etapes = f => { const x = {window: {HK_CONFIG: C}}; vm.runInNewContext(read(f), x); return x.window.HKEtapes };
@@ -26,7 +28,7 @@ const gallery = (list, alt) => `<div class="g-gal">${list.map(t => `<figure><img
 
 const F = {
   C, D, eur, SIZE_CM, open: C.SHOPIFY.OPEN,
-  pack: eur(C.PACK_PRICE), rev: C.MAX_BAT_REVISIONS,
+  pack: eur(C.PACK_PRICE), now: LAN ? `${eur(C.PACK_PRICE)} jusqu'au ${LAN.TXT} (${eur(LAN.AFTER)} ensuite)` : eur(C.PACK_PRICE), later: LAN && eur(LAN.AFTER), launch: LAN && LAN.TXT, rev: C.MAX_BAT_REVISIONS,
   after: `${D.afterMin} à ${D.afterMax} jours`, etapes: `<div class="g-et">${ET.list()}<h3>Le calcul</h3>${ET.sum()}</div>`,
   price: k => eur(C.PIECES.find(p => p[0] === k)[2]),
   sum: ks => eur(ks.reduce((t, k) => t + C.PIECES.find(p => p[0] === k)[2], 0)),
@@ -44,7 +46,7 @@ const eurEn = n => '€' + (Number.isInteger(n) ? n : n.toFixed(2)), ft = cm => 
 const themesEn = THEMES.map(t => [t[0], en(t[1]), en(t[2])]), countries = Object.keys(C.SHIPPING);
 if (C.SHIPPING.FR === undefined || countries.length > 1) console.warn('Livraison ouverte ailleurs qu’en France : relire la phrase « soon » de build.mjs et pages-en.mjs.');
 const FE = {
-  ...F, eur: eurEn, ft, pack: eurEn(C.PACK_PRICE), after: `${D.afterMin} to ${D.afterMax} days`, etapes: `<div class="g-et">${ETEN.list()}<h3>The math</h3>${ETEN.sum()}</div>`,
+  ...F, eur: eurEn, ft, pack: eurEn(C.PACK_PRICE), now: LAN ? `${eurEn(C.PACK_PRICE)} until ${LEN} (${eurEn(LAN.AFTER)} after that)` : eurEn(C.PACK_PRICE), later: LAN && eurEn(LAN.AFTER), launch: LEN, after: `${D.afterMin} to ${D.afterMax} days`, etapes: `<div class="g-et">${ETEN.list()}<h3>The math</h3>${ETEN.sum()}</div>`,
   price: k => eurEn(C.PIECES.find(p => p[0] === k)[2]), sizeFor: cm => en(F.sizeFor(cm)).replace('Age', 'size'),
   sizes: `<table><thead><tr><th>Size</th><th>Height</th><th>In cm</th><th>Gloves</th></tr></thead><tbody>${SIZE_CM.map((r, i) => `<tr><td><b>${en(r[2])}</b></td><td>${i ? `${ft(r[0])} to ${ft(r[1] - 1)}` : `up to ${ft(r[1] - 1)}`}</td><td>${i ? `${r[0]} to ${r[1] - 1}` : `up to ${r[1] - 1}`}</td><td>${gloves(i)}</td></tr>`).join('')}</tbody></table>`,
   themes: themesEn, gallery: gallery(themesEn, n => 'Youth motocross gear idea, ' + n + ': jersey, pants and gloves, front and back'),
@@ -62,7 +64,7 @@ const frDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', {day:
 
 /* une offre n'est déclarée que si on peut vraiment l'acheter ; jamais de note ni d'avis inventé */
 const product = {'@type': 'Product', '@id': SITE + '/prix-et-delais/#tenue', name: 'Tenue motocross enfant personnalisée MAAX : maillot, pantalon et gants', description: 'Tenue de motocross pour enfant de 4 à 16 ans, dessinée à la demande, avec prénom, numéro et logos des sponsors.', image: [SITE + '/img/final.jpg'], brand: {'@type': 'Brand', name: C.BRAND},
-  offers: {'@type': 'Offer', url: SITE + '/prix-et-delais/', price: C.PACK_PRICE, priceCurrency: 'EUR', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: {'@id': SITE + '/#maax'},
+  offers: {'@type': 'Offer', url: SITE + '/prix-et-delais/', price: C.PACK_PRICE, priceCurrency: 'EUR', ...(LAN && {priceValidUntil: LAN.END}), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: {'@id': SITE + '/#maax'},
     shippingDetails: Object.entries(C.SHIPPING).map(([cc, v]) => ({'@type': 'OfferShippingDetails', shippingDestination: {'@type': 'DefinedRegion', addressCountry: cc}, shippingRate: {'@type': 'MonetaryAmount', value: v[1], currency: 'EUR'}, deliveryTime: {'@type': 'ShippingDeliveryTime', handlingTime: {'@type': 'QuantitativeValue', minValue: D.fabMin, maxValue: D.before + D.fabMax + D.departMax, unitCode: 'DAY'}, transitTime: {'@type': 'QuantitativeValue', minValue: D.shipMin + D.homeMin, maxValue: D.shipMax + D.homeMax, unitCode: 'DAY'}}})),
     hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: Object.keys(C.SHIPPING), returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'}}};
 
@@ -147,12 +149,13 @@ ${ld(g)}
 let h = read('index.html');
 const put = (re, txt) => { if (!re.test(h)) throw new Error('Introuvable dans index.html : ' + re); h = h.replace(re, (m, a, b) => a + txt + b) };
 const T = 'Tenue motocross enfant personnalisée, prénom et numéro | MAAX';
-const DS = attr(`Crée la tenue de motocross de ton enfant : design unique, prénom, numéro, sponsors. Maillot, pantalon et gants de 4 à 16 ans, ${eur(C.PACK_PRICE)}. Maquette à valider.`);
+const DS = attr(`Crée la tenue de motocross de ton enfant : design, prénom, numéro, sponsors. De 4 à 16 ans. ${LAN ? `${eur(C.PACK_PRICE)}, gants offerts jusqu'au ${LAN.TXT}, puis ${eur(LAN.AFTER)}.` : `Maillot, pantalon et gants, ${eur(C.PACK_PRICE)}.`}`);
 put(/(<title>)[^<]*(<\/title>)/, T);
 put(/(<meta name="description" content=")[^"]*(">)/, DS);
 const block = `<!-- seo:debut (seo/build.mjs) -->\n${og(T, DS, SITE + '/')}\n${ld([org, {'@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'MAAX', alternateName: 'MAAX Racing', publisher: {'@id': org['@id']}, inLanguage: 'fr'}])}\n<!-- seo:fin -->`;
 if (h.includes('<!-- seo:debut')) h = h.replace(/<!-- seo:debut[\s\S]*?<!-- seo:fin -->/, () => block); else h = h.replace('</head>', () => block + '\n</head>');
 h = h.replace(/(<(b|h2)\b[^>]*class="[^"]*\bpxPack\b[^"]*"[^>]*>)[^<]*(<\/\2>)/g, (m, a, t, b) => a + eur(C.PACK_PRICE) + b);
+if (LAN) h = h.replace(/(<span class="lanEnd">)[^<]*/g, (m, a) => a + LAN.TXT).replace(/(<span class="pxAfter">)[^<]*/g, (m, a) => a + eur(LAN.AFTER));
 put(/(<span class="dBatPx">)[^<]*(<\/span>)/, eur(C.BAT_PRICE));
 put(/(<b class="dSib">)[^<]*(<\/b>)/, eur(C.SECOND_PACK_PRICE));
 put(/(<ul class="rows2" id="pxRows">)[\s\S]*?(<\/ul>)/, C.PIECES.map(p => `<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join(''));

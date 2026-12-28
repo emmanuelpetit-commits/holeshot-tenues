@@ -60,23 +60,24 @@ ${F.soon}
 <p>Un maillot imprimé au prénom de ton enfant ne peut pas être revendu à un autre, et la loi ne prévoit pas de droit de rétractation pour les articles personnalisés. C'est pour ça que la taille est rappelée sur la maquette : relis-la avant de valider. Si la tenue arrive avec un défaut, c'est différent : la garantie légale s'applique.</p>`
 },
 {
-  slug: 'prix-et-delais', nav: 'Prix et délais', published: '2026-12-22', updated: '2026-12-23', product: true,
+  slug: 'prix-et-delais', nav: 'Prix et délais', published: '2026-12-22', updated: '2026-12-28', product: true,
   title: `Prix d'une tenue motocross personnalisée enfant | MAAX`,
-  desc: `${F.pack} la tenue motocross enfant personnalisée (maillot, pantalon, gants), livraison en France offerte. Reçue ${F.after} après ta dernière validation.`,
+  desc: `Tenue motocross enfant personnalisée : ${F.launch ? `${F.pack}, gants offerts jusqu'au ${F.launch}, puis ${F.later}` : `${F.pack} avec les gants`}. Livraison en France offerte. Reçue ${F.after} après ta dernière validation.`,
   h1: 'Combien coûte une tenue motocross personnalisée ?',
-  lead: `Chez MAAX, la tenue complète est à ${F.pack} : maillot, pantalon et gants assortis, avec le prénom, le numéro et les logos. La livraison en France est offerte. Tu la reçois ${F.after} après avoir validé ta maquette et tes couleurs.`,
+  lead: `Chez MAAX, la tenue complète est à ${F.pack} : maillot, pantalon et gants assortis, avec le prénom, le numéro et les logos. ${F.launch ? `Pour le lancement, les gants assortis sont offerts jusqu'au ${F.launch}. Ensuite, la tenue passe à ${F.later}. ` : ''}La livraison en France est offerte. Tu la reçois ${F.after} après avoir validé ta maquette et tes couleurs.`,
   cta: ['Crée ta tenue gratuitement', '/#studio'],
   body: `
 ${F.soon}
 <h2>Les prix</h2>
 <div class="g-t"><table><thead><tr><th>Article</th><th>Prix TTC</th></tr></thead><tbody>
-<tr><td><b>Tenue complète</b> (maillot, pantalon, gants)</td><td><b>${F.pack}</b></td></tr>
+${F.launch ? `<tr><td><b>Tenue complète</b> (maillot, pantalon), gants assortis offerts jusqu'au ${F.launch}</td><td><b>${F.pack}</b></td></tr>
+<tr><td>Tenue complète (maillot, pantalon, gants), après cette date</td><td>${F.later}</td></tr>` : `<tr><td><b>Tenue complète</b> (maillot, pantalon, gants)</td><td><b>${F.pack}</b></td></tr>`}
 <tr><td>Tenue complète en plus, même design (frère, sœur, coéquipier)</td><td>${F.eur(F.C.SECOND_PACK_PRICE)}</td></tr>
 ${F.C.PIECES.map(p => `<tr><td>${p[1]}</td><td>${F.eur(p[2])}</td></tr>`).join('\n')}
 <tr><td>Livraison en France</td><td>${F.C.SHIPPING.FR[1] ? F.eur(F.C.SHIPPING.FR[1]) : 'offerte'}</td></tr>
 </tbody></table></div>
-<p>Achetés séparément, le maillot, le pantalon et les gants font ${F.sum(['maillot', 'pantalon', 'gants'])}. La maquette de fabrication est comprise dans la tenue complète. Pour des pièces seules, elle s'ajoute une fois par commande.</p>
-<h2>Ce qui est compris dans les ${F.pack}</h2>
+<p>La maquette de fabrication est comprise dans la tenue complète. Pour des pièces seules, elle s'ajoute une fois par commande.</p>
+<h2>Ce qui est compris dans la tenue complète</h2>
 <ul>
 <li>Le dessin de la tenue.</li>
 <li>Le prénom, le numéro et les logos des sponsors, sans supplément par logo.</li>
@@ -91,7 +92,7 @@ ${F.etapes}
 <p>Tu demandes une correction, ${F.rev} sont comprises. Si le résultat ne te va toujours pas, on te rembourse, puisque rien n'a encore été fabriqué.</p>`
 },
 {
-  slug: 'clubs', nav: 'Clubs et teams', published: '2026-12-22', updated: '2026-12-23',
+  slug: 'clubs', nav: 'Clubs et teams', published: '2026-12-22', updated: '2026-12-28',
   title: 'Tenue motocross personnalisée pour club et team | MAAX',
   desc: `Un même design pour tout le club, avec le prénom, le numéro et la taille de chaque pilote. Comment préparer la commande de ta team, sans rien oublier.`,
   h1: 'Des tenues de motocross pour ton club ou ta team',
@@ -110,7 +111,7 @@ ${F.soon}
 <h2>La liste des pilotes</h2>
 <p>C'est là que les commandes de club dérapent. Fais une seule liste, avec une ligne par enfant : prénom tel qu'il doit être imprimé (accents compris), numéro, hauteur en cm. Demande la hauteur plutôt que la taille de vêtement, puis reporte-toi au <a href="/guide-des-tailles/">tableau des tailles</a>. Fais relire sa ligne à chaque famille avant d'envoyer.</p>
 <h2>Prix et délai</h2>
-<p>Le prix dépend du nombre de tenues et des pièces choisies, il est donc donné sur devis. Pour une tenue commandée seule, le prix public est de ${F.pack}, et la tenue arrive ${F.after} après la dernière validation. Pour un groupe, demande la date dans le devis et prévois de la marge : une seule famille qui tarde à répondre retarde tout le monde.</p>`
+<p>Le prix dépend du nombre de tenues et des pièces choisies, il est donc donné sur devis. Pour une tenue commandée seule, le prix public est de ${F.now}, et la tenue arrive ${F.after} après la dernière validation. Pour un groupe, demande la date dans le devis et prévois de la marge : une seule famille qui tarde à répondre retarde tout le monde.</p>`
 },
 {
   slug: 'debuter-motocross-enfant', nav: 'Débuter en motocross', published: '2026-12-22', updated: '2026-12-22',
@@ -142,11 +143,11 @@ ${F.soon}
 <p class="note">MAAX n'est pas affiliée à la Fédération française de motocyclisme.</p>`
 },
 {
-  slug: 'maillot-motocross-personnalise', twin: 'en/custom-motocross-jersey', nav: 'Maillot personnalisé', published: '2026-12-22', updated: '2026-12-22',
+  slug: 'maillot-motocross-personnalise', twin: 'en/custom-motocross-jersey', nav: 'Maillot personnalisé', published: '2026-12-22', updated: '2026-12-28',
   title: 'Maillot motocross personnalisé enfant, nom et numéro | MAAX',
   desc: `Maillot de motocross enfant avec son prénom, son numéro et ses sponsors, dessiné d'après ton idée. ${F.price('maillot')}, de 4 à 16 ans. Où placer quoi pour que ça se lise.`,
   h1: 'Maillot de motocross personnalisé avec prénom et numéro',
-  lead: `Un maillot à manches longues dessiné d'après l'idée de ton enfant, avec son prénom, son numéro et ses logos imprimés dans le tissu. Il coûte ${F.price('maillot')} seul, ou il est compris dans la tenue complète à ${F.pack}. Tailles de 4 à 16 ans.`,
+  lead: `Un maillot à manches longues dessiné d'après l'idée de ton enfant, avec son prénom, son numéro et ses logos imprimés dans le tissu. Il coûte ${F.price('maillot')} seul, ou il est compris dans la tenue complète, à ${F.now}. Tailles de 4 à 16 ans.`,
   cta: ['Crée son maillot gratuitement', '/#studio'],
   body: `
 ${F.soon}
@@ -169,7 +170,7 @@ ${F.soon}
 <h2>Prénom, nom ou surnom ?</h2>
 <p>Un prénom court passe en grand. « Maximilien » devra être plus petit que « Léo » pour tenir sur la même largeur, et un diminutif peut régler le problème. Écris-le avec ses accents : « Zoé » et « Zoe », ce n'est pas pareil pour l'intéressée.</p>
 <h2>Maillot seul ou tenue complète ?</h2>
-<p>Le maillot seul suffit si ton enfant a déjà un pantalon uni en bon état : choisis un dessin qui reprend la couleur du pantalon. Compte ${F.price('maillot')}, plus ${F.eur(F.C.BAT_PRICE)} pour la maquette finale, facturée une seule fois par commande. Avec le pantalon et les gants assortis, la tenue passe à ${F.pack}, maquette comprise. Tout est détaillé dans <a href="/prix-et-delais/">les prix et délais</a>.</p>
+<p>Le maillot seul suffit si ton enfant a déjà un pantalon uni en bon état : choisis un dessin qui reprend la couleur du pantalon. Compte ${F.price('maillot')}, plus ${F.eur(F.C.BAT_PRICE)} pour la maquette finale, facturée une seule fois par commande. Avec le pantalon et les gants assortis, la tenue est à ${F.now}, maquette comprise. Tout est détaillé dans <a href="/prix-et-delais/">les prix et délais</a>.</p>
 <h2>La bonne taille</h2>
 <p>Mesure ton enfant en centimètres et regarde le <a href="/guide-des-tailles/">tableau des tailles</a>. S'il porte sa protection dorsale et pectorale sous le maillot, garde de la marge.</p>`
 },
