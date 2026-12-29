@@ -111,6 +111,9 @@ function order(o){
   const s=stage(o),lines=o.lineItems.nodes,ref=refOf(o),kit=isKit(o),dead=o.cancelledAt||(s&&s.status==='annulee');
   const names=[...new Set(lines.map(l=>[val(l.customAttributes,FIRST),val(l.customAttributes,NUM)&&'#'+val(l.customAttributes,NUM)].filter(Boolean).join(' ')).filter(Boolean))];
   const url=web(inLines(o,PIC)||(s&&s.design?C.SHOPIFY.DESIGN_URL+'/'+s.design:'')),img=url&&C.SHOPIFY.DESIGN_URL&&url.startsWith(C.SHOPIFY.DESIGN_URL+'/')?`<img src="${esc(url)}/0" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
+  /* tout ce qu'il a commandé, en grand, dès le paiement et à chaque étape : tenue, vestes, images portées (liste de l'atelier, visuels.js).
+     Sans réponse de l'atelier, au moins sa tenue, gardée par le studio */
+  const vis=!kit||dead?[]:(s&&s.visuels||[]).map(v=>({url:web(v.url),nom:(v.titre||{})[EN?'en':'fr']||''})).filter(v=>v.url),seen=vis.length?vis:kit&&!dead&&img?[{url:url+'/0',nom:'Ta tenue, devant et dos'}]:[];
   /* sans réponse de l'atelier, on s'en tient à ce que Shopify sait */
   const step=s?STEP[s.status]:o.fulfillmentStatus==='FULFILLED'?5:0,label=dead?'Annulée':s?(/^ech/.test(s.status)?'':s.label)||NAMES[step]:kit?NAMES[step]:'Payée';
   const track=o.fulfillments.nodes.flatMap(f=>f.trackingInformation).find(t=>t.number),eta=+new Date(o.processedAt||NaN),D=C.DELAYS;
@@ -118,11 +121,12 @@ function order(o){
   const ok=s&&+s.valide,max=ok+D.afterMax*864e5,when=!kit||dead||step>=6?'':ok?max>Date.now()?`<p class="note">Réception estimée entre le ${day(ok+D.afterMin*864e5)} et le ${day(max)}.</p>`:'':!step||step<3?`<p class="note">Ta tenue arrive ${D.afterMin} à ${D.afterMax} jours après ta validation.</p>`:'';
   /* sa page de commande : maquette en grand, validation, correction, suivi */
   const page=s&&!dead&&web(s.page||s.bat),bat=page&&s.status==='bat_client',photo=s&&web(s.photo);
-  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].name:'Commande'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
+  return `<section class="od${bat?' me':''}" data-ref="${esc(ref)}" tabindex="-1"><div class="oh">${seen.length?'':img}<div><h2>${esc(names.join(' + ')||(kit?'Ta tenue':lines[0]?lines[0].name:'Commande'))}</h2><p class="note">${esc([/ essai$/.test(o.name)?o.name:ref||o.name,day(eta),o.totalPrice&&Number(o.totalPrice.amount).toLocaleString('fr-FR',{style:'currency',currency:o.totalPrice.currencyCode})].filter(Boolean).join(' · '))}</p></div></div>
   ${kit&&!dead&&step!==undefined?`<ol class="fr" aria-hidden="true">${NAMES.map((_,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"></li>`).join('')}</ol>`:''}
   <h3>${esc(label)}</h3>${kit&&!steps&&!dead?'<p class="note">Le détail de l’avancement est indisponible pour l’instant. Ta commande est bien enregistrée.</p>':''}
   ${photo&&page&&step>=2?`<a class="mq" href="${esc(page)}"><img src="${esc(photo)}" alt="Ta maquette finale" loading="lazy" referrerpolicy="no-referrer"></a>`:''}
   ${bat?`<p>Regarde-la bien, puis valide-la ou demande une correction. Rien n’est fabriqué avant.</p><a class="btn full" href="${esc(page)}">Voir et valider ma maquette finale</a>`:page?`<a class="btn g full" href="${esc(page)}">Suivre ma commande</a>`:''}
+  ${seen.length?`<div class="cv"><h3>Ce que tu as commandé</h3><div class="vs">${seen.map(v=>{const i=`<img src="${esc(v.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;return`<figure>${page?`<a href="${esc(page)}" tabindex="-1" aria-hidden="true">${i}</a>`:i}<figcaption>${esc(v.nom)}</figcaption></figure>`}).join('')}</div></div>`:''}
   ${track?`<p>Suivi du colis : ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Suivi du colis : <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Détail de la commande</a>`:''}</section>`}
 function paint(){
@@ -163,6 +167,8 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if(b.id==='out')logout();
   else if(b.id==='del'||b.id==='delNo'){asked=b.id==='del';paint()}
   else if(b.id==='delOk')act(async()=>{await atelier('/suppression');asked='done'})});
+/* une image effacée ou injoignable disparaît, sans trou ni image cassée */
+box.addEventListener('error',e=>{const f=e.target.closest&&e.target.closest('.vs figure');if(!f)return;const c=f.closest('.cv');f.remove();if(!c.querySelector('figure'))c.remove()},true);
 box.addEventListener('change',e=>{if(e.target.id==='sub'){const on=e.target.checked;act(()=>setNews(on))}});
 addEventListener('pageshow',e=>{if(e.persisted)start()});        // retour arrière depuis Shopify ou la maquette
 
