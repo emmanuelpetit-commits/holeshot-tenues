@@ -28,7 +28,8 @@ const PART={Jersey:'Maillot',Pants:'Pantalon',Gloves:'Gants','Sleeveless jacket'
 const ADULTE=['XS','S','M','L','XL','2XL','3XL'].map(z=>'Adulte '+z),SIZES=['4 ans','6 ans','8 ans','10 ans','12 ans','14 ans','16 ans'],GLOVES=['3XS (4-5 ans)','2XS (6-7 ans)','XS (8-9 ans)','S (10-11 ans)','M (12-13 ans)','L (14-16 ans)'];
 const PHOTO='3 photos au plus. Elles servent seulement à traiter ta commande, sont gardées en Europe, puis effacées 90 jours après la fin de ta commande. L’atelier peut les voir si c’est utile pour corriger. Ne montre pas le visage de ton enfant.';
 let o=null,busy=false,msg='',open='',F={},pics=[],seen='';      // open : panneau ouvert ; F : ce qu'il écrit ; pics : photos choisies
-const tok=()=>(/^#([0-9a-f]{40})$/.exec(location.hash)||[])[1];
+/* #<jeton>, ou #<jeton>/<réponse> depuis un bouton du mail : la page s'ouvre sur cette réponse, rien n'est envoyé avant qu'il confirme */
+const tok=()=>(/^#([0-9a-f]{40})(?:\/[a-z]+)?$/.exec(location.hash)||[])[1];
 class Stale extends Error{}
 
 async function call(d){
@@ -54,10 +55,10 @@ const dess=()=>o.dessins||[];
 const photos=()=>`<div class="ph">${pics.map((p,i)=>`<div><img src="${p.url}" alt="Photo jointe"><button type="button" data-rm="${i}" aria-label="Retirer la photo"${dis()}>✕</button></div>`).join('')}</div>${pics.length<3?`<label class="btn g sm">Ajouter une photo<input type="file" id="pic" accept="image/*" multiple hidden${dis()}></label>`:''}<p class="note">${PHOTO}</p>`;
 const end=(id,l)=>`<button type="button" class="btn full" id="${id}"${dis()}>${busy?'Envoi…':l}</button><button type="button" class="lk" data-open=""${dis()}>Fermer</button>`;
 const PANEL={
-  valider:()=>`<h2>C’est parfait</h2>${kitSel('Toutes les tenues')}<label class="ck"><input type="checkbox" id="lu"${dis()}><span>J’ai vérifié le prénom, le numéro, les tailles et les logos. Après ma validation, je ne peux plus annuler ma commande ni changer le design.</span></label>${end('okValider','Je valide ma maquette finale')}`,
-  corriger:(only)=>`${only?'<h2>Signaler une erreur de l’atelier</h2><p>Une faute, un logo oublié, une couleur différente de ton design : dis-nous où, l’atelier refait la maquette. Ça ne compte pas dans tes corrections.</p>':'<h2>Corriger un détail</h2><p>Un logo, une couleur, un placement : écris ce qu’il faut changer, l’atelier refait la maquette.</p>'}${kitSel('')}<label class="f" for="texte">Qu’est-ce qu’il faut changer ?</label>${area('texte','ex. Le logo de l’épaule un peu plus grand')}
-    ${photos()}${only?'':`<label class="ck"><input type="checkbox" data-f="erreur"${F.erreur?' checked':''}${dis()}><span>C’est une erreur de l’atelier : une faute, un logo oublié, une couleur différente de mon design. <small class="note">Dans ce cas, ça ne compte pas dans tes corrections.</small></span></label>${left()?`<p class="note">${left()}</p>`:''}`}${end('okCorriger','Envoyer ma demande')}`,
-  /* corrections épuisées : le détail reste ouvert pour une erreur de l'atelier, et les tailles pour tout le monde */
+  valider:()=>`<h2>Tout est bon</h2>${kitSel('Toutes les tenues')}<label class="ck"><input type="checkbox" id="lu"${dis()}><span>J’ai vérifié le prénom, le numéro, les tailles et les logos. Après ma validation, je ne peux plus annuler ma commande ni changer le design.</span></label>${end('okValider','Je valide ma maquette finale')}`,
+  corriger:(only)=>`${only?'<h2>Il y a une erreur</h2><p>Une faute, un logo oublié, une couleur différente de ton design : dis-nous où, l’atelier refait la maquette. Ça ne compte pas dans tes corrections.</p>':'<h2>Corriger un détail</h2><p>Un logo, une couleur, un placement : écris ce qu’il faut changer, l’atelier refait la maquette.</p>'}${kitSel('')}<label class="f" for="texte">Qu’est-ce qu’il faut changer ?</label>${area('texte','ex. Le logo de l’épaule un peu plus grand')}
+    ${photos()}${!only&&left()?`<p class="note">${left()}</p>`:''}${end('okCorriger','Envoyer ma demande')}`,
+  /* une erreur ne compte jamais comme une correction : ce choix reste ouvert même quand elles sont épuisées */
   erreur:()=>PANEL.corriger(true),
   infos:()=>`<h2>${can('corriger')?'Prénom, numéro ou tailles':'Changer une taille'}</h2><p class="note">Changer seulement une taille ne compte pas comme une correction.</p>${o.kits.filter(k=>!k.valide).map(k=>`<fieldset>${o.kits.length>1?`<legend>Tenue ${esc(k.kit)}</legend>`:''}<div class="two">${can('corriger')?`<label class="f">Prénom <input type="text" maxlength="14" data-k="${esc(k.kit)}" data-n="name" value="${esc(info(k).name)}" autocomplete="off"${dis()}></label><label class="f">Numéro <input type="text" inputmode="numeric" maxlength="3" data-k="${esc(k.kit)}" data-n="num" value="${esc(info(k).num)}" autocomplete="off"${dis()}></label>`:''}
     ${k.items.map(([w])=>{const v=info(k).sizes[w],L=/^Adulte? /.test(v)?ADULTE:w==='Gloves'?GLOVES:SIZES;return`<label class="f">${esc(PART[w]||w)} <select data-k="${esc(k.kit)}" data-n="${esc(w)}"${dis()}>${(L.includes(v)?L:[v,...L]).map(z=>`<option${z===v?' selected':''}>${esc(z)}</option>`).join('')}</select></label>`}).join('')}</div></fieldset>`).join('')}${end('okInfos','Enregistrer mes changements')}`,
@@ -93,7 +94,7 @@ function paint(){
   ${redo&&o.fichiers.length?`<section class="box"><details><summary>Revoir la maquette déjà validée</summary>${proof()}</details></section>`:''}
   <section class="box"><h2>${ask?'À vérifier':'Ta tenue'}</h2>${open==='infos'?PANEL.infos():`${kits()}${ask?'<p>Et aussi : les couleurs, les logos des sponsors et leur place.</p>':''}${size?`<button type="button" class="btn g sm" data-open="infos">${can('corriger')?'Changer le prénom, le numéro ou une taille':'Changer une taille'}</button>`:''}`}</section>
   ${ask?'':mine()}
-  ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','corriger','erreur','design','probleme','message','annuler'].some(can)?`<section class="box${ask?' me':''}">${ask?'<h2>Qu’en penses-tu ?</h2>':''}${B('valider','C’est parfait')}${B('corriger','Corriger un détail',' g')}${can('corriger')?'':B('erreur','Signaler une erreur de l’atelier',' g')}${B('design','Changer de design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>Tu as utilisé tes corrections gratuites. Si la maquette ne te convient toujours pas, écris-nous : on trouve une solution.</p>':''}${B('probleme','Signaler un problème',' g')}${B('message','Nous écrire',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Annuler ma commande</button><p class="note">Possible seulement tant que tu n’as pas validé ta maquette.</p>':''}</section>`:''}
+  ${open&&open!=='infos'?`<section class="box me" id="panel">${PANEL[open]()}</section>`:['valider','corriger','erreur','design','probleme','message','annuler'].some(can)?`<section class="box${ask?' me':''}">${ask?'<h2>Est-ce que cette maquette te va ?</h2>':''}${B('valider','Tout est bon')}${B('corriger','Corriger un détail',' g')}${B('erreur','Il y a une erreur',' g')}${B('design','Changer de design',' g')}${ask&&left()?`<p class="note">${left()}</p>`:''}${ask&&!o.left?'<p>Tu as utilisé tes corrections gratuites. Si la maquette ne te convient toujours pas, écris-nous : on trouve une solution.</p>':''}${B('probleme','Signaler un problème',' g')}${B('message','Nous écrire',' g')}${can('annuler')?'<button type="button" class="lk" data-open="annuler">Annuler ma commande</button><p class="note">Possible seulement tant que tu n’as pas validé ta maquette.</p>':''}</section>`:''}
   ${ask?mine():''}
   ${dead||hors||step===undefined?'':`<section class="box"><h2>Les étapes</h2>${late?'':quand(step)}<ol class="et">${NAMES.map((n,i)=>`<li class="${i<step||step===6?'ok':i===step?'cur':''}"${i===step?' aria-current="step"':''}><i aria-hidden="true">${i<step||step===6?'✓':i===step?'●':'○'}</i><span>${n}${DUR[i]&&i>=step?`<small>${DUR[i]}</small>`:''}</span></li>`).join('')}</ol></section>`}`;
   box.querySelectorAll('[data-vu] img').forEach(i=>{i.onerror=()=>{const c=i.closest('#cv');i.closest('figure').remove();if(!c.querySelector('figure'))c.remove()}});
@@ -118,7 +119,7 @@ async function pdf(el){
 
 async function load(){
   if(!tok())return none();
-  try{o=await call();msg='';o?paint():none()}
+  try{o=await call();msg='';o?(paint(),ouvre()):none()}
   catch(e){console.warn('Commande',e);if(o)return;box.innerHTML='<h1>Ma commande</h1><p class="sub">Ta commande ne s’affiche pas pour l’instant. Elle est bien enregistrée. Vérifie ton réseau, puis réessaie.</p><button type="button" class="btn full" id="again">Réessayer</button>'}}
 async function send(d,files){
   if(busy)return;busy=true;msg='';paint();
@@ -128,6 +129,11 @@ async function send(d,files){
     if(e instanceof Stale){clear();try{o=await call()}catch(x){}if(!o)return none();msg='Ta commande a changé entre-temps. Regarde où elle en est, puis réponds.'}
     else msg=e.code===429?'Trop d’envois d’affilée. Attends un peu, puis réessaie.':e.code===400&&e.said&&document.documentElement.lang==='fr'?e.said:'Ça n’a pas marché. Vérifie ton réseau et réessaie.'}
   paint();scrollTo(0,0)}
+/* venu d'un bouton du mail : ce panneau s'ouvre. L'adresse redevient celle de la page : recharger ne le rouvre pas */
+function ouvre(){const a=location.hash.split('/')[1];if(!a)return;history.replaceState(null,'','#'+tok());if(!['valider','corriger','erreur','design'].includes(a)||!can(a))return;
+  open=a;paint();const h=document.getElementById('panel');if(!h)return;const va=()=>h.isConnected&&h.scrollIntoView({block:'start'});va();
+  /* la maquette au-dessus se charge encore : on y revient une fois, sauf s'il a déjà touché la page */
+  let touche=false;for(const t of['touchstart','wheel','keydown','pointerdown'])addEventListener(t,()=>{touche=true},{once:true,passive:true});box.querySelectorAll('[data-zoom] img').forEach(i=>i.addEventListener('load',()=>{if(!touche&&open===a)va()},{once:true}))}
 function clear(){open='';F={};pics.forEach(p=>URL.revokeObjectURL(p.url));pics=[]}
 const need=(q,m)=>{const el=box.querySelector(q);let p=document.getElementById('manque');if(!p){p=document.createElement('p');p.id='manque';p.className='ko';p.setAttribute('role','alert')}(el.closest('.ck')||el).after(p);p.textContent=m;el.focus()};
 /* photo réduite dans le téléphone : plus légère, et sans le lieu ni la date que l'appareil y écrit */
@@ -139,7 +145,7 @@ async function shrink(file){
 const text=()=>String(F.texte||'').trim(),kit=()=>{const s=box.querySelector('[data-f=kit]');return s?s.value:0};
 const GO={
   okValider:()=>document.getElementById('lu').checked?send({do:'valider',lu:1,kit:kit()}):need('#lu','Coche la case d’abord.'),
-  okCorriger:()=>text()?send({do:'corriger',texte:text(),kit:kit(),...(F.erreur||open==='erreur'?{erreur:1}:{})},true):need('#texte','Écris ce qu’il faut changer.'),
+  okCorriger:()=>text()?send({do:'corriger',texte:text(),kit:kit(),...(open==='erreur'?{erreur:1}:{})},true):need('#texte','Écris ce qu’il faut changer.'),
   okInfos:()=>o.kits.some(k=>!k.valide&&(info(k).name.trim()!==(k.name||'')||info(k).num.trim()!==(k.num||'')||k.items.some(([w,z])=>info(k).sizes[w]!==z)))?send({do:'corriger',infos:infos()}):need('#okInfos','Tu n’as rien changé.'),
   okAnnuler:()=>document.getElementById('lu').checked?send({do:'annuler',texte:text()}):need('#lu','Coche la case d’abord.'),
   okMessage:()=>text()?send({do:'message',texte:text()}):need('#texte','Écris ton message.'),
