@@ -39,11 +39,11 @@ window.HKGen=(()=>{
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
 
   /* une génération peut être arrêtée par le parent, et aucune demande n'attend plus de 2 minutes */
-  const live=new Set();let stopped=false,made=0;const LIMIT=120000;
+  const live=new Set();let stopped=false;const LIMIT=120000;
   const stopErr=()=>{const e=new Error('Arrêté');e.name='AbortError';return e};
-  const begin=()=>{stopped=false;made=0},cancel=()=>{stopped=true;live.forEach(c=>c.abort())},done=()=>made;
-  async function call(model,body,signal){
-    if(stopped)throw stopErr();
+  const begin=()=>{stopped=false},cancel=()=>{stopped=true;live.forEach(c=>c.abort())};
+  async function call(model,body,signal,solo){
+    if(stopped&&!solo)throw stopErr();
     const ctl=new AbortController();let late=false;const tm=setTimeout(()=>{late=true;ctl.abort()},LIMIT);live.add(ctl);
     if(signal)signal.addEventListener('abort',()=>ctl.abort(),{once:true});
     try{return await send(model,body,ctl.signal)}
@@ -74,19 +74,20 @@ window.HKGen=(()=>{
         const img=ps.find(p=>p.inlineData||p.inline_data);
         if(!img){const why=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].finishReason)||(j&&j.promptFeedback&&j.promptFeedback.blockReason)||'';
           const txt=ps.map(p=>p.text).filter(Boolean).join(' ').slice(0,160);throw new Error('Pas d’image renvoyée'+(why?' ('+why+')':'')+(txt?' : '+txt:''))}
-        made++;const d=img.inlineData||img.inline_data;
+        const d=img.inlineData||img.inline_data;
         return await shrink(`data:${d.mimeType||d.mime_type||'image/png'};base64,${d.data}`);
       }catch(e){last=e;if(e.name==='AbortError'||e.name==='TimeoutError')throw e;if(!away(e))throw e;if(e.status===404)gone.add(model);console.info('HKGen',model,e.status)}
     }
     throw last||new Error('Aucun modèle disponible');
   }
   /* question avec réponse texte seulement (contrôle qualité) */
-  async function ask({prompt,images=[],signal}){
+  /* solo : demande hors d'une création (logo ajouté…), un arrêt précédent ne la bloque pas */
+  async function ask({prompt,images=[],signal,solo}){
     if(!isReal())throw new Error('Générateur non configuré');
     const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s));
     const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT']}};
     let last;
-    for(const model of C.AI_CHECK_MODELS){try{const j=await call(model,body,signal);
+    for(const model of C.AI_CHECK_MODELS){try{const j=await call(model,body,signal,solo);
       const ps=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
       const t=ps.map(p=>p.text).filter(Boolean).join(' ').trim();if(t)return t;throw new Error('Pas de réponse')}catch(e){last=e;if(e.name==='AbortError'||e.name==='TimeoutError')throw e}}
     throw last||new Error('Aucun modèle disponible')}
@@ -104,5 +105,5 @@ window.HKGen=(()=>{
     if(e&&(st===400&&/api key/i.test(m)||st===401||st===403))return 'Clé refusée par Google : vérifie-la dans Réglages.';
     if(st===402||st===429)return 'Crédit ou quota Google atteint sur cette clé.';
     return 'Le dessin a échoué : '+m};
-  return{begin,cancel,done,mode,isReal,getKey,setKey,generate,ask,explain,final,shrink,token,onImage:null};
+  return{begin,cancel,mode,isReal,getKey,setKey,generate,ask,explain,final,shrink,token,onImage:null};
 })();
