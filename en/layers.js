@@ -112,7 +112,7 @@ async function textArt(c,el,col){const t=elPrint(c,el),s=Object.assign(styOf(c,e
   const P=260,font=`${f.fs} ${f.fw} ${P}px ${f.ff}, "Barlow Condensed", Arial`;
   try{await document.fonts.load(font,t)}catch(e){}
   const m=cv(8).getContext('2d');m.font=font;const b=m.measureText(t),l=b.actualBoundingBoxLeft,r=b.actualBoundingBoxRight,a=b.actualBoundingBoxAscent,d=b.actualBoundingBoxDescent;
-  const sh=Math.tan((+s.slant||0)*Math.PI/180),ow=s.outline?P/16*s.ow:0,fx=s.fx==='ombre'?P/14:s.fx==='double'?P/14:0,h=a+d,sk=Math.abs(sh)*h,pad=ow+fx+4;
+  const sh=Math.tan(((+s.slant||0)+f.sl)*Math.PI/180),ow=s.outline?P/16*s.ow:0,fx=s.fx==='ombre'?P/14:s.fx==='double'?P/14:0,h=a+d,sk=Math.abs(sh)*h,pad=ow+fx+4;
   const k=cv(l+r+sk+pad*2,h+pad*2),x=k.getContext('2d');x.font=font;x.lineJoin='round';x.miterLimit=2;
   x.setTransform(1,0,-sh,1,pad+l+(sh>0?sh*d:-sh*a),pad+a);/* tient dans le cadre dans les deux sens d'inclinaison */
   if(s.fx==='ombre'){x.save();x.translate(fx,fx);x.fillStyle=x.strokeStyle=s.outline?s.ocol:'#0b0b0d';if(ow){x.lineWidth=ow*2;x.strokeText(t,0,0)}x.fillText(t,0,0);x.restore()}
@@ -561,7 +561,7 @@ const layCfg=()=>Object.assign(clone(Object.fromEntries(LCFG.map(k=>[k,S[k]===un
 /* fiche atelier : textes exacts, style et emplacements */
 function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (k?k[0]+' ':'')+h};
   for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l}: none`);continue}
-    const f=fontOf((c.fonts||{})[el]);L.push(`- ${l}: « ${t} » · ${z.join(', ')}`,`    font ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italic':''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · color ${nm(s.color)}${s.outline?` · outline ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · no outline'}${s.k!==1?` · size ${Math.round(s.k*100)}%`:''}${s.slant?` · slant ${s.slant}°`:''}${s.fx?` · effect ${s.fx==='ombre'?'drop shadow':'double outline'}`:''}`)}
+    const f=fontOf((c.fonts||{})[el]);L.push(`- ${l}: « ${t} » · ${z.join(', ')}`,`    font ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italic':''}${f.wd?` width ${f.wd}%`:''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · color ${nm(s.color)}${s.outline?` · outline ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · no outline'}${s.k!==1?` · size ${Math.round(s.k*100)}%`:''}${(+s.slant||0)+f.sl?` · slant ${(+s.slant||0)+f.sl}°`:''}${s.fx?` · effect ${s.fx==='ombre'?'drop shadow':'double outline'}`:''}`)}
   L.push(HKFlags.name(c.flag)?`- Flag on the collar, back: ${HKFlags.name(c.flag)} (${c.flag})`:'- Flag on the collar: none');
   if(c.pos)L.push(`- ${C.LOGO_NAME||C.BRAND} logo (full color, all white or all black: in each spot, keep the version shown on the artwork): ${LAY.signTxt()}, at the size shown on the artwork, never to be reduced; large on the back of the pants too, below the waistband (nothing else in that spot)`);
   L.push('- Print nothing else: no extra number, text or brand.');return L}
