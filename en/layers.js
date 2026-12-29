@@ -27,9 +27,9 @@ const STY_DEF={off:false,auto:true,color:'#ffffff',outline:true,ocol:'#0b0b0d',o
 const SPOTS=['Jersey front','Left sleeve','Right sleeve','Upper back','Right thigh','Left thigh','Lower back','Lower front','Gloves'];
 /* logo de la marque. Règle d'Emmanuel (22/12) : la team prend la grande place sur la poitrine, puis viennent les sponsors.
    Le logo signe tous les maillots aux mêmes endroits (devant et dans le dos, son choix du 22/12), jamais proposés à la team ni aux sponsors.
-   Règle du 29/12 : il est toujours bien gros. Taille minimum LOGO_MIN, que rien ne peut réduire ; le client peut seulement l'agrandir (logoK).
+   Règle du 29/12 : devant et à l'arrière du pantalon, il est toujours bien gros ; dans le dos du maillot, une petite signature (LOGO_DOS). Taille minimum LOGO_MIN, que rien ne peut réduire ; le client peut seulement l'agrandir (logoK).
    Il est encore plus grand si la poitrine n'a ni team ni sponsor. Place réglée par BRAND_SIGN dans config.js. */
-const SIGNS={col:'below the collar, front',nuque:'below the flag, on the back',bas:'bottom of the jersey, front'};
+const SIGNS={col:'large below the collar, front',nuque:'small below the flag, on the back',bas:'large at the bottom of the jersey, front'};
 const OLDSPOT={'Chest':'Jersey front','Thigh (pants)':'Right thigh','Back':'Center back','Front':'Jersey front','Jersey back':'Upper back','Sleeves':'Left sleeve'};
 /* règle d'Emmanuel (22/12) : rien du client sur l'arrière du pantalon (fesses, ceinture), seulement le logo de la marque, en grand depuis le 29/12.
    Une tenue commencée avant est corrigée : l'élément garde ses autres places, sinon il part sur une place libre. */
@@ -88,7 +88,7 @@ function chestRows(Q){const T=Q.filter(x=>x.z==='Jersey front'&&(x.k==='num'||x.
 /* logo de la marque sur le maillot : [centre x, bord haut (ou bas)], panneau où il réserve sa place */
 const SIGN={col:{at:[281,97],p:'jf'},nuque:{at:[768,47],p:'jb'},bas:{at:[279,446],p:'jf',bas:1}};
 /* largeur minimum (celle que la marque exige, en px du gabarit), largeur de départ, largeur la plus grande */
-const LOGO_MIN=144,LOGO_W=172,LOGO_MAX=205;
+const LOGO_MIN=144,LOGO_W=172,LOGO_MAX=205,LOGO_DOS=66;/* dos du maillot : petit, à taille fixe */
 const logoW=c=>Math.max(LOGO_MIN,Math.min(LOGO_MAX,LOGO_W*(+(c||{}).logoK||1)));
 /* arrière du pantalon : toujours et seulement le logo de la marque, en grand, à une taille fixe que rien ne peut réduire (règle du 29/12) */
 const SEAT=[768,584,200,60];
@@ -118,13 +118,19 @@ async function textArt(c,el,col){const t=elPrint(c,el),s=Object.assign(styOf(c,e
   x.fillStyle=s.color;x.fillText(t,0,0);
   const o={c:k,w:k.width,h:k.height};arts.set(key,o);if(arts.size>80)arts.delete(arts.keys().next().value);return o}
 let brandC={};
-/* logo de la marque : en couleur sur le maillot (son contour noir et son filet blanc le détachent de tout tissu),
-   à une seule encre, noire ou blanche, à l'arrière du pantalon */
+/* logo de la marque : trois versions (couleur avec le X rouge, tout blanc, tout noir). brandPick prend, pour chaque endroit,
+   celle qui ressort le plus sur le tissu : la couleur là où le rouge se détache et s'accorde (blanc, gris, noir, bleus, jaune),
+   sinon l'encre la plus contrastée (rouge, orange, rose, violet, marron, verts). Refait à chaque rendu, donc suit les changements de couleur */
+const teinte=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(...v),d=M-Math.min(...v);return[d?((M===v[0]?(v[1]-v[2])/d:M===v[1]?2+(v[2]-v[0])/d:4+(v[0]-v[1])/d)*60+360)%360:0,d,M]};
+const redOk=h=>{const[a,d,M]=teinte(h);return d<.16||a>=176&&a<=250||a>250&&a<=292&&HKColors.contrast(h,'#000000')>=5/* lilas clair */||a>=46&&a<=62&&M>.55&&d/M>.6};
+const brandPick=({cols})=>{if(redOk(cols[0])&&cols.every(c=>redOk(c)||teinte(cols[0])[1]>=.16&&Math.abs(teinte(c)[0]-teinte(cols[0])[0])<14/* le même tissu, dans l'ombre */))return'color';const K=HKColors.contrast,low=e=>Math.min(...cols.map(c=>K(e,c)))+K(e,cols[0]);
+  return K('#ffffff',cols[0])>=3.5&&low('#ffffff')*1.4>=low('#0b0b0d')||low('#ffffff')>=low('#0b0b0d')?'white':'black'};
+const brandFor=async f=>{const v=f?brandPick(f):'color';return Object.assign({v},await brandArt(v,!!f&&(f.busy||f.mix>.03)&&v!=='color'))};
 async function brandArt(col,net){
   /* dessin sous le logo : fin contour de l'encre opposée, il reste lisible partout */
   if(net&&C.BRAND_MONO){const id=col+'net';if(brandC[id])return brandC[id];const a=await brandArt(col),o=await brandArt(col==='white'?'black':'white'),R=Math.round(a.w*.011),k=cv(a.w,a.h),x=k.getContext('2d');for(const r of[R,R*.5])for(let i=0;i<32;i++)x.drawImage(o.c,r*Math.cos(i*Math.PI/16),r*Math.sin(i*Math.PI/16));x.drawImage(a.c,0,0);return brandC[id]={c:k,w:k.width,h:k.height}}
   if(brandC[col])return brandC[col];if(col==='color'||!C.BRAND_MONO){const i=await load(C.BRAND_LOGO);return brandC[col]={c:i,w:i.naturalWidth,h:i.naturalHeight}}
-  const i=await load(C.BRAND_MONO),k=cv(i.naturalWidth,i.naturalHeight),x=k.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col==='white'?'#ffffff':'#0b0b0d';x.fillRect(0,0,k.width,k.height);
+  const i=await load(C.BRAND_MONO),k=cv(i.naturalWidth,Math.max(i.naturalHeight,Math.round(i.naturalWidth/BRAND_R))),x=k.getContext('2d');x.drawImage(i,0,Math.round((k.height-i.naturalHeight)/2));x.globalCompositeOperation='source-in';x.fillStyle=col==='white'?'#ffffff':'#0b0b0d';x.fillRect(0,0,k.width,k.height);
   return brandC[col]={c:k,w:k.width,h:k.height}}
 /* logo d'un sponsor : il doit toujours se voir, et le fichier n'est jamais modifié. Réutilisable pour tout vêtement :
    const f=LAY.fabric(toile,{cx,cy,w,h,rot},N) puis const a=await LAY.sponsorArt({c:image,w,h},f) ; si a.gx existe, dessiner a.c en w*a.gx par h*a.gy.
@@ -135,7 +141,7 @@ function fabric(o,it,n=N){const W=64,H=Math.max(12,Math.min(64,Math.round(64*it.
   const d=x.getImageData(0,0,W,H).data,G=[];let n2=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;n2++;let g=G.find(g=>Math.hypot(g.r/g.n-d[i],g.g/g.n-d[i+1],g.b/g.n-d[i+2])<48);if(!g)G.push(g={r:0,g:0,b:0,n:0});g.r+=d[i];g.g+=d[i+1];g.b+=d[i+2];g.n++}
   G.sort((a,z)=>z.n-a.n);const hex=g=>'#'+[g.r,g.g,g.b].map(v=>Math.round(v/g.n).toString(16).padStart(2,'0')).join('');if(!G.length)return{cols:['#808080'],busy:false};
   const main=hex(G[0]),far=G.slice(1).filter(g=>HKColors.contrast(hex(g),main)>1.35||Math.hypot(...['r','g','b'].map(q=>g[q]/g.n-G[0][q]/G[0].n))>85).reduce((a,g)=>a+g.n,0);
-  return{cols:G.filter((g,i)=>!i||g.n/n2>.1).slice(0,4).map(hex),busy:far/n2>.16}}
+  return{cols:G.filter((g,i)=>!i||g.n/n2>.1).slice(0,4).map(hex),busy:far/n2>.16,mix:far/n2}}
 const spArts=new Map(),SEEN=3;
 async function sponsorArt(art,fab){const{cols,busy}=fab,K=HKColors.contrast,s=Math.min(1,900/Math.max(art.w,art.h)),W=Math.max(1,Math.round(art.w*s)),H=Math.max(1,Math.round(art.h*s)),src=art.c.src||'',key=[src.length,src.slice(-60),W,H,busy,cols].join();
   if(spArts.has(key))return spArts.get(key);let o=art;
@@ -168,7 +174,7 @@ function wanted(c){const L=[];
 /* déplacé par le client. Une place seulement figée (P sans m) garde les règles automatiques du dessin */
 const moved=(c,x)=>{const A=(c.adj||{})[x.el+'|'+x.z];return!!A&&!!(A.m||A.u||A.v)};
 const chestFree=c=>!wanted(c).some(x=>(x.z==='Jersey front'||x.z==='Lower front')&&/^(team|sp:)/.test(x.el));
-function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const H=w=>w/BRAND_R,BIG=[SIGN.col.at[0],SIGN.col.at[1]+4+H(LOGO_MAX)/2,LOGO_MAX,H(LOGO_MAX)],big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),W=logoW(c),at=s=>[s.at[0],s.at[1]+(s.bas?-1:1)*H(W)/2,W,H(W)],mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
+function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const H=w=>w/BRAND_R,BIG=[SIGN.col.at[0],SIGN.col.at[1]+4+H(LOGO_MAX)/2,LOGO_MAX,H(LOGO_MAX)],big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),at=s=>{const W=s.p==='jb'?LOGO_DOS:logoW(c);return[s.at[0],s.at[1]+(s.bas?-1:1)*H(W)/2,W,H(W)]},mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
   const L=signsAt().map(s=>Object.assign(mk(big&&s==='col'?BIG:at(SIGN[s]),SIGN[s].p==='jb'?'Back signature':'Signature'),{sg:s}));
   if(big&&!signsAt().includes('col'))L.unshift(mk(BIG,'Chest'));return L.concat(mk(SEAT,'Back of pants'))}
 /* un élément ajouté quand les autres sont figés : la place libre la plus proche de la sienne, en plus petit s'il le faut */
@@ -220,7 +226,7 @@ async function items(c,bgAt){const L=wanted(c);
   if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Collar',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0});const q=(P0({el:'flag',z:'Collar'})||[])[0];if(q)Object.assign(out[out.length-1],{cx:q.x,cy:q.y})}
   /* f : la place avant les réglages à la main, celle qu'on fige */
   for(const it of out){it.f={x:it.cx,y:it.cy,w:it.w,h:it.h,r:it.rot,a:it.base,m:ZP[it.z]||ZONE[it.z]?it.k==='flag'?1:mul(it):1};adjust(c,it)
-    if(it.k==='maax'&&it.z!=='Back of pants')it.art=await brandArt('color');else if(it.k==='maax'){const b=bgAt?(await bgAt(it))[0]:'#000000';const f=bgAt&&await bgAt(it,true);it.art=await brandArt(HKColors.contrast('#ffffff',b)>=Math.min(3.5,HKColors.contrast('#0b0b0d',b))?'white':'black',!!f&&f.busy)}}
+    if(it.k==='maax')it.art=await brandFor(bgAt&&await bgAt(it,true))}
   sousLogo(out);
   /* couleur réelle de la tenue sous chaque texte : sert aux conseils, et au choix automatique du noir ou du blanc */
   /* textes du devant : un seul fond mesuré pour tout le bloc, donc une seule couleur automatique */
@@ -340,7 +346,7 @@ let maskPx;async function conflicts(L,c){await needMask();
 
 /* ---------- cache et affichage ---------- */
 const sig=s=>s?s.length+s.slice(200,260)+s.slice(s.length>>1,(s.length>>1)+80)+s.slice(-60):'';
-const cfgKey=c=>JSON.stringify([ELS.map(([e])=>elOn(c,e)?[elPrint(c,e),styOf(c,e),c.pos[e],(c.fonts||{})[e]]:0),c.flag,c.adj,C.BRAND_SIGN,logoW(c),!!c.copied,allSp(c).map(s=>[s.id,spotsOf(s),s.k||1,s.src.length,s.src.slice(-24)])]);
+const cfgKey=c=>JSON.stringify([ELS.map(([e])=>elOn(c,e)?[elPrint(c,e),styOf(c,e),c.pos[e],(c.fonts||{})[e]]:0),c.flag,c.adj,C.BRAND_SIGN,logoW(c),LOGO_DOS,!!c.copied,allSp(c).map(s=>[s.id,spotsOf(s),s.k||1,s.src.length,s.src.slice(-24)])]);
 const raw=i=>S.img.props&&S.img.props[i]||(i===S.choice?S.img.base:null);
 const live=()=>HKGen.isReal()&&!S.demoImgs;
 const key=(i=S.choice)=>sig(i===S.choice?S.img.base:raw(i))+cfgKey(S);
@@ -361,7 +367,7 @@ const isSp=()=>S.step===3;
 function selEl(){let e=S.sel;const A=allSp(S);if(isSp()){if(!/^sp:/.test(e||'')||!A.some(x=>'sp:'+x.id===e))e=A.length?'sp:'+A[A.length-1].id:null}else if(!ELS.some(x=>x[0]===e))e='first';return S.sel=e}
 const zonesOf=el=>EL_ZONES[kindOf(el)]||[];
 const listOf=el=>{if(/^sp:/.test(el)){const s=S.sponsors.find(x=>'sp:'+x.id===el);return s?s.spots:[]}return S.pos[el]};
-const zBoxes=z=>ZP[z]?[({top:[PANEL[ZP[z][0]].cx,ZP[z][0]==='jf'?182:124,200,50,0],mid:[768,262,150,130,0],bot:[PANEL[ZP[z][0]].cx,412,200,50,0]})[ZP[z][1]]]:ZONE[z];
+const zBoxes=z=>ZP[z]?[({top:[PANEL[ZP[z][0]].cx,ZP[z][0]==='jf'?182:112,200,50,0],mid:[768,262,150,130,0],bot:[PANEL[ZP[z][0]].cx,412,200,50,0]})[ZP[z][1]]]:ZONE[z];
 const pct=v=>(v/N*100).toFixed(2)+'%';
 const boxCss=(cx,cy,w,h,r)=>`left:${pct(cx-w/2)};top:${pct(cy-h/2)};width:${pct(w)};height:${pct(h)};transform:rotate(${r}deg)`;
 let shown=[],over=[],sq=1;
@@ -379,7 +385,7 @@ const cur=el=>shown.find(x=>x.el===el&&x.z===S.selZ&&x.bg)||shown.find(x=>x.el==
 const colOf=el=>{const s=styOf(S,el),i=cur(el);return s.auto&&i&&i.col?i.col:{color:s.color,ocol:s.ocol}};
 function advice(){const el=S.sel,i=cur(el);if(!i)return'';return HKColors.adviceHTML(i.bg,HKColors.advise(i.bg,{pour:'texte'}),c=>`data-adv="${c.hex}" data-advo="${c.out}" data-advm="${c.must?1:0}" aria-pressed="${colOf(el).color===c.hex}"`,true)+(styOf(S,el).auto?'':'<button type="button" class="lnk" data-advauto="1">Back to the automatic color</button>')}
 const toggle=(el,z)=>{const L=listOf(el);if(!L)return;if(L.includes(z)){HKEdit.partir(el,z);L.splice(L.indexOf(z),1);delete S.adj[el+'|'+z];if(S.selZ===z)S.selZ=null}else{L.push(z);S.selZ=z}};
-return{plan,refit,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' and '),logoW,LOGO_MIN,readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
+return{plan,refit,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,brandFor,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' and '),logoW,LOGO_MIN,readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
 const layImg=i=>LAY.img(i);
 
 /* ---------- réglages d'un élément posé : taille, rotation, remise en place ---------- */
@@ -420,8 +426,8 @@ function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
     <div class="box">${HKPreuves.recherche()}<label class="drop" data-kind="sp">Drop logos here (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
     <div class="spl">${all.map((sp,i)=>{const me='sp:'+sp.id===el;return `<div class="spw${me?' on':''}"><div class="sp"><button type="button" class="th" data-sps="${esc(sp.id)}" aria-label="Adjust ${esc(sp.name)}"><img src="${sp.src}" alt=""></button><button type="button" class="spn" data-sps="${esc(sp.id)}" aria-expanded="${me}"><b>${esc(sp.name)}</b><small>${sp.spots.length?esc(sp.spots.join(', ')):'<span class="ko">Not placed yet</span>'}</small>${HKPreuves.mini(sp)?`<small>${HKPreuves.mini(sp)}</small>`:''}</button><button class="x" type="button" data-rms="${i}" aria-label="Remove ${esc(sp.name)}">✕</button></div>
       ${me?`<div class="spx">${HKPreuves.versions(sp)?`<div><b style="font-size:14px">Logo colour</b>${HKPreuves.versions(sp)}</div>`:''}${HKPreuves.carte(sp)}<div><b style="font-size:14px">Where?</b><p class="note" style="margin:2px 0 0">One or more spots: tap a + on the picture, or choose here.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok||sp.off||sp.lettres?'':'<button type="button" class="chip" id="spCut">Remove the plain background</button>'}${sp.src0?'<button type="button" class="chip" id="spUncut">Put the background back</button>':''}<button type="button" class="chip" id="spDup">Duplicate this logo</button></div>${layWarn()}</div>`:''}</div>`}).join('')||'<p class="note">No logo? No problem, your gear will have no sponsors.</p>'}</div>
-    <p class="note">On the chest, your team name comes first, then your sponsors. ${esc(C.SITE||C.BRAND)} signs your jersey in large, always in the same spots: ${esc(LAY.signTxt())}. Its logo is also large on the back of the pants.</p>
-    <div class="lbtn" role="group" aria-label="${esc(C.LOGO_NAME||C.BRAND)} logo size"><b style="font-size:14px;flex-basis:100%">${esc(C.LOGO_NAME||C.BRAND)} logo</b>${[[1,'Large'],[1.2,'Even larger']].map(([k,t])=>`<button type="button" class="chip${(S.logoK>1)===(k>1)?' on':''}" data-logok="${k}" aria-pressed="${(S.logoK>1)===(k>1)}">${t}</button>`).join('')}</div>
+    <p class="note">On the chest, your team name comes first, then your sponsors. ${esc(C.SITE||C.BRAND)} always signs your jersey in the same spots: ${esc(LAY.signTxt())}. Its logo is also large on the back of the pants.</p>
+    ${LAY.brandItems(Object.assign({},S,{logoK:1})).some(x=>x.sg==='col'&&x.w>LAY.logoW({})+1)?'':`<div class="lbtn" role="group" aria-label="${esc(C.LOGO_NAME||C.BRAND)} logo size"><b style="font-size:14px;flex-basis:100%">${esc(C.LOGO_NAME||C.BRAND)} logo</b>${[[1,'Large'],[1.2,'Even larger']].map(([k,t])=>`<button type="button" class="chip${(S.logoK>1)===(k>1)?' on':''}" data-logok="${k}" aria-pressed="${(S.logoK>1)===(k>1)}">${t}</button>`).join('')}</div>`}
     ${layAdapt()}
     ${all.length?`<div class="decl"><b>Sponsor permission</b><p>You can use your sponsors’ real logos if your rider is genuinely sponsored by them. For that, we ask you to declare it:</p>${HKPreuves.on&&all.some(x=>x.marque)?`<p>For a big brand, you will also sign a declaration naming it before you pay. ${HKPreuves.PAS}</p>`:''}
     <p class="decl-t">"I declare that each of the sponsors above has authorized me to reproduce its logo on this gear, for my rider's use. I will prove it if ${esc(C.SITE||C.BRAND)} or the workshop asks me to, and I accept responsibility for any claim from an owner of these logos. Without this permission, the gear cannot be made with these logos."</p>
@@ -552,5 +558,5 @@ function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (
   for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l}: none`);continue}
     const f=fontOf((c.fonts||{})[el]);L.push(`- ${l}: « ${t} » · ${z.join(', ')}`,`    font ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italic':''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · color ${nm(s.color)}${s.outline?` · outline ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · no outline'}${s.k!==1?` · size ${Math.round(s.k*100)}%`:''}${s.slant?` · slant ${s.slant}°`:''}${s.fx?` · effect ${s.fx==='ombre'?'drop shadow':'double outline'}`:''}`)}
   L.push(HKFlags.name(c.flag)?`- Flag on the collar, back: ${HKFlags.name(c.flag)} (${c.flag})`:'- Flag on the collar: none');
-  if(c.pos)L.push(`- ${C.LOGO_NAME||C.BRAND} logo (full color on the jersey, single ink on the pants): large ${LAY.signTxt()}, at the size shown on the artwork, never to be reduced; large on the back of the pants too, below the waistband (nothing else in that spot)`);
+  if(c.pos)L.push(`- ${C.LOGO_NAME||C.BRAND} logo (full color, all white or all black: in each spot, keep the version shown on the artwork): ${LAY.signTxt()}, at the size shown on the artwork, never to be reduced; large on the back of the pants too, below the waistband (nothing else in that spot)`);
   L.push('- Print nothing else: no extra number, text or brand.');return L}

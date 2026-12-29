@@ -819,8 +819,8 @@
   "Aucun pays trouvé. Vérifie l’orthographe.": "No country found. Check the spelling.",
   "Nom": "Last name",
   "Surnom": "Nickname",
-  "sous le col, devant": "below the collar, front",
-  "sous le drapeau, dans le dos": "below the flag, on the back",
+  "en grand sous le col, devant": "large below the collar, front",
+  "en petit sous le drapeau, dans le dos": "small below the flag, on the back",
   "en bas du maillot, devant": "bottom of the jersey, front",
   "Signature dos": "Back signature",
   "le logo": "the logo",
@@ -871,7 +871,7 @@
   "Tes sponsors": "Your sponsors",
   "Les logos du club, du garage, de la famille. Ils sont posés tels quels, depuis ton fichier : jamais redessinés, jamais déformés.": "Logos from your club, your local shop, your family. They go on exactly as they are, from your own file: never redrawn, never stretched.",
   "Déposer des logos (PNG, SVG, JPG)": "Drop logos here (PNG, SVG, JPG)",
-  "Sur la poitrine, le nom de ta team passe en premier, puis tes sponsors. ${0} signe ton maillot en grand, toujours aux mêmes endroits : ${1}. Son logo est aussi en grand à l’arrière du pantalon.": "On the chest, your team name comes first, then your sponsors. ${0} signs your jersey in large, always in the same spots: ${1}. Its logo is also large on the back of the pants.",
+  "Sur la poitrine, le nom de ta team passe en premier, puis tes sponsors. ${0} signe ton maillot toujours aux mêmes endroits : ${1}. Son logo est aussi en grand à l’arrière du pantalon.": "On the chest, your team name comes first, then your sponsors. ${0} always signs your jersey in the same spots: ${1}. Its logo is also large on the back of the pants.",
   "Régler ${0}": "Adjust ${0}",
   "Pas encore placé": "Not placed yet",
   "Un ou plusieurs emplacements : touche les + sur l’image, ou choisis ici.": "One or more spots: tap the + signs on the picture, or choose here.",
@@ -927,7 +927,7 @@
   "double contour": "double outline",
   "- Drapeau au col, au dos : ${0} (${1})": "- Flag on the collar, back: ${0} (${1})",
   "- Drapeau au col : aucun": "- Flag on the collar: none",
-  "- Logo ${0} (en couleur sur le maillot, une seule encre sur le pantalon) : en grand ${1}, à la taille du visuel, à ne jamais réduire ; en grand aussi sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)": "- ${0} logo (full color on the jersey, single ink on the pants): large ${1}, at the size shown on the artwork, never to be reduced; large on the back of the pants too, below the waistband (nothing else in that spot)",
+  "- Logo ${0} (couleur, tout blanc ou tout noir : garder à chaque endroit la version du visuel) : ${1}, à la taille du visuel, à ne jamais réduire ; en grand aussi sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)": "- ${0} logo (full color, all white or all black: in each spot, keep the version shown on the artwork): ${1}, at the size shown on the artwork, never to be reduced; large on the back of the pants too, below the waistband (nothing else in that spot)",
   "- Rien d’autre ne doit être imprimé : ni numéro, ni texte, ni marque en plus.": "- Print nothing else: no extra number, text or brand.",
   "entre le ${0} et le ${1}": "between ${0} and ${1}",
   "sous ${0} h": "within ${0} hours",
@@ -2739,6 +2739,7 @@
   "Taille du logo ${0}": "${0} logo size",
   "Logo ${0}": "${0} logo",
   "Grand": "Large",
-  "Encore plus grand": "Even larger"
+  "Encore plus grand": "Even larger",
+  "en grand en bas du maillot, devant": "large at the bottom of the jersey, front"
  }
 }
