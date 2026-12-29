@@ -307,10 +307,19 @@ const MAN=[['who','Rider',ADU?{'Man':'adult man','Woman':'adult woman'}:{'Boy':'
   ['build','Build',{'Slim':'slim build','Average':'average build','Sturdy':'sturdy, stocky build'}],['skin','Skin',{'Light':'fair skin','Olive':'olive skin','Brown':'brown skin','Dark':'black skin'}],['hair','Hair',{'Blond hair':'blond hair','Brown hair':'brown hair','Red hair':'red hair','Black hair':'black hair'}]];
 const manEN=m=>`${ADU?'an':'a'} ${MAN[0][2][m.who]||Object.values(MAN[0][2])[0]}, `+MAN.slice(1).map(([k,,o])=>o[m[k]]||Object.values(o)[1]).join(', ');
 const tryRefs=()=>S.tryMode==='photo'?kids:[],tryPrompt=(fix,shot)=>S.tryMode==='photo'?P.kid(kids.length,fix,shot):P.man(S.man,fix,shot);
+/* les images portées, telles quelles, vers l'appareil. Sur téléphone, la feuille de partage est le seul chemin vers Photos ; ailleurs, un fichier par image */
+const TEL=(()=>{try{return matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})}catch(e){return false}})();
+async function dlKid(){
+  try{const F=[];for(const[i,src]of S.img.kids.entries()){const d=/^data:([^;,]+);base64,(.*)$/.exec(src),b=d?new Blob([Uint8Array.from(atob(d[2]),c=>c.charCodeAt(0))],{type:d[1]}):await(await fetch(src)).blob();F.push(new File([b],`maax-tenue-portee-${i+1}.${b.type==='image/png'?'png':b.type==='image/webp'?'webp':'jpg'}`,{type:b.type}))}
+    if(TEL&&navigator.canShare({files:F}))try{await navigator.share({files:F});return}catch(e){if(e.name==='AbortError')return}
+    for(const f of F){const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);await new Promise(r=>setTimeout(r,300))}
+    toast(F.length>1?'Pictures downloaded':'Picture downloaded')
+  }catch(e){console.warn('dl',e);toast('Download failed: please try again')}}
 function tryStep(){const ph=S.tryMode==='photo',real=HKGen.isReal(),done=S.gen.kid,K=S.img.kids||[],ready=!ph||kids.length>0;
   return `<h2>See your gear on a rider</h2><p class="sub">Optional and free. Three pictures: in the paddock, from behind with the helmet on, and on the track.</p>
-    ${done&&K.length>1?`<div class="box"><b>Your ${K.length} pictures</b><div class="kthumbs" id="kthumbs">${K.map((im,n)=>`<button type="button" class="${n?'':'on'}" data-kgo="${n}"><img src="${im}" alt="${KCAP[n]||'Picture '+(n+1)}"><span>${['Paddock','From behind','On the track'][n]||n+1}</span></button>`).join('')}</div>
-      <div class="trya"><button type="button" class="btn g sm nx" data-share="worn">Share or download</button><button type="button" class="lnk" id="delKid">Delete these pictures</button></div></div>`:''}
+    ${done&&K.length?`<div class="box"><b>${K.length>1?`Your ${K.length} pictures`:'Your picture'}</b><div class="kthumbs" id="kthumbs">${K.map((im,n)=>`<button type="button" class="${n?'':'on'}" data-kgo="${n}"><img src="${im}" alt="${KCAP[n]||'Picture '+(n+1)}"><span>${['Paddock','From behind','On the track'][n]||n+1}</span></button>`).join('')}</div>
+      <button type="button" class="btn full nx" id="dlKid">${K.length>1?'Download my pictures':'Download my picture'}</button><p class="note" style="margin:0">Our site doesn't keep these pictures. Download them to save them.${TEL?' In the window that opens, choose "Save".':''}</p>
+      <div class="trya"><button type="button" class="btn g sm nx" data-share="worn">Share</button><button type="button" class="lnk" id="delKid">Delete these pictures</button></div></div>`:''}
     <div class="box"><div class="tryt" role="group" aria-label="Who wears the gear?"><button type="button" data-try="man" class="${ph?'':'on'}" aria-pressed="${!ph}"><b>On a model</b><span>No photo needed</span></button><button type="button" data-try="photo" class="${ph?'on':''}" aria-pressed="${ph}"><b>On my rider</b><span>With 2 or 3 photos</span></button></div>
     ${ph?`<label class="consent"><input type="checkbox" id="kidConsent"${S.kidConsent?' checked':''}> <span>I am the parent or legal guardian (or the rider, if over 18) and I agree that these photos are used only to create these pictures.</span></label>
     <label class="drop" data-kind="kid">Add 2 or 3 photos<input type="file" id="kidFile" accept="image/*" multiple></label>
@@ -776,6 +785,7 @@ document.addEventListener('click',e=>{
   if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Add a photo, a color or tell us what to change');return}if(!credit())return;runGen(MS.ret,async()=>doRetouch(r,cols,rp));return}
   if(t.dataset.try){S.tryMode=t.dataset.try;save();renderStudio();return}
   if(t.dataset.man){S.man[t.dataset.man]=t.dataset.v;save();renderStudio();return}
+  if(t.id==='dlKid'){dlKid();return}
   if(t.id==='delKid'){kids=[];S.img.kid=null;S.img.kids=[];S.img.kidKit=null;S.gen.kid=false;save();renderStudio();toast('Photos deleted from this device');return}
   if(t.id==='doKid'){const ph=S.tryMode==='photo';if(ph&&!S.kidConsent){toast('Tick the parental consent to continue');$('#kidConsent').focus();return}if(ph&&HKGen.isReal()&&!S.demoImgs&&!kids.length){toast('Add 2 or 3 photos');return}if(!credit())return;runGen(MS.kid,async real=>{const kit=await LAY.ready();S.img.kids=[];S.img.kid=real&&!S.demoImgs?await genKid(kit):'../img/kid.jpg';S.img.kidKit=kit;S.img.kidMode=S.tryMode;S.img.kidKey=LAY.key();S.gen.kid=true});return}
   if(t.id==='toPay'){const w=sizeIssue();if(w){toast(w.msg);const f=w.id?$('#'+w.id):w.sib?$$(`[data-sib="${w.sib[0]}"]`)[w.sib[1]]:null;if(f){f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true})}return}go(6);return}
