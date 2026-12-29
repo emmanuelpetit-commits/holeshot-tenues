@@ -19,7 +19,10 @@ const EL_ZONES={first:NAMEZ,last:NAMEZ,nick:NAMEZ,
   team:['Devant du maillot','Bas du devant','Haut du dos','Bas du dos','Col','Manche gauche','Manche droite','Cuisse gauche','Cuisse droite','Bas des jambes','Gants'],
   sp:['Devant du maillot','Bas du devant','Manche gauche','Manche droite','Haut du dos','Bas du dos','Cuisse gauche','Cuisse droite','Bas des jambes','Gants']};
 const ZGROUPS=[['Maillot',['Devant du maillot','Bas du devant','Haut du dos','Centre du dos','Bas du dos','Col','Manche gauche','Manche droite']],['Pantalon',['Cuisse gauche','Cuisse droite','Hanche','Bas des jambes']],['Gants',['Gants']]];
-const POS_DEF={first:['Haut du dos'],last:['Haut du dos'],nick:['Bas du dos'],num:['Centre du dos','Devant du maillot','Hanche'],team:['Devant du maillot']};
+/* règle d'Emmanuel (29/12) : par défaut, le numéro est seulement en grand dans le dos. Devant et sur le pantalon, le client l'ajoute s'il veut.
+   NUM_AVANT : les places d'avant cette règle, gardées aux brouillons qui avaient déjà un numéro */
+const NUM_AVANT=['Centre du dos','Devant du maillot','Hanche'];
+const POS_DEF={first:['Haut du dos'],last:['Haut du dos'],nick:['Bas du dos'],num:['Centre du dos'],team:['Devant du maillot']};
 /* auto : noir ou blanc choisi selon la tenue sous le texte, tant que le client n'a pas pris une couleur */
 const STY_DEF={off:false,auto:true,color:'#ffffff',outline:true,ocol:'#0b0b0d',ow:1,k:1,slant:0,fx:''};
 /* ordre dans lequel un nouveau logo sponsor cherche sa place */
@@ -48,7 +51,7 @@ const elOn=(c,el)=>!!elText(c,el)&&!styOf(c,el).off;
 /* brouillon d'une ancienne version du site → nouvelle configuration */
 function layMigrate(S,old){
   if(old){S.img={props:[],base:null,txt:null,sp:null,kid:null};S.vers={};S.vcur={};S.gen={};S.step=0;S.max=0}
-  S.engine=2;S.pos=Object.assign({},JSON.parse(JSON.stringify(POS_DEF)),S.pos||{});S.sty=S.sty||{};S.adj=S.adj||{};S.nick=S.nick||'';
+  S.engine=2;{const n=String(S.num||'').trim(),p=(S.pos||{}).num;S.pos=Object.assign({},JSON.parse(JSON.stringify(POS_DEF)),S.pos||{});if(old&&n&&!p)S.pos.num=NUM_AVANT.slice();if(!n&&p&&p.join()===NUM_AVANT.join())S.pos.num=POS_DEF.num.slice()}S.sty=S.sty||{};S.adj=S.adj||{};S.nick=S.nick||'';
   S.fonts=Object.assign({first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},S.fonts||{});
   (S.sponsors||[]).forEach(x=>{x.id=x.id||newId();x.spots=spotsOf(x);delete x.spot});
   for(const k in S.pos)S.pos[k]=offSeat(S.pos[k],POS_DEF[k][0]);
@@ -407,6 +410,7 @@ function layStep2(){const el=LAY.selEl();fTab=el;const s=styOf(S,el),lab=ELS.fin
   return `<span class="lbl">Étape 3 sur 7</span><h2>Personnalisation</h2><p class="sub">Tape tes textes : ils se posent tout de suite sur ta tenue. Le dessin, lui, ne change plus.</p>
     <div class="box typo"><div class="three">${F('name','first','Prénom','ex. Noah',14)}${F('last','last','Nom','ex. Leroy',16)}${F('nick','nick','Surnom','ex. La Fusée',16)}${F('num','num','Numéro','ex. 07',3,1)}${F('brand','team','Nom de team','ex. MX Team 77',18)}
       ${HKFlags.field()}</div>
+    <div role="group" aria-label="Places du numéro"><b style="font-size:14px">Ton numéro est en grand dans le dos. Tu le veux aussi ailleurs&nbsp;?</b><div class="chips">${[['Devant du maillot','Devant'],['Hanche','Sur le pantalon']].map(([z,l])=>{const on=S.pos.num.includes(z);return `<button type="button" class="chip${on?' on':''}" data-numz="${z}" aria-pressed="${on}">${on?'✓':'+'} ${l}</button>`}).join('')}</div></div>
     <div><b style="font-size:14px">Règle chaque texte</b><div class="etabs" role="tablist">${ELS.map(([k,l])=>`<button type="button" role="tab" class="chip${k===el?' on':''}" data-etab="${k}" aria-selected="${k===el}">${l}</button>`).join('')}</div></div>
     ${has?`<label class="sib"><input type="checkbox" id="elOn"${s.off?'':' checked'}> <span>${lab} sur la tenue</span></label>${s.off?'':`
     <div><b style="font-size:14px">Où&nbsp;?</b><p class="note" style="margin:2px 0 0">Touche un + sur l’image, ou choisis ici.</p>${layChips(el)}</div>${layCtl(el)}${layWarn()}
@@ -502,6 +506,7 @@ document.addEventListener('click',async e=>{if(!studioOn())return;const t=e.targ
   if(t.id==='layDup'){const u=await LAY.ready();addGal(u,'Copie de ta tenue',{base:S.img.base,cfg:layCfg()});toast('Copie gardée dans ta galerie : tu peux faire tous tes essais');return}
   if(D.etab){HKEdit.lacher();S.sel=D.etab;S.selZ=null;save();renderStudio();return}
   if((D.lz||D.lact)&&HKEdit.bloque())return;
+  if(D.numz){if(HKEdit.bloque())return;if(!elText(S,'num')){toast('Écris d’abord ton numéro');const i=$('#num');if(i)i.focus();return}HKEdit.lacher();const z=D.numz,add=!S.pos.num.includes(z),two=add&&NUMFRONT.includes(z)&&S.pos.num.some(q=>NUMFRONT.includes(q));S.sel='num';S.selZ=null;S.sty.num=Object.assign(styOf(S,'num'),{off:false});LAY.toggle('num',z);if(two)toast('Un seul numéro devant : je l’ai déplacé');up();return}
   if(D.lz){const el=LAY.selEl();if(!el)return;HKEdit.lacher();const two=el==='num'&&NUMFRONT.includes(D.lz)&&S.pos.num.some(z=>z!==D.lz&&NUMFRONT.includes(z));LAY.toggle(el,D.lz);if(two)toast('Un seul numéro devant : je l’ai déplacé');up();return}
   if(D.lact){const el=LAY.selEl(),z=S.selZ;if(!el||!z)return;if(D.lact==='x'){LAY.toggle(el,z);up();return}if(D.lact==='0'){HKEdit.remettre(el,z);up();return}const A=LAY.adjOf(el,z);if(D.lact==='-')A.k=Math.max(.3,A.k/1.12);if(D.lact==='+')A.k=Math.min(3,A.k*1.12);if(D.lact==='l')A.r-=5;if(D.lact==='r')A.r+=5;up();return}
   const st=()=>S.sty[S.sel]=styOf(S,S.sel);

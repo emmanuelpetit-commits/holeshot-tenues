@@ -552,7 +552,7 @@
   "Reçue en": "Delivered in",
   "3 semaines à 1 mois": "3 weeks to 1 month",
   "C'est quoi, ton numéro ?": "What's your number?",
-  "Il sera sur ton maillot, ton pantalon et dans ton dos. Le reste, on le dessine autour.": "It goes on your jersey, your pants and across your back. We draw everything else around it.",
+  "Il sera en grand dans ton dos. Tu peux aussi l'ajouter devant et sur le pantalon.": "It goes big across your back. You can also add it on the front and on the pants.",
   "Numéro": "Number",
   "Prénom": "First name",
   "Léo": "Leo",
@@ -2740,6 +2740,11 @@
   "Logo ${0}": "${0} logo",
   "Grand": "Large",
   "Encore plus grand": "Even larger",
-  "en grand en bas du maillot, devant": "large at the bottom of the jersey, front"
+  "en grand en bas du maillot, devant": "large at the bottom of the jersey, front",
+  "Places du numéro": "Number positions",
+  "Ton numéro est en grand dans le dos. Tu le veux aussi ailleurs ?": "Your number goes big on the back. Want it anywhere else?",
+  "Sur le pantalon": "On the pants",
+  "Écris d’abord ton numéro": "Type your number first",
+  "Devant": "Front"
  }
 }
