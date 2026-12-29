@@ -950,3 +950,5 @@ header nav a[href$="compte.html"]:before{content:"";width:22px;height:22px;backg
 @media(max-width:860px){.ess-v figure:not(.r) figcaption{font-size:11px;padding:5px 7px}}
 /* propositions déjà prêtes, montrées pendant que les autres se terminent */
 .kready[hidden]{display:none}.kready.sq img,.kready.sq span{width:88px;aspect-ratio:1;object-fit:contain;background:#fff}.kready.sq span{background:none}
+/* essayage : le bouton qui lance les images est dans la dernière boîte, celui du bas ne sert plus qu'à la barre fixe */
+.nav2 .dup{display:none}.tgo{border:2px solid var(--r)}
