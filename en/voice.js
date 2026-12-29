@@ -16,7 +16,7 @@
     cur=ta;base=ta.value.trim()?ta.value.trim()+' ':'';setBtn(btn,true);
     rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
       ta.value=base+t.trim();ta.dispatchEvent(new Event('input',{bubbles:true}))};
-    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Allow the microphone for this site in your browser settings.')};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Allow the microphone for this site in your browser settings')};
     rec.onend=()=>{const b=document.querySelector('.mic.on');if(b)setBtn(b,false);cur=null;rec=null};
     try{rec.start()}catch(e){setBtn(btn,false);cur=null}
   }

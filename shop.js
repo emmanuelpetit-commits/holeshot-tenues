@@ -37,12 +37,14 @@ function renderBar(){if(!bar)return;const on=studioOn()&&!($('#stepBox .quiz .qb
 let seen=true;const io=new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;bar.classList.toggle('dup',seen&&S.step===0)},{rootMargin:'0px 0px -20px 0px'});
 function watch(){io.disconnect();bar.classList.remove('dup');if(S.step===0&&studioOn()){const m=mainBtn();if(m)io.observe(m)}}
 new MutationObserver(syncMain).observe($('#stepBox'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','class'],characterData:true});
-window.HKAfterRender=()=>{const f=document.activeElement;if(!f||!/^(INPUT|TEXTAREA)$/.test(f.tagName))document.body.classList.remove('kb');renderBar();watch()};
+/* un champ qui ouvre le clavier. Une case cochée prend aussi le focus sur Android : elle ne doit pas garder la barre cachée */
+const writes=f=>!!f&&!!f.matches&&f.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),textarea');
+window.HKAfterRender=()=>{if(!writes(document.activeElement))document.body.classList.remove('kb');renderBar();watch()};
 addEventListener('hashchange',()=>{renderBar();watch()});renderBar();watch();
 /* clavier du téléphone ouvert : la barre se retire pour ne rien masquer */
-const typing=e=>{const f=e.target;return innerWidth<900&&f.matches&&f.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]),textarea')};
+const typing=e=>innerWidth<900&&writes(e.target);
 document.addEventListener('focusin',e=>{if(typing(e))document.body.classList.add('kb')});
-document.addEventListener('focusout',e=>{if(typing(e))setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))document.body.classList.remove('kb')},120)});
+document.addEventListener('focusout',e=>{if(typing(e))setTimeout(()=>{if(!writes(document.activeElement))document.body.classList.remove('kb')},120)});
 document.addEventListener('input',e=>{if(studioOn()&&e.target.id==='height')syncMain()});
 document.addEventListener('click',e=>{const t=e.target.closest('#obGo,#obTot,#obMod,#obBuy');
   if(!t){if(barOpen&&!e.target.closest('#obar')){barOpen=false;renderBar()}return}
@@ -118,7 +120,7 @@ function renderContact(){const v=$('#contactBox');if(!v)return;
   v.innerHTML=`${lines.length?`<div class="box"><b>Nous joindre</b><p style="margin:0;display:flex;gap:16px;flex-wrap:wrap">${lines.join('')}</p></div>`:''}
   <form class="box" id="ctForm" novalidate><b class="d" style="font-size:26px">Écris-nous</b>
     <div class="two"><label class="f">Ton prénom <input type="text" id="ctWho" maxlength="30" autocomplete="given-name"></label><label class="f">Ton e-mail <input type="email" id="ctMail" autocomplete="email"></label></div>
-    <label class="f">N° de commande (facultatif) <input type="text" id="ctOrder" maxlength="12" placeholder="ex. ${esc(C.ORDER_PREFIX)}0002"></label>
+    <label class="f">N° de commande (facultatif) <input type="text" id="ctOrder" maxlength="20" placeholder="ex. ${esc(C.ORDER_PREFIX)}0002"></label>
     <label class="f">Ton message <textarea id="ctMsg" rows="4" maxlength="1500" placeholder="ex. Mon fils est entre deux tailles, laquelle prendre ?"></textarea></label>
     <button class="btn full" type="submit">Envoyer</button>
     <p class="note" style="margin:0">On te répond par e-mail. Tes données servent uniquement à te répondre.</p></form><div id="ctDone"></div>`}
