@@ -318,7 +318,12 @@
   "Vignette",
   "commande vide",
   "Panier",
-  "prix inconnu"
+  "prix inconnu",
+  "images ${0} to ${1} are photos",
+  "image ${0} is a photo",
+  "Only its look is redesigned: ALL its plastics (front and rear fenders, radiator shrouds, side panels, fork guards), number plate backgrounds and sticker kit take the colours and graphic motifs of the kit of image 1, none of them keeps its old colour, so that rider and bike clearly match. If the kit shows a race number, the bike carries that number. The frame, engine, wheels and shapes do not change. Do not write any new word on it.",
+  "Keep its own plastics colours, stickers, graphics and race number exactly as in the photos: do NOT recolour it and do NOT give it the colours or graphics of the kit, even if they clash.",
+  "Image 3 is a photo of the rider's real bike. Judge the bike of image 2 too: is it the same model of bike as image 3 (same type, shape and proportions${0})? If the bike is mostly hidden, blurred or out of frame, accept it. Reply with exactly one line: MATCH only if both the kit and the bike are right, otherwise MISMATCH: followed by the main differences in a few English words, saying \"kit\" or \"bike\"."
  ],
  "files": {
   "checkout.js": {
@@ -2842,6 +2847,27 @@
   "Sur mon enfant": "On my kid",
   "Ajouter une autre photo": "Add another photo",
   "Ajouter mes photos": "Add my photos",
-  "Ajouter ses photos": "Add their photos"
+  "Ajouter ses photos": "Add their photos",
+  "Ajoute 2 ou 3 photos. Avant de commander, tu découvres la tenue portée au paddock, de dos et en piste, même avec sa vraie moto. C'est offert.": "Add 2 or 3 photos. Before you order, you see the gear worn in the paddock, from behind and on track, even with their real bike. It's free.",
+  "Ajoute 2 ou 3 photos de toi. Avant de commander, tu te vois au paddock, de dos et en piste, même avec ta vraie moto. C'est offert.": "Add 2 or 3 photos of yourself. Before you order, you see yourself in the paddock, from behind and on track, even with your real bike. It's free.",
+  "Ajoute 2 ou 3 photos de toi : tu te vois au paddock, de dos et en piste, avec ta vraie moto si tu veux.": "Add 2 or 3 photos of yourself: you see yourself in the paddock, from behind and on track, with your real bike if you like.",
+  "Ajoute 2 ou 3 photos : tu vois ton enfant au paddock, de dos et en piste, avec sa vraie moto si tu veux.": "Add 2 or 3 photos: you see your kid in the paddock, from behind and on track, with their real bike if you like.",
+  "le studio a besoin du visage et de la silhouette, visage bien visible, de face. Les photos de la moto servent à dessiner la même.": "the studio needs the face and the build, with the face clearly visible, from the front. Photos of the bike are used to draw the same one.",
+  "Facultatif. Avec 1 à 3 photos, c’est la vraie moto sur les images. Prends-la de côté, en entier, sans personne dessus.": "Optional. With 1 to 3 photos, the real bike is in the pictures. Shoot it from the side, the whole bike, with nobody on it.",
+  "Ajoute ta moto": "Add your bike",
+  "Ajoute sa moto": "Add their bike",
+  "Ajouter une autre photo de la moto": "Add another photo of the bike",
+  "Ajouter des photos de la moto": "Add photos of the bike",
+  "Quel look pour la moto ?": "Which look for the bike?",
+  "Garder la moto d’origine": "Keep the original bike",
+  "Ses couleurs et sa déco": "Its own colors and graphics",
+  "Personnaliser comme la tenue": "Customize it like the gear",
+  "Même moto, aux couleurs de la tenue": "Same bike, in the colors of the gear",
+  "C’est un aperçu : la déco de la moto n’est pas vendue avec la tenue.": "This is a preview: the bike graphics are not sold with the gear.",
+  "J’ai le droit d’utiliser ces photos et j’accepte qu’elles servent uniquement à créer ces images.": "I have the right to use these photos and I agree that they are used only to create these pictures.",
+  "${0} Tu reçois trois images : au paddock, de dos casque sur la tête, et en piste. ${1} C’est offert et facultatif.": "${0} You get three images: in the paddock, from behind with the helmet on, and on track. ${1} It’s free and optional.",
+  "Tu peux aussi ajouter ta moto.": "You can also add your bike.",
+  "Tu peux aussi ajouter sa moto.": "You can also add their bike.",
+  "Coche l’accord pour les photos de la moto": "Tick the agreement for the bike photos"
  }
 }
