@@ -60,7 +60,7 @@ function dehors(b,p,flag){const t=b.rot*Math.PI/180,c=Math.cos(t),s=Math.sin(t),
 const couvre=(a,b)=>LAY.hit(Object.assign({},a,{w:a.w*.86,h:a.h*.8}),Object.assign({},b,{w:b.w*.86,h:b.h*.8}));
 /* '' si la place est bonne, sinon ce qu'on dit au client */
 function refus(B,p,el,z,tol){if(B.some(b=>dehors(b,p,el==='flag')>tol))return 'It went off the fabric, so I brought it back to the edge';
-  for(const o of LAY.shown){if(o.el===el&&o.z===z)continue;if(o.k==='maax'?B.some(b=>LAY.hit(b,box(o))):B.some(b=>couvre(b,box(o))))return o.k==='maax'?'The small MAAX logo stays visible, so I moved your item over':`It was covering ${LAY.nameOf(o)}, so I moved it right next to it`}
+  for(const o of LAY.shown){if(o.el===el&&o.z===z)continue;if(o.k==='maax'?B.some(b=>LAY.hit(b,box(o))):B.some(b=>couvre(b,box(o))))return o.k==='maax'?'The MAAX RACING logo always stays visible, so I moved your item over':`It was covering ${LAY.nameOf(o)}, so I moved it right next to it`}
   return ''}
 
 /* ---------- glisser : seul l'élément touché bouge ---------- */
@@ -84,7 +84,7 @@ function ajuste(freres,u,v,p,el,z,tol){const at=(a,b)=>freres.map(f=>bouge(box(f
   for(let r=4;r<=190;r+=4)for(let k=0,n=Math.max(12,Math.round(r/3));k<n;k++){const a=k/n*2*Math.PI,x=u+r*Math.cos(a),y=v+r*Math.sin(a);if(!refus(at(x,y),p,el,z,tol))return{u:x,v:y,why:r0}}
   return{non:true,why:r0}}
 /* zone d'arrivée quand l'élément change de partie : { z } ou { why } */
-function arrivee(el,z,p,x,y){if(p==='pb')return{why:'The back of the pants stays clear, with just the small MAAX logo, so I put your item back'};
+function arrivee(el,z,p,x,y){if(p==='pb')return{why:'The back of the pants stays clear, with just the MAAX RACING logo, so I put your item back'};
   if(el==='flag')return p==='jf'||p==='jb'?{z}:{why:'The flag stays on the jersey, so I put it back'};
   const L=LAY.listOf(el)||[],ok=LAY.zonesOf(el);
   let W=p==='jf'?(y<320?['Jersey front','Lower front']:['Lower front','Jersey front']):p==='jb'?(el==='num'?['Center back']:y<240?['Upper back','Lower back']:['Lower back','Upper back']):p==='MD'?['Right sleeve']:p==='MG'?['Left sleeve']:p==='G'?['Gloves']:x<281?['Right thigh','Lower legs']:el==='num'&&y<630?['Hip','Left thigh']:['Left thigh','Lower legs'];

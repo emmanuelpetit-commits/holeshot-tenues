@@ -59,7 +59,7 @@ function dehors(b,p,flag){const t=b.rot*Math.PI/180,c=Math.cos(t),s=Math.sin(t),
 const couvre=(a,b)=>LAY.hit(Object.assign({},a,{w:a.w*.86,h:a.h*.8}),Object.assign({},b,{w:b.w*.86,h:b.h*.8}));
 /* '' si la place est bonne, sinon ce qu'on dit au client */
 function refus(B,p,el,z,tol){if(B.some(b=>dehors(b,p,el==='flag')>tol))return 'Ça dépassait du tissu : je l’ai ramené au bord';
-  for(const o of LAY.shown){if(o.el===el&&o.z===z)continue;if(o.k==='maax'?B.some(b=>LAY.hit(b,box(o))):B.some(b=>couvre(b,box(o))))return o.k==='maax'?'Le petit logo MAAX reste visible : j’ai décalé ton élément':`Ça cachait ${LAY.nameOf(o)} : je l’ai décalé juste à côté`}
+  for(const o of LAY.shown){if(o.el===el&&o.z===z)continue;if(o.k==='maax'?B.some(b=>LAY.hit(b,box(o))):B.some(b=>couvre(b,box(o))))return o.k==='maax'?'Le logo MAAX RACING reste toujours visible : j’ai décalé ton élément':`Ça cachait ${LAY.nameOf(o)} : je l’ai décalé juste à côté`}
   return ''}
 
 /* ---------- glisser : seul l'élément touché bouge ---------- */
@@ -83,7 +83,7 @@ function ajuste(freres,u,v,p,el,z,tol){const at=(a,b)=>freres.map(f=>bouge(box(f
   for(let r=4;r<=190;r+=4)for(let k=0,n=Math.max(12,Math.round(r/3));k<n;k++){const a=k/n*2*Math.PI,x=u+r*Math.cos(a),y=v+r*Math.sin(a);if(!refus(at(x,y),p,el,z,tol))return{u:x,v:y,why:r0}}
   return{non:true,why:r0}}
 /* zone d'arrivée quand l'élément change de partie : { z } ou { why } */
-function arrivee(el,z,p,x,y){if(p==='pb')return{why:'L’arrière du pantalon reste libre, avec le petit logo MAAX : j’ai remis l’élément à sa place'};
+function arrivee(el,z,p,x,y){if(p==='pb')return{why:'L’arrière du pantalon reste libre, avec le logo MAAX RACING : j’ai remis l’élément à sa place'};
   if(el==='flag')return p==='jf'||p==='jb'?{z}:{why:'Le drapeau reste sur le maillot : je l’ai remis à sa place'};
   const L=LAY.listOf(el)||[],ok=LAY.zonesOf(el);
   let W=p==='jf'?(y<320?['Devant du maillot','Bas du devant']:['Bas du devant','Devant du maillot']):p==='jb'?(el==='num'?['Centre du dos']:y<240?['Haut du dos','Bas du dos']:['Bas du dos','Haut du dos']):p==='MD'?['Manche droite']:p==='MG'?['Manche gauche']:p==='G'?['Gants']:x<281?['Cuisse droite','Bas des jambes']:el==='num'&&y<630?['Hanche','Cuisse gauche']:['Cuisse gauche','Bas des jambes'];
