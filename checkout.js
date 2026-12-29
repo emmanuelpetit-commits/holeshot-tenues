@@ -74,7 +74,7 @@ async function start(courante=true){
     buyerIdentity:{countryCode:pays},
     delivery:{addresses:[{selected:true,address:{deliveryAddress:{countryCode:pays}}}]}};
   const sku=Object.fromEntries(Object.entries(ids).map(([s,v])=>[v,s])),want=L.reduce((a,l)=>a+(sku[l.merchandiseId]==='MAAX-BAT'?C.BAT_PRICE:HKPanier.prix(sku[l.merchandiseId])),0);
-  const url=await cart(input,want,id=>HKPanier.envoye(id));location.href=url}
+  const url=await cart(input,want,id=>HKPanier.envoye(id,courante));location.href=url}
 /* ce panier a été payé ? Shopify ne le rend plus */
 async function paye(id){const r=await api('query($id:ID!){cart(id:$id){id}}',{id});return!r.errors&&!!r.data&&r.data.cart===null}
 /* crée le panier et rend l'adresse de paiement ; garde-fou : le prix Shopify doit être celui affiché par le studio */

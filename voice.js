@@ -15,7 +15,7 @@
     cur=ta;base=ta.value.trim()?ta.value.trim()+' ':'';setBtn(btn,true);
     rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
       ta.value=base+t.trim();ta.dispatchEvent(new Event('input',{bubbles:true}))};
-    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Autorise le micro pour ce site dans les réglages du navigateur.')};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Autorise le micro pour ce site dans les réglages du navigateur')};
     rec.onend=()=>{const b=document.querySelector('.mic.on');if(b)setBtn(b,false);cur=null;rec=null};
     try{rec.start()}catch(e){setBtn(btn,false);cur=null}
   }

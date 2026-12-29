@@ -101,9 +101,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(e.ta
 addEventListener('keydown',e=>{const m=$('#panModal');if(e.key==='Escape'&&m&&!$('#askModal.on'))m.classList.remove('on')});
 
 /* commande payée : Shopify ne rend plus le panier. On ne vide que dans les 3 jours du paiement ouvert : après, un panier peut simplement avoir expiré */
-const envoye=cart=>{const p=lire();if(!p.items.length)return;p.envoi={cart,at:Date.now()};ecrire(p)};
-async function verifie(){const p=lire();if(!actif()||!p.envoi)return;if(Date.now()-p.envoi.at>2592e5)return;
-  try{if(await HKCheckout.paye(p.envoi.cart)){const q=lire();if(q.envoi&&q.envoi.cart===p.envoi.cart){localStorage.removeItem(KEY);if(studioOn())renderStudio()}}}catch(e){console.warn('Panier',e)}}
+const PAYE='mx_paye',marque=()=>{const b=S.img.base||'';return JSON.stringify([b.length+b.slice(-60),S.name,S.num,S.size,S.sibs])};
+const envoye=(cart,courante)=>{if(courante&&!HKRefaire.on)store.set(PAYE,{cart,at:Date.now(),dk:DK,im:marque()});const p=lire();if(!p.items.length)return;p.envoi={cart,at:Date.now()};ecrire(p)};
+/* la tenue du studio vient d'être payée : on ne propose plus de la payer une 2e fois. Seulement si c'est toujours la même tenue */
+async function payee(){const e=store.get(PAYE,null);if(!e||!actif()||e.dk!==DK)return;const fin=()=>localStorage.removeItem(PAYE);if(Date.now()-e.at>2592e5)return fin();
+  try{if(!await HKCheckout.paye(e.cart))return;for(let n=0;!imgReady&&n<50;n++)await new Promise(z=>setTimeout(z,100));
+    fin();if(!S.gen.prop||marque()!==e.im)return;await vide();kids=[];bikes=[];modOn=false;resumeAsked=true;if(studioOn())renderStudio();toast('Ta commande est payée. Tu peux créer une autre tenue.')}catch(x){console.warn('Panier',x)}}
+async function verifie(){const p=lire();
+  if(actif()&&p.envoi&&Date.now()-p.envoi.at<=2592e5)try{if(await HKCheckout.paye(p.envoi.cart)){const q=lire();if(q.envoi&&q.envoi.cart===p.envoi.cart){localStorage.removeItem(KEY);if(studioOn())renderStudio()}}}catch(e){console.warn('Panier',e)}
+  await payee()}
 addEventListener('load',()=>{accorde();verifie()});addEventListener('pageshow',e=>{if(e.persisted)verifie()});
 return{actif,items,lire,somme:()=>rond(somme(items())),nb:()=>nb(items()),pack:()=>pack(items()),marques,accorde,liste:deja,plus,bandeau,envoye,prix}
 })();
