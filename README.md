@@ -37,7 +37,7 @@ Le choix est allumé et la vente adulte est ouverte. Le site enfant ne change pa
 - Film du virage en haut de la page : `img/adulte/virage-l.webp` et `virage-p.webp`, lus par `film.js` comme les films de l'accueil (72 images).
 - **Éteindre le choix** : enlever `class="ad-on"` sur `<html>` dans `index.html`, puis `node i18n/build.js`. Essai section éteinte : `/?adulte=1`.
 - Tailles : XS à 3XL, sans tableau de correspondance. Envoyées à l'atelier sous la forme « Adulte M » (`checkout.js`), pour ne pas les confondre avec les gants enfant.
-- Vendue en tenue complète seulement : pièces seules, vestes et tenue en plus n'ont pas de prix adulte.
+- Vendue en tenue complète seulement : pièces seules et vestes n'ont pas de prix adulte. Une tenue adulte en plus est au même prix que la première, avec le même article `MAAX-ADULTE-PACK`.
 - **Vente adulte ouverte** le 28/12. La refermer : `ADULT.OPEN: false` dans `config.js`, puis les scripts de la partie suivante (`noindex` revient, `/adulte/` et `/en/adult/` sortent du plan du site). Reprendre alors les phrases « taille adulte » de l'accueil, du guide des tailles et de la page tenue personnalisée.
 - Shopify : article `tenue-maax-adulte`, variante `MAAX-ADULTE-PACK`, au même prix que `ADULT` (à changer à la fin de l'offre, avec `MAAX-PACK`), visible sur le canal Headless. L'outil atelier (holeshot-studio) reconnaît cette variante.
 - Essai : `/?pour=adulte#studio`, jusqu'à la page de paiement.
@@ -84,6 +84,9 @@ Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code
 
 ## Fichiers
 `index.html` (pages), `style.css`, `config.js` (réglages), `gen.js` (générateur), `layers.js` (textes et logos posés sur la tenue), `worker/` (relais IA pour la production), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).
+
+## Plusieurs tenues dans une commande
+`panier.js` : enfant et adulte dans la même commande, chacun avec son design. À l'étape Livraison, « + Tenue enfant », « + Tenue adulte » ou « Reprendre ce design » enregistre la tenue finie (comme avant un paiement) et ouvre le studio pour la suivante. Une ligne Shopify de quantité 1 par tenue, numérotée (`Tenue`), avec son propre lien `_Design`. Aucun article Shopify en plus, aucune remise : un autre design est au prix normal, le même design enfant garde `SECOND_PACK_PRICE`. La maquette est comprise dès qu'une tenue complète est dans la commande. L'outil atelier (holeshot-studio) range un dessin par tenue.
 
 ## Version anglaise (`/en/`)
 

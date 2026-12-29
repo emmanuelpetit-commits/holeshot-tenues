@@ -89,8 +89,9 @@ async function signer(box,tok,l){const q=s=>box.querySelector(s),b=q('[data-pvg]
   if(!q('[data-pvk]').checked)return err('Tick the declaration.',q('[data-pvk]'));
   if(!/\S\s+\S/.test(qui))return err('Enter your first and last name.',q('[data-pvi]'));
   b.disabled=true;b.textContent='Sending…';try{return await poster(tok,{do:'signer',confirme:'1',signataire:qui,texte:q('[data-pvt]').textContent,marques:JSON.stringify(l.map(m=>[m.id,m.nom]))})}catch(e){console.error('Signature',e);b.disabled=false;b.textContent='I sign';return err(e.code===429?rate(e):'Nothing was sent. Check your connection and try again.')}}
-const aSigner=()=>on?marques(S):[];
-const toutSigne=()=>aSigner().every(m=>pv(m.id).signe);
+/* marques de la tenue en cours, plus celles déjà dans la commande (panier.js) : une nouvelle signature remplace l'ancienne, elle les nomme donc toutes */
+const aSigner=()=>{if(!on)return[];const l=marques(S);if(!l.length)return l;const dehors=window.HKPanier&&!HKRefaire.on?HKPanier.marques().filter(m=>!l.some(x=>x.id===m.id)):[];return l.concat(dehors)};
+const toutSigne=()=>!on||marques(S).every(m=>pv(m.id).signe);
 /* avant de payer : faux, et le client est amené à la signature, s'il en manque une */
 function signee(){if(toutSigne())return true;toast('Sign your declaration for the brand logos first');const b=document.querySelector('[data-pvsign]');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});b.querySelector('[data-pvg]').focus({preventScroll:true})}return false}
 /* rappel avant de payer */
@@ -113,7 +114,7 @@ const chercher=q=>{q=propreNom(q);const l=M.cherche(q).map(m=>({id:m.id,nom:m.no
 async function ajouter(id,nom,place){const m=M.par(id);nom=m?m.nom:propreNom(nom);const deja=S.sponsors.find(x=>x.marque===id);if(deja){const neuf=place&&!deja.spots.includes(place);if(neuf){deja.spots.push(place);S.gen.kid=false}S.sel='sp:'+deja.id;S.selZ=null;save();renderStudio();if(!neuf)toast(`${nom} is already on your gear`);return deja}
   const o=await demander(id,nom).catch(e=>(console.warn('Logo',e),null)),used=new Set(LAY.wanted(S).filter(x=>x.sp).map(x=>x.z)),z=place||SPOTS.find(q=>!used.has(q)),x={id:newId(),name:nom,src:o||await enLettres(nom),ok:true,spots:z?[z]:[],k:1};marquer(x,id,nom);if(o)x.off=true;else x.lettres=true;S.gen.kid=false;S.sponsors.push(x);S.sel='sp:'+x.id;S.selZ=null;save();renderStudio();return x}
 /* logo retiré : il sort aussi du dossier, sauf s'il reste ailleurs sur la tenue */
-function retirer(x){if(!on||!x.marque||S.sponsors.some(y=>y.marque===x.marque))return;if(S.pv)delete S.pv[x.marque];if(S.preuves)poster(S.preuves,{do:'effacer',id:x.marque,nom:nomDe(x)}).catch(e=>console.warn('Logo',e))}
+function retirer(x){if(!on||!x.marque||S.sponsors.some(y=>y.marque===x.marque))return;if(S.pv)delete S.pv[x.marque];if(window.HKPanier&&HKPanier.marques().some(m=>m.id===x.marque))return;if(S.preuves)poster(S.preuves,{do:'effacer',id:x.marque,nom:nomDe(x)}).catch(e=>console.warn('Logo',e))}
 
 if(on&&!document.getElementById('preuve')){
   document.addEventListener('input',e=>{if(e.target.dataset.pvi!==undefined&&!S.spRights){S.spSign=e.target.value;const i=document.getElementById('spSign');if(i)i.value=S.spSign;save()}if(e.target.id==='pvQ')document.getElementById('pvL').innerHTML=liste(e.target.value)});
@@ -152,5 +153,5 @@ async function pagePreuve(){const box=document.getElementById('preuve'),tok=(/^#
   try{montre(await lire(tok))}catch(e){console.warn('Logo',e);box.innerHTML='<h1>Connection problem</h1><p class="sub">Reload the page in a moment.</p>'}}
 if(document.getElementById('preuve')){pagePreuve();addEventListener('hashchange',()=>location.reload())}
 
-return{on,versions,couleur,neuf:newTok,PAS,recherche,carte,mini,bloque,recap,examiner,retirer,signee,chercher,ajouter,jeton:jetonDe,fiche,avant,synchro}
+return{on,marques:c=>on?marques(c):[],versions,couleur,neuf:newTok,PAS,recherche,carte,mini,bloque,recap,examiner,retirer,signee,chercher,ajouter,jeton:jetonDe,fiche,avant,synchro}
 })();
