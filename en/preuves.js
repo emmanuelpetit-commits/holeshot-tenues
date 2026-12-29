@@ -59,7 +59,7 @@ async function examiner(x){if(!on||x.marque)return;
   const q=M.reconnait(x.name);if(q&&q.sur){marquer(x,q.marque.id);return}if(q){x.demande=q.marque.id;return}
   if(!window.HKGen||!HKGen.isReal()||C.AI_PROXY_URL===undefined)return;
   /* en arrière-plan : le client n'attend pas */
-  const src=x.src;HKGen.ask({prompt:VOIR(),images:[src]}).then(t=>{const m=/BRAND:\s*([^\n]{2,40})/i.exec(t);if(!m||/^none/i.test(m[1]))return;const y=S.sponsors.find(z=>z.id===x.id);if(!y||y.marque||y.demande)return;
+  const src=x.src;HKGen.ask({prompt:VOIR(),images:[src],solo:true}).then(t=>{const m=/BRAND:\s*([^\n]{2,40})/i.exec(t);if(!m||/^none/i.test(m[1]))return;const y=S.sponsors.find(z=>z.id===x.id);if(!y||y.marque||y.demande)return;
     const nom=propreNom(m[1].replace(/[.<>]/g,'')),r=M.reconnait(nom),id=r?r.marque.id:idDe(nom);if((y.pas||[]).includes(id))return;y.demande=id;if(!r)y.nomMarque=nom;save();if(studioOn()&&!champActif())renderStudio()}).catch(e=>console.warn('Logo',e))}
 
 const blob=async src=>{const b=await(await fetch(src)).blob();return new File([b],'logo.'+(b.type.split('/')[1]||'png').replace('jpeg','jpg'),{type:b.type})};

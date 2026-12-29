@@ -216,6 +216,10 @@ let swT;document.addEventListener('scroll',e=>{const w=e.target;if(!w||w.id!=='s
 document.addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.id==='swipe'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();const L=propList(),k=L.indexOf(S.choice)+(e.key==='ArrowRight'?1:-1);if(L[k]!==undefined)swipeTo(L[k],true)}});
 function renderStage(){const s=stageFor(S.step);$('#stageImg').innerHTML=s.html;$('#stageImg').classList.toggle('swp',!!(s.swipe||s.kswipe));if(s.swipe)requestAnimationFrame(()=>swipeTo(S.choice,false));$('#stageImg').classList.toggle('short',!!s.short);$('#stageCap').textContent=s.cap;$('#stageBadge').textContent=s.badge;layStage()}
 let busy=false,genErr=null,lastBtn='';
+/* 3 propositions en cours : img = prêtes à être vues (dessinées ET contrôlées), drawn = dessinées, see = montrer tout de suite */
+let pProg=null;
+function pShow(){const L=pProg?pProg.img:[],n=L.filter(Boolean).length,g=$('#genP');g.hidden=!n;$('#genSee').hidden=!n||n>2;$('#genGal').hidden=!!n||!galN;
+  g.innerHTML=n?L.map((im,i)=>im?`<img src="${im}" alt="Proposition ${propName(i)}">`:`<span>${i+1}</span>`).join(''):''}
 /* durée annoncée : la moyenne des dernières générations sur cet appareil, sinon une valeur de départ */
 const EST={prop:30,copy:30,ret:25,txt:25,sp:35,kid:35};
 const estOf=k=>{const l=(store.get('hk1_dur',{})||{})[k]||[];return l.length?Math.max(10,Math.round(l.reduce((x,y)=>x+y,0)/l.length/5)*5):EST[k]||30};
@@ -230,12 +234,13 @@ async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);
   const iv=setInterval(()=>{const s=(Date.now()-t0)/1000,r=s/est,late=r>1.6;bar.classList.toggle('ind',late&&!kProg);
     if(late)$('#genE').textContent='Un peu plus long que d’habitude, on continue. Tout est gardé.';
     if(kProg){const n=kProg.st.length,d=kProg.st.filter(x=>x==='done'||x==='fail').length;b.style.width=Math.max(4,Math.min(100,(d+kProg.st.filter(x=>x==='check'||x==='retry').length*.6)/n*100))+'%';const c=$('#kTime');if(c)c.textContent=Math.round(s)+' s';return}
-    const n=kind==='prop'?Math.min(3,HKGen.done()):0;
+    const n=pProg?pProg.img.filter(Boolean).length:0,seen=!!pProg&&!n&&pProg.drawn>0;
+    if(n&&n<3)$('#genE').textContent='Les autres arrivent. Tu peux déjà voir ce qui est prêt.';
     b.style.width=Math.max(n/3*100,90*(1-Math.exp(-1.7*r)))+'%';
-    const m=n?`${n} proposition${n>1?'s':''} sur 3 prête${n>1?'s':''}`:msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,r)*msgs.length))];if(m!==last)$('#genS').textContent=last=m},200);
+    const m=n?`${n} proposition${n>1?'s':''} sur 3 prête${n>1?'s':''}`:seen?'On vérifie les derniers détails…':msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,r)*msgs.length))];if(m!==last)$('#genS').textContent=last=m},200);
   try{await job(true);estSave(kind,(Date.now()-t0)/1000)}
   catch(e){if(e&&e.code==='PAYWALL'){openPay();return}const stop=e&&e.name==='AbortError';if(!stop)console.warn(e);genErr={stop,msg:stop?'Génération arrêtée.':e&&e.user||HKGen.explain(e),retry:()=>{const x=btn&&$('#'+btn);if(x&&!x.disabled)x.click();else runGen(msgs,job)}}}
-  finally{clearInterval(iv);kProg=null;g.classList.remove('on');bar.classList.remove('ind');$('#v-studio .studio').classList.remove('busy');document.documentElement.classList.remove('glock');b.style.width='0';$('#genS').textContent='';busy=false;save();renderStudio();
+  finally{clearInterval(iv);kProg=null;pProg=null;pShow();g.classList.remove('on');bar.classList.remove('ind');$('#v-studio .studio').classList.remove('busy');document.documentElement.classList.remove('glock');b.style.width='0';$('#genS').textContent='';busy=false;save();renderStudio();
     if(genErr){const x=$('#genErr');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})}else if(innerWidth<900&&studioOn())scrollTo({top:0})}}
 const errHTML=()=>genErr?`<div class="gerr" id="genErr" role="alert"><b>${genErr.stop?'C’est arrêté':'Ça n’a pas marché cette fois'}</b><p>${esc(genErr.msg)}</p><p class="note">${S.gen.prop?'Ta tenue est restée comme avant et ce que tu as saisi est gardé.':'Tout ce que tu as saisi est gardé.'}</p><div class="qbtns"><button type="button" class="btn sm nx" id="errRetry">Réessayer</button><button type="button" class="btn g sm nx" id="errClose">Fermer</button></div></div>`:'';
 /* les logos ne partent pas chez l'atelier sans la déclaration signée */
@@ -630,11 +635,16 @@ Reply with ${L.length} lines in this form: "3: BEFORE YES, AFTER NO". Then one l
 /* pertes qui comptent : un sujet principal, un motif répété disparu en entier, ou plus de la moitié de ce qui était dessiné */
 const grave=(lost,L)=>lost.length*2>L.length?lost:lost.filter(x=>x.main||x.other||x.n>1);
 /* tenue neuve : une seule correction, refaite si elle a fait disparaître un élément */
-async function checked(img,colours){const why=await inspect(img,colours);if(!why)return img;console.info('Contrôle du studio :',why);
-  let best=null,L=[],lost=[];try{L=await motifs(img)}catch(e){if(e.name==='AbortError')throw e}
-  for(let k=0;k<2;k++)try{const im=await HKGen.generate({prompt:P.fix(why,colours,L,lost),images:[img]});lost=grave(await lostIn(im,img,L,'remove this defect: '+why).catch(e=>{if(e.name==='AbortError')throw e;return[]}),L);
-    if(!best||lost.length<best.n)best={im,n:lost.length};if(!lost.length)break;console.info('Éléments perdus :',lost.map(x=>x.what).join('; '))}catch(e){if(e.name==='AbortError')throw e;break}
-  return best&&!(best.n&&/^colou?r defect[^;]*$/.test(why))?best.im:img}
+async function checked(img,colours,o={}){const why=await inspect(img,colours);if(!why)return img;console.info('Contrôle du studio :',why);o.bad=/text|logo/.test(why);/* texte ou marque vu, pas encore corrigé */
+  let best=null,L=[],lost=[];const keep=()=>best&&!(best.n&&/^colou?r defect[^;]*$/.test(why))?best.im:img;
+  try{L=await motifs(img)}catch(e){if(e.name==='AbortError')throw e}
+  for(let k=0;k<2&&!o.over;k++)try{const im=await HKGen.generate({prompt:P.fix(why,colours,L,lost),images:[img]});if(!best&&o.bad){o.im=im;o.bad=false}lost=grave(await lostIn(im,img,L,'remove this defect: '+why).catch(e=>{if(e.name==='AbortError')throw e;return[]}),L);
+    if(!best||lost.length<best.n)best={im,n:lost.length};o.im=keep();if(!lost.length)break;console.info('Éléments perdus :',lost.map(x=>x.what).join('; '))}catch(e){if(e.name==='AbortError')throw e;break}
+  return keep()}
+/* le contrôle ne retient jamais une tenue déjà dessinée : passé CHECK_MAX, on garde la meilleure image obtenue (o.im) */
+const CHECK_MAX=60000,REST_MAX=90000;
+const checkedIn=(img,colours,o={})=>new Promise((ok,ko)=>{o.im=img;const t=setTimeout(()=>{o.over=true;console.info('Contrôle du studio : trop long, on montre la tenue');ok(o.im)},CHECK_MAX);
+  checked(img,colours,o).then(ok,ko).finally(()=>clearTimeout(t))});
 /* tenue déjà choisie : le résultat n'est montré que si l'essentiel de ce qui était dessiné y est encore (grave). Sinon la tenue reste comme avant.
    draw(liste, perdus) dessine un essai ; ok(image) = résultat utile ; note(image) = défaut toléré, à réduire */
 const KEPT='Le nouveau dessin aurait abîmé ta tenue. Je l’ai donc laissée comme avant.';
@@ -670,15 +680,20 @@ async function genAround(c,old,see,o0){const vue=x=>x.cy>482?'p':x.cx<530?'jf':'
 const genMixCol=im=>safeEdit(S.img.base,'',(L,lost)=>HKGen.generate({prompt:P.mixcol(L,lost),images:[S.img.base,im]}));
 async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,4));let img,last;
   for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
-  if(!img)throw last;img=await checked(img);S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Ta tenue reproduite');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;S.quizSkip=true}
+  if(!img)throw last;img=await checkedIn(img);S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Ta tenue reproduite');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;S.quizSkip=true}
 async function genProps(real){S.copied=false;
   S.demoImgs=false;const refs=[TEMPLATE,await LAY.plan(layConf())].concat(S.photos.slice(0,4)).concat(keepImg?[keepImg]:[]);
   /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause), puis contrôlée */
-  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));const im=await HKGen.generate({prompt:P.props(i),images:refs});if(k<2&&await LAY.hasMagenta(im))throw new Error('plan visible');return await checked(im,colAsk())}catch(e){last=e;if(HKGen.final(e))break}}throw last};
-  const r=await Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i))));
+  const run=pProg={img:[null,null,null],drawn:0,see:null},O=[{},{},{}];let over=false,rest;
+  const one=async i=>{let last;for(let k=0;k<3;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500+Math.random()*1500));const im=await HKGen.generate({prompt:P.props(i),images:refs});if(k<2&&await LAY.hasMagenta(im))throw new Error('plan visible');run.drawn++;return await checkedIn(im,colAsk(),O[i])}catch(e){last=e;if(HKGen.final(e))break}}throw last};
+  /* une proposition prête se voit et va dans la galerie tout de suite ; les autres ont encore REST_MAX, ou jusqu'au bouton « Voir » */
+  const cut=new Promise(z=>{run.see=z}),show=(i,im)=>{if(over)return;run.img[i]=im;addGal(im,'Proposition '+propName(i));pShow();rest=rest||setTimeout(run.see,REST_MAX)};
+  let r=await Promise.race([Promise.allSettled([0,1,2].map(i=>new Promise(z=>setTimeout(z,i*600)).then(()=>one(i)).then(im=>{show(i,im);return im}))),cut]);
+  over=true;clearTimeout(rest);
+  if(!r){HKGen.cancel();r=run.img.map((im,i)=>{const v=im||!O[i].bad&&O[i].im;if(!im&&v)addGal(v,'Proposition '+propName(i));return v?{status:'fulfilled',value:v}:{status:'rejected'}})}
   const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;
   S.img.props=r.map(x=>x.status==='fulfilled'?x.value:null);if(ok.length<3)toast(`${ok.length} proposition${ok.length>1?'s':''} sur 3 générée${ok.length>1?'s':''}`);
-  S.nGen=(S.nGen||0)+1;useCredit();S.img.props.forEach((im,i)=>addGal(im,'Proposition '+propName(i)));S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice]}
+  S.nGen=(S.nGen||0)+1;useCredit();S.vers={};S.vcur={};S.img.props.forEach((im,i)=>{if(im){S.vers[i]=[im];S.vcur[i]=0}});S.choice=S.img.props.findIndex(Boolean);S.img.base=S.img.props[S.choice]}
 /* « ajoute ma team en bas du dos », « déplace le numéro » : ce n'est pas du dessin, on règle les calques sans toucher à la tenue */
 const LAYASK=/num[ée]ro|pr[ée]nom|\bnom\b|surnom|team|[ée]quipe|logo|sponsor|texte|[ée]cri[srt]|lettr|chiffre|drapeau|maax|\bnumbers?\b|\b(nick)?names?\b|\btexts?\b|\bletter|\bwrit|\bdigit|\bflags?\b|[«"“]|(bas|haut|milieu|centre) du (dos|devant|maillot)|\b(lower|upper|middle|centre|center) (of the )?(back|front|jersey)\b/i,CAPS=/(^|[^A-ZÀ-Þ0-9])[A-ZÀ-Þ]{2}/;
 async function splitAsk(r){const words=[S.name,S.last,S.nick,S.num,S.brand].map(x=>String(x||'').trim()).filter(x=>x.length>1);
@@ -735,6 +750,7 @@ document.addEventListener('click',e=>{
   if(/^(do[A-Z]|qzDone)/.test(t.id))lastBtn=t.id;
   if(t.id==='errRetry'){const r=genErr&&genErr.retry;if(r)r();return}
   if(t.id==='errClose'){genErr=null;renderStudio();return}
+  if(t.id==='genSee'){if(pProg&&pProg.see)pProg.see();return}
   if(t.id==='genStop'){HKGen.cancel();return}
   if(t.id==='modGo'||t.id==='modX'){modOn=t.id==='modGo'?!modOn:false;renderStudio();const m=$('#modBox');if(m)m.scrollIntoView({block:'start',behavior:'smooth'});return}
   if(t.id==='wlGo'){const v=($('#wlMail')||{}).value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Vérifie ton e-mail');$('#wlMail').focus();return}
