@@ -25,11 +25,12 @@ const STY_DEF={off:false,auto:true,color:'#ffffff',outline:true,ocol:'#0b0b0d',o
 /* ordre dans lequel un nouveau logo sponsor cherche sa place */
 const SPOTS=['Devant du maillot','Manche gauche','Manche droite','Haut du dos','Cuisse droite','Cuisse gauche','Bas du dos','Bas du devant','Gants'];
 /* logo de la marque. Règle d'Emmanuel (22/12) : la team prend la grande place sur la poitrine, puis viennent les sponsors.
-   Le logo garde sa petite signature, toujours aux mêmes endroits sur tous les maillots (devant et dans le dos, son choix du 22/12), jamais proposé à la team ni aux sponsors.
-   Il ne s'affiche en grand que si la poitrine n'a ni team ni sponsor. Place réglée par BRAND_SIGN dans config.js. */
+   Le logo signe tous les maillots aux mêmes endroits (devant et dans le dos, son choix du 22/12), jamais proposés à la team ni aux sponsors.
+   Règle du 29/12 : il est toujours bien gros. Taille minimum LOGO_MIN, que rien ne peut réduire ; le client peut seulement l'agrandir (logoK).
+   Il est encore plus grand si la poitrine n'a ni team ni sponsor. Place réglée par BRAND_SIGN dans config.js. */
 const SIGNS={col:'sous le col, devant',nuque:'sous le drapeau, dans le dos',bas:'en bas du maillot, devant'};
 const OLDSPOT={'Poitrine':'Devant du maillot','Cuisse (pantalon)':'Cuisse droite','Dos':'Centre du dos','Devant':'Devant du maillot','Dos du maillot':'Haut du dos','Manches':'Manche gauche'};
-/* règle d'Emmanuel (22/12) : rien du client sur l'arrière du pantalon (fesses, ceinture), seulement le logo de la marque, discret.
+/* règle d'Emmanuel (22/12) : rien du client sur l'arrière du pantalon (fesses, ceinture), seulement le logo de la marque, en grand depuis le 29/12.
    Une tenue commencée avant est corrigée : l'élément garde ses autres places, sinon il part sur une place libre. */
 /* règle absolue d'Emmanuel (22/12) : jamais plus d'un numéro sur le devant du maillot. Le dernier emplacement choisi gagne.
    Les chiffres d'un nom de team ou d'un logo fourni par le client ne comptent pas. */
@@ -83,12 +84,14 @@ function chestRows(Q){const T=Q.filter(x=>x.z==='Devant du maillot'&&(x.k==='num
     const S1=parts.filter(x=>x!==n),room=(W-(n?n.w+ROW.gap:0)-ROW.gap*(S1.length-1))/Math.max(1,S1.length);
     for(const x of S1){const a=Math.min(room/x.art.w,Math.min(H,52)/x.art.h)*(x.m||1);x.w=x.art.w*a;x.h=x.art.h*a}
     return{k:'row',z:'Devant du maillot',parts,w:parts.reduce((a,x)=>a+x.w+ROW.gap,-ROW.gap),h:Math.max(...parts.map(x=>x.h))}}),names)}
-/* signature de la marque : [centre x, centre y, largeur, hauteur], puis le bord du panneau qu'elle réserve */
-const SIGN={col:{at:[281,106,81,23],p:'jf',y0:124},nuque:{at:[768,60,67,19],p:'jb',y0:78},bas:{at:[366,436,81,23],p:'jf',y1:418}};
-/* arrière du pantalon : toujours et seulement le logo de la marque, discret */
-const SEAT=[768,566,92,28];
+/* logo de la marque sur le maillot : [centre x, bord haut (ou bas)], panneau où il réserve sa place */
+const SIGN={col:{at:[281,97],p:'jf'},nuque:{at:[768,47],p:'jb'},bas:{at:[279,446],p:'jf',bas:1}};
+/* largeur minimum (celle que la marque exige, en px du gabarit), largeur de départ, largeur la plus grande */
+const LOGO_MIN=144,LOGO_W=172,LOGO_MAX=205;
+const logoW=c=>Math.max(LOGO_MIN,Math.min(LOGO_MAX,LOGO_W*(+(c||{}).logoK||1)));
+/* arrière du pantalon : toujours et seulement le logo de la marque, en grand, à une taille fixe que rien ne peut réduire (règle du 29/12) */
+const SEAT=[768,584,200,60];
 const signsAt=()=>{const L=[].concat(C.BRAND_SIGN||[]).filter((s,i,a)=>SIGN[s]&&a.indexOf(s)===i);return L.length?L:['col']};
-const BIG=[281,130,205,58];
 const BRAND_R=1782/504;/* largeur / hauteur du logo */
 const RANK={team:1,first:2,last:3,nick:4,sp:5,num:6},RANKF=Object.assign({},RANK,{row:1.5});
 const kindOf=el=>/^sp:/.test(el)?'sp':el;
@@ -115,8 +118,11 @@ async function textArt(c,el,col){const t=elPrint(c,el),s=Object.assign(styOf(c,e
   const o={c:k,w:k.width,h:k.height};arts.set(key,o);if(arts.size>80)arts.delete(arts.keys().next().value);return o}
 let brandC={};
 /* logo de la marque : en couleur sur le maillot (son contour noir et son filet blanc le détachent de tout tissu),
-   à une seule encre, noire ou blanche, à l'arrière du pantalon où il reste discret */
-async function brandArt(col){if(brandC[col])return brandC[col];if(col==='couleur'||!C.BRAND_MONO){const i=await load(C.BRAND_LOGO);return brandC[col]={c:i,w:i.naturalWidth,h:i.naturalHeight}}
+   à une seule encre, noire ou blanche, à l'arrière du pantalon */
+async function brandArt(col,net){
+  /* dessin sous le logo : fin contour de l'encre opposée, il reste lisible partout */
+  if(net&&C.BRAND_MONO){const id=col+'net';if(brandC[id])return brandC[id];const a=await brandArt(col),o=await brandArt(col==='white'?'black':'white'),R=Math.round(a.w*.011),k=cv(a.w,a.h),x=k.getContext('2d');for(const r of[R,R*.5])for(let i=0;i<32;i++)x.drawImage(o.c,r*Math.cos(i*Math.PI/16),r*Math.sin(i*Math.PI/16));x.drawImage(a.c,0,0);return brandC[id]={c:k,w:k.width,h:k.height}}
+  if(brandC[col])return brandC[col];if(col==='couleur'||!C.BRAND_MONO){const i=await load(C.BRAND_LOGO);return brandC[col]={c:i,w:i.naturalWidth,h:i.naturalHeight}}
   const i=await load(C.BRAND_MONO),k=cv(i.naturalWidth,i.naturalHeight),x=k.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col==='white'?'#ffffff':'#0b0b0d';x.fillRect(0,0,k.width,k.height);
   return brandC[col]={c:k,w:k.width,h:k.height}}
 /* logo d'un sponsor : il doit toujours se voir, et le fichier n'est jamais modifié. Réutilisable pour tout vêtement :
@@ -161,8 +167,8 @@ function wanted(c){const L=[];
 /* déplacé par le client. Une place seulement figée (P sans m) garde les règles automatiques du dessin */
 const moved=(c,x)=>{const A=(c.adj||{})[x.el+'|'+x.z];return!!A&&!!(A.m||A.u||A.v)};
 const chestFree=c=>!wanted(c).some(x=>(x.z==='Devant du maillot'||x.z==='Bas du devant')&&/^(team|sp:)/.test(x.el));
-function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
-  const L=signsAt().map(s=>Object.assign(mk(big&&s==='col'?BIG:SIGN[s].at,SIGN[s].p==='jb'?'Signature dos':'Signature'),{sg:s}));
+function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const H=w=>w/BRAND_R,BIG=[SIGN.col.at[0],SIGN.col.at[1]+4+H(LOGO_MAX)/2,LOGO_MAX,H(LOGO_MAX)],big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),W=logoW(c),at=s=>[s.at[0],s.at[1]+(s.bas?-1:1)*H(W)/2,W,H(W)],mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
+  const L=signsAt().map(s=>Object.assign(mk(big&&s==='col'?BIG:at(SIGN[s]),SIGN[s].p==='jb'?'Signature dos':'Signature'),{sg:s}));
   if(big&&!signsAt().includes('col'))L.unshift(mk(BIG,'Poitrine'));return L.concat(mk(SEAT,'Arrière du pantalon'))}
 /* un élément ajouté quand les autres sont figés : la place libre la plus proche de la sienne, en plus petit s'il le faut */
 function settle(it,B){if(!B.some(b=>hit(it,b)))return;const p=ZP[it.z]&&PANEL[ZP[it.z][0]],Z=!p&&ZONE[it.z]&&ZONE[it.z][it.bi],t=it.base*Math.PI/180,W0=it.w,H0=it.h;if(!p&&!Z)return;
@@ -171,6 +177,14 @@ function settle(it,B){if(!B.some(b=>hit(it,b)))return;const p=ZP[it.z]&&PANEL[ZP
     else{const len=Math.abs(it.rot-it.base)>45?h:w;for(let o=0;o<=(Z[2]-len)/2;o+=4)for(const q of[o,-o])c.push([Z[0]+Math.cos(t)*q,Z[1]+Math.sin(t)*q])}
     const f=c.filter(([cx,cy])=>!B.some(b=>hit({cx,cy,w:w+4,h:h+4,rot:it.rot},b))).sort((a,b)=>Math.hypot((a[0]-it.cx)*1.6,a[1]-it.cy)-Math.hypot((b[0]-it.cx)*1.6,b[1]-it.cy))[0];
     if(f){Object.assign(it,{cx:f[0],cy:f[1],w,h});return}}}
+/* une place figée ou choisie par le client quand le logo de la marque était plus petit : l'élément descend juste assez pour ne pas le toucher,
+   et pousse ceux du dessous. dx, dy, ds : ce qui a changé, repris par freeze() */
+function sousLogo(out){for(const b of out.filter(x=>x.k==='maax'&&x.cy<200)){const p=b.cx<500?'jf':'jb',L=out.filter(x=>ZP[x.z]&&ZP[x.z][0]===p).sort((a,z)=>(a.cy-a.h/2)-(z.cy-z.h/2));if(!L.some(x=>hit(x,b)))continue;
+  const was=new Map(L.map(x=>[x,Object.assign({},x)])),done=[b],vu=new Set();
+  for(const x0 of L){if(vu.has(x0))continue;/* une ligne (numéro et logo côte à côte) descend d'un bloc */const R=L.filter(x=>!vu.has(x)&&(x===x0||Math.abs(x.cy-x0.cy)<6));R.forEach(x=>vu.add(x));
+    let k=0;for(const x of R){const o=was.get(x);for(const d of done){const od=was.get(d);if((!od||d.dy&&!hit(o,od))&&hit(Object.assign({},x,{cy:x.cy+k}),d))k=Math.max(k,d.cy+(d.h+x.h)/2+(od?5:7)-x.cy)}}
+    if(k>0)for(const x of R){const o=was.get(x),w=x.w;x.cy+=k;if(x.cy+x.h/2>PANEL[p].y1+8){x.cy=o.cy;settle(x,done);x.ds=x.w/w}x.dx=x.cx-o.cx;x.dy=x.cy-o.cy}
+    done.push(...R)}}}
 const adjust=(c,it)=>{const A=(c.adj||{})[it.el+'|'+it.z];if(it.k==='maax'||!A)return it;const t=it.base*Math.PI/180,k=A.k||1;return Object.assign(it,{cx:it.cx+Math.cos(t)*(A.u||0)-Math.sin(t)*(A.v||0),cy:it.cy+Math.sin(t)*(A.u||0)+Math.cos(t)*(A.v||0),w:it.w*k,h:it.h*k,rot:it.rot+(A.r||0)})};
 async function items(c,bgAt){const L=wanted(c);
   for(const it of L){const k=kindOf(it.el);it.k=k;
@@ -185,7 +199,7 @@ async function items(c,bgAt){const L=wanted(c);
   for(const p of ['jf','jb']){const B=Object.assign({},PANEL[p]),G=8,R={top:0,mid:1,bot:2};
     let Q=free.filter(x=>ZP[x.z]&&ZP[x.z][0]===p).sort((a,b)=>R[ZP[a.z][1]]-R[ZP[b.z][1]]||(p==='jf'?RANKF:RANK)[a.k]-(p==='jf'?RANKF:RANK)[b.k]);if(!Q.length)continue;
     /* la signature de la marque garde sa place : le panneau commence après elle */
-    for(const b of brand){const g=SIGN[b.sg];if(g&&b.w<100&&g.p===p){if(g.y0)B.y0=g.y0;if(g.y1)B.y1=g.y1}if(b.cy<200&&b.w>100&&p==='jf')B.y0=b.cy+b.h/2+8}
+    for(const b of brand){const g=SIGN[b.sg];if(g?g.p===p:p==='jf'&&b.z==='Poitrine'){if(g&&g.bas)B.y1=b.cy-b.h/2-8;else B.y0=b.cy+b.h/2+(p==='jf'?9:6)}}
     Q.forEach(it=>{let[w,h]=p==='jf'&&FRONT[it.k]||SIZE[it.k];if(it.k==='num'&&it.z==='Centre du dos')h=172;const m=it.m=mul(it);[it.w,it.h]=fit(it.art,Math.min(B.w,w*m),h*m)});
     const by=(a,b)=>R[ZP[a.z][1]]-R[ZP[b.z][1]]||(p==='jf'?RANKF:RANK)[a.k]-(p==='jf'?RANKF:RANK)[b.k];if(p==='jf')Q=chestRows(Q).sort(by);
     const tot=()=>Q.reduce((a,x)=>a+x.h+G,-G),sc=Math.min(1,(B.y1-B.y0)/tot())*(p==='jf'&&c.squeeze||1);if(sc<1)Q.forEach(x=>{x.w*=sc;x.h*=sc;(x.parts||[]).forEach(a=>{a.w*=sc;a.h*=sc})});
@@ -205,7 +219,8 @@ async function items(c,bgAt){const L=wanted(c);
   if(HKFlags.name(c.flag)){const art=await flagArt(c.flag),[w,h]=fit(art,25,16.6);out.push({el:'flag',k:'flag',z:'Col',art,cx:768,cy:35,w,h,rot:0,base:0,bi:0});const q=(P0({el:'flag',z:'Col'})||[])[0];if(q)Object.assign(out[out.length-1],{cx:q.x,cy:q.y})}
   /* f : la place avant les réglages à la main, celle qu'on fige */
   for(const it of out){it.f={x:it.cx,y:it.cy,w:it.w,h:it.h,r:it.rot,a:it.base,m:ZP[it.z]||ZONE[it.z]?it.k==='flag'?1:mul(it):1};adjust(c,it)
-    if(it.k==='maax'&&it.z!=='Arrière du pantalon')it.art=await brandArt('couleur');else if(it.k==='maax'){const b=bgAt?(await bgAt(it))[0]:'#000000';it.art=await brandArt(HKColors.contrast('#ffffff',b)>=Math.min(3.5,HKColors.contrast('#0b0b0d',b))?'white':'black')}}
+    if(it.k==='maax'&&it.z!=='Arrière du pantalon')it.art=await brandArt('couleur');else if(it.k==='maax'){const b=bgAt?(await bgAt(it))[0]:'#000000';const f=bgAt&&await bgAt(it,true);it.art=await brandArt(HKColors.contrast('#ffffff',b)>=Math.min(3.5,HKColors.contrast('#0b0b0d',b))?'white':'black',!!f&&f.busy)}}
+  sousLogo(out);
   /* couleur réelle de la tenue sous chaque texte : sert aux conseils, et au choix automatique du noir ou du blanc */
   /* textes du devant : un seul fond mesuré pour tout le bloc, donc une seule couleur automatique */
   const bloc=it=>{if(it.z!=='Devant du maillot')return it;const T=out.filter(x=>x.z===it.z&&EL_ZONES[x.k]&&x.k!=='sp'),x0=Math.min(...T.map(x=>x.cx-x.w/2)),x1=Math.max(...T.map(x=>x.cx+x.w/2)),y0=Math.min(...T.map(x=>x.cy-x.h/2)),y1=Math.max(...T.map(x=>x.cy+x.h/2));return{rot:0,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}};
@@ -221,7 +236,7 @@ async function items(c,bgAt){const L=wanted(c);
 const TORSO={jf:[[129,20],[131,110],[137,170],[139,470],[418,470],[417,170],[424,110],[427,20]],jb:[[640,20],[636,130],[635,480],[899,480],[898,130],[895,20]],pb:[[630,533],[630,650],[906,650],[906,533]]},NECK={jf:[285,28,65,62],jb:[768,22,64,23]};
 const BUSY={jf:.2,jb:.3,pb:.12},READ={jf:[160,98,398],jb:[660,80,876],pb:[680,500,856]},WIDE={jf:[126,430],jb:[624,910],pb:[630,906]},
 /* on ne masque jamais plus bas que la zone réservée : le dessin du client reste visible derrière un texte ajouté dessous */
-LOW={jf:236,jb:366,pb:590};
+LOW={jf:236,jb:366,pb:624};
 /* bord bas en éclats, dans l'esprit racing : [part de la largeur, profondeur] */
 const SHARDS=[[0,30],[.05,8],[.1,52],[.17,14],[.22,34],[.3,6],[.36,44],[.44,12],[.5,26],[.57,4],[.64,48],[.71,14],[.77,30],[.84,6],[.91,54],[.96,16],[1,34]];
 function readZone(px,W,x0,y0,x1,y1){const k=W/N,B={};let e=0,n=0;const at=(x,y)=>(y*W+x)*4;
@@ -255,7 +270,9 @@ let tplP;const tpl=()=>tplP||(tplP=Promise.all([load(TPL),load(MASK)]).then(([t,
   return{shade:s,bg:b,mask:m}}).catch(e=>{tplP=null;throw e}));
 async function compose(base,c,size=1280){const T=await tpl(),im=await load(base),o=cv(size),x=o.getContext('2d'),k=size/N;x.imageSmoothingQuality='high';x.drawImage(im,0,0,size,size);x.drawImage(T.bg,0,0,size,size);
   /* le dessin monte un peu trop : on resserre d'abord les textes de la poitrine, avant de toucher au dessin */
-  if(!c.copied){const px=zonePx(o),free=c;for(const q of[1,.9,.8]){const t=Object.assign({},free,{squeeze:q}),m=Math.max(0,...zoneItems(await items(t),'jf',free).map(x=>busyAt(px,x)));if(m<=BUSY.jf)c=t;if(m<.05)break}}
+  if(!c.copied){const px=zonePx(o),free=c;let va=false;for(const q of[1,.9,.8]){const t=Object.assign({},free,{squeeze:q}),m=Math.max(0,...zoneItems(await items(t),'jf',free).map(x=>busyAt(px,x)));if(m<=BUSY.jf){c=t;va=true}if(m<.05)break}
+    /* le dessin devra glisser de toute façon : des textes un peu plus petits lui laissent plus de hauteur */
+    if(!va)c=Object.assign({},free,{squeeze:.85})}
   /* une tenue reproduite depuis une photo reste fidèle : on n'y touche pas */
   /* règle d'Emmanuel (22/12) : un texte n'efface jamais le dessin. Devant, le dessin se resserre et glisse sous les textes ;
      dans le dos, les textes se posent dessus. Seul l'arrière du pantalon est dégagé, pour le logo de la marque. */
@@ -322,7 +339,7 @@ let maskPx;async function conflicts(L,c){await needMask();
 
 /* ---------- cache et affichage ---------- */
 const sig=s=>s?s.length+s.slice(200,260)+s.slice(s.length>>1,(s.length>>1)+80)+s.slice(-60):'';
-const cfgKey=c=>JSON.stringify([ELS.map(([e])=>elOn(c,e)?[elPrint(c,e),styOf(c,e),c.pos[e],(c.fonts||{})[e]]:0),c.flag,c.adj,C.BRAND_SIGN,!!c.copied,allSp(c).map(s=>[s.id,spotsOf(s),s.k||1,s.src.length,s.src.slice(-24)])]);
+const cfgKey=c=>JSON.stringify([ELS.map(([e])=>elOn(c,e)?[elPrint(c,e),styOf(c,e),c.pos[e],(c.fonts||{})[e]]:0),c.flag,c.adj,C.BRAND_SIGN,logoW(c),!!c.copied,allSp(c).map(s=>[s.id,spotsOf(s),s.k||1,s.src.length,s.src.slice(-24)])]);
 const raw=i=>S.img.props&&S.img.props[i]||(i===S.choice?S.img.base:null);
 const live=()=>HKGen.isReal()&&!S.demoImgs;
 const key=(i=S.choice)=>sig(i===S.choice?S.img.base:raw(i))+cfgKey(S);
@@ -343,7 +360,7 @@ const isSp=()=>S.step===3;
 function selEl(){let e=S.sel;const A=allSp(S);if(isSp()){if(!/^sp:/.test(e||'')||!A.some(x=>'sp:'+x.id===e))e=A.length?'sp:'+A[A.length-1].id:null}else if(!ELS.some(x=>x[0]===e))e='first';return S.sel=e}
 const zonesOf=el=>EL_ZONES[kindOf(el)]||[];
 const listOf=el=>{if(/^sp:/.test(el)){const s=S.sponsors.find(x=>'sp:'+x.id===el);return s?s.spots:[]}return S.pos[el]};
-const zBoxes=z=>ZP[z]?[({top:[PANEL[ZP[z][0]].cx,ZP[z][0]==='jf'?152:112,200,50,0],mid:[768,262,150,130,0],bot:[PANEL[ZP[z][0]].cx,412,200,50,0]})[ZP[z][1]]]:ZONE[z];
+const zBoxes=z=>ZP[z]?[({top:[PANEL[ZP[z][0]].cx,ZP[z][0]==='jf'?182:124,200,50,0],mid:[768,262,150,130,0],bot:[PANEL[ZP[z][0]].cx,412,200,50,0]})[ZP[z][1]]]:ZONE[z];
 const pct=v=>(v/N*100).toFixed(2)+'%';
 const boxCss=(cx,cy,w,h,r)=>`left:${pct(cx-w/2)};top:${pct(cy-h/2)};width:${pct(w)};height:${pct(h)};transform:rotate(${r}deg)`;
 let shown=[],over=[],sq=1;
@@ -353,7 +370,7 @@ function overlay(L){const st=$('#stageImg');if(!st)return;if(L)shown=L;let o=$('
   selEl();HKEdit.poser(o,shown)}
 const adjOf=(el,z)=>S.adj[el+'|'+z]=Object.assign({u:0,v:0,k:1,r:0},S.adj[el+'|'+z]);
 /* chaque élément garde sa place exacte, quoi qu'on ajoute, déplace ou retire ensuite */
-function freeze(){for(const it of shown){if(it.k==='maax'||!it.f)continue;const A=adjOf(it.el,it.z);A.P=A.P||[];if(A.P[it.bi])continue;const f=it.f,Z=ZONE[it.z],lim=ZP[it.z]?228:Z&&it.k!=='flag'?(Math.abs(f.r-f.a)>45?Z[0][3]:Z[0][2]):f.w;A.P[it.bi]={x:f.x,y:f.y,w:Math.max(f.w,lim)/f.m,h:f.h/f.m,r:f.r,a:f.a}}}
+function freeze(){for(const it of shown){if(it.k==='maax'||!it.f)continue;const A=adjOf(it.el,it.z);A.P=A.P||[];const suit=()=>{if(it.dy||it.dx){const q=A.P[it.bi],s=it.ds||1;q.x+=it.dx;q.y+=it.dy;q.w*=s;q.h*=s;it.dx=it.dy=0;it.ds=1}};if(A.P[it.bi]){suit();continue}const f=it.f,Z=ZONE[it.z],lim=ZP[it.z]?228:Z&&it.k!=='flag'?(Math.abs(f.r-f.a)>45?Z[0][3]:Z[0][2]):f.w;A.P[it.bi]={x:f.x,y:f.y,w:Math.max(f.w,lim)/f.m,h:f.h/f.m,r:f.r,a:f.a};suit()}}
 const onFabric=(x,y)=>{if(!maskPx)return true;const X=Math.round(x/4),Y=Math.round(y/4);return X>=0&&Y>=0&&X<256&&Y<256&&maskPx[(Y*256+X)*4+3]>=90};
 const needMask=async()=>{if(maskPx)return;const T=await tpl(),k=cv(256),x=k.getContext('2d');x.drawImage(T.mask,0,0,256,256);maskPx=x.getImageData(0,0,256,256).data};
 /* conseils de couleur pour le texte réglé, lus sur la tenue à l'endroit choisi */
@@ -361,7 +378,7 @@ const cur=el=>shown.find(x=>x.el===el&&x.z===S.selZ&&x.bg)||shown.find(x=>x.el==
 const colOf=el=>{const s=styOf(S,el),i=cur(el);return s.auto&&i&&i.col?i.col:{color:s.color,ocol:s.ocol}};
 function advice(){const el=S.sel,i=cur(el);if(!i)return'';return HKColors.adviceHTML(i.bg,HKColors.advise(i.bg,{pour:'texte'}),c=>`data-adv="${c.hex}" data-advo="${c.out}" data-advm="${c.must?1:0}" aria-pressed="${colOf(el).color===c.hex}"`,true)+(styOf(S,el).auto?'':'<button type="button" class="lnk" data-advauto="1">Revenir à la couleur automatique</button>')}
 const toggle=(el,z)=>{const L=listOf(el);if(!L)return;if(L.includes(z)){HKEdit.partir(el,z);L.splice(L.indexOf(z),1);delete S.adj[el+'|'+z];if(S.selZ===z)S.selZ=null}else{L.push(z);S.selZ=z}};
-return{plan,refit,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' et '),signBack:()=>signsAt().filter(s=>SIGN[s].p==='jb').map(s=>SIGNS[s]).join(' et '),readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
+return{plan,refit,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' et '),logoW,LOGO_MIN,readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
 const layImg=i=>LAY.img(i);
 
 /* ---------- réglages d'un élément posé : taille, rotation, remise en place ---------- */
@@ -402,7 +419,8 @@ function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
     <div class="box">${HKPreuves.recherche()}<label class="drop" data-kind="sp">Déposer des logos (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
     <div class="spl">${all.map((sp,i)=>{const me='sp:'+sp.id===el;return `<div class="spw${me?' on':''}"><div class="sp"><button type="button" class="th" data-sps="${esc(sp.id)}" aria-label="Régler ${esc(sp.name)}"><img src="${sp.src}" alt=""></button><button type="button" class="spn" data-sps="${esc(sp.id)}" aria-expanded="${me}"><b>${esc(sp.name)}</b><small>${sp.spots.length?esc(sp.spots.join(', ')):'<span class="ko">Pas encore placé</span>'}</small>${HKPreuves.mini(sp)?`<small>${HKPreuves.mini(sp)}</small>`:''}</button><button class="x" type="button" data-rms="${i}" aria-label="Retirer ${esc(sp.name)}">✕</button></div>
       ${me?`<div class="spx">${HKPreuves.versions(sp)?`<div><b style="font-size:14px">Couleur du logo</b>${HKPreuves.versions(sp)}</div>`:''}${HKPreuves.carte(sp)}<div><b style="font-size:14px">Où&nbsp;?</b><p class="note" style="margin:2px 0 0">Un ou plusieurs emplacements : touche un + sur l’image, ou choisis ici.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok||sp.off||sp.lettres?'':'<button type="button" class="chip" id="spCut">Enlever le fond uni</button>'}${sp.src0?'<button type="button" class="chip" id="spUncut">Remettre le fond</button>':''}<button type="button" class="chip" id="spDup">Dupliquer ce logo</button></div>${layWarn()}</div>`:''}</div>`}).join('')||'<p class="note">Aucun logo : pas de souci, la tenue sera sans sponsor.</p>'}</div>
-    <p class="note">Sur la poitrine, le nom de ta team passe en premier, puis tes sponsors. ${esc(C.SITE||C.BRAND)} signe ton maillot en petit, toujours aux mêmes endroits : ${esc(LAY.signTxt())}. Son petit logo est aussi à l’arrière du pantalon.</p>
+    <p class="note">Sur la poitrine, le nom de ta team passe en premier, puis tes sponsors. ${esc(C.SITE||C.BRAND)} signe ton maillot en grand, toujours aux mêmes endroits : ${esc(LAY.signTxt())}. Son logo est aussi en grand à l’arrière du pantalon.</p>
+    <div class="lbtn" role="group" aria-label="Taille du logo ${esc(C.LOGO_NAME||C.BRAND)}"><b style="font-size:14px;flex-basis:100%">Logo ${esc(C.LOGO_NAME||C.BRAND)}</b>${[[1,'Grand'],[1.2,'Encore plus grand']].map(([k,t])=>`<button type="button" class="chip${(S.logoK>1)===(k>1)?' on':''}" data-logok="${k}" aria-pressed="${(S.logoK>1)===(k>1)}">${t}</button>`).join('')}</div>
     ${layAdapt()}
     ${all.length?`<div class="decl"><b>Autorisation des sponsors</b><p>Tu peux mettre les vrais logos de tes sponsors, si ton pilote est réellement sponsorisé par eux. Pour ça, on te demande de le déclarer :</p>${HKPreuves.on&&all.some(x=>x.marque)?`<p>Pour une grande marque, tu signeras aussi une déclaration à son nom avant de payer. ${HKPreuves.PAS}</p>`:''}
     <p class="decl-t">« Je déclare être autorisé(e) par chacun des sponsors ci-dessus à reproduire leur logo sur cette tenue, pour l’usage de mon pilote. Je le prouverai si ${esc(C.SITE||C.BRAND)} ou l’atelier me le demande, et je prends à ma charge toute réclamation d’un titulaire de ces logos. Sans cette autorisation, la tenue ne peut pas être fabriquée avec ces logos. »</p>
@@ -412,7 +430,7 @@ function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
 
 /* ---------- annuler, rétablir, avant / après, copie ---------- */
 const HIST=(()=>{let past=[],next=[],cur=null,t=0,mute=false;
-  const FK=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock','choice'];
+  const FK=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock','choice','logoK'];
   const shot=()=>{const o={};FK.forEach(k=>o[k]=clone(S[k]===undefined?null:S[k]));o.sponsors=S.sponsors.map(x=>Object.assign({},x,{spots:x.spots.slice()}));o.props=S.img.props.slice();o.base=S.img.base;o.vers=Object.fromEntries(Object.entries(S.vers).map(([k,v])=>[k,v.slice()]));o.vcur=Object.assign({},S.vcur);
     o.key=JSON.stringify(FK.map(k=>o[k]))+o.sponsors.map(x=>x.id+x.spots+(x.k||1)+(x.v||'')+x.src.length).join()+o.props.map(LAY.sig).join()+LAY.sig(o.base);return o};
   const put=o=>{FK.forEach(k=>S[k]=clone(o[k]));S.sponsors=o.sponsors.map(x=>Object.assign({},x,{spots:x.spots.slice()}));S.img.props=o.props.slice();S.img.base=o.base;S.vers=Object.fromEntries(Object.entries(o.vers).map(([k,v])=>[k,v.slice()]));S.vcur=Object.assign({},o.vcur);S.gen.kid=false};
@@ -490,6 +508,7 @@ document.addEventListener('click',async e=>{if(!studioOn())return;const t=e.targ
   const cur=()=>S.sponsors.find(x=>'sp:'+x.id===S.sel);
   if(t.id==='spDup'){const x=cur();if(!x)return;const used=new Set(LAY.wanted(S).map(w=>w.z)),n=Object.assign({},x,{id:newId(),spots:[SPOTS.find(z=>!used.has(z))||'Bas du dos']});S.sponsors.push(n);S.sel='sp:'+n.id;S.selZ=null;up();return}
   if(t.id==='spCut'){const x=cur();if(!x)return;const r=await cutBg(x.src);if(!r){toast('Le fond n’est pas uni : l’atelier le détourera');return}x.src0=x.src;x.src=r;x.ok=true;up();return}
+  if(D.logok){S.logoK=+D.logok;up();return}
   if(t.id==='spUncut'){const x=cur();if(!x)return;x.src=x.src0;delete x.src0;x.ok=false;up();return}
   if(D.rca!==undefined){rcA=+D.rca;$('#rcBox').innerHTML=rcHTML();return}
   if(D.rcb){doRecolor(D.rcb);return}
@@ -532,5 +551,5 @@ function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (
   for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l} : aucun`);continue}
     const f=fontOf((c.fonts||{})[el]);L.push(`- ${l} : « ${t} » · ${z.join(', ')}`,`    police ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italique':''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · couleur ${nm(s.color)}${s.outline?` · contour ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · sans contour'}${s.k!==1?` · taille ${Math.round(s.k*100)} %`:''}${s.slant?` · inclinaison ${s.slant}°`:''}${s.fx?` · effet ${s.fx==='ombre'?'ombre portée':'double contour'}`:''}`)}
   L.push(HKFlags.name(c.flag)?`- Drapeau au col, au dos : ${HKFlags.name(c.flag)} (${c.flag})`:'- Drapeau au col : aucun');
-  if(c.pos)L.push(`- Logo ${C.LOGO_NAME||C.BRAND} (en couleur sur le maillot, une seule encre sur le pantalon) : ${LAY.brandItems(c).some(x=>x.w>100)?'en grand sur la poitrine'+(LAY.signBack()?' et petite signature '+LAY.signBack():''):'petite signature '+LAY.signTxt()} ; petit logo sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)`);
+  if(c.pos)L.push(`- Logo ${C.LOGO_NAME||C.BRAND} (en couleur sur le maillot, une seule encre sur le pantalon) : en grand ${LAY.signTxt()}, à la taille du visuel, à ne jamais réduire ; en grand aussi sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)`);
   L.push('- Rien d’autre ne doit être imprimé : ni numéro, ni texte, ni marque en plus.');return L}
