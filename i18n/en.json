@@ -321,9 +321,9 @@
   "prix inconnu",
   "images ${0} to ${1} are photos",
   "image ${0} is a photo",
-  "Only its look is redesigned: ALL its plastics (front and rear fenders, radiator shrouds, side panels, fork guards), number plate backgrounds and sticker kit take the colours and graphic motifs of the kit of image 1, none of them keeps its old colour, so that rider and bike clearly match. If the kit shows a race number, the bike carries that number. The frame, engine, wheels and shapes do not change. Do not write any new word on it.",
+  "The photos show the bike BEFORE its makeover: use them for shapes only, not for colours. In the picture it wears a brand new graphics kit: ALL its plastics (front and rear fenders, radiator shrouds, side panels, fork guards), number plate backgrounds and stickers are in the colours and graphic motifs of the kit of image 1. Repaint every one of these parts; none keeps its old colour, stripes or old race number. Someone who sees the picture must notice at once that rider and bike wear the same design. If the kit shows a race number, the bike carries that number. The frame, engine, wheels and shapes do not change. Do not write any new word on it.",
   "Keep its own plastics colours, stickers, graphics and race number exactly as in the photos: do NOT recolour it and do NOT give it the colours or graphics of the kit, even if they clash.",
-  "Image 3 is a photo of the rider's real bike. Judge the bike of image 2 too: is it the same model of bike as image 3 (same type, shape and proportions${0})? If the bike is mostly hidden, blurred or out of frame, accept it. Reply with exactly one line: MATCH only if both the kit and the bike are right, otherwise MISMATCH: followed by the main differences in a few English words, saying \"kit\" or \"bike\"."
+  "Image 3 is a photo of the rider's real bike; ignore any person on it and their clothes. Judge the bike of image 2 too: is it the same model of bike as image 3 (same type, shape and proportions${0})? If the bike is mostly hidden, blurred or out of frame, accept it. Reply with exactly one line: MATCH only if both the kit and the bike are right, otherwise MISMATCH: followed by the main differences in a few English words, saying \"kit\" or \"bike\"."
  ],
  "files": {
   "checkout.js": {
@@ -2872,6 +2872,17 @@
   "${0} Tu reçois trois images : au paddock, de dos casque sur la tête, et en piste. ${1} C’est offert et facultatif.": "${0} You get three images: in the paddock, from behind with the helmet on, and on track. ${1} It’s free and optional.",
   "Tu peux aussi ajouter ta moto.": "You can also add your bike.",
   "Tu peux aussi ajouter sa moto.": "You can also add their bike.",
-  "Coche l’accord pour les photos de la moto": "Tick the agreement for the bike photos"
+  "Coche l’accord pour les photos de la moto": "Tick the agreement for the bike photos",
+  "Facultatif. Avec 1 à 3 photos, c’est la vraie moto sur les images. Le mieux : de côté et en entier. S’il y a quelqu’un dessus, ça marche aussi : le studio ne garde que la moto.": "Optional. With 1 to 3 photos, the real bike is in the pictures. Best shot: from the side, the whole bike. Someone riding it? That works too: the studio only uses the bike.",
+  "J’ai le droit d’utiliser ces photos et j’accepte qu’elles servent uniquement à créer ces images. Si un enfant y apparaît, je suis son parent ou son représentant légal.": "I have the right to use these photos and I agree that they are used only to create these pictures. If a child appears in them, I am their parent or legal guardian.",
+  "Ou sans photo de pilote": "Or without rider photos",
+  "Un pilote inventé porte la tenue, avec la moto de tes photos.": "A made-up rider wears the gear, with the bike from your photos.",
+  "Lancer avec un mannequin": "Create with a model",
+  "Il manque tes photos": "Your photos are missing",
+  "Il manque les photos de ton enfant": "Your kid's photos are missing",
+  "Ta moto est prête. Ajoute 2 ou 3 photos de toi pour lancer les images.": "Your bike is ready. Add 2 or 3 photos of yourself to create the pictures.",
+  "Sa moto est prête. Ajoute 2 ou 3 photos de ton enfant pour lancer les images.": "Their bike is ready. Add 2 or 3 photos of your kid to create the pictures.",
+  "Celles d’avant ne sont plus là : le site ne les garde pas.": "The earlier ones are gone: the site does not keep them.",
+  "Lancer les images": "Create the pictures"
  }
 }
