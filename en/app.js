@@ -46,8 +46,11 @@ const afterTxt=ex=>`${Math.max(1,D.afterMin-exDays(ex))} to ${Math.max(2,D.after
 const PROPS=[{img:'../img/prop1.jpg',name:'Miami neon',bg:['#ff3ea5','#18d2ff'],base:'#16161c'},{img:'../img/prop2.jpg',name:'Stars & stripes',bg:['#0b2a6b','#d0102b'],base:'#0b2a6b'},{img:'../img/prop3.jpg',name:'Red camo',bg:['#8f0d14','#1b1b1b'],base:'#3a0a0e'}];
 const THEMES=ADU?['Seventies','Nineties','Black on black','Fine lines','Factory','Camo','Topographic','Japan','Checkered','Black and gold','My bike\'s colors']:['Video game','Movie','Superhero','Space','USA','Camo','British flag','Flames','Checkered','Fluo','Black and gold'];
 /* polices gratuites (Google Fonts, licence OFL ou Apache 2.0 : usage commercial autorisé) */
-const F=(id,label,cat,fam,fw,fs,lic)=>({id,label,cat,ff:`"${fam}"`,fam,fw:fw||400,fs:fs||'normal',lic:lic||'OFL'});
-const FONTS=[F('racing','Racing','Racing','Barlow Condensed',900,'italic'),F('speed','Speed','Racing','Racing Sans One'),F('faster','Faster','Racing','Faster One'),F('teko','Sport','Racing','Teko',700),
+/* sl = inclinaison (°) ajoutée à une police dessinée droite ; wd = largeur demandée à Google (Anybody), répétée sur la fiche atelier ; lg = lettres très larges, aperçu réduit pour un nom long */
+const F=(id,label,cat,fam,fw,fs,lic,x)=>Object.assign({id,label,cat,ff:`"${fam}"`,fam,fw:fw||400,fs:fs||'normal',lic:lic||'OFL',sl:0,wd:0},x);
+/* les cinq premières : choisies pour leur style course, dans cet ordre */
+const FONTS=[F('kanit','Turbo','Racing','Kanit',900,'italic'),F('anybody','XXL','Racing','Anybody',900,'italic','OFL',{wd:150,lg:1}),F('tourney','Double','Racing','Tourney',800,'italic'),F('stalinist','Blade','Racing','Stalinist One',400,'normal','OFL',{sl:12,lg:1}),F('knewave','Brush','Racing','Knewave'),
+  F('racing','Racing','Racing','Barlow Condensed',900,'italic'),F('speed','Speed','Racing','Racing Sans One'),F('faster','Faster','Racing','Faster One'),F('teko','Sport','Racing','Teko',700),
   F('block','Block','Block','Bebas Neue'),F('anton','Impact','Block','Anton'),F('russo','Moto GP','Block','Russo One'),F('squada','Squad','Block','Squada One'),
   F('varsity','Varsity','College','Graduate'),F('slab','Slab','College','Alfa Slab One'),F('bungee','Bungee','College','Bungee'),
   F('orbitron','Future','Futuristic','Orbitron',900),F('audio','Audio','Futuristic','Audiowide'),
@@ -125,7 +128,7 @@ $('#chain').innerHTML=CHAIN.map(c=>`<figure class="${c[3]}"><img src="${c[0].rep
 const sc=d=>{const el=$('#chain');el.scrollBy({left:d*(el.firstElementChild.offsetWidth+18),behavior:'smooth'})};
 $('#cPrev').addEventListener('click',()=>sc(-1));$('#cNext').addEventListener('click',()=>sc(1));
 const STEPS=[['Imagine','A photo, a game screenshot or a few words. The studio draws you 3 full gear sets and you pick your favorite.','Free, no account needed'],
-  ['Customize','First name, number, 20 fonts, colors, your sponsors\' logos. Send in photos and see your kid in their gear before you order.','You stay in control'],
+  ['Customize','First name, number, 25 fonts, colors, your sponsors\' logos. Send in photos and see your kid in their gear before you order.','You stay in control'],
   ['Approve and receive',`You approve your proof, and your gear arrives ${afterTxt()} later. <a href="#etapes">See every step</a>`,'Nothing is made until you say so']];
 $('#steps').innerHTML=STEPS.map(s=>`<li><b>${s[0]}</b><p>${s[1]}</p><small>${s[2]}</small></li>`).join('');
 $$('.pxPack').forEach(e=>e.textContent=eur(C.PACK_PRICE));if(!C.LAUNCH)$$('.lanOn').forEach(e=>{e.hidden=true});
@@ -174,18 +177,18 @@ DDB.get().then(h=>{imgReady=true;HKLang.conv(h);if(!h){if(studioOn())renderStudi
     else{S.gen={};S.step=0;S.max=0}save()}
   if(studioOn())renderStudio()});
 const sponsorsAll=()=>(S.demoSp?DEMO_SP:[]).concat(S.sponsors);
-const fontOf=id=>FONTS.find(f=>f.id===id)||FONTS[0];
+const fontOf=id=>FONTS.find(f=>f.id===id)||FONTS.find(f=>f.id==='racing');
 const fontsOf=c=>{const o=c.fonts||{};return Object.fromEntries(FEL.map(([k])=>[k,fontOf(o[k])]))};
 const fontsTxt=c=>{const f=fontsOf(c);return FEL.filter(([k])=>elOn(c,k)).map(([k,l])=>`${l} ${f[k].label}`).join(' · ')};
 /* texte montré dans le choix des polices (jamais sur la tenue) */
 const elTxt=(c,k)=>elPrint(c,k)||{first:'NOAH',last:'LEROY',nick:'ROCKET',num:'24',team:'TEAM'}[k];
 
-function fontPicker(){const fs=fontsOf(S),sel=S.fonts[fTab];
+function fontPicker(){const sel=S.fonts[fTab],tx=elTxt(S,fTab).slice(0,fTab==='num'?3:9);
   const one=S.fontSame;
   return `<div class="fpick"><b style="font-size:14px">Fonts</b>
   <div class="fmode" role="group" aria-label="Font mode"><button type="button" class="${one?'on':''}" data-fmode="1" aria-pressed="${!!one}">Match all fonts<small>same font everywhere</small></button><button type="button" class="${one?'':'on'}" data-fmode="0" aria-pressed="${!one}">One font per spot<small>each its own</small></button></div>
   <p class="note" style="margin:2px 0 8px">${one?'Tap a font: all your text uses it.':`Font for: <b>${FEL.find(e=>e[0]===fTab)[1].toLowerCase()}</b>`}</p>
-  <div class="fonts" id="fgrid">${FCATS.map(cat=>`<div class="fcat">${cat}</div>`+FONTS.filter(f=>f.cat===cat).map(f=>`<button type="button" class="fnt${sel===f.id?' on':''}" data-font="${f.id}" aria-pressed="${sel===f.id}" aria-label="Font ${f.label} for ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()}"><span style='font-family:${f.ff};font-weight:${f.fw};font-style:${f.fs}'>${esc(elTxt(S,fTab).slice(0,fTab==='num'?3:9))}</span><small>${f.label}</small></button>`).join('')).join('')}</div>
+  <div class="fonts" id="fgrid">${FCATS.map(cat=>`<div class="fcat">${cat}</div>`+FONTS.filter(f=>f.cat===cat).map(f=>`<button type="button" class="fnt${sel===f.id?' on':''}" data-font="${f.id}" aria-pressed="${sel===f.id}" aria-label="Font ${f.label} for ${FEL.find(e=>e[0]===fTab)[1].toLowerCase()}"><span style='font-family:${f.ff};font-weight:${f.fw};font-style:${f.fs}${f.sl?`;transform:skewX(-${f.sl}deg)`:''}${f.lg&&tx.length>5?`;font-size:${Math.round(110/tx.length)}px`:''}'>${esc(tx)}</span><small>${f.label}</small></button>`).join('')).join('')}</div>
   </div>`}
 /* st 1 et plus : la proposition choisie avec ses textes et ses logos (layers.js) */
 const curImg=()=>S.img.base?layImg(S.choice):null;

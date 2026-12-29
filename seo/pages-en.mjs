@@ -15,7 +15,7 @@ ${F.soon}
 <ol>
 <li>Give us the idea: three words ("shark, blue, splashes"), a photo, or a drawing your kid made.</li>
 <li>Pick one of the 3 designs and ask for changes.</li>
-<li>Add the name, the number and your sponsors. There are 20 fonts, and you can move every piece of text.</li>
+<li>Add the name, the number and your sponsors. There are 25 fonts, and you can move every piece of text.</li>
 <li>See it worn on a mannequin. You don't have to upload a photo of your child.</li>
 <li>Choose the pieces, and the size from <a href="/en/youth-motocross-gear-size-chart/">your kid's height</a>.</li>
 <li>Once you order, we send the final proof: the gear laid flat, exactly as it will print. ${F.rev} rounds of corrections are included.</li>

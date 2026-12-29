@@ -18,7 +18,7 @@ ${F.few}
 <h2>Ce que tu peux personnaliser</h2>
 <ul>
 <li>Le dessin entier : les couleurs, l'animal, l'ambiance. Tu ne pars pas d'un modèle du commerce où on ajoute un nom.</li>
-<li>Le prénom, le nom ou un surnom, dans 20 polices.</li>
+<li>Le prénom, le nom ou un surnom, dans 25 polices.</li>
 <li>Le numéro, devant et dans le dos.</li>
 <li>Les logos des sponsors, de la team ou du club, sans supplément par logo.</li>
 </ul>
@@ -47,7 +47,7 @@ ${F.few}
 <ol>
 <li>Donne ton idée : trois mots (« requin, bleu, éclaboussures »), une photo, un dessin de ton enfant.</li>
 <li>Choisis entre les 3 tenues dessinées par le studio, puis demande des retouches.</li>
-<li>Ajoute le prénom, le numéro et les logos des sponsors. Il y a 20 polices, et chaque texte se déplace.</li>
+<li>Ajoute le prénom, le numéro et les logos des sponsors. Il y a 25 polices, et chaque texte se déplace.</li>
 <li>Regarde la tenue portée par un mannequin. Aucune photo de ton enfant n'est nécessaire.</li>
 <li>Choisis les pièces et la taille d'après la <a href="/guide-des-tailles/">hauteur de ton enfant en cm</a>.</li>
 <li>Après la commande, tu reçois la maquette finale, l'image de la tenue telle qu'elle sera imprimée. ${F.rev} corrections sont incluses.</li>
