@@ -68,6 +68,7 @@ async function compose(k,base,c0){const c=conf(c0,k),T=await tpl(k),w=1280,h=Mat
   if(under&&under.length){const d=sg[1].cy+sg[1].h/2+4-Math.min(...under.map(([,r])=>r.cy-r.h/2));if(d>0)for(const[,r]of under)r.cy+=d}
   /* logos de sponsors toujours bien visibles : contour ou fond choisi sur le tissu, à leur place définitive (règle de layers.js) */
   const f0=LAY.cv(w,h);f0.getContext('2d').drawImage(art,0,0);
+  for(const[it,r]of L)if(it.k==='maax')it.art=await LAY.brandFor(LAY.fabric(f0,r,W));
   for(const[it,r]of L)if(it.k==='sp'){const o=await LAY.sponsorArt(it.art,LAY.fabric(f0,r,W));if(o.gx){it.art=o;const arm=armOf(k,it),m=Math.min(1,arm?56/Math.min(r.h*o.gy,r.w*o.gx):1,r.mw?Math.min(r.mw/(r.w*o.gx),r.mh/(r.h*o.gy)):1);r.w*=o.gx*m;r.h*=o.gy*m}}
   const a=LAY.cv(w,h),y=a.getContext('2d');y.imageSmoothingQuality='high';for(const[it,r]of L){const zx=K[k].f[0],g=r.cx<520&&!r.rot&&Math.abs(r.cx-zx)<r.w/2?ZIP:0;
     /* un grand texte à cheval sur le zip est imprimé en deux moitiés, de chaque côté : aucune lettre ne passe dessous */
