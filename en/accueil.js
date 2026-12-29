@@ -44,6 +44,9 @@ addEventListener('pageshow',()=>cx.classList.remove('z-enfant','z-adulte'))}
 /* « Voir ce qu'ils verront » : une tenue déjà dessinée s'ouvre en grand sur le dos du maillot, sinon on va la créer */
 $('#dosBtn').addEventListener('click',e=>{if(!S.gen.prop||!curImg(3)||!window.HKViewer)return;e.preventDefault();HKViewer.dos()});
 
+/* « Crée ta tenue et essaie-la » : une tenue déjà dessinée ouvre directement l'essayage */
+$('#essBtn').addEventListener('click',()=>{if(document.documentElement.classList.contains('choix')||!S.gen.prop)return;resumeAsked=true;S.tryFrom=0;S.step=4;S.max=Math.max(S.max,4);save()});
+
 /* numéro et prénom : affichés en géant, puis repris dans le studio */
 const n=$('#hNum'),f=$('#hName'),big=$('#bigNum');
 const show=()=>{const v=n.value||n.placeholder;big.textContent=v;big.className='l'+v.length};
