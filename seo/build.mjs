@@ -162,6 +162,7 @@ h = h.replace(/(<(b|h2)\b[^>]*class="[^"]*\bpxPack\b[^"]*"[^>]*>)[^<]*(<\/\2>)/g
 if (LAN) h = h.replace(/(<span class="lanEnd">)[^<]*/g, (m, a) => a + LAN.TXT).replace(/(<span class="pxAfter">)[^<]*/g, (m, a) => a + eur(LAN.AFTER));
 put(/(<span class="dBatPx">)[^<]*(<\/span>)/, eur(C.BAT_PRICE));
 put(/(<b class="dSib">)[^<]*(<\/b>)/, eur(C.SECOND_PACK_PRICE));
+put(/(<b class="dAdu">)[^<]*(<\/b>)/, eur(C.LAUNCH ? C.ADULT.LAUNCH_PRICE : C.ADULT.PACK_PRICE));
 put(/(<ul class="rows2" id="pxRows">)[\s\S]*?(<\/ul>)/, C.PIECES.map(p => `<li><span>${p[1]}</span><b>${eur(p[2])}</b></li>`).join(''));
 put(/(<div class="sizes" id="sizeTable">)[\s\S]*?(<\/div>)/, F.sizes);
 const stepsSrc = app.match(/const STEPS=(\[\[[\s\S]*?\]\]);/)[1];

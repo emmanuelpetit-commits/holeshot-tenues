@@ -931,3 +931,9 @@ header nav a[href$="compte.html"]:before{content:"";width:22px;height:22px;backg
 @media(max-width:760px){html.choix .lgp{top:74px}}
 /* tablette : le logo ramène déjà à l'accueil, le lien « Accueil » laisse sa place */
 @media(min-width:761px) and (max-width:900px){header nav a.hm:first-child{display:none}}
+
+/* plusieurs tenues dans une commande (panier.js) */
+.pnr{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0}.pnr img{width:72px;height:72px;object-fit:cover;border:1px solid var(--line);flex:none}.pnr>div:not(.pnb){flex:1;min-width:0}.pnr p{margin:0 0 6px}.pnr p b,.pnr p small{display:block;overflow-wrap:anywhere}.pnr small{color:var(--mut)}.pnr>span{white-space:nowrap;font-weight:700}
+.pnb{display:flex;gap:18px}.pnb .lnk{min-height:44px}.pnr.tt{font:750 expanded 20px/1.15 Archivo,Arial,sans-serif}
+.sibrow .x{width:auto;white-space:nowrap;justify-self:start}
+.pna{display:flex;flex-wrap:wrap;gap:10px}.pna .btn{flex:1 1 210px}#panBar .resume{margin-bottom:14px}

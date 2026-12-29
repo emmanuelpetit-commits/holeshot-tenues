@@ -35,7 +35,7 @@ async function open(d){
   Object.assign(s,{pieces:k.items.map(([w])=>PIECE[w]).filter(Boolean),name:k.name||'',num:k.num||'',wantName:!!k.name||!e,wantNum:!!k.num||!e,step:e?1:0,max:e?6:0});
   k.items.forEach(([w,z])=>{if(SIZE[w])s[SIZE[w]]=nu(z)});if(!s.size)s.size=s.vSize||s.pSize||'';
   if(d.preuves&&d.preuves.jeton)s.preuves=d.preuves.jeton;
-  s.sibs=d.kits.slice(1).map(x=>({name:x.name||'',num:x.num||'',size:(x.items.find(([w])=>w!=='Gloves')||[])[1]||''}));
+  s.sibs=d.kits.slice(1).map(x=>({name:x.name||'',num:x.num||'',size:nu((x.items.find(([w])=>w!=='Gloves')||[])[1])}));
   localStorage.setItem(DRAFT,JSON.stringify(s));
   await idb(e?e.heavy:null);
   sessionStorage.setItem(KEY,JSON.stringify({...d,blank:!e}));
@@ -49,7 +49,7 @@ const step=()=>`<h2>Send your new design</h2><p class="sub">It replaces the old 
   <div class="nav2"><button class="btn g nx" type="button" data-go="5">Back</button><button class="btn" type="button" id="rfSend">Send my new design</button></div>`;
 /* prénom, numéro et tailles, tenue par tenue, tels qu'au studio */
 const infos=()=>on.kits.map((k,i)=>{const x=i?sibsOf(S)[i-1]:null;
-  return{kit:k.kit,name:x?x.name.trim():S.wantName?S.name.trim():'',num:x?x.num:S.wantNum?S.num:'',sizes:Object.fromEntries(k.items.map(([w,z])=>[w,x?(w==='Gloves'?z:x.size):S[SIZE[w]]?(adulte?AD:'')+S[SIZE[w]]:z]))}});
+  return{kit:k.kit,name:x?x.name.trim():S.wantName?S.name.trim():'',num:x?x.num:S.wantNum?S.num:'',sizes:Object.fromEntries(k.items.map(([w,z])=>[w,x?(adulte?AD+x.size:w==='Gloves'?z:x.size):S[SIZE[w]]?(adulte?AD:'')+S[SIZE[w]]:z]))}});
 let sending=false;
 async function send(){
   if(sending)return;if(!HKVeste.ready()||!HKPreuves.signee())return;
@@ -58,8 +58,8 @@ async function send(){
   sending=true;const b=$('#rfSend');b.disabled=true;b.textContent='Sending…';
   try{
     if(S.sponsors.some(x=>x.marque||x.demande)&&!S.preuves)S.preuves=HKPreuves.neuf();
-    const c=clone(S),sheet=orderSheet(c).join('\n'),_=await HKPreuves.avant(c),url=await HKCheckout.saveDesign(c,on.ref,sheet),f=new FormData();
-    Object.entries({do:'design',v:on.v,design:url.split('/').pop(),sheet,infos:JSON.stringify(infos()),preuves:HKPreuves.jeton(c)}).forEach(([k,v])=>f.set(k,v));
+    const c=clone(S),sheet=orderSheet(c).join('\n'),_=await HKPreuves.avant(c),url=(await HKCheckout.saveDesign(c,on.ref,sheet)).url,f=new FormData();
+    Object.entries({do:'design',v:on.v,design:url.split('/').pop(),sheet,remplace:on.remplace||'',infos:JSON.stringify(infos()),preuves:HKPreuves.jeton(c)}).forEach(([k,v])=>f.set(k,v));
     const r=await fetch(API()+on.tok,{method:'POST',body:f});
     if(r.status===409){toast('Your order changed in the meantime: taking you back to it');setTimeout(back,1800);return}
     if(!r.ok)throw new Error('HTTP '+r.status);

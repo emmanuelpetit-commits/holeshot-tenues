@@ -13,7 +13,7 @@ const day=d=>new Date(d).toLocaleDateString('en-US',{day:'numeric',month:'long'}
 const fill=(sel,txt)=>$$(sel).forEach(e=>e.textContent=txt);
 fill('.dAfter',afterTxt());if(D.bat)fill('.dBat',`${D.bat} days`);
 const fp=$('#footPay');if(fp)fp.innerHTML=(C.PAY_METHODS||[]).map(m=>`<span>${esc(m)}</span>`).join('');
-fill('.dBatPx',eur(C.BAT_PRICE));fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib',eur(C.SECOND_PACK_PRICE));
+fill('.dBatPx',eur(C.BAT_PRICE));fill('.dRev',String(C.MAX_BAT_REVISIONS));fill('.dSib',eur(C.SECOND_PACK_PRICE));fill('.dAdu',eur(HKPanier.prix('MAAX-ADULTE-PACK')));
 const SH=Object.entries(C.SHIPPING);
 const shipLine=([k,v])=>`<li><span>Shipping ${esc(v[0])}</span><b>${v[1]?eur(v[1]):'free'}</b></li>`;
 const so=$('#shipOpts');if(so)so.innerHTML=SH.map(shipLine).join('')+(EXP?`<li><span>Express (${EXP.days} days sooner)</span><b>+${eur(EXP.price)}</b></li>`:'');
@@ -25,7 +25,7 @@ const bar=$('#obar');let barOpen=false;
 const mainBtn=()=>S.step===0?$('#doProp,#doCopy'):$$('#stepBox .nav2 .btn').find(b=>!b.classList.contains('g')&&!b.disabled)||$$('#stepBox .nav2 .btn:not(.g)').pop();
 function lines(){const t=total(),sh=C.SHIPPING[S.addr.country]||C.SHIPPING.FR,sb=sibsOf(S),L=(a,b,c)=>`<div class="${c||''}"><span>${a}</span><span>${b}</span></div>`;
   return(t.pack?L('Full set',eur(C.PACK_PRICE)):'')+S.pieces.map(k=>L(piece(k)[1]+(szOf(S,k)?' · '+esc(szOf(S,k).split(' (')[0]):''),piecePx(k,t.pack))).join('')
-   +(sb.length?L(`${sb.length} extra set${sb.length>1?'s':''}`,eur(t.sib)):'')+L('Final proof to approve',t.bat?eur(t.bat):'included')+(t.ex?L('Express','+'+eur(t.ex)):'')+(t.gen?L('Design rounds already paid','−'+eur(t.gen),'ds'):'')+(t.gift?L('Gift card','−'+eur(t.gift),'ds'):'')
+   +(sb.length?L(`${sb.length} extra set${sb.length>1?'s':''}`,eur(t.sib)):'')+(t.deja?L(`Already in your order · ${t.deja}`,eur(t.pan)):'')+L('Final proof to approve',t.bat?eur(t.bat):'included')+(t.ex?L('Express','+'+eur(t.ex)):'')+(t.gen?L('Design rounds already paid','−'+eur(t.gen),'ds'):'')+(t.gift?L('Gift card','−'+eur(t.gift),'ds'):'')
    +L('Delivery '+esc(sh[0]),t.ship?eur(t.ship):'free')+L('Total incl. tax',eur(t.tot),'tt')+(t.pack&&C.LAUNCH&&!ADU?`<p class="ok">Launch offer: free matching gloves until ${C.LAUNCH.TXT}.</p>`:'')+`<p class="note">At your door ${afterTxt(S.express)} after your approval.</p>`}
 function syncMain(){const b=$('#obGo'),m=mainBtn();if(!b)return;b.hidden=!m;if(!m)return;const l=m.textContent.trim();if(b.textContent!==l)b.textContent=l;b.disabled=m.disabled}
 function renderBar(){if(!bar)return;const on=studioOn()&&!($('#stepBox .quiz .qbar'));bar.classList.toggle('on',!!on);document.body.classList.toggle('hasbar',!!on);if(!on){bar.innerHTML='';return}
