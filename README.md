@@ -50,6 +50,15 @@ Tant que `SHOPIFY.OPEN` vaut false, les pages disent que les commandes ouvrent b
 ## Vrai générateur IA
 Le générateur (`gen.js`, Google Gemini) ne peint que le **dessin** de la tenue, sans aucun texte, sur un gabarit vierge fixe (`img/template-blank.jpg`). Il sert aussi à la projection de l'enfant dans sa tenue.
 
+## « J'ai déjà la tenue » (`copie.js`)
+
+1. Les photos sont lues avant tout dessin : côtés visibles, textes, logos.
+2. L'écran de vérification demande la photo qui manque, ou « Je n'ai pas cette photo » (même style ou uni).
+3. Chaque côté est recopié séparément, comparé à sa photo, et corrigé seulement si la correction est vraiment meilleure.
+4. Textes et logos font partie du dessin : `layers.js` ne les pose pas une deuxième fois.
+
+Logos : ils suivent la déclaration signée de `preuves.js`, obligatoire avant de payer. Tenue achetée en magasin : les logos de la marque sont retirés, sauf si le client déclare avoir son autorisation (et la signe).
+
 ## Calques (`layers.js`)
 Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code, à des places fixes. Une seule configuration (`S`) sert à l'écran, à la commande et à la fiche atelier : mêmes réglages = même image, au pixel près.
 - Poitrine : une zone sans dessin, réservée aux textes (`chestRows` : la team en grand, puis le numéro et les sponsors sur une même ligne). Le générateur reçoit le plan de ces places (`LAY.plan`) et dessine autour. Si le dessin monte trop, les textes se resserrent, puis le dessin entier glisse dessous (`refit`). Un texte n'efface jamais un dessin.
@@ -83,7 +92,7 @@ Textes, numéro, logos sponsors, drapeau et logo du site sont posés par le code
 - Vérifier le nom de marque et les droits sur les logos sponsors.
 
 ## Fichiers
-`index.html` (pages), `style.css`, `config.js` (réglages), `gen.js` (générateur), `layers.js` (textes et logos posés sur la tenue), `worker/` (relais IA pour la production), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).
+`index.html` (pages), `style.css`, `config.js` (réglages), `gen.js` (générateur), `layers.js` (textes et logos posés sur la tenue), `copie.js` (recopie d'une tenue existante), `worker/` (relais IA pour la production), `app.js` (studio, paiement, commandes, mails, atelier), `img/` (visuels IA).
 
 ## Plusieurs tenues dans une commande
 `panier.js` : enfant et adulte dans la même commande, chacun avec son design. À l'étape Livraison, « + Tenue enfant », « + Tenue adulte » ou « Reprendre ce design » enregistre la tenue finie (comme avant un paiement) et ouvre le studio pour la suivante. Une ligne Shopify de quantité 1 par tenue, numérotée (`Tenue`), avec son propre lien `_Design`. Aucun article Shopify en plus, aucune remise : un autre design est au prix normal, le même design enfant garde `SECOND_PACK_PRICE`. La maquette est comprise dès qu'une tenue complète est dans la commande. L'outil atelier (holeshot-studio) range un dessin par tenue.

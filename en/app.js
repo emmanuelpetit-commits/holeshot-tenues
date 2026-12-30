@@ -137,7 +137,7 @@ $('#pxRows').innerHTML=PIECES.map(p=>`<li><span>${p[1]}</span><b>${eur(p[2])}</b
 /* ---------- studio : état ---------- */
 const DEF={step:0,max:0,photos:[],demoInspo:false,text:'',themes:[],
   choice:0,retouch:'',retouches:[],rPhotos:[],rCols:[],cols:[],vers:{},vcur:{},nGen:0,quizSkip:false,brief:'',fb:null,qa:null,wantName:true,name:'',last:'',wantNum:true,num:'',flag:HKFlags.first,brand:'',nick:'',pos:clone(POS_DEF),fonts:{first:'racing',last:'racing',nick:'kaushan',num:'racing',team:'racing'},fontSame:false,sty:{},adj:{},lock:false,engine:2,sel:'first',selZ:null,
-  sponsors:[],demoSp:false,spRights:false,kidConsent:false,tryMode:'photo',tryPick:false,tryFrom:0,bikeMode:'keep',bikeOk:false,man:{who:ADU?'Man':'Boy',age:ADU?'Age 35':'Age 8',build:'Average',skin:'Light',hair:'Brown hair'},pieces:['maillot','pantalon','gants'],size:'',pSize:'',vSize:'',glove:'',height:'',meas:{chest:'',waist:'',inseam:'',arm:'',hand:''},express:false,gift:'',copy:false,copied:false,copyNote:'',spSign:'',spAt:0,
+  sponsors:[],demoSp:false,spRights:false,kidConsent:false,tryMode:'photo',tryPick:false,tryFrom:0,bikeMode:'keep',bikeOk:false,man:{who:ADU?'Man':'Boy',age:ADU?'Age 35':'Age 8',build:'Average',skin:'Light',hair:'Brown hair'},pieces:['maillot','pantalon','gants'],size:'',pSize:'',vSize:'',glove:'',height:'',meas:{chest:'',waist:'',inseam:'',arm:'',hand:''},express:false,gift:'',copy:false,copied:false,copyNote:'',cp:null,cpTxt:null,cpSign:null,spSign:'',spAt:0,
   img:{props:[],base:null,txt:null,sp:null,kid:null},sib:{on:false,name:'',num:'',size:'Age 8'},sibs:[],inv:{on:false,rs:'',tva:''},race:'',
   addr:{first:'',last:'',line:'',zip:'',city:'',country:'FR',phone:''},mail:'',pay:'card',cgv:false,gen:{}};
 let kids=[],bikes=[];/* photos de l'enfant et de sa moto : jamais enregistrées */
@@ -153,13 +153,13 @@ if(!S.tryPick&&!S.gen.kid)S.tryMode='photo';
 {const d=store.get(DK,null);layMigrate(S,!!d&&d.engine!==2)}
 /* brouillon commencé quand un pays aujourd'hui fermé était proposé */
 if(!C.SHIPPING[S.addr.country])S.addr.country=Object.keys(C.SHIPPING)[0];
-const lite=()=>Object.assign({},S,{photos:[],rPhotos:[],vers:{},vcur:{},img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
+const lite=()=>Object.assign({},S,{cp:null,photos:[],rPhotos:[],vers:{},vcur:{},img:{props:[],base:S.img.base&&S.img.base.length<300?S.img.base:null,txt:null,sp:null,kid:null},sponsors:S.sponsors.filter(s=>!s.src||s.src.length<4000)});
 if(S.demoImgs||S.demoInspo){S.demoImgs=false;S.demoInspo=false;S.img=clone(DEF.img);S.gen={};S.step=0;S.max=0}
 /* les images (propositions, versions, photos) vont dans IndexedDB : localStorage est trop petit sur iPhone */
 const DDB=(()=>{let db;const open=()=>db||(db=new Promise((ok,ko)=>{const r=indexedDB.open('hk1_draftimg',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
   return{put:v=>open().then(d=>new Promise(ok=>{const t=d.transaction('d','readwrite');t.objectStore('d').put(v,DI);t.oncomplete=ok;t.onerror=ok})).catch(()=>{}),
     get:()=>open().then(d=>new Promise(ok=>{const r=d.transaction('d','readonly').objectStore('d').get(DI);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})).catch(()=>null)}})();
-let heavyT;const heavy=()=>({engine:2,photos:S.photos,rPhotos:S.rPhotos,img:S.img,vers:S.vers,vcur:S.vcur,sponsors:S.sponsors});
+let heavyT;const heavy=()=>({engine:2,cp:S.cp,photos:S.photos,rPhotos:S.rPhotos,img:S.img,vers:S.vers,vcur:S.vcur,sponsors:S.sponsors});
 const save=()=>{laySync(S);HIST.track();store.set(DK,lite())||store.set(DK,Object.assign(lite(),{sponsors:[]}));clearTimeout(heavyT);heavyT=setTimeout(()=>{if(imgReady)DDB.put(heavy())},150)};/* jamais avant d’avoir relu les images, sinon on les écraserait */
 let imgReady=false;/* images du brouillon relues depuis IndexedDB ? */
 DDB.get().then(h=>{imgReady=true;HKLang.conv(h);if(!h){if(studioOn())renderStudio();return}let ch=false;if(h.engine!==2){h.img=h.vers=null}/* anciennes tenues : textes incrustés dans l'image */
@@ -168,6 +168,7 @@ DDB.get().then(h=>{imgReady=true;HKLang.conv(h);if(!h){if(studioOn())renderStudi
   if(emptyImg&&h.img&&(h.img.base||(h.img.props||[]).some(Boolean))){S.img=Object.assign(clone(DEF.img),h.img)}
   if(h.vers&&!Object.keys(S.vers).length){S.vers=h.vers;S.vcur=h.vcur||{}}
   if(h.photos&&!S.photos.length&&h.photos.length){S.photos=h.photos}
+  if(h.cp&&!S.cp)S.cp=h.cp;/* lecture des photos d'une tenue à recopier (copie.js) */
   if(h.rPhotos&&!S.rPhotos.length&&h.rPhotos.length){S.rPhotos=h.rPhotos}
   if(h.sponsors&&h.sponsors.length>S.sponsors.length){S.sponsors=h.sponsors}
   }).then(async()=>{
@@ -229,24 +230,24 @@ let pProg=null;
 function pShow(){const L=pProg?pProg.img:[],n=L.filter(Boolean).length,g=$('#genP');g.hidden=!n;$('#genSee').hidden=!n||n>2;$('#genGal').hidden=!!n||!galN;
   g.innerHTML=n?L.map((im,i)=>im?`<img src="${im}" alt="Design ${propName(i)}">`:`<span>${i+1}</span>`).join(''):''}
 /* durée annoncée : la moyenne des dernières générations sur cet appareil, sinon une valeur de départ */
-const EST={prop:30,copy:30,ret:25,txt:25,sp:35,kid:35};
+const EST={lire:15,prop:30,copy:80,ret:25,txt:25,sp:35,kid:35};
 const estOf=k=>{const l=(store.get('hk1_dur',{})||{})[k]||[];return l.length?Math.max(10,Math.round(l.reduce((x,y)=>x+y,0)/l.length/5)*5):EST[k]||30};
 const estSave=(k,s)=>{const d=store.get('hk1_dur',{})||{};d[k]=[s].concat(d[k]||[]).slice(0,5);store.set('hk1_dur',d)};
 async function runGen(msgs,job){if(busy)return;if(!HKGen.isReal()){openAI(true);return}
   busy=true;genErr=null;HKGen.begin();const btn=lastBtn;lastBtn='';
-  const kind=Object.keys(MS).find(k=>MS[k]===msgs)||'prop';if(kind==='prop'||kind==='copy')mesure('etape','creation');mesure('dessine',kind);const est=estOf(kind),t0=Date.now(),g=$('#gen'),b=$('#genB'),bar=b.parentNode;
+  const kind=Object.keys(MS).find(k=>MS[k]===msgs)||'prop';if(kind==='prop'||kind==='copy')mesure('etape','creation');if(kind!=='lire')mesure('dessine',kind);const est=estOf(kind),t0=Date.now(),g=$('#gen'),b=$('#genB'),bar=b.parentNode;
   g.classList.add('on');$('#v-studio .studio').classList.add('busy');document.documentElement.classList.add('glock');
   $$('#stepBox .btn').forEach(x=>{x.disabled=true;if(x.id&&/^do/.test(x.id))x.innerHTML='<span class="spin"></span> The studio is drawing…'});
   $('#genT').textContent='The studio is drawing…';$('#genGal').hidden=!galN;$('#genE').textContent=`Usually about ${est} seconds`;
   let last='';
-  const iv=setInterval(()=>{const s=(Date.now()-t0)/1000,r=s/est,late=r>1.6;bar.classList.toggle('ind',late&&!kProg);
+  const iv=setInterval(()=>{const s=(Date.now()-t0)/1000,r=s/est,late=r>1.6;if(HKCopie.encours())return;bar.classList.toggle('ind',late&&!kProg);
     if(late)$('#genE').textContent='Taking a little longer than usual, still going. Everything is saved.';
     if(kProg){const n=kProg.st.length,d=kProg.st.filter(x=>x==='done'||x==='fail').length;b.style.width=Math.max(4,Math.min(100,(d+kProg.st.filter(x=>x==='check'||x==='retry').length*.6)/n*100))+'%';const c=$('#kTime');if(c)c.textContent=Math.round(s)+' s';return}
     const n=pProg?pProg.img.filter(Boolean).length:0,seen=!!pProg&&!n&&pProg.drawn>0;
     if(n&&n<3)$('#genE').textContent='The others are on their way. You can already see what’s ready.';
     b.style.width=Math.max(n/3*100,90*(1-Math.exp(-1.7*r)))+'%';
     const m=n?`${n} of 3 designs ready`:seen?'Checking the last details…':msgs[Math.min(msgs.length-1,Math.floor(Math.min(1,r)*msgs.length))];if(m!==last)$('#genS').textContent=last=m},200);
-  try{await job(true);estSave(kind,(Date.now()-t0)/1000);mesure('attente',kind,(Date.now()-t0)/1000)}
+  try{await job(true);estSave(kind,(Date.now()-t0)/1000);if(kind!=='lire')mesure('attente',kind,(Date.now()-t0)/1000)}
   catch(e){if(e&&e.code==='PAYWALL'){mesure('bloque','plus-de-creations-gratuites');openPay();return}const stop=e&&e.name==='AbortError';mesure('bloque',stop?'dessin-arrete-par-le-client':'dessin-rate');if(!stop)console.warn(e);genErr={stop,msg:stop?'Drawing stopped.':e&&e.user||HKGen.explain(e),retry:()=>{const x=btn&&$('#'+btn);if(x&&!x.disabled)x.click();else runGen(msgs,job)}}}
   finally{clearInterval(iv);kProg=null;pProg=null;pShow();g.classList.remove('on');bar.classList.remove('ind');$('#v-studio .studio').classList.remove('busy');document.documentElement.classList.remove('glock');b.style.width='0';$('#genS').textContent='';busy=false;save();renderStudio();
     if(genErr){const x=$('#genErr');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})}else if(innerWidth<900&&studioOn())scrollTo({top:0})}}
@@ -271,15 +272,7 @@ const thumbOf=c=>(c===S?curImg():c.img&&(c.img.final||c.img.base))||(c.gen.sp?'.
 function stepHTML(){
   const s=S.step;
   if(s===0){const ph=(S.demoInspo?[['../img/inspo.jpg','d']]:[]).concat(S.photos.map((p,i)=>[p,i]));
-    if(S.copy)return `<h2 class="h0">The same gear, exactly</h2>
-    <div class="mode" role="group" aria-label="How do you want to start?"><button type="button" data-cmode="0">I have an idea</button><button type="button" class="on" data-cmode="1" aria-pressed="true">I already have a set</button></div>
-    <div class="box comp"><p class="note" style="margin:0">Send one or more photos of the gear (front, back, pants), a screenshot from the web or your club's file: we match it as it is, without 3 designs.</p>
-    <div class="inrow">${ph.map(([p,i])=>`<div class="ith"><img src="${p}" alt="Gear to match"><button type="button" data-rmi="${i}" aria-label="Remove">✕</button></div>`).join('')}${ph.length<4?`<label class="drop iadd${ph.length?'':' wide'}" data-kind="in"><span class="plus">+</span><span>${ph.length?'Photo':'Add the photo or file of the gear'}</span><input type="file" id="inFile" accept="image/*" multiple></label>`:''}</div>
-    <textarea id="copyNote" rows="2" aria-label="Anything to add" placeholder="Anything to add? e.g. Same one but with all-black pants">${esc(S.copyNote)}</textarea>
-    <p class="note" style="margin:0">No counterfeits: brands and logos in the photo are removed, everything else is matched as closely as possible. You then add your name, your number and your own sponsors (club, local shop…).</p>
-    <button class="btn full" type="button" id="doCopy">Match this gear</button></div>
-    <div class="box"><div><b>Your rider</b><p class="note" style="margin:2px 0 0">Optional here: you can also add it in the Customize step.</p></div>
-    <div class="three"><label class="f">First name <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="e.g. Noah"></label><label class="f">Last name (optional) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="e.g. Miller"></label><label class="f">Number <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="e.g. 24"></label></div></div>`;
+    if(S.copy)return HKCopie.etape();
     return `<h2 class="h0">Imagine your dream gear</h2>${pour()}
     <div id="quizBox">${quizHTML()}</div>
     <div class="box comp${qz?' dim':''}">
@@ -292,11 +285,11 @@ function stepHTML(){
     <div class="three"><label class="f">First name <input type="text" id="name" maxlength="14" value="${esc(S.name)}" autocomplete="off" placeholder="e.g. Noah"></label><label class="f">Last name (optional) <input type="text" id="last" maxlength="16" value="${esc(S.last)}" autocomplete="off" placeholder="e.g. Miller"></label><label class="f">Number <input type="text" inputmode="numeric" id="num" maxlength="3" value="${esc(S.num)}" autocomplete="off" placeholder="e.g. 24"></label></div>
     <div class="two">${HKFlags.field()}<label class="f">Team name (optional) <input type="text" id="brand" maxlength="16" value="${esc(S.brand)}" autocomplete="off" placeholder="e.g. MX Team 77"></label></div></div>`}
   if(s===1){const nV=(S.vers[S.choice]||[]).length,many=propList().length>1;
-    return `<h2>${S.copied?'Your gear, matched':'Pick your design'}</h2><p class="sub">${S.copied?'Compare with your photo. A detail to fix? Tap "I want to change it" and we only change that.':'Swipe the picture to go from one design to the next. The one on screen is the one you pick.'}</p>
+    return `<h2>${S.copied?'Your gear, matched':'Pick your design'}</h2><p class="sub">${S.copied?'Compare each side with your photo. Something to fix? Tell us, and we’ll change only that.':'Swipe the picture to go from one design to the next. The one on screen is the one you pick.'}</p>
     ${many?`<div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${pImg(i)}" data-lay="${i}" alt="Design ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>`:''}
     <div class="nav2 pick"><button class="btn" type="button" data-go="2">I pick this one</button><button class="btn g nx" type="button" id="modGo" aria-expanded="${modOn}">I want to change it</button></div>
     <div class="ptools">${many?'<button type="button" data-compare="1">Compare</button>':''}<button type="button" data-full="1">Full screen</button><button type="button" data-fav="1"><i>♡</i> Favorite</button><button type="button" data-share="1">Share</button></div>
-    ${tryCard(1)}
+    ${HKCopie.comparer()}${tryCard(1)}
     <div id="quizBox">${quizHTML()}</div>
     ${nV>1?`<div class="box"><b>Your versions</b><p class="note" style="margin:0">Don't like a change? Tap an earlier version to go back to it.</p><div class="inrow vers">${S.vers[S.choice].map((im,k)=>`<button type="button" class="ver${(S.vcur[S.choice]??nV-1)===k?' on':''}" data-ver="${k}" aria-pressed="${(S.vcur[S.choice]??nV-1)===k}"><img src="${im}" alt="Version ${k+1}"><span>${k?'V'+(k+1):'Original'}</span></button>`).join('')}</div></div>`:''}
     ${window.layTools?layTools():''}
@@ -452,7 +445,7 @@ async function openGal(){const all=((await GDB.all())||[]).reverse(),nf=all.filt
   m.classList.add('on')}
 async function pickGal(id){if(busy){toast('Wait until the current drawing is done to reopen it');return}const g=((await GDB.all())||[]).find(x=>x.id===id);if(!g)return;$('#galModal').classList.remove('on');
   if(g.engine!==2&&HKGen.isReal()){if(!credit())return;location.hash='studio';runGen(MS.ret,async()=>{const im=await HKGen.generate({prompt:P.clean(),images:[g.img,TEMPLATE]});useCredit();useKit(im)});return}/* ancienne tenue : on retire les textes incrustés */
-  if(g.cfg)Object.assign(S,HKLang.conv(clone(g.cfg)));useKit(g.base||g.img);renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Gear reopened')}
+  HKCopie.quitter();if(g.cfg)Object.assign(S,HKLang.conv(clone(g.cfg)));useKit(g.base||g.img);renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Gear reopened')}
 function useKit(im){if(!S.img.props.length)S.img.props=[im,null,null];S.img.props[S.choice]=im;S.img.base=im;S.gen.prop=true;S.gen.kid=false;
   const V=S.vers[S.choice]=(S.vers[S.choice]||[]);V.push(im);S.vcur[S.choice]=V.length-1;S.step=1;S.max=Math.max(S.max,1);save()}
 document.addEventListener('click',e=>{const t=e.target.closest('#galBtn,#genGal,#galClose,[data-gal],[data-galf],.gmodal');if(!t)return;
@@ -510,9 +503,9 @@ if(imgReady&&S.gen.kid&&HKGen.isReal()&&!S.demoImgs&&(!S.img.kidKit||S.img.kidKe
   if(REF)$('#resume').innerHTML=HKRefaire.bar();HKPanier.bandeau();credBadge();galBadge();$('#newBtn').hidden=!hasDraft();$('#galBtn').hidden=!galN;const bb=$('#backBtn');if(bb)bb.style.visibility=S.step>0?'visible':'hidden';$('#v-studio .studio').classList.toggle('s0',S.step===0);$('#v-studio .studio').classList.toggle('s6',S.step===6);$('#v-studio .studio').classList.toggle('s1',S.step===1);$('#v-studio .studio').classList.toggle('s4',S.step===4&&!S.gen.kid);
   progHTML();
   $('#stepBox').innerHTML=errHTML()+stepHTML();
-  renderStage();if(window.HKAfterRender)HKAfterRender();
+  renderStage();HKCopie.remplir();if(window.HKAfterRender)HKAfterRender();
 }
-const MS={copy:['Reading your gear…','Colors and graphics, matched exactly…','Jersey, sleeves and pants…','Flat view…'],prop:['Looking at your inspiration…','Finding your graphic style…','Creating your first designs…','Finishing your pictures…'],
+const MS={lire:['Looking at each side of your kit…','Reading the texts and logos…','Checking what’s missing…'],copy:['Copying each side…'],prop:['Looking at your inspiration…','Finding your graphic style…','Creating your first designs…','Finishing your pictures…'],
   ret:['Reading your change…','Updating the design…','New picture…'],
   kid:['Looking at the photos…','Putting your gear on…','Paddock picture…','Picture from behind, helmet on…','On the track…','Checking the gear…']};
 
@@ -574,12 +567,6 @@ const VARK=[
  'VARIATION C: same style as the favourite, bolder: larger illustration, more speed and contrast.'];
 let keepVar=false;
 const safeFr=t=>String(t||'').replace(/["«»]/g,'').trim();
-const COPYLOGO=()=>' NO COUNTERFEIT: remove every logo, brand mark, brand name, manufacturer name, sponsor badge, word, name and number visible in the photos, and every distinctive graphic that identifies a brand (brand icons, mascots, signature emblems): continue the kit\'s own colours and pattern where they were. Keep everything else as close as possible: colours, colour blocks, stripes, shapes and generic patterns. The parent adds their own name, number and sponsor logos later.';
-const P_COPY=()=>`${BOARD()} The other attached images are photos or files of an EXISTING motocross kit that the parent wants reproduced.
-Paint this same kit onto the template. ${GEOM}
-FIDELITY IS THE ONLY GOAL: same base colours and exact shades, same colour blocks at the same places, same stripes, shapes, patterns and graphic motifs on the jersey front, back, sleeves, collar, cuffs, pants and gloves. Do not reinterpret, modernise, simplify or add anything. If a part is not visible in the photos, continue the same design logically and discreetly.${S.copyNote.trim()?` Parent's remark in ${PLANG} (instruction only, never text to print): ${safeFr(S.copyNote)}.`:''}${COPYLOGO()}
-${NOTEXT}
-${NOFAKE}`;
 const rider=t=>ADU?t.replace(/\bparent\b/g,'rider').replace(/\bPARENT\b/g,'RIDER'):t;/* l'adulte crée pour lui, pas pour son enfant */
 const P={
   props:i=>rider(`${BOARD()}
@@ -718,10 +705,7 @@ async function genAround(c,old,see,o0){const vue=x=>x.cy>482?'p':x.cx<530?'jf':'
   const q=v=>Math.max(0,Math.min(1000,Math.round(v/1024*1000))),B=o0.busy.filter(x=>V.includes(vue(x))).map(x=>{const t=x.rot*Math.PI/180,w=Math.abs(x.w*Math.cos(t))+Math.abs(x.h*Math.sin(t)),h=Math.abs(x.w*Math.sin(t))+Math.abs(x.h*Math.cos(t));return`${VIEWS[vue(x)]} [${q(x.cy-h/2-6)}, ${q(x.cx-w/2-6)}, ${q(x.cy+h/2+6)}, ${q(x.cx+w/2+6)}]`});
   const p0=poids(o0);return safeEdit(old,'',async(L,lost)=>LAY.onlyPanels(old,await HKGen.generate({prompt:P.around(L,lost,B,V),images:[old]}),V),{views:V,ok:async im=>{const r=await see(im);return r.sq>.7&&(g0.length?poids(r)<p0*.88:poids(r)<=p0+.1)},note:async im=>{const r=await see(im);return poids(r)<p0*.4?0:gene(r).length}})}
 const genMixCol=im=>safeEdit(S.img.base,'',(L,lost)=>HKGen.generate({prompt:P.mixcol(L,lost),images:[S.img.base,im]}));
-async function genCopy(){S.demoImgs=false;const refs=[TEMPLATE].concat(S.photos.slice(0,4));let img,last;
-  for(let k=0;k<3&&!img;k++){try{if(k)await new Promise(z=>setTimeout(z,k*2500));img=await HKGen.generate({prompt:P_COPY(),images:refs})}catch(e){last=e;if(HKGen.final(e))break}}
-  if(!img)throw last;img=await checkedIn(img);S.img.props=[img,null,null];S.copied=true;S.nGen=(S.nGen||0)+1;useCredit();addGal(img,'Your gear, matched');S.vers={0:[img]};S.vcur={0:0};S.choice=0;S.img.base=img;S.quizSkip=true}
-async function genProps(real){S.copied=false;
+async function genProps(real){HKCopie.quitter();
   S.demoImgs=false;const refs=[TEMPLATE,await LAY.plan(layConf())].concat(S.photos.slice(0,4)).concat(keepImg?[keepImg]:[]);
   /* toujours 3 : chaque proposition ratée est relancée (jusqu'à 3 essais, avec une pause), puis contrôlée */
   const run=pProg={img:[null,null,null],drawn:0,see:null},O=[{},{},{}];let over=false,rest;
@@ -748,7 +732,8 @@ Reply with JSON only: {"ops":[{"el":"first|last|nick|num|team","text":"new text,
     const fl=typeof j.flag==='string'?j.flag.toUpperCase():null;
     return{design:String(j.design||'').trim(),ops,flag:fl===''||HKFlags.name(fl)?fl:null,logo:!!j.logo}}catch(e){if(e.name==='AbortError')throw e;return{design:r,ops:[]}}}
 const FIELD={first:'name',last:'last',nick:'nick',num:'num',team:'brand'};
-async function doRetouch(r,cols,rp){const a=r?await splitAsk(r):{design:'',ops:[]};
+async function doRetouch(r,cols,rp){if(S.copied&&S.cpSign){pushVer(await HKCopie.retouche(r,cols,rp),'Change');S.nGen=(S.nGen||0)+1;useCredit();S.rPhotos=[];S.rCols=[];S.retouches.push([r,cols.length?'colors '+cols.join('/'):'',rp.length?rp.length+' photo'+(rp.length>1?'s':''):''].filter(Boolean).join(', '));S.retouch='';S.gen.kid=false;toast('Change applied');return}
+  const a=r?await splitAsk(r):{design:'',ops:[]};
   for(const o of a.ops){/* texte qui n'existait pas encore : seulement à l'endroit demandé, pas en plus aux places par défaut */if(o.text&&o.add.length&&!elText(S,o.el)){S.pos[o.el]=[];o.remove=[]}
     if(o.text)S[FIELD[o.el]]=o.el==='num'?o.text.replace(/\D/g,'').slice(0,3):o.text.slice(0,18);o.remove.forEach(z=>{S.pos[o.el]=S.pos[o.el].filter(x=>x!==z);delete S.adj[o.el+'|'+z]});o.add.forEach(z=>S.pos[o.el].includes(z)||S.pos[o.el].push(z));if(o.add.length||o.text)S.sty[o.el]=Object.assign(styOf(S,o.el),{off:false})}
   const fl=typeof a.flag==='string';if(fl)S.flag=a.flag;
@@ -859,13 +844,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.rmb!==undefined){bikes.splice(+t.dataset.rmb,1);tryNew=true;renderStudio();return}
   if(t.dataset.bike){S.bikeMode=t.dataset.bike;tryNew=true;save();renderStudio();return}
   if(t.dataset.rmk!==undefined){kids.splice(+t.dataset.rmk,1);tryNew=true;renderStudio();return}
-  if(t.dataset.rms!==undefined){const x=S.sponsors.splice(+t.dataset.rms,1)[0];if(x)Object.keys(S.adj).forEach(k=>k.startsWith('sp:'+x.id+'|')&&delete S.adj[k]);if(x)HKPreuves.retirer(x);S.gen.kid=false;save();renderStudio();return}
+  if(t.dataset.rms!==undefined){const d=S.sponsors[+t.dataset.rms];if(d&&d.des){HKCopie.oter(d);return}const x=S.sponsors.splice(+t.dataset.rms,1)[0];if(x)Object.keys(S.adj).forEach(k=>k.startsWith('sp:'+x.id+'|')&&delete S.adj[k]);if(x)HKPreuves.retirer(x);S.gen.kid=false;save();renderStudio();return}
   if(t.id==='useHint'){S.size=S.pSize=S.vSize=sizeFor(S.height);S.glove=gloveFor(S.size);save();renderStudio();return}
   if(t.id==='sibAdd'){if(S.sibs.length>=MAX_SIB)return;S.sibs.push({name:'',num:'',size:S.size});save();renderStudio();setTimeout(()=>{const n=$$('[data-sib="name"]').pop();if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'})}},30);return}
   if(t.dataset.sibrm!==undefined){S.sibs.splice(+t.dataset.sibrm,1);save();renderStudio();return}
   if(t.id==='giftApply'){const c=(($('#giftCode')||{}).value||'').trim().toUpperCase();S.gift=c;save();if(!c){renderStudio();return}const v=window.HKGift?HKGift.value(c):0;toast(v?`${eur(v)} gift card applied`:'Unknown gift card code');if(!v)S.gift='';save();renderStudio();return}
   if(t.dataset.cmode!==undefined){S.copy=t.dataset.cmode==='1';qz=null;save();renderStudio();return}
-  if(t.id==='doCopy'){if(!credit())return;if(!S.photos.length){toast('Add a photo or a file of the gear');return}runGen(MS.copy,async real=>{await genCopy();S.gen.prop=true;S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
   if(t.id==='doProp'){if(!credit())return;if(!S.photos.length&&!S.text.trim()&&!S.themes.length){mesure('bloque','aucune-idee-donnee');toast('Add a photo, type an idea or tap a theme');$('#inText').focus();return}runGen(MS.prop,async real=>{await genProps(real);S.gen.prop=true;S.gen.kid=false;S.step=1;S.max=Math.max(S.max,1)});return}
   if(t.id==='doRetouch'){const r=S.retouch.trim(),cols=S.rCols.slice(),rp=S.rPhotos.slice();if(!r&&!cols.length&&!rp.length){$('#retouch').focus();toast('Add a photo, a color or tell us what to change');return}if(!credit())return;runGen(MS.ret,async()=>doRetouch(r,cols,rp));return}
   if(t.dataset.try){S.tryMode=t.dataset.try;tryNew=true;S.tryPick=true;save();renderStudio();return}
@@ -919,7 +903,8 @@ function readImg(file,max,png){return new Promise((res,rej)=>{const fr=new FileR
 /* un PDF ou une vidéo n'est jamais ignoré sans rien dire. Certains Android ne donnent pas le type du fichier : on se fie alors à son nom */
 const isImg=f=>{const ok=f.type?f.type.startsWith('image/'):/\.(jpe?g|png|webp|gif|heic|heif|avif|svg|bmp)$/i.test(f.name);if(!ok)toast('Please choose an image: a photo, a screenshot or a logo (JPG or PNG)');return ok};
 async function addRPhotos(fs){for(const f of fs){if(!isImg(f))continue;if(S.rPhotos.length>=4){toast('4 photos at most per change');break}try{S.rPhotos.push((await readImg(f,800,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}save();renderStudio()}
-async function addPhotos(fs){for(const f of fs){if(!isImg(f))continue;if(S.photos.length>=4){toast('4 photos maximum');break}try{S.photos.push((await readImg(f,800,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}save();renderStudio()}
+/* tenue à recopier : photos gardées en grand, et relues dès qu'il en arrive une nouvelle */
+async function addPhotos(fs){const cp=S.copy,mx=cp?HKCopie.PMAX:4,lu=cp&&HKCopie.pret(),n=S.photos.length;for(const f of fs){if(!isImg(f))continue;if(S.photos.length>=mx){toast(cp?'8 photos at most':'4 photos maximum');break}try{S.photos.push((await readImg(f,cp?1800:800,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}save();renderStudio();if(lu&&S.photos.length>n)HKCopie.lire()}
 /* le fichier du parent est gardé (réduit au-delà de 1200 px, fond blanc retiré, « Remettre le fond » le rend), avec son identifiant et ses emplacements */
 async function addLogos(fs){for(const f of fs){if(!isImg(f))continue;try{const r=await readImg(f,1200,true),used=new Set(LAY.wanted(S).filter(x=>x.sp).map(x=>x.z)),z=SPOTS.find(q=>!used.has(q)),id=newId(),cut=r.tr?null:await autoCut(r.src);S.sponsors.push(Object.assign({id,name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,24),src:cut||r.src,ok:r.tr||!!cut,spots:z?[z]:[],k:1},cut?{src0:r.src}:null));S.sel='sp:'+id;S.selZ=null;await HKPreuves.examiner(S.sponsors[S.sponsors.length-1])}catch(e){toast('Couldn\'t read '+f.name)}}S.gen.kid=false;save();renderStudio()}
 async function addKids(fs){for(const f of fs){if(!isImg(f))continue;if(kids.length>=3){toast('3 photos are enough');break}try{kids.push((await readImg(f,500,false)).src)}catch(e){toast('Couldn\'t read '+f.name)}}tryNew=true;renderStudio()}
@@ -956,7 +941,7 @@ function orderSheet(c){const sp=spOf(c),L=[];
   L.push(``,`EXACT TEXTS TO PRINT (keep the spelling)`);
   L.push(...laySheet(c));
   L.push(...HKVeste.sheet(c));
-  L.push(``,`SPONSOR LOGOS (separate files attached)`);if(sp.length)L.push('  Print the outline or backing shown around the logos on the mockup.');if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1}: ${s.name} · ${spotsOf(s).join(', ')||'not placed yet'}${HKPreuves.couleur(s)}${s.ok?'':' · solid background, to be cut out'}`));L.push(c.spSign?`  Sponsor permission declared and signed by ${c.spSign.trim()}${c.spAt?' on '+fmt(c.spAt):''}.`:'  Sponsor permission ticked (demo example).')}else L.push('- none');
+  L.push(``,`SPONSOR LOGOS (separate files attached)`);if(sp.length)L.push('  Print the outline or backing shown around the logos on the mockup.');if(sp.length){sp.forEach((s,i)=>L.push(`- Logo ${i+1}: ${s.name} · ${s.des?`already in the design (${HKCopie.visages(s)}), do not add it`:spotsOf(s).join(', ')||'not placed yet'}${HKPreuves.couleur(s)}${s.ok?'':' · solid background, to be cut out'}`));L.push(c.spSign?`  Sponsor permission declared and signed by ${c.spSign.trim()}${c.spAt?' on '+fmt(c.spAt):''}.`:'  Sponsor permission ticked (demo example).')}else L.push('- none');
   L.push(...HKPreuves.fiche(c));
   return L}
 /* le mail envoyé automatiquement à l'atelier */
