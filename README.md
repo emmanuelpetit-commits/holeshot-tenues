@@ -97,3 +97,6 @@ Le français reste la source : on écrit dans `index.html`, `app.js`, `shop.js`�
 3. `node seo/build.mjs` remet le sitemap à jour.
 
 `node i18n/build.js --check` sort en erreur si un texte n'est pas traduit ou si `en/` est en retard. Les prix et délais viennent toujours de `config.js`, commun aux deux langues. Le choix de langue est dans `langue.js`.
+
+## Mesure des visites (`mesure.js`)
+Maison, sans cookie ni prestataire publicitaire : étapes atteintes, lien suivi (`/?l=nom-du-lien`), type d'appareil. Jamais de photo, de prénom ni de texte tapé. Chargé en premier sur toutes les pages. `app.js` appelle `mesure(...)`, `checkout.js` joint le nom du lien à la commande (`_Lien`). Si `mesure.js` manque ou tombe en panne, le site marche pareil. `?mesure=non` : ne plus compter cet appareil, comme la case de la page confidentialité. Si on ajoute une information envoyée, mettre à jour « Mesure des visites » dans `shop.js`.

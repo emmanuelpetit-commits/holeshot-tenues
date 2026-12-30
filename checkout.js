@@ -70,11 +70,11 @@ async function start(courante=true){
   /* la fiche entière de chaque dessin est au studio ; la note Shopify, limitée à 5 000 signes, en garde le début */
   let n=0;const fiches=items.map(i=>{const k=i.tenues.map(()=>++n);return(items.length>1?`===== ${k.map(x=>'KIT '+x).join(' + ')} =====\n`:'')+i.sheet.slice(0,Math.floor(4700/items.length))});
   const input={lines:L,note:items.length>1?fiches.join('\n\n').slice(0,4900):items[0].sheet.slice(0,4900),
-    attributes:attr({'Référence':ref,'Design':items[0].url,'Prochaine course':(courante?S.race:'')||items.map(i=>i.race).filter(Boolean).sort()[0],'Langue':EN?'en':'','_Preuves':items.some(i=>i.marques.length)||courante&&HKPreuves.jeton(S)?S.preuves||P.preuves:''}),
+    attributes:attr({'Référence':ref,'Design':items[0].url,'Prochaine course':(courante?S.race:'')||items.map(i=>i.race).filter(Boolean).sort()[0],'Langue':EN?'en':'','_Lien':window.MX?MX.lien():'','_Preuves':items.some(i=>i.marques.length)||courante&&HKPreuves.jeton(S)?S.preuves||P.preuves:''}),
     buyerIdentity:{countryCode:pays},
     delivery:{addresses:[{selected:true,address:{deliveryAddress:{countryCode:pays}}}]}};
   const sku=Object.fromEntries(Object.entries(ids).map(([s,v])=>[v,s])),want=L.reduce((a,l)=>a+(sku[l.merchandiseId]==='MAAX-BAT'?C.BAT_PRICE:HKPanier.prix(sku[l.merchandiseId])),0);
-  const url=await cart(input,want,id=>HKPanier.envoye(id,courante));location.href=url}
+  const url=await cart(input,want,id=>HKPanier.envoye(id,courante));if(window.MX){MX.etape('paiement');MX.envoyer()}location.href=url}
 /* ce panier a été payé ? Shopify ne le rend plus */
 async function paye(id){const r=await api('query($id:ID!){cart(id:$id){id}}',{id});return!r.errors&&!!r.data&&r.data.cart===null}
 /* crée le panier et rend l'adresse de paiement ; garde-fou : le prix Shopify doit être celui affiché par le studio */

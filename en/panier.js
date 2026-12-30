@@ -95,7 +95,7 @@ async function modifier(n){if(occupe)return;occupe=true;
 async function retirer(n){const i=lire().items[n];if(!i||!await ask('Remove this set?','It will no longer be in your order, and its design will be lost.','Yes, remove it','Keep it'))return;
   const p=lire(),k=p.items.findIndex(x=>x.id===i.id);if(k>=0)p.items.splice(k,1);delete p.envoi;ecrire(p);if($('#panModal.on'))voir();renderStudio()}
 async function payer(){if(occupe)return;if(!$('#panCgv').checked){toast('Tick the check box before you pay');$('#panCgv').focus();return}
-  occupe=true;attente('Opening the payment page');try{await HKCheckout.start(false)}catch(e){console.error('Shopify payment',e);attente('');toast('The payment page could not open. You have not been charged and your sets are saved: try again in a moment.')}finally{occupe=false}}
+  occupe=true;attente('Opening the payment page');try{await HKCheckout.start(false)}catch(e){console.error('Shopify payment',e);if(window.MX)MX.geste('bloque','paiement-pas-ouvert');attente('');toast('The payment page could not open. You have not been charged and your sets are saved: try again in a moment.')}finally{occupe=false}}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target.id==='panModal'){e.target.classList.remove('on');return}if(!t)return;const D=t.dataset;
   if(D.pna)ajouter(D.pna);else if(D.pnm!==undefined)modifier(+D.pnm);else if(D.pnr!==undefined)retirer(+D.pnr);
   else if(t.id==='panVoir')voir();else if(t.id==='panFin')$('#panModal').classList.remove('on');else if(t.id==='panPay')payer()});
@@ -106,10 +106,10 @@ const PAYE='mx_paye',marque=()=>{const b=S.img.base||'';return JSON.stringify([b
 const envoye=(cart,courante)=>{if(courante&&!HKRefaire.on)store.set(PAYE,{cart,at:Date.now(),dk:DK,im:marque()});const p=lire();if(!p.items.length)return;p.envoi={cart,at:Date.now()};ecrire(p)};
 /* la tenue du studio vient d'être payée : on ne propose plus de la payer une 2e fois. Seulement si c'est toujours la même tenue */
 async function payee(){const e=store.get(PAYE,null);if(!e||!actif()||e.dk!==DK)return;const fin=()=>localStorage.removeItem(PAYE);if(Date.now()-e.at>2592e5)return fin();
-  try{if(!await HKCheckout.paye(e.cart))return;for(let n=0;!imgReady&&n<50;n++)await new Promise(z=>setTimeout(z,100));
+  try{if(!await HKCheckout.paye(e.cart))return;if(window.MX)MX.etape('payee');for(let n=0;!imgReady&&n<50;n++)await new Promise(z=>setTimeout(z,100));
     fin();if(!S.gen.prop||marque()!==e.im)return;await vide();kids=[];bikes=[];modOn=false;resumeAsked=true;if(studioOn())renderStudio();toast('Your order is paid. You can create another gear set.')}catch(x){console.warn('Panier',x)}}
 async function verifie(){const p=lire();
-  if(actif()&&p.envoi&&Date.now()-p.envoi.at<=2592e5)try{if(await HKCheckout.paye(p.envoi.cart)){const q=lire();if(q.envoi&&q.envoi.cart===p.envoi.cart){localStorage.removeItem(KEY);if(studioOn())renderStudio()}}}catch(e){console.warn('Panier',e)}
+  if(actif()&&p.envoi&&Date.now()-p.envoi.at<=2592e5)try{if(await HKCheckout.paye(p.envoi.cart)){if(window.MX)MX.etape('payee');const q=lire();if(q.envoi&&q.envoi.cart===p.envoi.cart){localStorage.removeItem(KEY);if(studioOn())renderStudio()}}}catch(e){console.warn('Panier',e)}
   await payee()}
 addEventListener('load',()=>{accorde();verifie()});addEventListener('pageshow',e=>{if(e.persisted)verifie()});
 return{actif,items,lire,somme:()=>rond(somme(items())),nb:()=>nb(items()),pack:()=>pack(items()),marques,accorde,liste:deja,plus,bandeau,envoye,prix}
