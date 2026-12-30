@@ -36,7 +36,7 @@ const asData=async src=>{if(/^data:/.test(src))return src;const b=await(await fe
 
 /* le visuel validé, les logos et la fiche atelier sont enregistrés avant le paiement : la commande porte le lien */
 async function saveDesign(c,ref,sheet){
-  const images=[{name:'tenue',data:await asData(await LAY.ready())}];
+  const images=[{name:'tenue',data:await asData(c.copied&&c.cpSign?(await LAY.compose(c.img.base,c,2048)).url:await LAY.ready())}];
   for(const s of spOf(c))if(s.src)images.push({name:'logo '+s.name,data:await asData(s.src)});
   images.push(...await HKVeste.files(c));
   /* la tenue modifiable, pour « Changer de design » depuis la commande. Facultative : trop lourde, on s'en passe */

@@ -57,7 +57,7 @@ function layMigrate(S,old){
   for(const k in S.pos)S.pos[k]=offSeat(S.pos[k],POS_DEF[k][0]);
   (S.sponsors||[]).forEach(x=>{const used=S.sponsors.flatMap(y=>y===x?[]:y.spots);x.spots=offSeat(x.spots,SPOTS.find(z=>!used.includes(z))||'Bas des jambes')});laySync(S);return S}
 /* anciens champs encore lus par le panier et l'atelier, déduits de la configuration */
-function laySync(S){if(S.pos)S.pos.num=oneFront(S.pos.num);S.wantName=elOn(S,'first');S.wantNum=elOn(S,'num');S.gen=S.gen||{};S.gen.txt=!!S.gen.prop;S.gen.sp=!!(S.sponsors&&S.sponsors.length||S.demoSp)&&!!S.spRights&&!!(S.spSign||'').trim()}
+function laySync(S){if(S.pos)S.pos.num=oneFront(S.pos.num);const D=S.cpTxt||[];S.wantName=elOn(S,'first')||D.includes('first');S.wantNum=elOn(S,'num')||D.includes('num');S.gen=S.gen||{};S.gen.txt=!!S.gen.prop;S.gen.sp=!!(S.sponsors&&S.sponsors.length||S.demoSp)&&!!S.spRights&&!!(S.spSign||'').trim()}
 
 const LAY=(()=>{
 const TPL='img/template-blank.jpg',MASK='img/template-mask.png',N=1024;
@@ -176,7 +176,10 @@ function wanted(c){const L=[];
 /* déplacé par le client. Une place seulement figée (P sans m) garde les règles automatiques du dessin */
 const moved=(c,x)=>{const A=(c.adj||{})[x.el+'|'+x.z];return!!A&&!!(A.m||A.u||A.v)};
 const chestFree=c=>!wanted(c).some(x=>(x.z==='Devant du maillot'||x.z==='Bas du devant')&&/^(team|sp:)/.test(x.el));
-function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const H=w=>w/BRAND_R,BIG=[SIGN.col.at[0],SIGN.col.at[1]+4+H(LOGO_MAX)/2,LOGO_MAX,H(LOGO_MAX)],big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),at=s=>{const W=s.p==='jb'?LOGO_DOS:logoW(c);return[s.at[0],s.at[1]+(s.bas?-1:1)*H(W)/2,W,H(W)]},mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
+function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];
+  /* tenue recopiée d'une photo : signature petite, seulement là où le dessin est uni (copie.js) */
+  if(c.copied&&c.cpSign)return c.cpSign.map(p=>({el:'maax',k:'maax',z:HKCopie.ZS[p.k],cx:p.cx,cy:p.cy,w:p.w,h:p.w/BRAND_R,rot:0,base:0,bi:0}));
+  const H=w=>w/BRAND_R,BIG=[SIGN.col.at[0],SIGN.col.at[1]+4+H(LOGO_MAX)/2,LOGO_MAX,H(LOGO_MAX)],big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),at=s=>{const W=s.p==='jb'?LOGO_DOS:logoW(c);return[s.at[0],s.at[1]+(s.bas?-1:1)*H(W)/2,W,H(W)]},mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
   const L=signsAt().map(s=>Object.assign(mk(big&&s==='col'?BIG:at(SIGN[s]),SIGN[s].p==='jb'?'Signature dos':'Signature'),{sg:s}));
   if(big&&!signsAt().includes('col'))L.unshift(mk(BIG,'Poitrine'));return L.concat(mk(SEAT,'Arrière du pantalon'))}
 /* un élément ajouté quand les autres sont figés : la place libre la plus proche de la sienne, en plus petit s'il le faut */
@@ -348,7 +351,7 @@ let maskPx;async function conflicts(L,c){await needMask();
 
 /* ---------- cache et affichage ---------- */
 const sig=s=>s?s.length+s.slice(200,260)+s.slice(s.length>>1,(s.length>>1)+80)+s.slice(-60):'';
-const cfgKey=c=>JSON.stringify([ELS.map(([e])=>elOn(c,e)?[elPrint(c,e),styOf(c,e),c.pos[e],(c.fonts||{})[e]]:0),c.flag,c.adj,C.BRAND_SIGN,logoW(c),LOGO_DOS,!!c.copied,allSp(c).map(s=>[s.id,spotsOf(s),s.k||1,s.src.length,s.src.slice(-24)])]);
+const cfgKey=c=>JSON.stringify([ELS.map(([e])=>elOn(c,e)?[elPrint(c,e),styOf(c,e),c.pos[e],(c.fonts||{})[e]]:0),c.flag,c.adj,C.BRAND_SIGN,logoW(c),LOGO_DOS,!!c.copied,c.cpSign,allSp(c).map(s=>[s.id,spotsOf(s),s.k||1,s.src.length,s.src.slice(-24)])]);
 const raw=i=>S.img.props&&S.img.props[i]||(i===S.choice?S.img.base:null);
 const live=()=>HKGen.isReal()&&!S.demoImgs;
 const key=(i=S.choice)=>sig(i===S.choice?S.img.base:raw(i))+cfgKey(S);
@@ -367,7 +370,7 @@ let pT;const soon=()=>{clearTimeout(pT);pT=setTimeout(()=>paint().catch(e=>conso
 /* ---------- la tenue devient cliquable : zones libres et éléments à faire glisser ---------- */
 const isSp=()=>S.step===3;
 function selEl(){let e=S.sel;const A=allSp(S);if(isSp()){if(!/^sp:/.test(e||'')||!A.some(x=>'sp:'+x.id===e))e=A.length?'sp:'+A[A.length-1].id:null}else if(!ELS.some(x=>x[0]===e))e='first';return S.sel=e}
-const zonesOf=el=>EL_ZONES[kindOf(el)]||[];
+const zonesOf=el=>/^sp:/.test(el)&&(S.sponsors.find(x=>'sp:'+x.id===el)||{}).des?[]:EL_ZONES[kindOf(el)]||[];
 const listOf=el=>{if(/^sp:/.test(el)){const s=S.sponsors.find(x=>'sp:'+x.id===el);return s?s.spots:[]}return S.pos[el]};
 const zBoxes=z=>ZP[z]?[({top:[PANEL[ZP[z][0]].cx,ZP[z][0]==='jf'?182:112,200,50,0],mid:[768,262,150,130,0],bot:[PANEL[ZP[z][0]].cx,412,200,50,0]})[ZP[z][1]]]:ZONE[z];
 const pct=v=>(v/N*100).toFixed(2)+'%';
@@ -387,7 +390,7 @@ const cur=el=>shown.find(x=>x.el===el&&x.z===S.selZ&&x.bg)||shown.find(x=>x.el==
 const colOf=el=>{const s=styOf(S,el),i=cur(el);return s.auto&&i&&i.col?i.col:{color:s.color,ocol:s.ocol}};
 function advice(){const el=S.sel,i=cur(el);if(!i)return'';return HKColors.adviceHTML(i.bg,HKColors.advise(i.bg,{pour:'texte'}),c=>`data-adv="${c.hex}" data-advo="${c.out}" data-advm="${c.must?1:0}" aria-pressed="${colOf(el).color===c.hex}"`,true)+(styOf(S,el).auto?'':'<button type="button" class="lnk" data-advauto="1">Revenir à la couleur automatique</button>')}
 const toggle=(el,z)=>{const L=listOf(el);if(!L)return;if(L.includes(z)){HKEdit.partir(el,z);L.splice(L.indexOf(z),1);delete S.adj[el+'|'+z];if(S.selZ===z)S.selZ=null}else{L.push(z);S.selZ=z}};
-return{plan,refit,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,brandFor,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' et '),logoW,LOGO_MIN,readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
+return{plan,refit,busyAt,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,brandFor,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' et '),logoW,LOGO_MIN,readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
 const layImg=i=>LAY.img(i);
 
 /* ---------- réglages d'un élément posé : taille, rotation, remise en place ---------- */
@@ -406,13 +409,14 @@ const COLSW=(sel,attr)=>`<div class="swatches">${COLORS.map(c=>`<button type="bu
 
 /* ---------- étape 3 : personnalisation ---------- */
 function layStep2(){const el=LAY.selEl();fTab=el;const s=styOf(S,el),lab=ELS.find(e=>e[0]===el)[1],has=!!elText(S,el);
-  const F=(id,k,l,ph,mx,num)=>`<label class="f">${l} <input type="text" id="${id}" data-el="${k}" maxlength="${mx}" value="${esc(S[id])}" autocomplete="off"${num?' inputmode="numeric"':''} placeholder="${ph}"></label>`;
+  const D=S.cpTxt||[],F=(id,k,l,ph,mx,num)=>`<label class="f">${l} <input type="text"${D.includes(k)?' disabled':''} id="${id}" data-el="${k}" maxlength="${mx}" value="${esc(S[id])}" autocomplete="off"${num?' inputmode="numeric"':''} placeholder="${ph}"></label>`;
   return `<span class="lbl">Étape 3 sur 7</span><h2>Personnalisation</h2><p class="sub">Tape tes textes : ils se posent tout de suite sur ta tenue. Le dessin, lui, ne change plus.</p>
     <div class="box typo"><div class="three">${F('name','first','Prénom','ex. Noah',14)}${F('last','last','Nom','ex. Leroy',16)}${F('nick','nick','Surnom','ex. La Fusée',16)}${F('num','num','Numéro','ex. 07',3,1)}${F('brand','team','Nom de team','ex. MX Team 77',18)}
       ${HKFlags.field()}</div>
+    ${D.length?`<p class="cpw">${D.map(k=>esc(elPrint(S,k))).join(', ')} : déjà dans le dessin, recopié de ta photo. <button type="button" class="lnk" id="cpFix">Le changer</button></p>`:''}
     <div role="group" aria-label="Places du numéro"><b style="font-size:14px">Ton numéro est en grand dans le dos. Tu le veux aussi ailleurs&nbsp;?</b><div class="chips">${[['Devant du maillot','Devant'],['Hanche','Sur le pantalon']].map(([z,l])=>{const on=S.pos.num.includes(z);return `<button type="button" class="chip${on?' on':''}" data-numz="${z}" aria-pressed="${on}">${on?'✓':'+'} ${l}</button>`}).join('')}</div></div>
     <div><b style="font-size:14px">Règle chaque texte</b><div class="etabs" role="tablist">${ELS.map(([k,l])=>`<button type="button" role="tab" class="chip${k===el?' on':''}" data-etab="${k}" aria-selected="${k===el}">${l}</button>`).join('')}</div></div>
-    ${has?`<label class="sib"><input type="checkbox" id="elOn"${s.off?'':' checked'}> <span>${lab} sur la tenue</span></label>${s.off?'':`
+    ${D.includes(el)?`<p class="note">${lab} : déjà dans le dessin.</p>`:has?`<label class="sib"><input type="checkbox" id="elOn"${s.off?'':' checked'}> <span>${lab} sur la tenue</span></label>${s.off?'':`
     <div><b style="font-size:14px">Où&nbsp;?</b><p class="note" style="margin:2px 0 0">Touche un + sur l’image, ou choisis ici.</p>${layChips(el)}</div>${layCtl(el)}${layWarn()}
     <div><b style="font-size:14px">Couleur</b><div id="layAdv">${LAY.advice()}</div>${COLSW(LAY.colOf(el).color,'data-ec')}</div>
     <div><label class="sib"><input type="checkbox" id="elOut"${s.outline?' checked':''}> <span><b>Contour</b></span></label>${s.outline?COLSW(LAY.colOf(el).ocol,'data-eo'):''}</div>
@@ -427,10 +431,10 @@ function layStep2(){const el=LAY.selEl();fTab=el;const s=styOf(S,el),lab=ELS.fin
 function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
   return `<span class="lbl">Étape 4 sur 7</span><h2>Tes sponsors</h2><p class="sub">Les logos du club, du garage, de la famille. Ils sont posés tels quels, depuis ton fichier : jamais redessinés, jamais déformés.</p>
     <div class="box">${HKPreuves.recherche()}<label class="drop" data-kind="sp">Déposer des logos (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
-    <div class="spl">${all.map((sp,i)=>{const me='sp:'+sp.id===el;return `<div class="spw${me?' on':''}"><div class="sp"><button type="button" class="th" data-sps="${esc(sp.id)}" aria-label="Régler ${esc(sp.name)}"><img src="${sp.src}" alt=""></button><button type="button" class="spn" data-sps="${esc(sp.id)}" aria-expanded="${me}"><b>${esc(sp.name)}</b><small>${sp.spots.length?esc(sp.spots.join(', ')):'<span class="ko">Pas encore placé</span>'}</small>${HKPreuves.mini(sp)?`<small>${HKPreuves.mini(sp)}</small>`:''}</button><button class="x" type="button" data-rms="${i}" aria-label="Retirer ${esc(sp.name)}">✕</button></div>
-      ${me?`<div class="spx">${HKPreuves.versions(sp)?`<div><b style="font-size:14px">Couleur du logo</b>${HKPreuves.versions(sp)}</div>`:''}${HKPreuves.carte(sp)}<div><b style="font-size:14px">Où&nbsp;?</b><p class="note" style="margin:2px 0 0">Un ou plusieurs emplacements : touche un + sur l’image, ou choisis ici.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok||sp.off||sp.lettres?'':'<button type="button" class="chip" id="spCut">Enlever le fond uni</button>'}${sp.src0?'<button type="button" class="chip" id="spUncut">Remettre le fond</button>':''}<button type="button" class="chip" id="spDup">Dupliquer ce logo</button></div>${layWarn()}</div>`:''}</div>`}).join('')||'<p class="note">Aucun logo : pas de souci, la tenue sera sans sponsor.</p>'}</div>
-    <p class="note">Sur la poitrine, le nom de ta team passe en premier, puis tes sponsors. ${esc(C.SITE||C.BRAND)} signe ton maillot toujours aux mêmes endroits : ${esc(LAY.signTxt())}. Son logo est aussi en grand à l’arrière du pantalon.</p>
-    ${LAY.brandItems(Object.assign({},S,{logoK:1})).some(x=>x.sg==='col'&&x.w>LAY.logoW({})+1)?'':`<div class="lbtn" role="group" aria-label="Taille du logo ${esc(C.LOGO_NAME||C.BRAND)}"><b style="font-size:14px;flex-basis:100%">Logo ${esc(C.LOGO_NAME||C.BRAND)}</b>${[[1,'Grand'],[1.2,'Encore plus grand']].map(([k,t])=>`<button type="button" class="chip${(S.logoK>1)===(k>1)?' on':''}" data-logok="${k}" aria-pressed="${(S.logoK>1)===(k>1)}">${t}</button>`).join('')}</div>`}
+    <div class="spl">${all.map((sp,i)=>{const me='sp:'+sp.id===el;return `<div class="spw${me?' on':''}"><div class="sp"><button type="button" class="th" data-sps="${esc(sp.id)}" aria-label="Régler ${esc(sp.name)}"><img src="${sp.src}" alt=""></button><button type="button" class="spn" data-sps="${esc(sp.id)}" aria-expanded="${me}"><b>${esc(sp.name)}</b><small>${sp.des?'Dans le dessin : '+esc(HKCopie.visages(sp)):sp.spots.length?esc(sp.spots.join(', ')):'<span class="ko">Pas encore placé</span>'}</small>${HKPreuves.mini(sp)?`<small>${HKPreuves.mini(sp)}</small>`:''}</button><button class="x" type="button" data-rms="${i}" aria-label="Retirer ${esc(sp.name)}">✕</button></div>
+      ${me?`<div class="spx">${HKPreuves.versions(sp)?`<div><b style="font-size:14px">Couleur du logo</b>${HKPreuves.versions(sp)}</div>`:''}${HKPreuves.carte(sp)}${sp.des?'<p class="note" style="margin:0">Ce logo vient de ta photo. Il est recopié à la même place que sur ta tenue.</p>':`<div><b style="font-size:14px">Où&nbsp;?</b><p class="note" style="margin:2px 0 0">Un ou plusieurs emplacements : touche un + sur l’image, ou choisis ici.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok||sp.off||sp.lettres?'':'<button type="button" class="chip" id="spCut">Enlever le fond uni</button>'}${sp.src0?'<button type="button" class="chip" id="spUncut">Remettre le fond</button>':''}<button type="button" class="chip" id="spDup">Dupliquer ce logo</button></div>${layWarn()}`}</div>`:''}</div>`}).join('')||'<p class="note">Aucun logo : pas de souci, la tenue sera sans sponsor.</p>'}</div>
+    ${S.copied&&S.cpSign?'<p class="note">Ta tenue est recopiée telle quelle : notre logo est donc tout petit, là où le tissu est uni.</p>':`<p class="note">Sur la poitrine, le nom de ta team passe en premier, puis tes sponsors. ${esc(C.SITE||C.BRAND)} signe ton maillot toujours aux mêmes endroits : ${esc(LAY.signTxt())}. Son logo est aussi en grand à l’arrière du pantalon.</p>`}
+    ${S.copied&&S.cpSign||LAY.brandItems(Object.assign({},S,{logoK:1})).some(x=>x.sg==='col'&&x.w>LAY.logoW({})+1)?'':`<div class="lbtn" role="group" aria-label="Taille du logo ${esc(C.LOGO_NAME||C.BRAND)}"><b style="font-size:14px;flex-basis:100%">Logo ${esc(C.LOGO_NAME||C.BRAND)}</b>${[[1,'Grand'],[1.2,'Encore plus grand']].map(([k,t])=>`<button type="button" class="chip${(S.logoK>1)===(k>1)?' on':''}" data-logok="${k}" aria-pressed="${(S.logoK>1)===(k>1)}">${t}</button>`).join('')}</div>`}
     ${layAdapt()}
     ${all.length?`<div class="decl"><b>Autorisation des sponsors</b><p>Tu peux mettre les vrais logos de tes sponsors, si ton pilote est réellement sponsorisé par eux. Pour ça, on te demande de le déclarer :</p>${HKPreuves.on&&all.some(x=>x.marque)?`<p>Pour une grande marque, tu signeras aussi une déclaration à son nom avant de payer. ${HKPreuves.PAS}</p>`:''}
     <p class="decl-t">« Je déclare être autorisé(e) par chacun des sponsors ci-dessus à reproduire leur logo sur cette tenue, pour l’usage de mon pilote. Je le prouverai si ${esc(C.SITE||C.BRAND)} ou l’atelier me le demande, et je prends à ma charge toute réclamation d’un titulaire de ces logos. Sans cette autorisation, la tenue ne peut pas être fabriquée avec ces logos. »</p>
@@ -440,7 +444,7 @@ function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
 
 /* ---------- annuler, rétablir, avant / après, copie ---------- */
 const HIST=(()=>{let past=[],next=[],cur=null,t=0,mute=false;
-  const FK=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock','choice','logoK'];
+  const FK=['copied','cpSign','cpTxt','name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock','choice','logoK'];
   const shot=()=>{const o={};FK.forEach(k=>o[k]=clone(S[k]===undefined?null:S[k]));o.sponsors=S.sponsors.map(x=>Object.assign({},x,{spots:x.spots.slice()}));o.props=S.img.props.slice();o.base=S.img.base;o.vers=Object.fromEntries(Object.entries(S.vers).map(([k,v])=>[k,v.slice()]));o.vcur=Object.assign({},S.vcur);
     o.key=JSON.stringify(FK.map(k=>o[k]))+o.sponsors.map(x=>x.id+x.spots+(x.k||1)+(x.v||'')+x.src.length).join()+o.props.map(LAY.sig).join()+LAY.sig(o.base);return o};
   const put=o=>{FK.forEach(k=>S[k]=clone(o[k]));S.sponsors=o.sponsors.map(x=>Object.assign({},x,{spots:x.spots.slice()}));S.img.props=o.props.slice();S.img.base=o.base;S.vers=Object.fromEntries(Object.entries(o.vers).map(([k,v])=>[k,v.slice()]));S.vcur=Object.assign({},o.vcur);S.gen.kid=false};
@@ -468,7 +472,7 @@ function layTools(){if(!LAY.live()||!S.gen.prop)return '';const L=propList(),V=S
     <details><summary>Changer une couleur, sans toucher au reste</summary><div id="rcBox">${rcHTML()}</div></details>
     ${L.length>1?`<details><summary>Mélanger les propositions</summary><p class="note">Prends chaque pièce dans la proposition que tu préfères.</p><div class="mixg">${MIXV.map(([k,l])=>`<label class="f">${l} <select data-mix="${k}">${L.map(i=>`<option value="${i}"${i===S.choice?' selected':''}>${esc(propName(i))}</option>`).join('')}</select></label>`).join('')}</div><button type="button" class="btn g sm" id="mixGo">Mélanger</button>
       <label class="f" style="margin-top:12px">Ou garde ces motifs avec les couleurs de <select id="mixCol">${L.filter(i=>i!==S.choice).map(i=>`<option value="${i}">${esc(propName(i))}</option>`).join('')}</select></label><button type="button" class="btn g sm" id="mixColGo">Prendre ces couleurs</button></details>`:''}
-    <details><summary>3 variantes de cette tenue</summary><p class="note">On garde ce qui fait son style, et on t’en dessine trois nouvelles versions.</p><button type="button" class="btn g sm" id="varGo">Dessiner 3 variantes</button></details></div>`}
+    ${S.copied?'':`<details><summary>3 variantes de cette tenue</summary><p class="note">On garde ce qui fait son style, et on t’en dessine trois nouvelles versions.</p><button type="button" class="btn g sm" id="varGo">Dessiner 3 variantes</button></details>`}</div>`}
 const hx=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 function rcHTML(){if(!rcP)return '<p class="note">Lecture des couleurs…</p>';
   return `<p class="note">1. Touche la couleur à remplacer</p><div class="swatches">${rcP.map((p,i)=>`<button type="button" class="sw${rcA===i?' on':''}" data-rca="${i}" style="--c:${p.hex}" aria-label="Couleur ${i+1} de la tenue" aria-pressed="${rcA===i}"></button>`).join('')}</div>
@@ -555,12 +559,12 @@ async function cutBg(src){const i=await LAY.load(src),w=i.naturalWidth,h=i.natur
 /* à l'ajout : un fond blanc est retiré tout seul. Un fond de couleur fait souvent partie du logo, on n'y touche pas */
 async function autoCut(src){try{const i=await LAY.load(src),c=LAY.cv(1),x=c.getContext('2d'),w=i.naturalWidth,h=i.naturalHeight;for(const[X,Y]of[[0,0],[w-1,0],[0,h-1],[w-1,h-1]]){x.drawImage(i,X,Y,1,1,0,0,1,1);if(Math.min(...x.getImageData(0,0,1,1).data)<235)return null}return await cutBg(src)}catch(e){return null}}
 /* tout ce qu'il faut pour retrouver une tenue à l'identique */
-const LCFG=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock'];
+const LCFG=['copied','cpSign','cpTxt','name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock'];
 const layCfg=()=>Object.assign(clone(Object.fromEntries(LCFG.map(k=>[k,S[k]===undefined?null:S[k]]))),{sponsors:clone(S.sponsors)});
 /* fiche atelier : textes exacts, style et emplacements */
-function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (k?k[0]+' ':'')+h};
-  for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l} : aucun`);continue}
+function laySheet(c){const L=c.copied&&c.cpSign?['  TENUE RECOPIÉE D’UNE TENUE DU CLIENT : imprimer le visuel tel quel. Ses textes et ses logos font déjà partie du dessin.']:[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (k?k[0]+' ':'')+h};
+  for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(t&&(c.cpTxt||[]).includes(el)){L.push(`- ${l} : « ${t} » · déjà dans le dessin, ne pas l’ajouter`);continue}if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l} : aucun`);continue}
     const f=fontOf((c.fonts||{})[el]);L.push(`- ${l} : « ${t} » · ${z.join(', ')}`,`    police ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italique':''}${f.wd?` width ${f.wd}%`:''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · couleur ${nm(s.color)}${s.outline?` · contour ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · sans contour'}${s.k!==1?` · taille ${Math.round(s.k*100)} %`:''}${(+s.slant||0)+f.sl?` · inclinaison ${(+s.slant||0)+f.sl}°`:''}${s.fx?` · effet ${s.fx==='ombre'?'ombre portée':'double contour'}`:''}`)}
   L.push(HKFlags.name(c.flag)?`- Drapeau au col, au dos : ${HKFlags.name(c.flag)} (${c.flag})`:'- Drapeau au col : aucun');
-  if(c.pos)L.push(`- Logo ${C.LOGO_NAME||C.BRAND} (couleur, tout blanc ou tout noir : garder à chaque endroit la version du visuel) : ${LAY.signTxt()}, à la taille du visuel, à ne jamais réduire ; en grand aussi sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)`);
+  if(c.copied&&c.cpSign)L.push(`- Logo ${C.LOGO_NAME||C.BRAND} : en petit, aux places et à la taille du visuel`);else if(c.pos)L.push(`- Logo ${C.LOGO_NAME||C.BRAND} (couleur, tout blanc ou tout noir : garder à chaque endroit la version du visuel) : ${LAY.signTxt()}, à la taille du visuel, à ne jamais réduire ; en grand aussi sur l’arrière du pantalon, sous la ceinture (rien d’autre à cet endroit)`);
   L.push('- Rien d’autre ne doit être imprimé : ni numéro, ni texte, ni marque en plus.');return L}

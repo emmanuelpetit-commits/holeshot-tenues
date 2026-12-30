@@ -58,7 +58,7 @@ function layMigrate(S,old){
   for(const k in S.pos)S.pos[k]=offSeat(S.pos[k],POS_DEF[k][0]);
   (S.sponsors||[]).forEach(x=>{const used=S.sponsors.flatMap(y=>y===x?[]:y.spots);x.spots=offSeat(x.spots,SPOTS.find(z=>!used.includes(z))||'Lower legs')});laySync(S);return S}
 /* anciens champs encore lus par le panier et l'atelier, déduits de la configuration */
-function laySync(S){if(S.pos)S.pos.num=oneFront(S.pos.num);S.wantName=elOn(S,'first');S.wantNum=elOn(S,'num');S.gen=S.gen||{};S.gen.txt=!!S.gen.prop;S.gen.sp=!!(S.sponsors&&S.sponsors.length||S.demoSp)&&!!S.spRights&&!!(S.spSign||'').trim()}
+function laySync(S){if(S.pos)S.pos.num=oneFront(S.pos.num);const D=S.cpTxt||[];S.wantName=elOn(S,'first')||D.includes('first');S.wantNum=elOn(S,'num')||D.includes('num');S.gen=S.gen||{};S.gen.txt=!!S.gen.prop;S.gen.sp=!!(S.sponsors&&S.sponsors.length||S.demoSp)&&!!S.spRights&&!!(S.spSign||'').trim()}
 
 const LAY=(()=>{
 const TPL='../img/template-blank.jpg',MASK='../img/template-mask.png',N=1024;
@@ -177,7 +177,10 @@ function wanted(c){const L=[];
 /* déplacé par le client. Une place seulement figée (P sans m) garde les règles automatiques du dessin */
 const moved=(c,x)=>{const A=(c.adj||{})[x.el+'|'+x.z];return!!A&&!!(A.m||A.u||A.v)};
 const chestFree=c=>!wanted(c).some(x=>(x.z==='Jersey front'||x.z==='Lower front')&&/^(team|sp:)/.test(x.el));
-function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];const H=w=>w/BRAND_R,BIG=[SIGN.col.at[0],SIGN.col.at[1]+4+H(LOGO_MAX)/2,LOGO_MAX,H(LOGO_MAX)],big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),at=s=>{const W=s.p==='jb'?LOGO_DOS:logoW(c);return[s.at[0],s.at[1]+(s.bas?-1:1)*H(W)/2,W,H(W)]},mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
+function brandItems(c,fixed=[]){if(!C.BRAND_LOGO)return[];
+  /* tenue recopiée d'une photo : signature petite, seulement là où le dessin est uni (copie.js) */
+  if(c.copied&&c.cpSign)return c.cpSign.map(p=>({el:'maax',k:'maax',z:HKCopie.ZS[p.k],cx:p.cx,cy:p.cy,w:p.w,h:p.w/BRAND_R,rot:0,base:0,bi:0}));
+  const H=w=>w/BRAND_R,BIG=[SIGN.col.at[0],SIGN.col.at[1]+4+H(LOGO_MAX)/2,LOGO_MAX,H(LOGO_MAX)],big=chestFree(c)&&!fixed.some(x=>hit(x,{cx:BIG[0],cy:BIG[1],w:BIG[2],h:BIG[3],rot:0})),at=s=>{const W=s.p==='jb'?LOGO_DOS:logoW(c);return[s.at[0],s.at[1]+(s.bas?-1:1)*H(W)/2,W,H(W)]},mk=([cx,cy,w,h],z)=>{const k=Math.min(w/BRAND_R,h);return{el:'maax',k:'maax',z,cx,cy,w:BRAND_R*k,h:k,rot:0,base:0,bi:0}};
   const L=signsAt().map(s=>Object.assign(mk(big&&s==='col'?BIG:at(SIGN[s]),SIGN[s].p==='jb'?'Back signature':'Signature'),{sg:s}));
   if(big&&!signsAt().includes('col'))L.unshift(mk(BIG,'Chest'));return L.concat(mk(SEAT,'Back of pants'))}
 /* un élément ajouté quand les autres sont figés : la place libre la plus proche de la sienne, en plus petit s'il le faut */
@@ -349,7 +352,7 @@ let maskPx;async function conflicts(L,c){await needMask();
 
 /* ---------- cache et affichage ---------- */
 const sig=s=>s?s.length+s.slice(200,260)+s.slice(s.length>>1,(s.length>>1)+80)+s.slice(-60):'';
-const cfgKey=c=>JSON.stringify([ELS.map(([e])=>elOn(c,e)?[elPrint(c,e),styOf(c,e),c.pos[e],(c.fonts||{})[e]]:0),c.flag,c.adj,C.BRAND_SIGN,logoW(c),LOGO_DOS,!!c.copied,allSp(c).map(s=>[s.id,spotsOf(s),s.k||1,s.src.length,s.src.slice(-24)])]);
+const cfgKey=c=>JSON.stringify([ELS.map(([e])=>elOn(c,e)?[elPrint(c,e),styOf(c,e),c.pos[e],(c.fonts||{})[e]]:0),c.flag,c.adj,C.BRAND_SIGN,logoW(c),LOGO_DOS,!!c.copied,c.cpSign,allSp(c).map(s=>[s.id,spotsOf(s),s.k||1,s.src.length,s.src.slice(-24)])]);
 const raw=i=>S.img.props&&S.img.props[i]||(i===S.choice?S.img.base:null);
 const live=()=>HKGen.isReal()&&!S.demoImgs;
 const key=(i=S.choice)=>sig(i===S.choice?S.img.base:raw(i))+cfgKey(S);
@@ -368,7 +371,7 @@ let pT;const soon=()=>{clearTimeout(pT);pT=setTimeout(()=>paint().catch(e=>conso
 /* ---------- la tenue devient cliquable : zones libres et éléments à faire glisser ---------- */
 const isSp=()=>S.step===3;
 function selEl(){let e=S.sel;const A=allSp(S);if(isSp()){if(!/^sp:/.test(e||'')||!A.some(x=>'sp:'+x.id===e))e=A.length?'sp:'+A[A.length-1].id:null}else if(!ELS.some(x=>x[0]===e))e='first';return S.sel=e}
-const zonesOf=el=>EL_ZONES[kindOf(el)]||[];
+const zonesOf=el=>/^sp:/.test(el)&&(S.sponsors.find(x=>'sp:'+x.id===el)||{}).des?[]:EL_ZONES[kindOf(el)]||[];
 const listOf=el=>{if(/^sp:/.test(el)){const s=S.sponsors.find(x=>'sp:'+x.id===el);return s?s.spots:[]}return S.pos[el]};
 const zBoxes=z=>ZP[z]?[({top:[PANEL[ZP[z][0]].cx,ZP[z][0]==='jf'?182:112,200,50,0],mid:[768,262,150,130,0],bot:[PANEL[ZP[z][0]].cx,412,200,50,0]})[ZP[z][1]]]:ZONE[z];
 const pct=v=>(v/N*100).toFixed(2)+'%';
@@ -388,7 +391,7 @@ const cur=el=>shown.find(x=>x.el===el&&x.z===S.selZ&&x.bg)||shown.find(x=>x.el==
 const colOf=el=>{const s=styOf(S,el),i=cur(el);return s.auto&&i&&i.col?i.col:{color:s.color,ocol:s.ocol}};
 function advice(){const el=S.sel,i=cur(el);if(!i)return'';return HKColors.adviceHTML(i.bg,HKColors.advise(i.bg,{pour:'texte'}),c=>`data-adv="${c.hex}" data-advo="${c.out}" data-advm="${c.must?1:0}" aria-pressed="${colOf(el).color===c.hex}"`,true)+(styOf(S,el).auto?'':'<button type="button" class="lnk" data-advauto="1">Back to the automatic color</button>')}
 const toggle=(el,z)=>{const L=listOf(el);if(!L)return;if(L.includes(z)){HKEdit.partir(el,z);L.splice(L.indexOf(z),1);delete S.adj[el+'|'+z];if(S.selZ===z)S.selZ=null}else{L.push(z);S.selZ=z}};
-return{plan,refit,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,brandFor,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' and '),logoW,LOGO_MIN,readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
+return{plan,refit,busyAt,fabric,sponsorArt,onlyPanels,crop,hasMagenta,advice,colOf,compose,items,conflicts,img,paint,ready,soon,key,overlay,selEl,zonesOf,listOf,toggle,adjOf,moved,freeze,settle,hit,corners,onFabric,needMask,nameOf,kindOf,zBoxes,boxCss,pct,TORSO,NECK,ZP,SIZE,FRONT,BUSY,brandItems,brandFor,signTxt:()=>signsAt().map(s=>SIGNS[s]).join(' and '),logoW,LOGO_MIN,readZone,zonePx,wanted,allSp,cfgKey,sig,live,load,cv,ZONE,PANEL,get shown(){return shown},get over(){return over},get sq(){return sq}}})();
 const layImg=i=>LAY.img(i);
 
 /* ---------- réglages d'un élément posé : taille, rotation, remise en place ---------- */
@@ -407,13 +410,14 @@ const COLSW=(sel,attr)=>`<div class="swatches">${COLORS.map(c=>`<button type="bu
 
 /* ---------- étape 3 : personnalisation ---------- */
 function layStep2(){const el=LAY.selEl();fTab=el;const s=styOf(S,el),lab=ELS.find(e=>e[0]===el)[1],has=!!elText(S,el);
-  const F=(id,k,l,ph,mx,num)=>`<label class="f">${l} <input type="text" id="${id}" data-el="${k}" maxlength="${mx}" value="${esc(S[id])}" autocomplete="off"${num?' inputmode="numeric"':''} placeholder="${ph}"></label>`;
+  const D=S.cpTxt||[],F=(id,k,l,ph,mx,num)=>`<label class="f">${l} <input type="text"${D.includes(k)?' disabled':''} id="${id}" data-el="${k}" maxlength="${mx}" value="${esc(S[id])}" autocomplete="off"${num?' inputmode="numeric"':''} placeholder="${ph}"></label>`;
   return `<span class="lbl">Step 3 of 7</span><h2>Customize</h2><p class="sub">Type your text: it goes straight onto your gear. The artwork itself no longer changes.</p>
     <div class="box typo"><div class="three">${F('name','first','First name','e.g. Noah',14)}${F('last','last','Last name','e.g. Miller',16)}${F('nick','nick','Nickname','e.g. The Rocket',16)}${F('num','num','Number','e.g. 07',3,1)}${F('brand','team','Team name','e.g. MX Team 77',18)}
       ${HKFlags.field()}</div>
+    ${D.length?`<p class="cpw">${D.map(k=>esc(elPrint(S,k))).join(', ')}: already in the design, copied from your photo. <button type="button" class="lnk" id="cpFix">Change it</button></p>`:''}
     <div role="group" aria-label="Number positions"><b style="font-size:14px">Your number goes big on the back. Want it anywhere else?</b><div class="chips">${[['Jersey front','Front'],['Hip','On the pants']].map(([z,l])=>{const on=S.pos.num.includes(z);return `<button type="button" class="chip${on?' on':''}" data-numz="${z}" aria-pressed="${on}">${on?'✓':'+'} ${l}</button>`}).join('')}</div></div>
     <div><b style="font-size:14px">Adjust each text</b><div class="etabs" role="tablist">${ELS.map(([k,l])=>`<button type="button" role="tab" class="chip${k===el?' on':''}" data-etab="${k}" aria-selected="${k===el}">${l}</button>`).join('')}</div></div>
-    ${has?`<label class="sib"><input type="checkbox" id="elOn"${s.off?'':' checked'}> <span>${lab} on the gear</span></label>${s.off?'':`
+    ${D.includes(el)?`<p class="note">${lab}: already in the design.</p>`:has?`<label class="sib"><input type="checkbox" id="elOn"${s.off?'':' checked'}> <span>${lab} on the gear</span></label>${s.off?'':`
     <div><b style="font-size:14px">Where?</b><p class="note" style="margin:2px 0 0">Tap a + on the picture, or choose here.</p>${layChips(el)}</div>${layCtl(el)}${layWarn()}
     <div><b style="font-size:14px">Color</b><div id="layAdv">${LAY.advice()}</div>${COLSW(LAY.colOf(el).color,'data-ec')}</div>
     <div><label class="sib"><input type="checkbox" id="elOut"${s.outline?' checked':''}> <span><b>Outline</b></span></label>${s.outline?COLSW(LAY.colOf(el).ocol,'data-eo'):''}</div>
@@ -428,10 +432,10 @@ function layStep2(){const el=LAY.selEl();fTab=el;const s=styOf(S,el),lab=ELS.fin
 function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
   return `<span class="lbl">Step 4 of 7</span><h2>Your sponsors</h2><p class="sub">Logos from your club, your local shop, your family. They go on exactly as they are, from your own file: never redrawn, never stretched.</p>
     <div class="box">${HKPreuves.recherche()}<label class="drop" data-kind="sp">Drop logos here (PNG, SVG, JPG)<input type="file" id="spFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple></label>
-    <div class="spl">${all.map((sp,i)=>{const me='sp:'+sp.id===el;return `<div class="spw${me?' on':''}"><div class="sp"><button type="button" class="th" data-sps="${esc(sp.id)}" aria-label="Adjust ${esc(sp.name)}"><img src="${sp.src}" alt=""></button><button type="button" class="spn" data-sps="${esc(sp.id)}" aria-expanded="${me}"><b>${esc(sp.name)}</b><small>${sp.spots.length?esc(sp.spots.join(', ')):'<span class="ko">Not placed yet</span>'}</small>${HKPreuves.mini(sp)?`<small>${HKPreuves.mini(sp)}</small>`:''}</button><button class="x" type="button" data-rms="${i}" aria-label="Remove ${esc(sp.name)}">✕</button></div>
-      ${me?`<div class="spx">${HKPreuves.versions(sp)?`<div><b style="font-size:14px">Logo colour</b>${HKPreuves.versions(sp)}</div>`:''}${HKPreuves.carte(sp)}<div><b style="font-size:14px">Where?</b><p class="note" style="margin:2px 0 0">One or more spots: tap a + on the picture, or choose here.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok||sp.off||sp.lettres?'':'<button type="button" class="chip" id="spCut">Remove the plain background</button>'}${sp.src0?'<button type="button" class="chip" id="spUncut">Put the background back</button>':''}<button type="button" class="chip" id="spDup">Duplicate this logo</button></div>${layWarn()}</div>`:''}</div>`}).join('')||'<p class="note">No logo? No problem, your gear will have no sponsors.</p>'}</div>
-    <p class="note">On the chest, your team name comes first, then your sponsors. ${esc(C.SITE||C.BRAND)} always signs your jersey in the same spots: ${esc(LAY.signTxt())}. Its logo is also large on the back of the pants.</p>
-    ${LAY.brandItems(Object.assign({},S,{logoK:1})).some(x=>x.sg==='col'&&x.w>LAY.logoW({})+1)?'':`<div class="lbtn" role="group" aria-label="${esc(C.LOGO_NAME||C.BRAND)} logo size"><b style="font-size:14px;flex-basis:100%">${esc(C.LOGO_NAME||C.BRAND)} logo</b>${[[1,'Large'],[1.2,'Even larger']].map(([k,t])=>`<button type="button" class="chip${(S.logoK>1)===(k>1)?' on':''}" data-logok="${k}" aria-pressed="${(S.logoK>1)===(k>1)}">${t}</button>`).join('')}</div>`}
+    <div class="spl">${all.map((sp,i)=>{const me='sp:'+sp.id===el;return `<div class="spw${me?' on':''}"><div class="sp"><button type="button" class="th" data-sps="${esc(sp.id)}" aria-label="Adjust ${esc(sp.name)}"><img src="${sp.src}" alt=""></button><button type="button" class="spn" data-sps="${esc(sp.id)}" aria-expanded="${me}"><b>${esc(sp.name)}</b><small>${sp.des?'In the design: '+esc(HKCopie.visages(sp)):sp.spots.length?esc(sp.spots.join(', ')):'<span class="ko">Not placed yet</span>'}</small>${HKPreuves.mini(sp)?`<small>${HKPreuves.mini(sp)}</small>`:''}</button><button class="x" type="button" data-rms="${i}" aria-label="Remove ${esc(sp.name)}">✕</button></div>
+      ${me?`<div class="spx">${HKPreuves.versions(sp)?`<div><b style="font-size:14px">Logo colour</b>${HKPreuves.versions(sp)}</div>`:''}${HKPreuves.carte(sp)}${sp.des?'<p class="note" style="margin:0">This logo comes from your photo. It is copied in the same place as on your kit.</p>':`<div><b style="font-size:14px">Where?</b><p class="note" style="margin:2px 0 0">One or more spots: tap a + on the picture, or choose here.</p>${layChips(el)}</div>${layCtl(el)}<div class="lbtn">${sp.ok||sp.off||sp.lettres?'':'<button type="button" class="chip" id="spCut">Remove the plain background</button>'}${sp.src0?'<button type="button" class="chip" id="spUncut">Put the background back</button>':''}<button type="button" class="chip" id="spDup">Duplicate this logo</button></div>${layWarn()}`}</div>`:''}</div>`}).join('')||'<p class="note">No logo? No problem, your gear will have no sponsors.</p>'}</div>
+    ${S.copied&&S.cpSign?'<p class="note">Your kit is copied as it is, so our logo stays very small, where the fabric is plain.</p>':`<p class="note">On the chest, your team name comes first, then your sponsors. ${esc(C.SITE||C.BRAND)} always signs your jersey in the same spots: ${esc(LAY.signTxt())}. Its logo is also large on the back of the pants.</p>`}
+    ${S.copied&&S.cpSign||LAY.brandItems(Object.assign({},S,{logoK:1})).some(x=>x.sg==='col'&&x.w>LAY.logoW({})+1)?'':`<div class="lbtn" role="group" aria-label="${esc(C.LOGO_NAME||C.BRAND)} logo size"><b style="font-size:14px;flex-basis:100%">${esc(C.LOGO_NAME||C.BRAND)} logo</b>${[[1,'Large'],[1.2,'Even larger']].map(([k,t])=>`<button type="button" class="chip${(S.logoK>1)===(k>1)?' on':''}" data-logok="${k}" aria-pressed="${(S.logoK>1)===(k>1)}">${t}</button>`).join('')}</div>`}
     ${layAdapt()}
     ${all.length?`<div class="decl"><b>Sponsor permission</b><p>You can use your sponsors’ real logos if your rider is genuinely sponsored by them. For that, we ask you to declare it:</p>${HKPreuves.on&&all.some(x=>x.marque)?`<p>For a big brand, you will also sign a declaration naming it before you pay. ${HKPreuves.PAS}</p>`:''}
     <p class="decl-t">"I declare that each of the sponsors above has authorized me to reproduce its logo on this gear, for my rider's use. I will prove it if ${esc(C.SITE||C.BRAND)} or the workshop asks me to, and I accept responsibility for any claim from an owner of these logos. Without this permission, the gear cannot be made with these logos."</p>
@@ -441,7 +445,7 @@ function layStep3(){const all=sponsorsAll(),el=LAY.selEl();
 
 /* ---------- annuler, rétablir, avant / après, copie ---------- */
 const HIST=(()=>{let past=[],next=[],cur=null,t=0,mute=false;
-  const FK=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock','choice','logoK'];
+  const FK=['copied','cpSign','cpTxt','name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock','choice','logoK'];
   const shot=()=>{const o={};FK.forEach(k=>o[k]=clone(S[k]===undefined?null:S[k]));o.sponsors=S.sponsors.map(x=>Object.assign({},x,{spots:x.spots.slice()}));o.props=S.img.props.slice();o.base=S.img.base;o.vers=Object.fromEntries(Object.entries(S.vers).map(([k,v])=>[k,v.slice()]));o.vcur=Object.assign({},S.vcur);
     o.key=JSON.stringify(FK.map(k=>o[k]))+o.sponsors.map(x=>x.id+x.spots+(x.k||1)+(x.v||'')+x.src.length).join()+o.props.map(LAY.sig).join()+LAY.sig(o.base);return o};
   const put=o=>{FK.forEach(k=>S[k]=clone(o[k]));S.sponsors=o.sponsors.map(x=>Object.assign({},x,{spots:x.spots.slice()}));S.img.props=o.props.slice();S.img.base=o.base;S.vers=Object.fromEntries(Object.entries(o.vers).map(([k,v])=>[k,v.slice()]));S.vcur=Object.assign({},o.vcur);S.gen.kid=false};
@@ -469,7 +473,7 @@ function layTools(){if(!LAY.live()||!S.gen.prop)return '';const L=propList(),V=S
     <details><summary>Change one color, leave the rest alone</summary><div id="rcBox">${rcHTML()}</div></details>
     ${L.length>1?`<details><summary>Mix the designs</summary><p class="note">Take each piece from the design you prefer.</p><div class="mixg">${MIXV.map(([k,l])=>`<label class="f">${l} <select data-mix="${k}">${L.map(i=>`<option value="${i}"${i===S.choice?' selected':''}>${esc(propName(i))}</option>`).join('')}</select></label>`).join('')}</div><button type="button" class="btn g sm" id="mixGo">Mix</button>
       <label class="f" style="margin-top:12px">Or keep these graphics with the colors of <select id="mixCol">${L.filter(i=>i!==S.choice).map(i=>`<option value="${i}">${esc(propName(i))}</option>`).join('')}</select></label><button type="button" class="btn g sm" id="mixColGo">Use these colors</button></details>`:''}
-    <details><summary>3 variations of this gear</summary><p class="note">We keep what gives it its style and draw you three new versions.</p><button type="button" class="btn g sm" id="varGo">Draw 3 variations</button></details></div>`}
+    ${S.copied?'':`<details><summary>3 variations of this gear</summary><p class="note">We keep what gives it its style and draw you three new versions.</p><button type="button" class="btn g sm" id="varGo">Draw 3 variations</button></details>`}</div>`}
 const hx=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 function rcHTML(){if(!rcP)return '<p class="note">Reading the colors…</p>';
   return `<p class="note">1. Tap the color to replace</p><div class="swatches">${rcP.map((p,i)=>`<button type="button" class="sw${rcA===i?' on':''}" data-rca="${i}" style="--c:${p.hex}" aria-label="Color ${i+1} of the gear" aria-pressed="${rcA===i}"></button>`).join('')}</div>
@@ -556,12 +560,12 @@ async function cutBg(src){const i=await LAY.load(src),w=i.naturalWidth,h=i.natur
 /* à l'ajout : un fond blanc est retiré tout seul. Un fond de couleur fait souvent partie du logo, on n'y touche pas */
 async function autoCut(src){try{const i=await LAY.load(src),c=LAY.cv(1),x=c.getContext('2d'),w=i.naturalWidth,h=i.naturalHeight;for(const[X,Y]of[[0,0],[w-1,0],[0,h-1],[w-1,h-1]]){x.drawImage(i,X,Y,1,1,0,0,1,1);if(Math.min(...x.getImageData(0,0,1,1).data)<235)return null}return await cutBg(src)}catch(e){return null}}
 /* tout ce qu'il faut pour retrouver une tenue à l'identique */
-const LCFG=['name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock'];
+const LCFG=['copied','cpSign','cpTxt','name','last','nick','num','brand','flag','fonts','fontSame','sty','pos','adj','lock'];
 const layCfg=()=>Object.assign(clone(Object.fromEntries(LCFG.map(k=>[k,S[k]===undefined?null:S[k]]))),{sponsors:clone(S.sponsors)});
 /* fiche atelier : textes exacts, style et emplacements */
-function laySheet(c){const L=[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (k?k[0]+' ':'')+h};
-  for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l}: none`);continue}
+function laySheet(c){const L=c.copied&&c.cpSign?['  KIT COPIED FROM THE CUSTOMER’S OWN KIT: print the artwork as it is. Its texts and logos are already part of the design.']:[],nm=h=>{const k=COLORS.find(x=>x[1]===h);return (k?k[0]+' ':'')+h};
+  for(const[el,l]of ELS){const s=styOf(c,el),t=elPrint(c,el),z=(c.pos||{})[el]||[];if(t&&(c.cpTxt||[]).includes(el)){L.push(`- ${l}: “${t}” · already in the design, do not add it`);continue}if(!t||s.off||!z.length){if(el==='first'||el==='num')L.push(`- ${l}: none`);continue}
     const f=fontOf((c.fonts||{})[el]);L.push(`- ${l}: « ${t} » · ${z.join(', ')}`,`    font ${f.fam}${f.fw!==400?' '+f.fw:''}${f.fs==='italic'?' italic':''}${f.wd?` width ${f.wd}%`:''} (fonts.google.com/specimen/${f.fam.replace(/ /g,'+')}) · color ${nm(s.color)}${s.outline?` · outline ${nm(s.ocol)}${s.ow!==1?' x'+s.ow:''}`:' · no outline'}${s.k!==1?` · size ${Math.round(s.k*100)}%`:''}${(+s.slant||0)+f.sl?` · slant ${(+s.slant||0)+f.sl}°`:''}${s.fx?` · effect ${s.fx==='ombre'?'drop shadow':'double outline'}`:''}`)}
   L.push(HKFlags.name(c.flag)?`- Flag on the collar, back: ${HKFlags.name(c.flag)} (${c.flag})`:'- Flag on the collar: none');
-  if(c.pos)L.push(`- ${C.LOGO_NAME||C.BRAND} logo (full color, all white or all black: in each spot, keep the version shown on the artwork): ${LAY.signTxt()}, at the size shown on the artwork, never to be reduced; large on the back of the pants too, below the waistband (nothing else in that spot)`);
+  if(c.copied&&c.cpSign)L.push(`- ${C.LOGO_NAME||C.BRAND} logo: small, at the places and size shown on the artwork`);else if(c.pos)L.push(`- ${C.LOGO_NAME||C.BRAND} logo (full color, all white or all black: in each spot, keep the version shown on the artwork): ${LAY.signTxt()}, at the size shown on the artwork, never to be reduced; large on the back of the pants too, below the waistband (nothing else in that spot)`);
   L.push('- Print nothing else: no extra number, text or brand.');return L}

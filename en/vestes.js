@@ -27,8 +27,10 @@ const okd=k=>fresh(k)&&st(k).ok===keyOf(k);
 
 /* ---------- textes et logos ---------- */
 /* un sponsor paie pour être vu : si sa place n'existe pas sur la pièce (cuisse, gants, manche d'une veste), il passe devant s'il y reste une place, sinon en bas du dos, hors du dessin */
-function conf(c,k){const o=Object.assign({},c,{pos:clone(c.pos),sponsors:clone(c.sponsors||[]),demoSp:false}),has=z=>TORSO.includes(z)||!!K[k].arms[SLEEVES.indexOf(z)];
+function conf(c,k){const o=Object.assign({},c,{pos:clone(c.pos),sponsors:clone(c.sponsors||[]),demoSp:false}),D=c.cpTxt||[],has=z=>TORSO.includes(z)||!!K[k].arms[SLEEVES.indexOf(z)];
   for(const[el]of ELS){const L=(o.pos[el]||[]).filter(has);o.pos[el]=L.length||!(o.pos[el]||[]).length?L:[POS_DEF[el][0]]}
+  /* tenue recopiée : ses textes sont dans le dessin du maillot, il faut les poser sur la veste */
+  if(D.length){o.sty=clone(c.sty||{});for(const el of D)if(o.sty[el])o.sty[el].off=false}if(c.cpSign){o.cpSign=null;o.copied=false}
   if(c.demoSp)o.sponsors=clone(DEMO_SP).concat(o.sponsors);
   let front=elOn(c,'num')&&o.pos.num.some(isF)?1:0;for(const s of o.sponsors){s.spots=spotsOf(s);const L=s.spots.filter(has);s.lost=s.spots.length>0&&!L.length;if(!s.lost)s.spots=L;if(L.some(isF))front++}
   for(const s of o.sponsors)if(s.lost)s.spots=[front++<2?FRONT[0]:TORSO[4]];

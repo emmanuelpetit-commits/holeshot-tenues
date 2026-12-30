@@ -952,3 +952,19 @@ header nav a[href$="compte.html"]:before{content:"";width:22px;height:22px;backg
 .kready[hidden]{display:none}.kready.sq img,.kready.sq span{width:88px;aspect-ratio:1;object-fit:contain;background:#fff}.kready.sq span{background:none}
 /* essayage : le bouton qui lance les images est dans la dernière boîte, celui du bas ne sert plus qu'à la barre fixe */
 .nav2 .dup{display:none}.tgo{border:2px solid var(--r)}
+
+/* ---------- « J'ai déjà la tenue » (copie.js) ---------- */
+.cpl{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.cpok{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:#8fdc9a}
+.cpw{margin:0;border-left:3px solid #ffb020;background:#2a2110;padding:10px 12px;font-size:15px}
+.cpq{display:grid;gap:10px;border:2px solid #ffb020;background:#241c10;padding:14px;margin:0 0 14px}
+.cpq>b,.cpq>div>b{font-size:18px;line-height:1.2}.cpq p{margin:0}.cpq.vu{border-color:#54483a}
+.cpq .lnk,.cplo .lnk{justify-self:start;min-height:40px;text-align:left}
+.cpadd{height:58px;flex:none;width:100%;box-sizing:border-box}
+.cplo{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}.cplo>img{width:84px;height:64px;object-fit:contain;background:#fff}.cplo>div{display:grid;gap:8px}.cplo:not(:has(img)){grid-template-columns:1fr}
+.cplo.cpq>img{align-self:start}.cpls{display:grid;gap:10px;margin-top:10px}.cpoff{text-decoration:line-through;opacity:.6}
+.cpf{position:relative;display:inline-flex;align-items:center;cursor:pointer}.cpf input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.cpc{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}.cpc>span{grid-column:1/-1;font-weight:650;font-size:15px}
+.cpc button{padding:0;border:1px solid var(--line);background:#111113;color:var(--w);display:grid;grid-template-rows:auto auto}.cpc img{width:100%;aspect-ratio:1;object-fit:contain;background:#111113;display:block}.cpc small{padding:6px;font-size:13px}
+.cpzo{border:0;background:none;padding:0;max-width:96vw}.cpzo img{max-width:96vw;max-height:88vh;display:block;margin:auto}
+.cpm{display:grid;gap:10px}.cpm p{margin:0}

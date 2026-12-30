@@ -63,9 +63,9 @@ window.HKGen=(()=>{
   /* moteur retiré, saturé ou en panne chez Google : on dessine avec le suivant. Pas pour un refus de notre studio (code en lettres) ni un crédit épuisé */
   const away=e=>!final(e)&&(e.status===404||e.status===400&&/model/i.test(e.message)||[429,500,503].includes(e.status)&&!/^[A-Z_]+$/.test(e.code||''));
   /* prompt + images de référence → dataURL de l'image générée */
-  async function generate({prompt,images=[],aspect='1:1',signal}){
+  async function generate({prompt,images=[],aspect='1:1',signal,max}){
     if(!isReal())throw new Error('Générateur non configuré');
-    const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s));
+    const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s,max));
     const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:aspect}}};
     const models=MODELS.filter(m=>!gone.has(m));let last;
     for(const model of models){
@@ -82,9 +82,9 @@ window.HKGen=(()=>{
   }
   /* question avec réponse texte seulement (contrôle qualité) */
   /* solo : demande hors d'une création (logo ajouté…), un arrêt précédent ne la bloque pas */
-  async function ask({prompt,images=[],signal,solo}){
+  async function ask({prompt,images=[],signal,solo,max}){
     if(!isReal())throw new Error('Générateur non configuré');
-    const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s));
+    const parts=[{text:prompt}];for(const s of images.filter(Boolean))parts.push(await toPart(s,max));
     const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT']}};
     let last;
     for(const model of C.AI_CHECK_MODELS){try{const j=await call(model,body,signal,solo);
