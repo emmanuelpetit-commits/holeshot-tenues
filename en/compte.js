@@ -11,7 +11,9 @@ const AUTH=`https://shopify.com/authentication/${A.SHOP_ID}`,API=`https://shopif
 const HUB=EN?BACK.replace(/\/en\/([^/]*)$/,'/$1'):BACK,LANG='mx_langue';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const mem={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{sessionStorage.setItem(k,JSON.stringify(v))},del:k=>sessionStorage.removeItem(k)};
-const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter',CMD='mx_commande';
+const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter',CMD='mx_commande',SAUVE='mx_sauver';
+/* venu du studio pour sauvegarder sa tenue (sauver.js) : une fois connecté, il y retourne et elle part toute seule */
+const sauve=()=>{const f=mem.get(SAUVE);if(f&&Date.now()-f.at<18e5&&/^\/(?!\/)/.test(f.url))return f;mem.del(SAUVE);return null};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rnd=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
 class Out extends Error{}                       // plus connecté : on repropose la connexion
@@ -74,8 +76,8 @@ async function orders(){
     o.nodes=o.nodes.map(n=>({cancelledAt:null,fulfillmentStatus:'',statusPageUrl:'',totalPrice:null,...n,lineItems:{nodes:((n.lineItems||{}).nodes||[]).map(l=>({...l,customAttributes:l.customAttributes||[]}))},fulfillments:n.fulfillments||{nodes:[]}}));return o}
   catch(e){if(!(e instanceof Bug))throw e;first=first||e;tried.push(e.code+(e.said?' '+e.said:''))}
   throw first}
-async function atelier(path=''){
-  const r=await fetch(A.STATUS_URL+path,{method:'POST',headers:{Authorization:await access()}});
+async function atelier(path='',d){
+  const r=await fetch(A.STATUS_URL+path,{method:'POST',headers:{Authorization:await access()},...(d?{body:JSON.stringify(d)}:{})});
   if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 async function setNews(on){
   const f=on?'customerEmailMarketingSubscribe':'customerEmailMarketingUnsubscribe',d=(await gql(`mutation{${f}{emailAddress{marketingState} userErrors{code message}}}`))[f];
@@ -87,13 +89,13 @@ let me=null,steps=null,busy=false,msg='',asked=false;
 const flash=()=>{const m=msg;msg='';return m?`<p class="ko" role="alert">${esc(m)}</p>`:''};
 function signin(){
   me=null;
-  box.innerHTML=`<h1>My account</h1>${flash()}<p class="sub">${mem.get(CMD)?`Sign in with the email used for order ${esc(mem.get(CMD))}.`:'Find your orders and follow every step, from final proof to delivery.'}</p>
+  const sv=sauve();box.innerHTML=`<h1>${sv?'Save your gear':'My account'}</h1>${flash()}<p class="sub">${sv?'Sign in: we take you back to your gear and save it. It is still on this device.':mem.get(CMD)?`Sign in with the email used for order ${esc(mem.get(CMD))}.`:'Find your saved gear and follow your orders, from final proof to delivery.'}</p>
   <div class="box"><p>You enter your email, you receive a code, that's it. No password. Your account is created the first time you sign in.</p>
   <label class="ck"><input type="checkbox" id="news"><span>I also want the newsletter: new products and offers. <small class="note">Optional, unsubscribe any time.</small></span></label>
   <button type="button" class="btn full" id="go">Sign in</button>
   <p class="note">Accounts are for adults only: parents or guardians of the rider. Already ordered without an account? Use the same email and your order will be there.</p></div>
   <p class="note">Sign-in is handled by Shopify, our sales provider. <a href="./#mentions">Your data</a></p>
-  <a class="btn g full" href="./#studio">Create gear without an account</a>`}
+  ${sv?`<a class="btn g full" href="${esc(sv.url)}">Back to my gear</a>`:'<a class="btn g full" href="./#studio">Create gear without an account</a>'}`}
 const why=e=>e.code?`<p class="note">The problem is on our side, not yours. Code: ${esc(e.code)}</p>`:'<p class="note">Check your connection, then try again.</p>';
 function broken(e){box.innerHTML=`<h1>My account</h1><p class="sub">Your account can’t be shown right now.</p>${why(e)}<button type="button" class="btn" id="again">Try again</button><button type="button" class="lk" id="out">Sign out</button>`}
 
@@ -130,23 +132,50 @@ function order(o){
   ${seen.length?`<div class="cv"><h3>What you ordered</h3><div class="vs">${seen.map(v=>{const i=`<img src="${esc(v.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;return`<figure>${page?`<a href="${esc(page)}" tabindex="-1" aria-hidden="true">${i}</a>`:i}<figcaption>${esc(v.nom)}</figcaption></figure>`}).join('')}</div></div>`:''}
   ${track?`<p>Package tracking: ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Package tracking: <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Order details</a>`:''}</section>`}
+/* ---------- tenues sauvegardées sans commander (Worker maax-atelier, tenues.js) ---------- */
+let choix=null;/* { id, quoi } : retirer ou remplacer, en attente de son accord */
+const local=ad=>{try{return JSON.parse(localStorage.getItem(ad?'hk1_draft_adulte':'hk1_draft'))||{}}catch(e){return {}}};
+function garde(t){const q=choix&&choix.id===t.id?choix.quoi:'',dis=busy?' disabled':'',nom=esc(t.nom||'My gear');
+  return `<section class="od"><div class="oh"><img src="${esc(t.img)}" alt=""><div><h2>${nom}</h2><p class="note">${t.adulte?'Adult set':'Kids set'} · saved on ${day(t.at)}</p><p class="note">Kept until ${day(t.exp)}</p></div></div>
+  ${q==='retirer'?`<p>Remove this gear from your account? It will be deleted.</p><button type="button" class="btn full" data-t="${t.id}" data-do="retirer"${dis}>Yes, remove it</button><button type="button" class="lk" data-do="non">Non, je la garde</button>`
+  :q==='ouvrir'?`<p>You have other gear in progress on this device. This one will replace it in the studio. Its designs stay in your gallery.</p><button type="button" class="btn full" data-t="${t.id}" data-do="ouvrir"${dis}>Open this gear</button><button type="button" class="lk" data-do="non">Keep my current gear</button>`
+  :`<button type="button" class="btn full" data-t="${t.id}" data-do="voir"${dis}>Continue with this gear</button><button type="button" class="lk" data-t="${t.id}" data-do="demande"${dis}>Remove</button>`}</section>`}
+const gardees=()=>me.tenues?me.tenues.length?`<h2>My saved gear</h2>${me.tenues.map(garde).join('')}`:'':'<h2>My saved gear</h2><p class="note">They can\'t be shown right now. Try again in a moment.</p>';
+const studio=ad=>{try{sessionStorage.removeItem('mx_refaire')}catch(e){}location.href=`./?pour=${ad?'adulte':'enfant'}#studio`};
+const ranger=(cle,v)=>new Promise((ok,ko)=>{const r=indexedDB.open('hk1_draftimg',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onerror=()=>ko(r.error);
+  r.onsuccess=()=>{const t=r.result.transaction('d','readwrite');t.objectStore('d').put(v,cle);t.oncomplete=()=>{r.result.close();ok()};t.onerror=t.onabort=()=>ko(t.error)}});
+async function tenue(quoi,id){
+  if(quoi==='non'){choix=null;paint();return}
+  const t=me.tenues.find(x=>x.id===id);if(!t)return;
+  if(quoi==='demande'){choix={id,quoi:'retirer'};paint();return}
+  if(quoi==='voir'){const l=local(t.adulte),s=l.sauve||{};
+    /* cette tenue est déjà ouverte ici, à jour ou plus récente : rien à recharger */
+    if(l.gen&&l.gen.prop){if(s.id===id&&s.at>=t.at){studio(t.adulte);return}choix={id,quoi:'ouvrir'};paint();return}}
+  act(async()=>{
+    if(quoi==='retirer'){await atelier('/tenues/retirer',{id});me.tenues=me.tenues.filter(x=>x!==t);choix=null;return}
+    const d=await atelier('/tenues/lire',{id}),e=JSON.parse(d.etat);
+    await ranger(d.adulte?'adulte':'cur',e.heavy);
+    localStorage.setItem(d.adulte?'hk1_draft_adulte':'hk1_draft',JSON.stringify({engine:2,...e.s,sauve:{id,at:d.at}}));
+    studio(d.adulte)})}
 function paint(){
   const e=me.emailAddress||{},st=e.marketingState,on=st==='SUBSCRIBED'||st==='PENDING',list=me.orders?me.orders.nodes:[];
   box.innerHTML=`<h1>My account</h1><p class="sub">${e.emailAddress?`Signed in as ${esc(e.emailAddress)}`:'You’re signed in.'}</p>${flash()}
-  <h2>My orders</h2>${me.bug?`<div class="box"><p>Your orders can’t be shown right now. They are safely recorded.</p>${why(me.bug)}<button type="button" class="btn full" id="again">Try again</button></div>`:list.length?list.map(order).join(''):`<div class="box"><p>No orders with this email yet.</p><p class="note">Did you order with another address? Sign out, then sign in again with that one.</p><a class="btn full" href="./#studio">Create a gear set</a></div>`}
-  ${!A.OPEN&&tried.length>1?`<p class="note">${esc(tried.map((t,i)=>i+1+' '+t).join(' | '))}</p>`:''}
+  ${list.length?'':gardees()}<h2>My orders</h2>${me.bug?`<div class="box"><p>Your orders can’t be shown right now. They are safely recorded.</p>${why(me.bug)}<button type="button" class="btn full" id="again">Try again</button></div>`:list.length?list.map(order).join(''):`<div class="box"><p>No orders with this email yet.</p><p class="note">Did you order with another address? Sign out, then sign in again with that one.</p><a class="btn full" href="./#studio">Create a gear set</a></div>`}
+  ${list.length?gardees():''}${!A.OPEN&&tried.length>1?`<p class="note">${esc(tried.map((t,i)=>i+1+' '+t).join(' | '))}</p>`:''}
   <h2>My emails</h2><div class="box"><p class="note">Order updates always reach you, with or without the newsletter.</p>
   <label class="ck"><input type="checkbox" id="sub"${on?' checked':''}${busy?' disabled':''}><span>Get the newsletter: new products and offers${st==='PENDING'?'<small class="note"> · confirm your subscription in the email we sent</small>':''}</span></label></div>
   <div><button type="button" class="btn g" id="out">Sign out</button></div>
-  ${asked==='done'?'<p class="ok" role="status">Your deletion request is recorded. We\'ll handle it within one month at most.</p>':asked?`<div class="box"><b>Delete your account?</b><p>We delete your account and your personal data within one month at most. Any order in progress is completed first. Invoices are kept for as long as the law requires.</p><button type="button" class="btn" id="delOk"${busy?' disabled':''}>Yes, delete my account</button><button type="button" class="lk" id="delNo">No, keep it</button></div>`:A.STATUS_URL?'<button type="button" class="lk" id="del">Delete my account</button>':'<p class="note">To delete your account, <a href="./#contact">write to us</a>.</p>'}`}
+  ${asked==='done'?'<p class="ok" role="status">Your deletion request is recorded. We\'ll handle it within one month at most.</p>':asked?`<div class="box"><b>Delete your account?</b><p>We delete your saved gear right away, then your account and your personal data within one month at most. Any order in progress is completed first. Invoices are kept for as long as the law requires.</p><button type="button" class="btn" id="delOk"${busy?' disabled':''}>Yes, delete my account</button><button type="button" class="lk" id="delNo">No, keep it</button></div>`:A.STATUS_URL?'<button type="button" class="lk" id="del">Delete my account</button>':'<p class="note">To delete your account, <a href="./#contact">write to us</a>.</p>'}`}
 
 async function start(q){
   try{
     if(q)await callback(q);
-    if(!mem.get(KEY)){signin();return}
-    const [who,ord]=await Promise.allSettled([gql(WHO),orders()]),no=[who,ord].filter(x=>x.reason).map(x=>x.reason);
+    const sv=sauve();
+    if(!mem.get(KEY)){if(sv&&sv.auto){mem.set(SAUVE,{...sv,auto:false});await login(false);return}signin();return}
+    if(sv){await access();mem.set(SAUVE,{...sv,at:Date.now(),pret:true});location.replace(sv.url);return}
+    const [who,ord,ten]=await Promise.allSettled([gql(WHO),orders(),A.STATUS_URL?atelier('/tenues'):{tenues:[]}]),no=[who,ord].filter(x=>x.reason).map(x=>x.reason);
     if(no.length===2||no.some(e=>e instanceof Out))throw no.find(e=>e instanceof Out)||no[1];
-    me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value||null,bug:ord.reason};
+    me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value||null,bug:ord.reason,tenues:ten.value?ten.value.tenues:null};if(ten.reason)console.warn('Tenues sauvegardées',ten.reason);
     if(mem.get(NEWS)){mem.del(NEWS);try{await setNews(true)}catch(e){console.warn('Newsletter',e);msg='The newsletter sign-up didn\'t work. Tick the box below to try again.'}}
     steps=null;if(A.STATUS_URL&&me.orders)try{const d=await atelier();steps=d.orders;
       /* commandes d'essai : l'atelier ne les donne qu'au responsable */
@@ -163,11 +192,12 @@ function fail(e){console.warn('Account',e);
   if(e instanceof Out){mem.del(KEY);msg='Your sign-in didn\'t go through or has ended. Sign in again.';signin()}else if(me){msg='That didn\'t work. Check your connection and try again.';paint()}else broken(e)}
 async function act(f){if(busy)return;busy=true;paint();try{await f();busy=false;paint()}catch(e){busy=false;fail(e)}}
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.do){if(!busy)tenue(b.dataset.do,b.dataset.t);return}
   if(b.id==='go'){b.disabled=true;login(document.getElementById('news').checked)}
   else if(b.id==='again')start();
   else if(b.id==='out')logout();
   else if(b.id==='del'||b.id==='delNo'){asked=b.id==='del';paint()}
-  else if(b.id==='delOk')act(async()=>{await atelier('/suppression');asked='done'})});
+  else if(b.id==='delOk')act(async()=>{await atelier('/suppression');me.tenues=[];asked='done'})});
 /* une image effacée ou injoignable disparaît, sans trou ni image cassée */
 box.addEventListener('error',e=>{const f=e.target.closest&&e.target.closest('.vs figure');if(!f)return;const c=f.closest('.cv');f.remove();if(!c.querySelector('figure'))c.remove()},true);
 box.addEventListener('change',e=>{if(e.target.id==='sub'){const on=e.target.checked;act(()=>setNews(on))}});

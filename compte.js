@@ -10,7 +10,9 @@ const AUTH=`https://shopify.com/authentication/${A.SHOP_ID}`,API=`https://shopif
 const HUB=EN?BACK.replace(/\/en\/([^/]*)$/,'/$1'):BACK,LANG='mx_langue';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const mem={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{sessionStorage.setItem(k,JSON.stringify(v))},del:k=>sessionStorage.removeItem(k)};
-const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter',CMD='mx_commande';
+const KEY='mx_compte',PEND='mx_connexion',NEWS='mx_newsletter',CMD='mx_commande',SAUVE='mx_sauver';
+/* venu du studio pour sauvegarder sa tenue (sauver.js) : une fois connecté, il y retourne et elle part toute seule */
+const sauve=()=>{const f=mem.get(SAUVE);if(f&&Date.now()-f.at<18e5&&/^\/(?!\/)/.test(f.url))return f;mem.del(SAUVE);return null};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rnd=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
 class Out extends Error{}                       // plus connecté : on repropose la connexion
@@ -73,8 +75,8 @@ async function orders(){
     o.nodes=o.nodes.map(n=>({cancelledAt:null,fulfillmentStatus:'',statusPageUrl:'',totalPrice:null,...n,lineItems:{nodes:((n.lineItems||{}).nodes||[]).map(l=>({...l,customAttributes:l.customAttributes||[]}))},fulfillments:n.fulfillments||{nodes:[]}}));return o}
   catch(e){if(!(e instanceof Bug))throw e;first=first||e;tried.push(e.code+(e.said?' '+e.said:''))}
   throw first}
-async function atelier(path=''){
-  const r=await fetch(A.STATUS_URL+path,{method:'POST',headers:{Authorization:await access()}});
+async function atelier(path='',d){
+  const r=await fetch(A.STATUS_URL+path,{method:'POST',headers:{Authorization:await access()},...(d?{body:JSON.stringify(d)}:{})});
   if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 async function setNews(on){
   const f=on?'customerEmailMarketingSubscribe':'customerEmailMarketingUnsubscribe',d=(await gql(`mutation{${f}{emailAddress{marketingState} userErrors{code message}}}`))[f];
@@ -86,13 +88,13 @@ let me=null,steps=null,busy=false,msg='',asked=false;
 const flash=()=>{const m=msg;msg='';return m?`<p class="ko" role="alert">${esc(m)}</p>`:''};
 function signin(){
   me=null;
-  box.innerHTML=`<h1>Mon compte</h1>${flash()}<p class="sub">${mem.get(CMD)?`Connecte-toi avec l’e-mail utilisé pour la commande ${esc(mem.get(CMD))}.`:'Retrouve tes commandes et suis chaque étape, de la maquette finale à la livraison.'}</p>
+  const sv=sauve();box.innerHTML=`<h1>${sv?'Sauvegarde ta tenue':'Mon compte'}</h1>${flash()}<p class="sub">${sv?'Connecte-toi : on te ramène à ta tenue et elle est sauvegardée. Elle est toujours sur cet appareil.':mem.get(CMD)?`Connecte-toi avec l’e-mail utilisé pour la commande ${esc(mem.get(CMD))}.`:'Retrouve tes tenues sauvegardées et suis tes commandes, de la maquette finale à la livraison.'}</p>
   <div class="box"><p>Tu entres ton e-mail, tu reçois un code, c’est tout. Pas de mot de passe. Ton compte se crée à la première connexion.</p>
   <label class="ck"><input type="checkbox" id="news"><span>Je veux aussi recevoir la newsletter : nouveautés et offres. <small class="note">Facultatif, désinscription à tout moment.</small></span></label>
   <button type="button" class="btn full" id="go">Me connecter</button>
   <p class="note">Compte réservé aux adultes, parents ou responsables du pilote. Déjà commandé sans compte ? Utilise le même e-mail : ta commande sera là.</p></div>
   <p class="note">La connexion est gérée par Shopify, notre prestataire de vente. <a href="./#mentions">Tes données</a></p>
-  <a class="btn g full" href="./#studio">Créer une tenue sans compte</a>`}
+  ${sv?`<a class="btn g full" href="${esc(sv.url)}">Revenir à ma tenue</a>`:'<a class="btn g full" href="./#studio">Créer une tenue sans compte</a>'}`}
 const why=e=>e.code?`<p class="note">Le problème vient de chez nous, pas de toi. Code : ${esc(e.code)}</p>`:'<p class="note">Vérifie ton réseau, puis réessaie.</p>';
 function broken(e){box.innerHTML=`<h1>Mon compte</h1><p class="sub">Ton compte ne s’affiche pas pour l’instant.</p>${why(e)}<button type="button" class="btn" id="again">Réessayer</button><button type="button" class="lk" id="out">Me déconnecter</button>`}
 
@@ -129,23 +131,50 @@ function order(o){
   ${seen.length?`<div class="cv"><h3>Ce que tu as commandé</h3><div class="vs">${seen.map(v=>{const i=`<img src="${esc(v.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;return`<figure>${page?`<a href="${esc(page)}" tabindex="-1" aria-hidden="true">${i}</a>`:i}<figcaption>${esc(v.nom)}</figcaption></figure>`}).join('')}</div></div>`:''}
   ${track?`<p>Suivi du colis : ${web(track.url)?`<a href="${esc(track.url)}" rel="noopener noreferrer">${esc(track.number)}</a>`:`<b>${esc(track.number)}</b>`}${track.company?' · '+esc(track.company):''}</p>`:s&&s.tracking&&!dead?`<p>Suivi du colis : <b>${esc(s.tracking)}</b></p>`:''}
   ${when}${web(o.statusPageUrl)?`<a class="note" href="${esc(o.statusPageUrl)}" rel="noopener noreferrer">Détail de la commande</a>`:''}</section>`}
+/* ---------- tenues sauvegardées sans commander (Worker maax-atelier, tenues.js) ---------- */
+let choix=null;/* { id, quoi } : retirer ou remplacer, en attente de son accord */
+const local=ad=>{try{return JSON.parse(localStorage.getItem(ad?'hk1_draft_adulte':'hk1_draft'))||{}}catch(e){return {}}};
+function garde(t){const q=choix&&choix.id===t.id?choix.quoi:'',dis=busy?' disabled':'',nom=esc(t.nom||'Ma tenue');
+  return `<section class="od"><div class="oh"><img src="${esc(t.img)}" alt=""><div><h2>${nom}</h2><p class="note">${t.adulte?'Tenue adulte':'Tenue enfant'} · sauvegardée le ${day(t.at)}</p><p class="note">Gardée jusqu’au ${day(t.exp)}</p></div></div>
+  ${q==='retirer'?`<p>Retirer cette tenue de ton compte ? Elle sera effacée.</p><button type="button" class="btn full" data-t="${t.id}" data-do="retirer"${dis}>Oui, la retirer</button><button type="button" class="lk" data-do="non">Non, je la garde</button>`
+  :q==='ouvrir'?`<p>Tu as une autre tenue en cours sur cet appareil. Elle sera remplacée dans le studio par celle-ci. Ses dessins restent dans ta galerie.</p><button type="button" class="btn full" data-t="${t.id}" data-do="ouvrir"${dis}>Ouvrir cette tenue</button><button type="button" class="lk" data-do="non">Garder ma tenue en cours</button>`
+  :`<button type="button" class="btn full" data-t="${t.id}" data-do="voir"${dis}>Reprendre cette tenue</button><button type="button" class="lk" data-t="${t.id}" data-do="demande"${dis}>Retirer</button>`}</section>`}
+const gardees=()=>me.tenues?me.tenues.length?`<h2>Mes tenues sauvegardées</h2>${me.tenues.map(garde).join('')}`:'':'<h2>Mes tenues sauvegardées</h2><p class="note">Elles ne s’affichent pas pour l’instant. Réessaie dans un moment.</p>';
+const studio=ad=>{try{sessionStorage.removeItem('mx_refaire')}catch(e){}location.href=`./?pour=${ad?'adulte':'enfant'}#studio`};
+const ranger=(cle,v)=>new Promise((ok,ko)=>{const r=indexedDB.open('hk1_draftimg',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onerror=()=>ko(r.error);
+  r.onsuccess=()=>{const t=r.result.transaction('d','readwrite');t.objectStore('d').put(v,cle);t.oncomplete=()=>{r.result.close();ok()};t.onerror=t.onabort=()=>ko(t.error)}});
+async function tenue(quoi,id){
+  if(quoi==='non'){choix=null;paint();return}
+  const t=me.tenues.find(x=>x.id===id);if(!t)return;
+  if(quoi==='demande'){choix={id,quoi:'retirer'};paint();return}
+  if(quoi==='voir'){const l=local(t.adulte),s=l.sauve||{};
+    /* cette tenue est déjà ouverte ici, à jour ou plus récente : rien à recharger */
+    if(l.gen&&l.gen.prop){if(s.id===id&&s.at>=t.at){studio(t.adulte);return}choix={id,quoi:'ouvrir'};paint();return}}
+  act(async()=>{
+    if(quoi==='retirer'){await atelier('/tenues/retirer',{id});me.tenues=me.tenues.filter(x=>x!==t);choix=null;return}
+    const d=await atelier('/tenues/lire',{id}),e=JSON.parse(d.etat);
+    await ranger(d.adulte?'adulte':'cur',e.heavy);
+    localStorage.setItem(d.adulte?'hk1_draft_adulte':'hk1_draft',JSON.stringify({engine:2,...e.s,sauve:{id,at:d.at}}));
+    studio(d.adulte)})}
 function paint(){
   const e=me.emailAddress||{},st=e.marketingState,on=st==='SUBSCRIBED'||st==='PENDING',list=me.orders?me.orders.nodes:[];
   box.innerHTML=`<h1>Mon compte</h1><p class="sub">${e.emailAddress?`Connecté avec ${esc(e.emailAddress)}`:'Tu es connecté.'}</p>${flash()}
-  <h2>Mes commandes</h2>${me.bug?`<div class="box"><p>Tes commandes ne s’affichent pas pour l’instant. Elles sont bien enregistrées.</p>${why(me.bug)}<button type="button" class="btn full" id="again">Réessayer</button></div>`:list.length?list.map(order).join(''):`<div class="box"><p>Aucune commande avec cet e-mail pour l’instant.</p><p class="note">Tu as commandé avec une autre adresse ? Déconnecte-toi, puis reconnecte-toi avec celle-là.</p><a class="btn full" href="./#studio">Créer une tenue</a></div>`}
-  ${!A.OPEN&&tried.length>1?`<p class="note">${esc(tried.map((t,i)=>i+1+' '+t).join(' | '))}</p>`:''}
+  ${list.length?'':gardees()}<h2>Mes commandes</h2>${me.bug?`<div class="box"><p>Tes commandes ne s’affichent pas pour l’instant. Elles sont bien enregistrées.</p>${why(me.bug)}<button type="button" class="btn full" id="again">Réessayer</button></div>`:list.length?list.map(order).join(''):`<div class="box"><p>Aucune commande avec cet e-mail pour l’instant.</p><p class="note">Tu as commandé avec une autre adresse ? Déconnecte-toi, puis reconnecte-toi avec celle-là.</p><a class="btn full" href="./#studio">Créer une tenue</a></div>`}
+  ${list.length?gardees():''}${!A.OPEN&&tried.length>1?`<p class="note">${esc(tried.map((t,i)=>i+1+' '+t).join(' | '))}</p>`:''}
   <h2>Mes e-mails</h2><div class="box"><p class="note">Les e-mails de suivi de tes commandes arrivent toujours, avec ou sans newsletter.</p>
   <label class="ck"><input type="checkbox" id="sub"${on?' checked':''}${busy?' disabled':''}><span>Recevoir la newsletter : nouveautés et offres${st==='PENDING'?'<small class="note"> · confirme ton inscription dans l’e-mail reçu</small>':''}</span></label></div>
   <div><button type="button" class="btn g" id="out">Me déconnecter</button></div>
-  ${asked==='done'?'<p class="ok" role="status">Ta demande de suppression est enregistrée. On s’en occupe sous un mois au plus.</p>':asked?`<div class="box"><b>Supprimer ton compte ?</b><p>On efface ton compte et tes données personnelles sous un mois au plus. Une commande en cours est d’abord terminée. Les factures sont gardées le temps exigé par la loi.</p><button type="button" class="btn" id="delOk"${busy?' disabled':''}>Oui, supprimer mon compte</button><button type="button" class="lk" id="delNo">Non, je le garde</button></div>`:A.STATUS_URL?'<button type="button" class="lk" id="del">Supprimer mon compte</button>':'<p class="note">Pour supprimer ton compte, <a href="./#contact">écris-nous</a>.</p>'}`}
+  ${asked==='done'?'<p class="ok" role="status">Ta demande de suppression est enregistrée. On s’en occupe sous un mois au plus.</p>':asked?`<div class="box"><b>Supprimer ton compte ?</b><p>On efface tes tenues sauvegardées tout de suite, puis ton compte et tes données personnelles sous un mois au plus. Une commande en cours est d’abord terminée. Les factures sont gardées le temps exigé par la loi.</p><button type="button" class="btn" id="delOk"${busy?' disabled':''}>Oui, supprimer mon compte</button><button type="button" class="lk" id="delNo">Non, je le garde</button></div>`:A.STATUS_URL?'<button type="button" class="lk" id="del">Supprimer mon compte</button>':'<p class="note">Pour supprimer ton compte, <a href="./#contact">écris-nous</a>.</p>'}`}
 
 async function start(q){
   try{
     if(q)await callback(q);
-    if(!mem.get(KEY)){signin();return}
-    const [who,ord]=await Promise.allSettled([gql(WHO),orders()]),no=[who,ord].filter(x=>x.reason).map(x=>x.reason);
+    const sv=sauve();
+    if(!mem.get(KEY)){if(sv&&sv.auto){mem.set(SAUVE,{...sv,auto:false});await login(false);return}signin();return}
+    if(sv){await access();mem.set(SAUVE,{...sv,at:Date.now(),pret:true});location.replace(sv.url);return}
+    const [who,ord,ten]=await Promise.allSettled([gql(WHO),orders(),A.STATUS_URL?atelier('/tenues'):{tenues:[]}]),no=[who,ord].filter(x=>x.reason).map(x=>x.reason);
     if(no.length===2||no.some(e=>e instanceof Out))throw no.find(e=>e instanceof Out)||no[1];
-    me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value||null,bug:ord.reason};
+    me={emailAddress:who.value?who.value.customer.emailAddress:null,orders:ord.value||null,bug:ord.reason,tenues:ten.value?ten.value.tenues:null};if(ten.reason)console.warn('Tenues sauvegardées',ten.reason);
     if(mem.get(NEWS)){mem.del(NEWS);try{await setNews(true)}catch(e){console.warn('Newsletter',e);msg='L’inscription à la newsletter n’a pas marché. Coche la case ci-dessous pour réessayer.'}}
     steps=null;if(A.STATUS_URL&&me.orders)try{const d=await atelier();steps=d.orders;
       /* commandes d'essai : l'atelier ne les donne qu'au responsable */
@@ -162,11 +191,12 @@ function fail(e){console.warn('Compte',e);
   if(e instanceof Out){mem.del(KEY);msg='Ta connexion n’a pas abouti ou s’est terminée. Reconnecte-toi.';signin()}else if(me){msg='Ça n’a pas marché. Vérifie ton réseau et réessaie.';paint()}else broken(e)}
 async function act(f){if(busy)return;busy=true;paint();try{await f();busy=false;paint()}catch(e){busy=false;fail(e)}}
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.do){if(!busy)tenue(b.dataset.do,b.dataset.t);return}
   if(b.id==='go'){b.disabled=true;login(document.getElementById('news').checked)}
   else if(b.id==='again')start();
   else if(b.id==='out')logout();
   else if(b.id==='del'||b.id==='delNo'){asked=b.id==='del';paint()}
-  else if(b.id==='delOk')act(async()=>{await atelier('/suppression');asked='done'})});
+  else if(b.id==='delOk')act(async()=>{await atelier('/suppression');me.tenues=[];asked='done'})});
 /* une image effacée ou injoignable disparaît, sans trou ni image cassée */
 box.addEventListener('error',e=>{const f=e.target.closest&&e.target.closest('.vs figure');if(!f)return;const c=f.closest('.cv');f.remove();if(!c.querySelector('figure'))c.remove()},true);
 box.addEventListener('change',e=>{if(e.target.id==='sub'){const on=e.target.checked;act(()=>setNews(on))}});
