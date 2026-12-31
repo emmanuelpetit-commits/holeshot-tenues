@@ -109,3 +109,7 @@ Le français reste la source : on écrit dans `index.html`, `app.js`, `shop.js`�
 
 ## Mesure des visites (`mesure.js`)
 Maison, sans cookie ni prestataire publicitaire : étapes atteintes, lien suivi (`/?l=nom-du-lien`), type d'appareil. Jamais de photo, de prénom ni de texte tapé. Chargé en premier sur toutes les pages. `app.js` appelle `mesure(...)`, `checkout.js` joint le nom du lien à la commande (`_Lien`). Si `mesure.js` manque ou tombe en panne, le site marche pareil. `?mesure=non` : ne plus compter cet appareil, comme la case de la page confidentialité. Si on ajoute une information envoyée, mettre à jour « Mesure des visites » dans `shop.js`.
+
+## Sauvegarder une tenue sans commander
+
+`sauver.js` (studio) et la liste de `compte.js`. Le visiteur se connecte à son compte, sa tenue part vers le Worker `maax-atelier` (`src/tenues.js`), et il la rouvre depuis « Mon compte » sur n'importe quel appareil. Le Worker doit être en ligne avant le site. Jamais de photo de pilote dans ce qui part (`HKRefaire.etat`). Durée : 180 jours, écrite aussi dans la confidentialité (`shop.js`).

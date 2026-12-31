@@ -111,7 +111,7 @@ ${og(title, desc, url, isEn)}
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/seo/pages.css">
 ${ld(g)}
-<script src="/mesure.js?v=20270217" defer></script>
+<script src="/mesure.js?v=20270218" defer></script>
 </head>
 <body>
 <header>

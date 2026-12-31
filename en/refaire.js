@@ -21,7 +21,7 @@ function etat(c){
   const img={props:[],base:c.img.base,txt:null,sp:null,kid:null,vst:c.img.vst};img.props[c.choice]=c.img.base;for(let i=0;i<3;i++)img.props[i]=img.props[i]||null;
   const s={...c,photos:[],rPhotos:[],vers:{},vcur:{},img:{props:[],base:null,txt:null,sp:null,kid:null},sponsors:[],gen:{...c.gen,kid:false},cgv:false,mail:''};
   /* « preuves » : jeton du dossier des marques, à ne pas donner à qui a le lien du design (l'atelier) */
-  for(const k of['addr','inv','gift','man','kidConsent','preuves','pv'])delete s[k];
+  for(const k of['addr','inv','gift','man','kidConsent','preuves','pv','sauve'])delete s[k];
   return JSON.stringify({s,heavy:{engine:2,photos:[],rPhotos:[],img,vers:{[c.choice]:[c.img.base]},vcur:{[c.choice]:0},sponsors:c.sponsors}})}
 
 /* ---------- depuis la page de commande ---------- */

@@ -287,6 +287,7 @@ function stepHTML(){
     return `<h2>${S.copied?'Ta tenue reproduite':'Choisis ton design'}</h2><p class="sub">${S.copied?'Compare chaque côté avec ta photo. Un détail à corriger ? Dis-le, on ne change que ça.':'Fais glisser l’image pour passer d’une proposition à l’autre. Celle qui est affichée est celle que tu choisis.'}</p>
     ${many?`<div class="props">${PROPS.map((p,i)=>!S.demoImgs&&HKGen.isReal()&&S.img.props.length&&!S.img.props[i]?'':`<button type="button" class="prop${i===S.choice?' on':''}" data-p="${i}" aria-pressed="${i===S.choice}"><img src="${pImg(i)}" data-lay="${i}" alt="Proposition ${propName(i)}"><span>${propName(i)}</span></button>`).join('')}</div>`:''}
     <div class="nav2 pick"><button class="btn" type="button" data-go="2">Je choisis cette tenue</button><button class="btn g nx" type="button" id="modGo" aria-expanded="${modOn}">Je souhaite la modifier</button></div>
+    ${window.HKSauver?HKSauver.bouton():''}
     <div class="ptools">${many?'<button type="button" data-compare="1">Comparer</button>':''}<button type="button" data-full="1">Plein écran</button><button type="button" data-fav="1"><i>♡</i> Favori</button><button type="button" data-share="1">Partager</button></div>
     ${HKCopie.comparer()}${tryCard(1)}
     <div id="quizBox">${quizHTML()}</div>
@@ -409,7 +410,7 @@ function payStep(){const shop=shopOn(),t=total(),a=S.addr,race=S.race,sb=sibsOf(
       ${t.gen?`<div class="ds"><span>Code reçu avec tes générations</span><span>−${eur(t.gen)}</span></div>`:''}${t.gift?`<div class="ds"><span>Carte cadeau ${esc(S.gift)}</span><span>−${eur(t.gift)}</span></div>`:''}
       ${t.deja?`<div><span>Déjà dans ta commande · ${t.deja}</span><span>${eur(t.pan)}</span></div>`:''}<div class="tt"><span>Total TTC, livraison comprise</span><span>${eur(t.tot)}</span></div>${t.pack&&C.LAUNCH&&!ADU?`<p class="ok" style="margin:0">Offre de lancement : gants assortis offerts jusqu’au ${C.LAUNCH.TXT}.</p>`:''}
       <p class="eta" style="margin:0">Tu la reçois <b>${afterTxt(S.express)} après ta validation</b></p></div>
-    ${HKPanier.plus()}<div class="box"><b>Quand vas-tu la recevoir&nbsp;?</b>
+    ${HKPanier.plus()}${window.HKSauver?HKSauver.carte():''}<div class="box"><b>Quand vas-tu la recevoir&nbsp;?</b>
       <ol class="et-s"><li><b>Tu valides ta maquette</b><span>${D.bat?`Prête ${batTxt()} après ta commande.`:'Une vraie personne la prépare, on t’écrit dès qu’elle est prête.'} ${C.MAX_BAT_REVISIONS} corrections gratuites.</span></li><li><b>Tu reçois ta tenue</b><span>${afterTxt(S.express)} après ta validation, fabrication et livraison comprises.</span></li></ol><p class="note" style="margin:0">Plus tu réponds vite, plus vite elle arrive. <a href="#etapes" target="_blank" rel="noopener">Toutes les étapes en détail</a></p>
       <label class="f">Date de ta prochaine course (facultatif) <input type="date" id="race" value="${esc(race)}"></label>
       ${race?`<p class="eta" style="margin:0">${(x=>x.state==='non'?`<span class="ko">Trop tard pour la course du ${fmtDay(race)} : vise la suivante</span>`:x.state==='juste'?`<span class="ko">Trop juste pour la course du ${fmtDay(race)} : elle peut arriver après</span>`:`<span class="ok">Pour la course du ${fmtDay(race)}, valide ta maquette avant le ${fmtDay(x.last)}</span>`)(HKEtapes.race(race))}</p>`:''}</div>
@@ -493,7 +494,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.datase
 function renderQuiz(){const b=$('#quizBox');if(b)b.innerHTML=quizHTML();const cp=$('#stepBox .comp');if(cp)cp.classList.toggle('dim',!!qz);const q=$('#quizBox .quiz');if(q&&qz)q.scrollIntoView({behavior:'smooth',block:'nearest'})}
 const hasDraft=()=>S.step>0||S.gen.prop||S.photos.length||S.text.trim()||S.name.trim();
 function newKit(){qz=null;genErr=null;modOn=false;fbFix=[];const keep={addr:S.addr,mail:S.mail};if(REF)for(const k of['pieces','size','pSize','vSize','glove','height','name','num','sibs'])keep[k]=S[k];S=Object.assign(clone(DEF),keep);kids=[];bikes=[];fTab='first';resumeAsked=true;HKPanier.accorde();save();renderStudio();scrollTo({top:0,behavior:'smooth'});toast('Nouvelle tenue : c’est parti')}
-function progHTML(){$('#progT').innerHTML=`<b>Étape ${S.step+1} sur ${STEPN.length}<em> · ${STEPN[S.step]}</em></b><span>${hasDraft()?'✓ Enregistré<i> automatiquement</i>':''}</span>`;
+function progHTML(){$('#progT').innerHTML=`<b>Étape ${S.step+1} sur ${STEPN.length}<em> · ${STEPN[S.step]}</em></b><span>${hasDraft()?'✓ Gardé<i> sur cet appareil</i>':''}</span>`;
   $('#prog').innerHTML=STEPN.map((n,i)=>`<button type="button" class="${i<S.step?'done':i===S.step?'cur':''}" data-go="${i}" ${i>S.max?'disabled':''} ${i===S.step?'aria-current="step"':''} aria-label="Étape ${i+1} : ${n}${i<S.step?', terminée':''}"><span>${i<S.step?'✓ ':''}${n}</span></button>`).join('')}
 function renderStudio(){if(studioOn()){mesure('choix',ADU?'adulte':'enfant');mesure('etape',M_PAS[S.step])}
   /* page rechargée : les images reviennent dans un instant, on n'affiche surtout pas d'exemple à la place */
